@@ -1,0 +1,252 @@
+'use strict';
+// قاعدة البيانات: SQLite المدمجة في Node 22 (node:sqlite) — لا تحتاج أي تثبيت إضافي.
+const path = require('node:path');
+const fs = require('node:fs');
+const crypto = require('node:crypto');
+const { DatabaseSync } = require('node:sqlite');
+
+const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, '..', 'data');
+fs.mkdirSync(DATA_DIR, { recursive: true });
+fs.mkdirSync(path.join(DATA_DIR, 'uploads'), { recursive: true });
+
+const db = new DatabaseSync(process.env.DB_PATH || path.join(DATA_DIR, 'platform.db'));
+db.exec('PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000;');
+
+db.exec(`
+CREATE TABLE IF NOT EXISTS users (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  role TEXT NOT NULL CHECK (role IN ('admin','marketer','factory','agent','warehouse')),
+  name TEXT NOT NULL,
+  phone TEXT,
+  email TEXT UNIQUE,
+  password_hash TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'active',
+  company TEXT,
+  city TEXT,
+  bank_name TEXT,
+  account_holder TEXT,
+  rib TEXT,
+  whatsapp TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE TABLE IF NOT EXISTS sessions (
+  token TEXT PRIMARY KEY,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  csrf TEXT NOT NULL,
+  expires_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS settings (
+  key TEXT PRIMARY KEY,
+  value TEXT
+);
+CREATE TABLE IF NOT EXISTS cities (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  name TEXT NOT NULL UNIQUE,
+  delivery_fee REAL NOT NULL DEFAULT 0,
+  active INTEGER NOT NULL DEFAULT 1
+);
+CREATE TABLE IF NOT EXISTS products (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  owner_id INTEGER NOT NULL REFERENCES users(id),
+  owner_type TEXT NOT NULL CHECK (owner_type IN ('factory','marketer_own')),
+  name TEXT NOT NULL,
+  code TEXT UNIQUE,
+  category TEXT,
+  description TEXT,
+  factory_price REAL NOT NULL DEFAULT 0,
+  factory_profit REAL NOT NULL DEFAULT 0,
+  wholesale_price REAL NOT NULL DEFAULT 0,
+  service_fee REAL NOT NULL DEFAULT 0,
+  suggested_price REAL,
+  status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','active','hidden','awaiting_stock')),
+  tested INTEGER NOT NULL DEFAULT 0,
+  test_notes TEXT,
+  cover TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE TABLE IF NOT EXISTS variants (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  product_id INTEGER NOT NULL REFERENCES products(id) ON DELETE CASCADE,
+  size TEXT NOT NULL DEFAULT '',
+  color TEXT NOT NULL DEFAULT '',
+  sku TEXT UNIQUE,
+  stock INTEGER NOT NULL DEFAULT 0,
+  UNIQUE(product_id, size, color)
+);
+CREATE TABLE IF NOT EXISTS creatives (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  product_id INTEGER NOT NULL REFERENCES products(id) ON DELETE CASCADE,
+  kind TEXT NOT NULL,
+  file TEXT NOT NULL,
+  original_name TEXT,
+  size INTEGER,
+  uploaded_by INTEGER REFERENCES users(id),
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE TABLE IF NOT EXISTS stores (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  marketer_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  platform TEXT NOT NULL,
+  name TEXT NOT NULL,
+  token TEXT NOT NULL UNIQUE,
+  self_confirm INTEGER NOT NULL DEFAULT 0,
+  active INTEGER NOT NULL DEFAULT 1,
+  last_hit_at TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE TABLE IF NOT EXISTS orders (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  ref TEXT UNIQUE,
+  marketer_id INTEGER NOT NULL REFERENCES users(id),
+  store_id INTEGER REFERENCES stores(id) ON DELETE SET NULL,
+  source TEXT NOT NULL DEFAULT 'manual',
+  external_id TEXT,
+  customer_name TEXT,
+  phone TEXT,
+  city TEXT,
+  address TEXT,
+  notes TEXT,
+  status TEXT NOT NULL DEFAULT 'new',
+  self_confirmed INTEGER NOT NULL DEFAULT 0,
+  stock_taken INTEGER NOT NULL DEFAULT 0,
+  return_received INTEGER NOT NULL DEFAULT 0,
+  label_printed INTEGER NOT NULL DEFAULT 0,
+  total_price REAL NOT NULL DEFAULT 0,
+  delivery_fee REAL NOT NULL DEFAULT 0,
+  tracking_number TEXT,
+  carrier_status TEXT,
+  agent_id INTEGER REFERENCES users(id),
+  attempts INTEGER NOT NULL DEFAULT 0,
+  postponed_to TEXT,
+  settled INTEGER NOT NULL DEFAULT 0,
+  raw_payload TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+  confirmed_at TEXT, shipped_at TEXT, delivered_at TEXT, returned_at TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_orders_status ON orders(status);
+CREATE INDEX IF NOT EXISTS idx_orders_marketer ON orders(marketer_id);
+CREATE INDEX IF NOT EXISTS idx_orders_tracking ON orders(tracking_number);
+CREATE TABLE IF NOT EXISTS order_items (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  order_id INTEGER NOT NULL REFERENCES orders(id) ON DELETE CASCADE,
+  product_id INTEGER REFERENCES products(id),
+  variant_id INTEGER REFERENCES variants(id),
+  raw_sku TEXT,
+  raw_title TEXT,
+  qty INTEGER NOT NULL DEFAULT 1,
+  unit_price REAL NOT NULL DEFAULT 0,
+  wholesale_price REAL NOT NULL DEFAULT 0,
+  factory_price REAL NOT NULL DEFAULT 0,
+  service_fee REAL NOT NULL DEFAULT 0
+);
+CREATE TABLE IF NOT EXISTS order_events (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  order_id INTEGER NOT NULL REFERENCES orders(id) ON DELETE CASCADE,
+  status TEXT,
+  note TEXT,
+  user_id INTEGER,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE TABLE IF NOT EXISTS payouts (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  invoice_no TEXT UNIQUE,
+  user_id INTEGER NOT NULL REFERENCES users(id),
+  amount REAL NOT NULL,
+  status TEXT NOT NULL DEFAULT 'requested' CHECK (status IN ('requested','paid','rejected')),
+  delivered_count INTEGER NOT NULL DEFAULT 0,
+  returned_count INTEGER NOT NULL DEFAULT 0,
+  gross REAL NOT NULL DEFAULT 0,
+  fees REAL NOT NULL DEFAULT 0,
+  bank_name TEXT, account_holder TEXT, rib TEXT,
+  note TEXT,
+  requested_at TEXT NOT NULL DEFAULT (datetime('now')),
+  paid_at TEXT
+);
+CREATE TABLE IF NOT EXISTS ledger (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER NOT NULL REFERENCES users(id),
+  order_id INTEGER REFERENCES orders(id),
+  payout_id INTEGER REFERENCES payouts(id),
+  kind TEXT NOT NULL,
+  amount REAL NOT NULL,
+  gross REAL NOT NULL DEFAULT 0,
+  fees REAL NOT NULL DEFAULT 0,
+  note TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_ledger_user ON ledger(user_id);
+CREATE TABLE IF NOT EXISTS notifications (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  title TEXT NOT NULL,
+  body TEXT,
+  link TEXT,
+  is_read INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_notif_user ON notifications(user_id, is_read);
+CREATE TABLE IF NOT EXISTS audit (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  actor TEXT, action TEXT, detail TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+`);
+
+const DEFAULT_SETTINGS = {
+  platform_name: 'نسيج',
+  platform_tagline: 'منصة الأفلييت للملابس في المغرب',
+  currency: 'درهم',
+  payout_interval_days: '2',
+  payout_min_amount: '0',
+  low_stock_threshold: '5',
+  max_call_attempts: '3',
+  api_token: crypto.randomBytes(24).toString('hex'),
+  delivery_webhook_secret: crypto.randomBytes(16).toString('hex'),
+  delivery_provider: 'Assap Delivery',
+  delivery_api_base: '',
+  delivery_api_key: '',
+  delivery_create_path: '',
+  // ربط حالات شركة التوصيل بحالات المنصة: "نص الحالة عند الشركة=حالتنا" سطر لكل حالة
+  delivery_status_map: [
+    'livré=delivered', 'livree=delivered', 'delivered=delivered', 'تم التسليم=delivered',
+    'retour=returned', 'returned=returned', 'refusé=returned', 'refuse=returned', 'annulé=returned', 'مرتجع=returned',
+    'en cours=shipped', 'expédié=shipped', 'ramassé=shipped', 'in transit=shipped', 'shipped=shipped',
+  ].join('\n'),
+  whatsapp_enabled: '0',
+  whatsapp_api_url: '',
+  whatsapp_api_token: '',
+  whatsapp_phone_id: '',
+  allow_registration: '1',
+  require_approval: '0',
+};
+const getSetting = db.prepare('SELECT value FROM settings WHERE key = ?');
+const insSetting = db.prepare('INSERT OR IGNORE INTO settings(key, value) VALUES (?, ?)');
+for (const [k, v] of Object.entries(DEFAULT_SETTINGS)) insSetting.run(k, v);
+
+function setting(key) {
+  const row = getSetting.get(key);
+  return row ? row.value : DEFAULT_SETTINGS[key];
+}
+function setSetting(key, value) {
+  db.prepare('INSERT INTO settings(key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value').run(key, String(value ?? ''));
+}
+function num(key) { return Number(setting(key)) || 0; }
+
+const q = {
+  get: (sql, ...p) => db.prepare(sql).get(...p),
+  all: (sql, ...p) => db.prepare(sql).all(...p),
+  run: (sql, ...p) => db.prepare(sql).run(...p),
+};
+
+function tx(fn) {
+  db.exec('BEGIN IMMEDIATE');
+  try { const r = fn(); db.exec('COMMIT'); return r; }
+  catch (e) { try { db.exec('ROLLBACK'); } catch {} throw e; }
+}
+
+function audit(actor, action, detail) {
+  q.run('INSERT INTO audit(actor, action, detail) VALUES (?,?,?)', String(actor), action, typeof detail === 'string' ? detail : JSON.stringify(detail));
+}
+
+module.exports = { db, q, tx, setting, setSetting, num, audit, DATA_DIR, DEFAULT_SETTINGS };

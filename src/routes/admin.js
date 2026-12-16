@@ -1,0 +1,276 @@
+'use strict';
+const express = require('express');
+const { q, tx, setting, setSetting, num, audit } = require('../db');
+const { requireRole, hashPassword } = require('../auth');
+const { h, layout, money, date, table, stat, csrfInput, redirectMsg, statusBadge, badge, PRODUCT_STATUS, PAYOUT_STATUS, ROLE, pageArgs, pager, STATUS } = require('../ui');
+const L = require('../logic');
+const V = require('../views');
+const { saveProduct, saveVariants } = require('./common');
+
+const r = express.Router();
+r.use(requireRole('admin'));
+
+r.get('/', (req, res) => {
+  const c = q.get(`SELECT COUNT(*) total, SUM(date(created_at)=date('now')) today, SUM(status IN ('new','no_answer','postponed')) toconfirm,
+    SUM(status='confirmed') topack, SUM(status='shipped') shipping, SUM(status='delivered') delivered, SUM(status='returned') returned,
+    SUM(status IN ('needs_mapping','out_of_stock')) blocked FROM orders`);
+  const revenue = q.get(`SELECT COALESCE(SUM(o.total_price),0) sale, COALESCE(SUM(o.delivery_fee),0) del FROM orders o WHERE status = 'delivered'`);
+  const margin = q.get(`SELECT COALESCE(SUM((i.wholesale_price - i.factory_price + i.service_fee) * i.qty),0) m FROM order_items i JOIN orders o ON o.id = i.order_id WHERE o.status = 'delivered'`).m;
+  const owed = q.get(`SELECT COALESCE(SUM(amount),0) s FROM ledger`).s;
+  const pendingPayouts = q.get("SELECT COUNT(*) n, COALESCE(SUM(amount),0) s FROM payouts WHERE status = 'requested'");
+  const noFee = q.get('SELECT COUNT(*) c FROM cities WHERE delivery_fee = 0 AND active = 1').c;
+  const pendingProducts = q.get("SELECT COUNT(*) c FROM products WHERE status = 'pending'").c;
+  const done = (c.delivered || 0) + (c.returned || 0);
+  const top = q.all(`SELECT u.name, COUNT(*) n, SUM(o.status='delivered') d FROM orders o JOIN users u ON u.id = o.marketer_id WHERE o.created_at >= datetime('now','-30 days') GROUP BY o.marketer_id ORDER BY n DESC LIMIT 5`);
+  res.send(layout(req, 'لوحة التحكم', `
+  ${noFee ? `<div class="flash err">${noFee} مدينة بدون ثمن توصيل. <a href="/admin/cities">حدد الأثمنة</a> لكي تكون الحسابات صحيحة.</div>` : ''}
+  <div class="stats">${stat('طلبيات اليوم', c.today || 0, `${c.total || 0} في المجموع`)}${stat('للتأكيد', c.toconfirm || 0, '<a href="/agent">التأكيد</a>')}
+    ${stat('للتغليف', c.topack || 0, '<a href="/warehouse">المخزن</a>')}${stat('قيد التوصيل', c.shipping || 0)}</div>
+  <div class="stats">${stat('نسبة التسليم', done ? Math.round(100 * c.delivered / done) + '%' : '—', `${c.delivered || 0} مسلمة · ${c.returned || 0} مرتجعة`)}
+    ${stat('مبيعات مسلمة', money(revenue.sale))}${stat('هامش المنصة', money(margin), 'الفرق بين الجملة وثمن المصنع + رسوم الخدمة', 'brand')}
+    ${stat('مستحقات الحسابات', money(owed), `${pendingPayouts.n} سحب في الانتظار · <a href="/admin/payouts">السحوبات</a>`)}</div>
+  ${c.blocked || pendingProducts ? `<div class="stats small">${c.blocked ? stat('طلبيات متوقفة', c.blocked, '<a href="/admin/orders?status=needs_mapping">منتج غير معروف</a> · <a href="/admin/orders?status=out_of_stock">نفد</a>', 'warn') : ''}${pendingProducts ? stat('منتجات للمراجعة', pendingProducts, '<a href="/admin/products?status=pending">مراجعة</a>', 'warn') : ''}</div>` : ''}
+  <div class="card"><h3>أنشط المسوّقين (30 يوم)</h3>${table(['المسوّق', 'الطلبيات', 'المسلمة'], top.map(t => [h(t.name), t.n, t.d]))}</div>`));
+});
+
+// ───── الطلبيات ─────
+r.get('/orders', (req, res) => {
+  const { status, s, marketer } = req.query;
+  const where = ['1=1'], args = [];
+  if (status) { where.push('o.status = ?'); args.push(status); }
+  if (marketer) { where.push('o.marketer_id = ?'); args.push(marketer); }
+  if (s) { where.push('(o.ref LIKE ? OR o.customer_name LIKE ? OR o.phone LIKE ? OR o.tracking_number LIKE ?)'); args.push(...Array(4).fill(`%${s}%`)); }
+  const total = q.get(`SELECT COUNT(*) c FROM orders o WHERE ${where.join(' AND ')}`, ...args).c;
+  const { limit, offset } = pageArgs(req, 40);
+  const rows = q.all(`SELECT o.*, u.name mname FROM orders o JOIN users u ON u.id = o.marketer_id WHERE ${where.join(' AND ')} ORDER BY o.id DESC LIMIT ? OFFSET ?`, ...args, limit, offset);
+  res.send(layout(req, 'الطلبيات', `${V.statusFilter(req, '/admin/orders')}
+  <div class="actions"><a class="btn ghost sm" href="/admin/orders.csv?${new URLSearchParams(req.query)}">تصدير CSV</a></div>
+  <div class="card">${V.ordersTable(rows, '/admin/orders', { showMarketer: true })}${pager(req, total, limit)}</div>`));
+});
+r.get('/orders.csv', (req, res) => {
+  const rows = q.all(`SELECT o.ref, o.status, o.customer_name, o.phone, o.city, o.address, o.total_price, o.delivery_fee, o.tracking_number, u.name marketer, o.created_at FROM orders o JOIN users u ON u.id = o.marketer_id ${req.query.status ? 'WHERE o.status = ?' : ''} ORDER BY o.id DESC`, ...(req.query.status ? [req.query.status] : []));
+  const esc = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+  res.type('text/csv').setHeader('Content-Disposition', 'attachment; filename="orders.csv"');
+  res.send('﻿' + ['ref,status,name,phone,city,address,price,delivery_fee,tracking,marketer,created_at', ...rows.map(r => Object.values(r).map(esc).join(','))].join('\n'));
+});
+r.get('/orders/:id', (req, res) => {
+  const o = q.get('SELECT * FROM orders WHERE id = ?', req.params.id);
+  if (!o) return res.status(404).end();
+  res.send(layout(req, 'الطلبية ' + o.ref, V.orderView(req, o, { role: 'admin' }) + `<div class="card"><h3>تغيير الحالة يدوياً (الإدارة)</h3>
+    <form method="post" action="/admin/orders/${o.id}/force" class="form inline">${csrfInput(req)}<select name="status">${Object.entries(STATUS).map(([k, [l]]) => `<option value="${k}"${k === o.status ? ' selected' : ''}>${l}</option>`).join('')}</select>
+    <input name="note" placeholder="السبب" required><button class="btn ghost sm" data-confirm="تغيير الحالة بدون المرور بالمراحل؟">تطبيق</button></form></div>`));
+});
+r.post('/orders/:id/force', (req, res) => {
+  try { L.setStatus(Number(req.params.id), req.body.status, { force: true, note: 'الإدارة: ' + (req.body.note || ''), userId: req.user.id }); audit(req.user.id, 'order_force', req.params.id); redirectMsg(res, `/admin/orders/${req.params.id}`, 'تم'); }
+  catch (e) { redirectMsg(res, `/admin/orders/${req.params.id}`, e.message, true); }
+});
+
+// ───── المنتجات ─────
+r.get('/products', (req, res) => {
+  const st = req.query.status || '';
+  const rows = q.all(`SELECT p.*, u.name owner, u.company, (SELECT COALESCE(SUM(stock),0) FROM variants WHERE product_id = p.id) stock FROM products p JOIN users u ON u.id = p.owner_id ${st ? 'WHERE p.status = ?' : ''} ORDER BY (p.status='pending') DESC, p.id DESC`, ...(st ? [st] : []));
+  res.send(layout(req, 'المنتجات', `<form class="filters" method="get"><select name="status" onchange="this.form.submit()"><option value="">الكل</option>${Object.entries(PRODUCT_STATUS).map(([k, [l]]) => `<option value="${k}"${st === k ? ' selected' : ''}>${l}</option>`).join('')}</select></form>
+  <div class="actions"><a class="btn" href="/admin/products/new">إضافة منتج</a></div>
+  <div class="card">${table(['', 'المنتج', 'المالك', 'ثمن المصنع', 'الجملة', 'الهامش', 'المخزون', 'الحالة'], rows.map(p => [V.productCover(p), `<a href="/admin/products/${p.id}">${h(p.name)}</a><br><small dir="ltr">${h(p.code)}</small>${p.tested ? ' <span class="badge b-green">مُجرّب</span>' : ''}`,
+    `${h(p.company || p.owner)}${p.owner_type === 'marketer_own' ? '<br><span class="badge b-purple">منتج مسوّق</span>' : ''}`, money(p.factory_price), p.owner_type === 'factory' ? money(p.wholesale_price) : `خدمة ${money(p.service_fee)}`,
+    p.owner_type === 'factory' ? `<b class="${p.wholesale_price - p.factory_price < 0 ? 'neg' : ''}">${money(p.wholesale_price - p.factory_price)}</b>` : '—', p.stock, badge(PRODUCT_STATUS, p.status)]))}</div>`));
+});
+function ownerSelect(sel) {
+  return `<label>المالك<select name="owner_id">${q.all("SELECT id, name, company, role FROM users WHERE role IN ('factory','marketer') AND status='active' ORDER BY role, name").map(u => `<option value="${u.id}"${u.id === sel ? ' selected' : ''}>${h(u.company || u.name)} (${ROLE[u.role]})</option>`).join('')}</select></label>`;
+}
+r.get('/products/new', (req, res) => {
+  res.send(layout(req, 'إضافة منتج', V.productForm(req, {}, { action: '/admin/products/new', role: 'admin' }).replace('<div class="grid2">', `<div class="grid2">${ownerSelect()}<label>النوع<select name="owner_type"><option value="factory">منتج مصنع</option><option value="marketer_own">منتج خاص بمسوّق</option></select></label>`)));
+});
+r.post('/products/new', (req, res) => {
+  try { const id = saveProduct(req, null, req.body.owner_type === 'marketer_own' ? 'marketer_own' : 'factory'); redirectMsg(res, `/admin/products/${id}`, 'تمت الإضافة'); }
+  catch (e) { redirectMsg(res, '/admin/products/new', e.message, true); }
+});
+r.get('/products/:id', (req, res) => {
+  const p = q.get('SELECT p.*, u.name owner, u.company FROM products p JOIN users u ON u.id = p.owner_id WHERE p.id = ?', req.params.id);
+  if (!p) return res.status(404).end();
+  res.send(layout(req, p.name, `<div class="card"><div class="kv"><div><small>المالك</small><b>${h(p.company || p.owner)}</b></div><div><small>النوع</small><b>${p.owner_type === 'factory' ? 'منتج مصنع' : 'منتج خاص بمسوّق'}</b></div>
+    <div><small>ثمن المصنع</small><b>${money(p.factory_price)}</b></div><div><small>ربح المصنع المصرح به</small><b>${money(p.factory_profit)}</b></div>
+    ${p.owner_type === 'factory' ? `<div><small>هامش المنصة في القطعة</small><b>${money(p.wholesale_price - p.factory_price)}</b></div>` : ''}</div>
+    ${p.status === 'pending' ? `<form method="post" action="/admin/products/${p.id}/quick" class="inline">${csrfInput(req)}<input type="number" step="0.01" name="wholesale_price" placeholder="ثمن الجملة" value="${h(p.wholesale_price || '')}" required><button class="btn sm" name="act" value="approve">قبول وعرض المنتج</button><button class="btn ghost sm danger" name="act" value="hide">رفض</button></form>` : ''}</div>
+    ${V.productForm(req, p, { action: `/admin/products/${p.id}`, role: 'admin' })}
+    ${V.variantsEditor(req, p.id, `/admin/products/${p.id}/variants`)}
+    ${V.creativesBlock(req, p.id, { canUpload: true, uploadAction: `/products/${p.id}/creatives`, canDelete: true })}`));
+});
+r.post('/products/:id', (req, res) => {
+  const p = q.get('SELECT * FROM products WHERE id = ?', req.params.id); if (!p) return res.status(404).end();
+  try {
+    saveProduct(req, p, p.owner_type);
+    const np = q.get('SELECT * FROM products WHERE id = ?', p.id);
+    if (np.status === 'active' && p.status !== 'active') L.notify(p.owner_id, 'منتجك معروض الآن للمسوّقين', p.name, p.owner_type === 'factory' ? `/f/products/${p.id}` : `/m/own/${p.id}`);
+    redirectMsg(res, `/admin/products/${p.id}`, 'تم الحفظ');
+  } catch (e) { redirectMsg(res, `/admin/products/${p.id}`, e.message, true); }
+});
+r.post('/products/:id/quick', (req, res) => {
+  const p = q.get('SELECT * FROM products WHERE id = ?', req.params.id); if (!p) return res.status(404).end();
+  if (req.body.act === 'approve') {
+    q.run("UPDATE products SET status = 'active', wholesale_price = ? WHERE id = ?", Number(req.body.wholesale_price) || 0, p.id);
+    L.notify(p.owner_id, 'تم قبول منتجك وعرضه', p.name, p.owner_type === 'factory' ? `/f/products/${p.id}` : `/m/own/${p.id}`);
+  } else { q.run("UPDATE products SET status = 'hidden' WHERE id = ?", p.id); L.notify(p.owner_id, 'لم يتم قبول المنتج', p.name, ''); }
+  redirectMsg(res, `/admin/products/${p.id}`, 'تم');
+});
+r.post('/products/:id/variants', (req, res) => {
+  try { saveVariants(req, Number(req.params.id)); redirectMsg(res, `/admin/products/${req.params.id}`, 'تم الحفظ'); } catch (e) { redirectMsg(res, `/admin/products/${req.params.id}`, e.message, true); }
+});
+
+// ───── الحسابات ─────
+r.get('/users', (req, res) => {
+  const role = req.query.role || '';
+  const rows = q.all(`SELECT u.*, (SELECT COALESCE(SUM(amount),0) FROM ledger WHERE user_id = u.id) bal FROM users u ${role ? 'WHERE role = ?' : ''} ORDER BY id DESC`, ...(role ? [role] : []));
+  res.send(layout(req, 'الحسابات', `<form class="filters" method="get"><select name="role" onchange="this.form.submit()"><option value="">كل الأدوار</option>${Object.entries(ROLE).map(([k, l]) => `<option value="${k}"${role === k ? ' selected' : ''}>${l}</option>`).join('')}</select></form>
+  <details class="card"><summary><b>إضافة حساب (موظف تأكيد، مخزن، مصنع، مسوّق، إدارة)</b></summary>
+  <form method="post" action="/admin/users" class="form">${csrfInput(req)}<div class="grid2">
+    <label>الدور<select name="role">${Object.entries(ROLE).map(([k, l]) => `<option value="${k}">${l}</option>`).join('')}</select></label>
+    <label>الاسم<input name="name" required></label><label>اسم المصنع (للمصانع)<input name="company"></label>
+    <label>الهاتف<input name="phone" dir="ltr"></label><label>البريد<input type="email" name="email" required dir="ltr"></label>
+    <label>كلمة المرور<input name="password" minlength="8" required></label></div><button class="btn">إضافة</button></form></details>
+  <div class="card">${table(['الاسم', 'الدور', 'الهاتف', 'الرصيد', 'الحالة', 'التسجيل'], rows.map(u => [`<a href="/admin/users/${u.id}">${h(u.company || u.name)}</a>${u.company ? `<br><small>${h(u.name)}</small>` : ''}`, ROLE[u.role], `<span dir="ltr">${h(u.phone)}</span>`, ['marketer', 'factory'].includes(u.role) ? money(u.bal) : '—',
+    u.status === 'active' ? '<span class="badge b-green">مفعل</span>' : `<span class="badge b-red">${u.status === 'pending' ? 'في الانتظار' : 'موقوف'}</span>`, date(u.created_at, false)]))}</div>`));
+});
+r.post('/users', (req, res) => {
+  const b = req.body;
+  if (!ROLE[b.role] || !b.email || String(b.password || '').length < 8) return redirectMsg(res, '/admin/users', 'معلومات ناقصة', true);
+  if (q.get('SELECT id FROM users WHERE email = ? COLLATE NOCASE', b.email)) return redirectMsg(res, '/admin/users', 'البريد مستعمل', true);
+  q.run('INSERT INTO users(role, name, company, phone, email, password_hash) VALUES (?,?,?,?,?,?)', b.role, b.name, b.company || null, L.normPhone(b.phone), b.email.toLowerCase(), hashPassword(b.password));
+  audit(req.user.id, 'user_create', { email: b.email, role: b.role });
+  redirectMsg(res, '/admin/users', 'تمت إضافة الحساب');
+});
+r.get('/users/:id', (req, res) => {
+  const u = q.get('SELECT * FROM users WHERE id = ?', req.params.id); if (!u) return res.status(404).end();
+  const orders = u.role === 'marketer' ? q.get(`SELECT COUNT(*) n, SUM(status='delivered') d, SUM(status='returned') r FROM orders WHERE marketer_id = ?`, u.id) : null;
+  res.send(layout(req, u.company || u.name, `<div class="card"><div class="kv">
+    <div><small>الدور</small><b>${ROLE[u.role]}</b></div><div><small>البريد</small><b dir="ltr">${h(u.email)}</b></div><div><small>الهاتف</small><b dir="ltr">${h(u.phone)}</b></div>
+    <div><small>المدينة</small><b>${h(u.city)}</b></div><div><small>البنك</small><b>${h(u.bank_name)}</b></div><div><small>RIB</small><b dir="ltr">${h(u.rib)}</b></div>
+    ${['marketer', 'factory'].includes(u.role) ? `<div><small>الرصيد</small><b>${money(L.balance(u.id))}</b></div>` : ''}
+    ${orders ? `<div><small>الطلبيات</small><b>${orders.n} · ${orders.d || 0} مسلمة · ${orders.r || 0} مرتجعة</b></div><div><a href="/admin/orders?marketer=${u.id}">عرض الطلبيات</a></div>` : ''}</div></div>
+  <form method="post" action="/admin/users/${u.id}" class="card form">${csrfInput(req)}<h3>التعديل</h3><div class="grid2">
+    <label>الدور<select name="role">${Object.entries(ROLE).map(([k, l]) => `<option value="${k}"${u.role === k ? ' selected' : ''}>${l}</option>`).join('')}</select></label>
+    <label>الحالة<select name="status"><option value="active"${u.status === 'active' ? ' selected' : ''}>مفعل</option><option value="pending"${u.status === 'pending' ? ' selected' : ''}>في الانتظار</option><option value="suspended"${u.status === 'suspended' ? ' selected' : ''}>موقوف</option></select></label>
+    <label>كلمة مرور جديدة (اختياري)<input name="password" minlength="8"></label></div><button class="btn">حفظ</button></form>
+  ${['marketer', 'factory'].includes(u.role) ? `<form method="post" action="/admin/users/${u.id}/adjust" class="card form">${csrfInput(req)}<h3>تعديل الرصيد يدوياً</h3><div class="grid2">
+    <label>المبلغ (سالب للاقتطاع)<input type="number" step="0.01" name="amount" required></label><label>السبب<input name="note" required></label></div><button class="btn ghost" data-confirm="تأكيد تعديل الرصيد؟">تطبيق</button></form>` : ''}`));
+});
+r.post('/users/:id', (req, res) => {
+  const u = q.get('SELECT * FROM users WHERE id = ?', req.params.id); if (!u) return res.status(404).end();
+  if (u.id === req.user.id && (req.body.role !== 'admin' || req.body.status !== 'active')) return redirectMsg(res, `/admin/users/${u.id}`, 'لا يمكنك إيقاف حسابك أو تغيير دوره', true);
+  q.run('UPDATE users SET role = ?, status = ? WHERE id = ?', ROLE[req.body.role] ? req.body.role : u.role, req.body.status || u.status, u.id);
+  if (req.body.password) q.run('UPDATE users SET password_hash = ? WHERE id = ?', hashPassword(req.body.password), u.id);
+  if (req.body.status !== 'active') q.run('DELETE FROM sessions WHERE user_id = ?', u.id);
+  audit(req.user.id, 'user_update', { id: u.id, role: req.body.role, status: req.body.status });
+  redirectMsg(res, `/admin/users/${u.id}`, 'تم الحفظ');
+});
+r.post('/users/:id/adjust', (req, res) => {
+  const amt = Number(req.body.amount);
+  if (!amt) return redirectMsg(res, `/admin/users/${req.params.id}`, 'مبلغ غير صحيح', true);
+  q.run('INSERT INTO ledger(user_id, kind, amount, gross, note) VALUES (?,?,?,?,?)', req.params.id, 'adjustment', amt, amt > 0 ? amt : 0, req.body.note || 'تعديل');
+  L.notify(Number(req.params.id), 'تعديل في رصيدك', `${amt} · ${req.body.note || ''}`, '/wallet');
+  audit(req.user.id, 'balance_adjust', { id: req.params.id, amt });
+  redirectMsg(res, `/admin/users/${req.params.id}`, 'تم تعديل الرصيد');
+});
+
+// ───── السحوبات ─────
+r.get('/payouts', (req, res) => {
+  const st = req.query.status || 'requested';
+  const rows = q.all(`SELECT p.*, u.name, u.company, u.role FROM payouts p JOIN users u ON u.id = p.user_id ${st !== 'all' ? 'WHERE p.status = ?' : ''} ORDER BY p.id DESC LIMIT 300`, ...(st !== 'all' ? [st] : []));
+  const due = q.all("SELECT id FROM users WHERE role IN ('marketer','factory') AND status = 'active'").filter(u => L.balance(u.id) > 0 && !L.nextPayoutDate(u.id)).length;
+  res.send(layout(req, 'السحوبات', `
+  <div class="card"><p>السحب كل <b>${num('payout_interval_days')}</b> أيام. ${due} حساب لديه رصيد وحان موعد سحبه.</p>
+    <form method="post" action="/admin/payouts/run" class="inline">${csrfInput(req)}<button class="btn" data-confirm="إنشاء فواتير سحب لكل الحسابات المستحقة؟">إنشاء السحوبات المستحقة الآن</button></form>
+    <a class="btn ghost" href="/admin/payouts.csv">تصدير التحويلات البنكية (CSV)</a></div>
+  <div class="seg">${[['requested', 'في الانتظار'], ['paid', 'مدفوعة'], ['rejected', 'مرفوضة'], ['all', 'الكل']].map(([k, l]) => `<a class="${st === k ? 'on' : ''}" href="?status=${k}">${l}</a>`).join('')}</div>
+  <div class="card">${table(['الفاتورة', 'المستفيد', 'المبلغ', 'RIB', 'الحالة', 'التاريخ', ''], rows.map(p => [`<a href="/wallet/invoice/${p.id}" dir="ltr">${h(p.invoice_no)}</a>`, `${h(p.company || p.name)}<br><small>${ROLE[p.role]}</small>`, `<b>${money(p.amount)}</b>`,
+    `<small dir="ltr">${h(p.rib)}</small><br><small>${h(p.bank_name)} · ${h(p.account_holder)}</small>`, badge(PAYOUT_STATUS, p.status), date(p.requested_at),
+    p.status === 'requested' ? `<form method="post" action="/admin/payouts/${p.id}" class="inline">${csrfInput(req)}<input name="note" placeholder="مرجع التحويل" class="w120"><button name="act" value="paid" class="btn sm">تم التحويل</button><button name="act" value="rejected" class="btn ghost sm danger" data-confirm="رفض السحب؟ المبلغ يرجع للرصيد">رفض</button></form>` : h(p.note || '')]), 'لا توجد سحوبات.')}</div>`));
+});
+r.post('/payouts/run', (req, res) => { const done = L.runDuePayouts(req.user.id); redirectMsg(res, '/admin/payouts', `تم إنشاء ${done.length} فاتورة سحب`); });
+r.post('/payouts/:id', (req, res) => {
+  try { L.markPayout(Number(req.params.id), req.body.act === 'paid' ? 'paid' : 'rejected', req.user.id, req.body.note); redirectMsg(res, '/admin/payouts', 'تم'); }
+  catch (e) { redirectMsg(res, '/admin/payouts', e.message, true); }
+});
+r.get('/payouts.csv', (req, res) => {
+  const rows = q.all("SELECT p.invoice_no, u.name, u.company, p.account_holder, p.bank_name, p.rib, p.amount FROM payouts p JOIN users u ON u.id = p.user_id WHERE p.status = 'requested' ORDER BY p.id");
+  const esc = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+  res.type('text/csv').setHeader('Content-Disposition', 'attachment; filename="payouts.csv"');
+  res.send('﻿' + ['invoice,name,company,account_holder,bank,rib,amount', ...rows.map(r => Object.values(r).map(esc).join(','))].join('\n'));
+});
+
+// ───── المدن وأثمنة التوصيل ─────
+r.get('/cities', (req, res) => {
+  const rows = q.all('SELECT * FROM cities ORDER BY name');
+  res.send(layout(req, 'المدن وأثمنة التوصيل', `<div class="card hint">يُقتطع ثمن التوصيل من ربح المسوّق في كل طلبية مُسلَّمة. المرتجع مجاني (لا يُقتطع أي شيء). أدخل الأثمنة المتفق عليها مع ${h(setting('delivery_provider'))}.</div>
+  <form method="post" action="/admin/cities" class="card">${csrfInput(req)}
+  ${table(['المدينة', 'ثمن التوصيل', 'مفعلة', 'حذف'], rows.map(c => [`<input name="name_${c.id}" value="${h(c.name)}">`, `<input type="number" step="0.01" min="0" name="fee_${c.id}" value="${c.delivery_fee}" class="w80">${c.delivery_fee == 0 ? ' <span class="badge b-amber">حدد الثمن</span>' : ''}`, `<input type="checkbox" name="active_${c.id}" value="1"${c.active ? ' checked' : ''}>`, `<input type="checkbox" name="del_${c.id}" value="1">`]))}
+  <div class="grid2"><label>إضافة مدن (سطر لكل مدينة، ويمكن "المدينة=الثمن")<textarea name="new" rows="3" placeholder="الدار البيضاء=35\nطنجة=40"></textarea></label>
+  <label>تطبيق ثمن واحد على كل المدن (اختياري)<input type="number" step="0.01" name="all_fee"></label></div>
+  <div class="actions"><button class="btn">حفظ</button></div></form>`));
+});
+r.post('/cities', (req, res) => {
+  const b = req.body;
+  tx(() => {
+    for (const c of q.all('SELECT * FROM cities')) {
+      if (b[`del_${c.id}`]) { q.run('DELETE FROM cities WHERE id = ?', c.id); continue; }
+      q.run('UPDATE cities SET name = ?, delivery_fee = ?, active = ? WHERE id = ?', b[`name_${c.id}`] || c.name, b.all_fee !== '' && b.all_fee !== undefined ? Number(b.all_fee) : Number(b[`fee_${c.id}`]) || 0, b[`active_${c.id}`] ? 1 : 0, c.id);
+    }
+    for (const line of String(b.new || '').split('\n')) {
+      const [name, fee] = line.split('=').map(s => s && s.trim());
+      if (name) q.run('INSERT INTO cities(name, delivery_fee) VALUES (?,?) ON CONFLICT(name) DO UPDATE SET delivery_fee = excluded.delivery_fee', name, Number(fee) || 0);
+    }
+  });
+  redirectMsg(res, '/admin/cities', 'تم الحفظ');
+});
+
+// ───── الإعدادات والربط ─────
+r.get('/settings', (req, res) => {
+  const base = process.env.PUBLIC_URL || `${req.protocol}://${req.get('host')}`;
+  const s = k => h(setting(k));
+  const chk = k => setting(k) === '1' ? ' checked' : '';
+  res.send(layout(req, 'الإعدادات والربط', `
+  <form method="post" action="/admin/settings" class="card form">${csrfInput(req)}<h3>عام</h3><div class="grid2">
+    <label>اسم المنصة<input name="platform_name" value="${s('platform_name')}"></label><label>الشعار النصي<input name="platform_tagline" value="${s('platform_tagline')}"></label>
+    <label>العملة<input name="currency" value="${s('currency')}"></label><label>عدد محاولات الاتصال قبل الإلغاء<input type="number" name="max_call_attempts" value="${s('max_call_attempts')}"></label>
+    <label>تنبيه المخزون عند بقاء<input type="number" name="low_stock_threshold" value="${s('low_stock_threshold')}"></label>
+    <label class="check"><input type="checkbox" name="allow_registration" value="1"${chk('allow_registration')}> التسجيل مفتوح للمسوّقين والمصانع</label>
+    <label class="check"><input type="checkbox" name="require_approval" value="1"${chk('require_approval')}> الحسابات الجديدة تحتاج تفعيل من الإدارة</label></div>
+  <h3>السحب</h3><div class="grid2"><label>السحب كل (أيام)<input type="number" min="1" name="payout_interval_days" value="${s('payout_interval_days')}"></label><label>أقل مبلغ للسحب<input type="number" min="0" name="payout_min_amount" value="${s('payout_min_amount')}"></label></div>
+  <h3>شركة التوصيل</h3><div class="grid2">
+    <label>اسم الشركة<input name="delivery_provider" value="${s('delivery_provider')}"></label>
+    <label>رابط الـ API الأساسي<input name="delivery_api_base" value="${s('delivery_api_base')}" dir="ltr" placeholder="من وثائق Assap"></label>
+    <label>مسار إنشاء الشحنة<input name="delivery_create_path" value="${s('delivery_create_path')}" dir="ltr" placeholder="/api/parcels"></label>
+    <label>مفتاح الـ API<input type="password" name="delivery_api_key" placeholder="${setting('delivery_api_key') ? '•••••• (محفوظ)' : 'غير محدد'}" autocomplete="off"></label></div>
+  <label>ربط الحالات (سطر لكل حالة: نص الحالة عند الشركة=حالتنا: shipped أو delivered أو returned)<textarea name="delivery_status_map" rows="6" dir="ltr">${s('delivery_status_map')}</textarea></label>
+  <div class="hint">رابط الـ Webhook الذي تعطيه لشركة التوصيل لكي تتحدث الحالات في اللحظة نفسها:<div class="copyrow"><input readonly dir="ltr" value="${h(base)}/hooks/delivery/${s('delivery_webhook_secret')}"><button type="button" class="btn sm" data-copy="${h(base)}/hooks/delivery/${s('delivery_webhook_secret')}">نسخ</button></div>
+    <small>يقبل JSON فيه tracking_number (أو ref) و status. إذا لم يكن لديهم Webhook، يمكن إضافة تحديث دوري كل بضع دقائق بعد استلام الوثائق.</small></div>
+  <h3>واتساب (اختياري)</h3><div class="grid2">
+    <label class="check"><input type="checkbox" name="whatsapp_enabled" value="1"${chk('whatsapp_enabled')}> إرسال الإشعارات على واتساب</label>
+    <label>Phone number ID (Meta)<input name="whatsapp_phone_id" value="${s('whatsapp_phone_id')}" dir="ltr"></label>
+    <label>Access token<input type="password" name="whatsapp_api_token" placeholder="${setting('whatsapp_api_token') ? '•••••• (محفوظ)' : 'غير محدد'}" autocomplete="off"></label></div>
+  <small class="muted">يحتاج رقم WhatsApp Business API. الرسائل التي تبدأ منكم تحتاج إلى نماذج معتمدة من Meta.</small>
+  <div class="actions"><button class="btn">حفظ الإعدادات</button></div></form>
+
+  <div class="card"><h3>ربط Claude (تحكم كامل)</h3>
+    <p>أضف هذا الرابط في Claude كـ Custom Connector (الإعدادات ← Connectors ← Add custom connector). بعد ذلك يستطيع Claude قراءة أي شيء في المنصة وتعديله: الطلبيات، المنتجات، المخزون، الحسابات، السحوبات، الإعدادات.</p>
+    <div class="copyrow"><input readonly dir="ltr" value="${h(base)}/mcp/${s('api_token')}"><button type="button" class="btn sm" data-copy="${h(base)}/mcp/${s('api_token')}">نسخ</button></div>
+    <p class="muted">ويوجد أيضاً API عادي: <code dir="ltr">${h(base)}/api/v1/…</code> بالرأس <code dir="ltr">Authorization: Bearer &lt;token&gt;</code>. الرابط يحتوي على المفتاح السري، فلا تشاركه مع أي أحد.</p>
+    <form method="post" action="/admin/settings/rotate" class="inline">${csrfInput(req)}<button name="which" value="api_token" class="btn ghost sm" data-confirm="سيتوقف الرابط القديم. هل أنت متأكد؟">تغيير مفتاح Claude</button><button name="which" value="delivery_webhook_secret" class="btn ghost sm" data-confirm="سيتوقف رابط شركة التوصيل القديم. هل أنت متأكد؟">تغيير رابط شركة التوصيل</button></form></div>
+  <div class="card"><h3>آخر العمليات</h3>${table(['من', 'العملية', 'التفاصيل', 'الوقت'], q.all('SELECT * FROM audit ORDER BY id DESC LIMIT 20').map(a => [h(a.actor), h(a.action), `<small dir="ltr">${h(String(a.detail).slice(0, 120))}</small>`, date(a.created_at)]))}</div>`));
+});
+const SETTING_KEYS = ['platform_name', 'platform_tagline', 'currency', 'max_call_attempts', 'low_stock_threshold', 'payout_interval_days', 'payout_min_amount', 'delivery_provider', 'delivery_api_base', 'delivery_create_path', 'delivery_status_map', 'whatsapp_phone_id'];
+r.post('/settings', (req, res) => {
+  for (const k of SETTING_KEYS) if (req.body[k] !== undefined) setSetting(k, String(req.body[k]).trim());
+  for (const k of ['allow_registration', 'require_approval', 'whatsapp_enabled']) setSetting(k, req.body[k] ? '1' : '0');
+  for (const k of ['delivery_api_key', 'whatsapp_api_token']) if (req.body[k]) setSetting(k, req.body[k].trim());
+  if (Number(setting('payout_interval_days')) < 1) setSetting('payout_interval_days', '1');
+  audit(req.user.id, 'settings_save', '');
+  redirectMsg(res, '/admin/settings', 'تم حفظ الإعدادات');
+});
+r.post('/settings/rotate', (req, res) => {
+  if (['api_token', 'delivery_webhook_secret'].includes(req.body.which)) setSetting(req.body.which, L.genToken(req.body.which === 'api_token' ? 24 : 16));
+  audit(req.user.id, 'rotate', req.body.which);
+  redirectMsg(res, '/admin/settings', 'تم تغيير المفتاح');
+});
+
+module.exports = r;

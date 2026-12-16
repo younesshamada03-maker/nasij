@@ -1,0 +1,184 @@
+'use strict';
+// أجزاء واجهة مشتركة بين الأدوار
+const { q, setting } = require('./db');
+const { h, money, date, statusBadge, badge, PRODUCT_STATUS, csrfInput, table } = require('./ui');
+const { orderItems, orderBreakdown, TRANSITIONS, sourceLabel } = require('./logic');
+
+function cityOptions(selected) {
+  const cities = q.all('SELECT name FROM cities WHERE active = 1 ORDER BY name');
+  return `<option value="">— اختر المدينة —</option>` + cities.map(c => `<option${c.name === selected ? ' selected' : ''}>${h(c.name)}</option>`).join('') +
+    (selected && !cities.find(c => c.name === selected) ? `<option selected>${h(selected)}</option>` : '');
+}
+
+function productCover(p) {
+  const c = q.get("SELECT id FROM creatives WHERE product_id = ? AND kind = 'image' ORDER BY id LIMIT 1", p.id);
+  return c ? `<img class="cover" src="/files/${c.id}?inline=1" alt="" loading="lazy">` : `<div class="cover ph">${h((p.name || '?').slice(0, 2))}</div>`;
+}
+
+function variantsSummary(pid) {
+  const vs = q.all('SELECT * FROM variants WHERE product_id = ? ORDER BY color, size', pid);
+  if (!vs.length) return '<span class="muted">لا توجد مقاسات</span>';
+  return `<div class="chips">${vs.map(v => `<span class="chip ${v.stock <= 0 ? 'out' : ''}" title="SKU: ${h(v.sku)}">${h([v.size, v.color].filter(Boolean).join(' · ') || 'موحد')} <b>${v.stock <= 0 ? 'نفد' : v.stock}</b></span>`).join('')}</div>`;
+}
+
+// نموذج المنتج (للمصنع والإدارة والمسوّق لموديله الخاص)
+function productForm(req, p = {}, { action, role }) {
+  const own = role === 'marketer';
+  return `<form method="post" action="${action}" class="card form">
+  ${csrfInput(req)}
+  <div class="grid2">
+    <label>اسم المنتج<input name="name" required value="${h(p.name)}"></label>
+    <label>كود المنتج <small>(يُستعمل لربط الطلبيات، يولد تلقائياً إذا تركته فارغاً)</small><input name="code" value="${h(p.code)}" dir="ltr"></label>
+    <label>الصنف<input name="category" value="${h(p.category)}" placeholder="فساتين، قمصان، عبايات…" list="cats"></label>
+    ${own ? `<label>ثمن البيع المقترح<input type="number" step="0.01" min="0" name="suggested_price" value="${h(p.suggested_price)}"></label>` : `
+    <label>ثمن المصنع للقطعة <small>(المبلغ الذي يأخذه المصنع)</small><input type="number" step="0.01" min="0" name="factory_price" required value="${h(p.factory_price)}"></label>
+    <label>ربح المصنع في القطعة<input type="number" step="0.01" min="0" name="factory_profit" value="${h(p.factory_profit)}"></label>`}
+    ${role === 'admin' ? `
+    <label>ثمن الجملة للمسوّقين <small>(فيه ربح المنصة)</small><input type="number" step="0.01" min="0" name="wholesale_price" value="${h(p.wholesale_price)}"></label>
+    <label>ثمن البيع المقترح<input type="number" step="0.01" min="0" name="suggested_price" value="${h(p.suggested_price)}"></label>
+    <label>رسوم الخدمة عن كل قطعة مباعة <small>(للمنتجات الخاصة بالمسوّقين)</small><input type="number" step="0.01" min="0" name="service_fee" value="${h(p.service_fee)}"></label>
+    <label>الحالة<select name="status">${Object.entries(PRODUCT_STATUS).map(([k, [l]]) => `<option value="${k}"${p.status === k ? ' selected' : ''}>${l}</option>`).join('')}</select></label>
+    <label class="check"><input type="checkbox" name="tested" value="1"${p.tested ? ' checked' : ''}> منتج مُجرَّب</label>
+    <label>ملاحظات التجربة<input name="test_notes" value="${h(p.test_notes)}" placeholder="مثلاً: CPA 25 درهم على تيك توك"></label>` : ''}
+  </div>
+  <label>الوصف<textarea name="description" rows="3">${h(p.description)}</textarea></label>
+  ${p.id ? '' : `
+  <fieldset class="variants-new">
+    <legend>المقاسات والألوان</legend>
+    <p class="muted">اكتب المقاسات والألوان مفصولة بفاصلة، ثم اضغط "توليد الجدول" وحدد الكمية لكل مقاس ولون.</p>
+    <div class="grid2">
+      <label>المقاسات<input id="vsizes" placeholder="S, M, L, XL" dir="ltr"></label>
+      <label>الألوان<input id="vcolors" placeholder="أسود، أبيض، بيج"></label>
+    </div>
+    <button type="button" class="btn ghost sm" data-gen-variants>توليد الجدول</button>
+    <div id="vgrid"></div>
+  </fieldset>`}
+  <datalist id="cats">${q.all('SELECT DISTINCT category FROM products WHERE category IS NOT NULL AND LENGTH(category) > 0').map(c => `<option>${h(c.category)}</option>`).join('')}</datalist>
+  <div class="actions"><button class="btn">${p.id ? 'حفظ التعديلات' : (own ? 'إرسال المنتج للمراجعة' : 'إضافة المنتج')}</button></div>
+</form>`;
+}
+
+function variantsEditor(req, pid, action, { canStock = true } = {}) {
+  const vs = q.all('SELECT * FROM variants WHERE product_id = ? ORDER BY color, size', pid);
+  return `<form method="post" action="${action}" class="card">
+  ${csrfInput(req)}
+  <h3>المقاسات والألوان والمخزون</h3>
+  <div class="tbl-wrap"><table class="tbl compact"><thead><tr><th>المقاس</th><th>اللون</th><th>SKU</th><th>المخزون</th><th>حذف</th></tr></thead><tbody>
+  ${vs.map(v => `<tr class="${v.stock <= 0 ? 'row-out' : ''}">
+    <td data-l="المقاس"><input name="size_${v.id}" value="${h(v.size)}"></td>
+    <td data-l="اللون"><input name="color_${v.id}" value="${h(v.color)}"></td>
+    <td data-l="SKU"><input name="sku_${v.id}" value="${h(v.sku)}" dir="ltr"></td>
+    <td data-l="المخزون"><input type="number" min="0" name="stock_${v.id}" value="${v.stock}"${canStock ? '' : ' readonly'}>${v.stock <= 0 ? ' <span class="badge b-red">نفد</span>' : ''}</td>
+    <td data-l="حذف"><input type="checkbox" name="del_${v.id}" value="1"></td></tr>`).join('')}
+  <tr><td data-l="مقاس جديد"><input name="new_size" placeholder="مقاس جديد"></td><td data-l="لون"><input name="new_color" placeholder="لون"></td><td data-l="SKU"><input name="new_sku" placeholder="تلقائي" dir="ltr"></td><td data-l="المخزون"><input type="number" min="0" name="new_stock" value="0"></td><td></td></tr>
+  </tbody></table></div>
+  <div class="actions"><button class="btn">حفظ المخزون</button></div>
+</form>`;
+}
+
+function creativesBlock(req, pid, { canUpload, uploadAction, canDelete }) {
+  const cs = q.all('SELECT * FROM creatives WHERE product_id = ? ORDER BY id DESC', pid);
+  return `<div class="card">
+  <h3>الصور والفيديوهات (المواد الإعلانية)</h3>
+  ${cs.length ? `<div class="media-grid">${cs.map(c => `<div class="media">
+      ${c.kind === 'image' ? `<img src="/files/${c.id}?inline=1" alt="" loading="lazy">` : `<video src="/files/${c.id}?inline=1" preload="metadata" controls playsinline></video>`}
+      <div class="media-a"><a class="btn sm" href="/files/${c.id}" download>تحميل</a>
+      ${canDelete ? `<form method="post" action="/creatives/${c.id}/delete">${csrfInput(req)}<button class="btn ghost sm danger" data-confirm="حذف الملف؟">حذف</button></form>` : ''}</div></div>`).join('')}</div>
+    <a class="btn ghost sm" href="/products/${pid}/creatives.zip">تحميل الكل (ZIP)</a>` : '<div class="empty">لا توجد ملفات بعد.</div>'}
+  ${canUpload ? `<form method="post" action="${uploadAction}?_csrf=${h(req.csrf)}" enctype="multipart/form-data" class="upload">
+    <input type="file" name="files" multiple accept="image/*,video/*" required>
+    <button class="btn sm">رفع</button><small class="muted">صور أو فيديوهات، حتى 200 ميغا للملف.</small></form>` : ''}
+</div>`;
+}
+
+// عرض طلبية كاملة مع الأزرار حسب الدور
+function orderView(req, o, { role }) {
+  const items = orderItems(o.id);
+  const b = orderBreakdown(o, items);
+  const events = q.all('SELECT e.*, u.name uname FROM order_events e LEFT JOIN users u ON u.id = e.user_id WHERE order_id = ? ORDER BY e.id DESC', o.id);
+  const marketer = q.get('SELECT name, phone FROM users WHERE id = ?', o.marketer_id);
+  const store = o.store_id ? q.get('SELECT name, platform FROM stores WHERE id = ?', o.store_id) : null;
+  const next = TRANSITIONS[o.status] || [];
+  const canEdit = ['admin', 'agent'].includes(role) && ['new', 'no_answer', 'postponed', 'out_of_stock', 'needs_mapping', 'confirmed'].includes(o.status) ||
+    (role === 'marketer' && ['new', 'needs_mapping', 'out_of_stock'].includes(o.status));
+  const itemRows = items.map(i => [
+    i.product_id ? `<b>${h(i.pname)}</b><br><small class="muted">${h(i.pcode)}</small>` : `<span class="badge b-red">غير مربوط</span> ${h(i.raw_title || '')}`,
+    h([i.size, i.color].filter(Boolean).join(' / ') || '—') + (i.sku ? `<br><small dir="ltr">${h(i.sku)}</small>` : (i.raw_sku ? `<br><small dir="ltr">${h(i.raw_sku)}</small>` : '')),
+    i.qty, money(i.unit_price), role === 'factory' ? money(i.factory_price) : money(i.wholesale_price || i.service_fee),
+    i.variant_id ? (i.stock <= 0 ? '<span class="badge b-red">نفد</span>' : i.stock) : '—',
+  ]);
+  const showMoney = role !== 'agent' && role !== 'warehouse' && role !== 'factory';
+  return `
+<div class="order-head card">
+  <div><small class="muted">رقم الطلبية</small><h2 dir="ltr">${h(o.ref)}</h2>${statusBadge(o.status)} ${o.self_confirmed ? '<span class="badge b-teal">مؤكدة من المسوق</span>' : ''}</div>
+  <div class="kv">
+    <div><small>المصدر</small><b>${h(sourceLabel(o.source))}${store ? ' · ' + h(store.name) : ''}</b></div>
+    <div><small>المسوّق</small><b>${h(marketer?.name)}</b></div>
+    <div><small>تاريخ الدخول</small><b>${date(o.created_at)}</b></div>
+    <div><small>رقم التتبع</small><b dir="ltr">${h(o.tracking_number) || '—'}</b>${o.carrier_status ? `<br><small>${h(o.carrier_status)}</small>` : ''}</div>
+    ${o.attempts ? `<div><small>محاولات الاتصال</small><b>${o.attempts}</b></div>` : ''}
+    ${o.postponed_to ? `<div><small>مؤجلة إلى</small><b>${date(o.postponed_to)}</b></div>` : ''}
+  </div>
+</div>
+<div class="cols">
+  <div class="card">
+    <h3>معلومات الزبون</h3>
+    ${canEdit ? `<form method="post" action="/orders/${o.id}/edit" class="form">${csrfInput(req)}
+      <div class="grid2">
+        <label>الاسم<input name="customer_name" value="${h(o.customer_name)}"></label>
+        <label>الهاتف<input name="phone" value="${h(o.phone)}" dir="ltr" inputmode="tel"></label>
+        <label>المدينة<select name="city">${cityOptions(o.city)}</select></label>
+        <label>ثمن البيع الإجمالي<input type="number" step="0.01" name="total_price" value="${h(o.total_price)}"></label>
+      </div>
+      <label>العنوان<textarea name="address" rows="2">${h(o.address)}</textarea></label>
+      <label>ملاحظات<textarea name="notes" rows="2">${h(o.notes)}</textarea></label>
+      <button class="btn ghost sm">حفظ المعلومات</button></form>` : `
+      <div class="kv"><div><small>الاسم</small><b>${h(o.customer_name)}</b></div>
+      <div><small>الهاتف</small><b dir="ltr">${h(o.phone)}</b></div>
+      <div><small>المدينة</small><b>${h(o.city)}</b></div>
+      <div><small>العنوان</small><b>${h(o.address)}</b></div>
+      ${o.notes ? `<div><small>ملاحظات</small><b>${h(o.notes)}</b></div>` : ''}</div>`}
+    ${['agent', 'admin'].includes(role) && o.phone ? `<div class="actions"><a class="btn" href="tel:${h(o.phone)}">اتصال</a><a class="btn ghost" target="_blank" rel="noopener" href="https://wa.me/${h(o.phone.replace(/^0/, '212'))}">واتساب</a></div>` : ''}
+  </div>
+  <div class="card">
+    <h3>المنتجات</h3>
+    ${table(['المنتج', 'المقاس / اللون', 'الكمية', 'ثمن البيع', role === 'factory' ? 'ثمن المصنع' : 'ثمن الجملة', 'المخزون'], itemRows)}
+    ${canEdit && items.some(i => !i.product_id) ? `<form method="post" action="/orders/${o.id}/map" class="form inline">${csrfInput(req)}
+      <label>ربط بالـ SKU الصحيح<input name="sku" dir="ltr" placeholder="SKU من صفحة المنتجات" required></label><button class="btn sm">ربط</button></form>` : ''}
+    ${showMoney ? `<div class="sum">
+      <div><span>ثمن البيع</span><b>${money(b.sale)}</b></div>
+      <div><span>ثمن الجملة / رسوم الخدمة</span><b>− ${money(b.wholesale + b.service)}</b></div>
+      <div><span>ثمن التوصيل (${h(o.city || '—')})</span><b>− ${money(b.delivery)}</b></div>
+      <div class="tot"><span>ربح المسوّق ${o.status === 'delivered' ? '' : '(متوقع عند التسليم)'}</span><b>${money(b.marketerProfit)}</b></div>
+      <small class="muted">المرتجع مجاني: لا يُقتطع شيء من المسوّق.</small></div>` : ''}
+  </div>
+</div>
+${['admin', 'agent'].includes(role) && next.length ? `<div class="card">
+  <h3>تغيير الحالة</h3>
+  <form method="post" action="/orders/${o.id}/status" class="form status-form">${csrfInput(req)}
+    <div class="status-btns">${next.map(s => `<button name="status" value="${s}" class="btn st-${s}">${statusBadge(s).replace(/<[^>]+>/g, '')}</button>`).join('')}</div>
+    <div class="grid2"><label>ملاحظة<input name="note" placeholder="اختياري"></label>
+    <label>تأجيل إلى (للطلبيات المؤجلة)<input type="datetime-local" name="postponed_to"></label></div>
+  </form></div>` : ''}
+${role === 'admin' && ['shipped'].includes(o.status) ? `<div class="card"><h3>تحديث من شركة التوصيل (يدوي)</h3>
+  <form method="post" action="/orders/${o.id}/carrier" class="form inline">${csrfInput(req)}<label>حالة الشركة<input name="carrier_status" placeholder="Livré / Retour / En cours"></label><button class="btn sm">تطبيق</button></form></div>` : ''}
+<div class="card"><h3>سجل الطلبية</h3>
+  <ul class="timeline">${events.map(e => `<li>${statusBadge(e.status)} <span>${h(e.note)}</span><small>${date(e.created_at)}${e.uname ? ' · ' + h(e.uname) : ''}</small></li>`).join('')}</ul></div>`;
+}
+
+function ordersTable(rows, base, { showMarketer = false } = {}) {
+  return table(['الطلبية', 'الزبون', 'المدينة', 'الثمن', 'الحالة', ...(showMarketer ? ['المسوّق'] : []), 'التاريخ'],
+    rows.map(o => [`<a href="${base}/${o.id}" dir="ltr">${h(o.ref)}</a>`, `${h(o.customer_name)}<br><small dir="ltr" class="muted">${h(o.phone)}</small>`, h(o.city), money(o.total_price), statusBadge(o.status),
+      ...(showMarketer ? [h(o.mname)] : []), `<small>${date(o.created_at)}</small>`]), 'لا توجد طلبيات.');
+}
+
+function statusFilter(req, base) {
+  const { STATUS } = require('./ui');
+  const cur = req.query.status || '';
+  return `<form class="filters" method="get" action="${base}">
+    <select name="status" onchange="this.form.submit()"><option value="">كل الحالات</option>${Object.entries(STATUS).map(([k, [l]]) => `<option value="${k}"${cur === k ? ' selected' : ''}>${l}</option>`).join('')}</select>
+    <input name="s" value="${h(req.query.s)}" placeholder="بحث: الاسم، الهاتف، الرقم">
+    <button class="btn ghost sm">بحث</button></form>`;
+}
+
+module.exports = { cityOptions, productCover, variantsSummary, productForm, variantsEditor, creativesBlock, orderView, ordersTable, statusFilter };

@@ -1,0 +1,18 @@
+{
+  "name": "nasij-affiliate",
+  "version": "1.0.0",
+  "private": true,
+  "description": "منصة أفلييت للملابس في المغرب",
+  "main": "server.js",
+  "type": "commonjs",
+  "engines": { "node": ">=22.5" },
+  "scripts": {
+    "start": "node --no-warnings server.js",
+    "seed": "node --no-warnings seed.js"
+  },
+  "dependencies": {
+    "express": "^5.1.0",
+    "multer": "^2.0.0",
+    "xlsx": "0.18.5"
+  }
+}

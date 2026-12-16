@@ -1,0 +1,167 @@
+'use strict';
+const { setting, q } = require('./db');
+
+function h(v) {
+  if (v === null || v === undefined) return '';
+  return String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+function money(v) {
+  const n = Number(v) || 0;
+  return `${n.toLocaleString('fr-MA', { minimumFractionDigits: 0, maximumFractionDigits: 2 })} ${h(setting('currency'))}`;
+}
+function date(v, withTime = true) {
+  if (!v) return '—';
+  const d = new Date(v.includes('T') ? v : v.replace(' ', 'T') + 'Z');
+  if (isNaN(d)) return h(v);
+  const opts = { timeZone: 'Africa/Casablanca', year: 'numeric', month: '2-digit', day: '2-digit' };
+  if (withTime) Object.assign(opts, { hour: '2-digit', minute: '2-digit', hour12: false });
+  return d.toLocaleString('fr-MA', opts);
+}
+
+const STATUS = {
+  new: ['جديد', 'blue'],
+  no_answer: ['لا يجيب', 'amber'],
+  postponed: ['مؤجل', 'amber'],
+  confirmed: ['مؤكد', 'teal'],
+  cancelled: ['ملغى', 'gray'],
+  out_of_stock: ['نفد المخزون', 'red'],
+  needs_mapping: ['منتج غير معروف', 'red'],
+  packed: ['مغلّف وجاهز', 'purple'],
+  shipped: ['قيد التوصيل', 'purple'],
+  delivered: ['تم التسليم', 'green'],
+  returned: ['مرتجع', 'red'],
+};
+const PRODUCT_STATUS = {
+  pending: ['قيد المراجعة', 'amber'], active: ['معروض', 'green'], hidden: ['مخفي', 'gray'], awaiting_stock: ['في انتظار وصول السلعة', 'amber'],
+};
+const ROLE = { admin: 'الإدارة', marketer: 'مسوّق', factory: 'مصنع', agent: 'موظف التأكيد', warehouse: 'المخزن والتغليف' };
+const PAYOUT_STATUS = { requested: ['قيد المعالجة', 'amber'], paid: ['تم الدفع', 'green'], rejected: ['مرفوض', 'red'] };
+
+function badge(map, key) {
+  const [label, color] = map[key] || [key, 'gray'];
+  return `<span class="badge b-${color}">${h(label)}</span>`;
+}
+const statusBadge = s => badge(STATUS, s);
+
+const NAV = {
+  admin: [
+    ['/admin', 'لوحة التحكم', 'grid'], ['/admin/orders', 'الطلبيات', 'box'], ['/admin/products', 'المنتجات', 'tag'],
+    ['/agent', 'التأكيد', 'phone'], ['/warehouse', 'المخزن والتغليف', 'pack'],
+    ['/admin/users', 'الحسابات', 'users'], ['/admin/payouts', 'السحوبات', 'cash'], ['/admin/cities', 'المدن والتوصيل', 'truck'],
+    ['/admin/settings', 'الإعدادات والربط', 'gear'],
+  ],
+  marketer: [
+    ['/m', 'الرئيسية', 'grid'], ['/m/catalog', 'المنتجات', 'tag'], ['/m/orders', 'طلبياتي', 'box'], ['/m/stores', 'ربط المتاجر', 'link'],
+    ['/m/own', 'منتجاتي الخاصة', 'pack'], ['/wallet', 'الأرباح والسحب', 'cash'], ['/profile', 'الحساب والبنك', 'user'],
+  ],
+  factory: [
+    ['/f', 'الرئيسية', 'grid'], ['/f/products', 'منتجاتي', 'tag'], ['/f/orders', 'المبيعات', 'box'],
+    ['/wallet', 'الأرباح والسحب', 'cash'], ['/profile', 'الحساب والبنك', 'user'],
+  ],
+  agent: [['/agent', 'طلبيات التأكيد', 'phone'], ['/profile', 'حسابي', 'user']],
+  warehouse: [['/warehouse', 'التغليف والإرسال', 'pack'], ['/warehouse/returns', 'المرتجعات', 'box'], ['/warehouse/stock', 'المخزون', 'tag'], ['/profile', 'حسابي', 'user']],
+};
+
+const ICONS = {
+  grid: '<path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/>',
+  box: '<path d="M3 7l9-4 9 4-9 4-9-4zM3 7v10l9 4 9-4V7M12 11v10"/>',
+  tag: '<path d="M3 12V3h9l9 9-9 9-9-9z"/><circle cx="7.5" cy="7.5" r="1.5"/>',
+  phone: '<path d="M5 3h4l2 5-3 2a11 11 0 006 6l2-3 5 2v4a2 2 0 01-2 2A17 17 0 013 5a2 2 0 012-2z"/>',
+  pack: '<path d="M4 8h16v12H4zM2 4h20v4H2zM10 12h4"/>',
+  users: '<circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-4 3-6 7-6s7 2 7 6M16 4a3.5 3.5 0 010 7M18 14c2.5.5 4 2.5 4 6"/>',
+  cash: '<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="3"/>',
+  truck: '<path d="M1 5h13v11H1zM14 9h4l4 4v3h-8z"/><circle cx="5" cy="18" r="2"/><circle cx="18" cy="18" r="2"/>',
+  gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>',
+  link: '<path d="M10 14a5 5 0 007 0l3-3a5 5 0 00-7-7l-1 1M14 10a5 5 0 00-7 0l-3 3a5 5 0 007 7l1-1"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-7 8-7s8 3 8 7"/>',
+  bell: '<path d="M6 8a6 6 0 0112 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 004 0"/>',
+};
+const icon = (n, cls = '') => `<svg class="ic ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n] || ''}</svg>`;
+
+function logo() {
+  return `<svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="lg-r" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d9ff7a"/><stop offset="1" stop-color="#84cc16"/></linearGradient></defs><rect width="40" height="40" rx="12" fill="url(#lg-r)"/><path d="M9 27.5l7.5-7.5 5 5L31 15.5" fill="none" stroke="#0b0f0c" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M24.5 14.5H32v7.5" fill="none" stroke="#0b0f0c" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+}
+
+function csrfInput(req) { return req && req.csrf ? `<input type="hidden" name="_csrf" value="${h(req.csrf)}">` : ''; }
+
+function flash(req) {
+  const ok = req.query && req.query.ok, err = req.query && req.query.err;
+  return (ok ? `<div class="flash ok">${h(ok)}</div>` : '') + (err ? `<div class="flash err">${h(err)}</div>` : '');
+}
+
+function layout(req, title, body, opts = {}) {
+  const name = h(setting('platform_name'));
+  const user = req.user;
+  let nav = '', top = '';
+  if (user) {
+    const unread = q.get('SELECT COUNT(*) c FROM notifications WHERE user_id = ? AND is_read = 0', user.id).c;
+    const path = req.path;
+    nav = (NAV[user.role] || []).map(([href, label, ic]) => {
+      const active = path === href || (href.length > 3 && path.startsWith(href + '/')) ? ' active' : '';
+      return `<a class="nav-a${active}" href="${href}">${icon(ic)}<span>${label}</span></a>`;
+    }).join('');
+    top = `
+      <a class="bell" href="/notifications" title="الإشعارات">${icon('bell')}${unread ? `<b>${unread > 99 ? '99+' : unread}</b>` : ''}</a>
+      <div class="who"><span>${h(user.name)}</span><small>${ROLE[user.role]}</small></div>
+      <form method="post" action="/logout">${csrfInput(req)}<button class="btn ghost sm">تسجيل الخروج</button></form>`;
+  }
+  return `<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0f0c">
+<title>${h(title)} · ${name}</title>
+<link rel="icon" href="/static/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="${user ? 'app' : 'public'}${opts.bodyClass ? ' ' + opts.bodyClass : ''}">
+${user ? `
+<input type="checkbox" id="navtoggle" hidden>
+<aside class="side">
+  <a class="brand" href="/">${logo()}<span>${name}</span></a>
+  <nav>${nav}</nav>
+</aside>
+<label for="navtoggle" class="scrim"></label>
+<div class="main">
+  <header class="top">
+    <label for="navtoggle" class="burger" aria-label="القائمة"><span></span><span></span><span></span></label>
+    <h1>${h(title)}</h1>
+    <div class="top-r">${top}</div>
+  </header>
+  <main class="content">${flash(req)}${body}</main>
+</div>` : `<main class="public-main">${flash(req)}${body}</main>`}
+<script src="/static/app.js" defer></script>
+</body></html>`;
+}
+
+function table(headers, rows, empty = 'لا توجد بيانات بعد.') {
+  if (!rows.length) return `<div class="empty">${h(empty)}</div>`;
+  return `<div class="tbl-wrap"><table class="tbl"><thead><tr>${headers.map(x => `<th>${x}</th>`).join('')}</tr></thead>
+<tbody>${rows.map(r => `<tr>${r.map((c, i) => `<td data-l="${h(String(headers[i]).replace(/<[^>]+>/g, ''))}">${c ?? ''}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+}
+
+function stat(label, value, sub = '', tone = '') {
+  return `<div class="stat ${tone}"><small>${h(label)}</small><strong>${value}</strong>${sub ? `<span>${sub}</span>` : ''}</div>`;
+}
+
+function pager(req, total, per) {
+  const page = Math.max(1, parseInt(req.query.page) || 1);
+  const pages = Math.ceil(total / per);
+  if (pages <= 1) return '';
+  const qs = p => { const u = new URLSearchParams(req.query); u.set('page', p); return '?' + u.toString(); };
+  return `<div class="pager">${page > 1 ? `<a class="btn ghost sm" href="${qs(page - 1)}">السابق</a>` : ''}<span>صفحة ${page} من ${pages}</span>${page < pages ? `<a class="btn ghost sm" href="${qs(page + 1)}">التالي</a>` : ''}</div>`;
+}
+function pageArgs(req, per = 30) {
+  const page = Math.max(1, parseInt(req.query.page) || 1);
+  return { limit: per, offset: (page - 1) * per };
+}
+
+function redirectMsg(res, to, msg, isErr = false) {
+  const sep = to.includes('?') ? '&' : '?';
+  res.redirect(`${to}${sep}${isErr ? 'err' : 'ok'}=${encodeURIComponent(msg)}`);
+}
+
+module.exports = { h, money, date, STATUS, PRODUCT_STATUS, ROLE, PAYOUT_STATUS, badge, statusBadge, layout, table, stat, pager, pageArgs, csrfInput, icon, logo, redirectMsg };

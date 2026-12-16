@@ -1,0 +1,74 @@
+'use strict';
+const crypto = require('node:crypto');
+const { q } = require('./db');
+
+const COOKIE = 'khs';
+const SESSION_DAYS = 30;
+
+function hashPassword(pw) {
+  const salt = crypto.randomBytes(16);
+  const hash = crypto.scryptSync(String(pw), salt, 64);
+  return `scrypt$${salt.toString('hex')}$${hash.toString('hex')}`;
+}
+function verifyPassword(pw, stored) {
+  if (!stored || !stored.startsWith('scrypt$')) return false;
+  const [, saltHex, hashHex] = stored.split('$');
+  const hash = crypto.scryptSync(String(pw), Buffer.from(saltHex, 'hex'), 64);
+  const expected = Buffer.from(hashHex, 'hex');
+  return expected.length === hash.length && crypto.timingSafeEqual(expected, hash);
+}
+
+function parseCookies(header) {
+  const out = {};
+  (header || '').split(';').forEach(part => {
+    const i = part.indexOf('=');
+    if (i > 0) out[part.slice(0, i).trim()] = decodeURIComponent(part.slice(i + 1).trim());
+  });
+  return out;
+}
+
+function createSession(res, userId, secure) {
+  const token = crypto.randomBytes(32).toString('hex');
+  const csrf = crypto.randomBytes(16).toString('hex');
+  const expires = new Date(Date.now() + SESSION_DAYS * 864e5);
+  q.run('INSERT INTO sessions(token, user_id, csrf, expires_at) VALUES (?,?,?,?)', token, userId, csrf, expires.toISOString());
+  res.setHeader('Set-Cookie', `${COOKIE}=${token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${SESSION_DAYS * 86400}${secure ? '; Secure' : ''}`);
+}
+function destroySession(req, res) {
+  const token = parseCookies(req.headers.cookie)[COOKIE];
+  if (token) q.run('DELETE FROM sessions WHERE token = ?', token);
+  res.setHeader('Set-Cookie', `${COOKIE}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0`);
+}
+
+// يقرأ الجلسة ويضع req.user و req.csrf
+function sessionMiddleware(req, res, next) {
+  const token = parseCookies(req.headers.cookie)[COOKIE];
+  req.user = null;
+  if (token) {
+    const s = q.get(`SELECT s.csrf, s.expires_at, u.* FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token = ?`, token);
+    if (s && new Date(s.expires_at) > new Date() && s.status === 'active') {
+      req.csrf = s.csrf;
+      delete s.password_hash; delete s.expires_at;
+      req.user = s;
+    }
+  }
+  next();
+}
+
+function csrfCheck(req, res, next) {
+  if (req.method !== 'POST') return next();
+  if (!req.user) return next();
+  const sent = (req.body && req.body._csrf) || req.query._csrf || req.headers['x-csrf-token'];
+  if (sent && sent === req.csrf) return next();
+  res.status(403).send('انتهت صلاحية الصفحة، أعد تحميلها وحاول مرة أخرى.');
+}
+
+function requireRole(...roles) {
+  return (req, res, next) => {
+    if (!req.user) return res.redirect('/login?next=' + encodeURIComponent(req.originalUrl));
+    if (!roles.includes(req.user.role)) return res.status(403).send('لا تملك صلاحية الدخول إلى هذه الصفحة.');
+    next();
+  };
+}
+
+module.exports = { hashPassword, verifyPassword, createSession, destroySession, sessionMiddleware, csrfCheck, requireRole };

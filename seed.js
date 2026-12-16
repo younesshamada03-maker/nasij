@@ -14,7 +14,7 @@ if (!q.get("SELECT id FROM users WHERE role = 'admin'")) {
   const email = (process.env.ADMIN_EMAIL || 'admin@nasij.local').toLowerCase();
   const pass = process.env.ADMIN_PASSWORD || crypto.randomBytes(6).toString('base64url');
   q.run("INSERT INTO users(role, name, email, password_hash) VALUES ('admin', 'الإدارة', ?, ?)", email, hashPassword(pass));
-  console.log(`حساب الإدارة: ${email}  كلمة المرور: ${pass}  (غيّرها من صفحة الحساب)`);
+  console.log(process.env.ADMIN_PASSWORD ? `حساب الإدارة: ${email} (كلمة المرور هي التي وضعتها في ADMIN_PASSWORD)` : `حساب الإدارة: ${email}  كلمة المرور: ${pass}  (غيّرها من صفحة الحساب)`);
 } else console.log('حساب الإدارة موجود.');
 
 if (process.argv.includes('--demo')) {

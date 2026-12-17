@@ -16,7 +16,7 @@ const form = express.urlencoded({ extended: false, limit: '50kb' });
 // ───────── الملفات العامة ─────────
 r.get('/media/a/:key', (req, res) => {
   const a = q.get('SELECT * FROM assets WHERE key = ?', String(req.params.key));
-  if (!a) return res.status(404).end();
+  if (!a || a.source === 'consent') return res.status(404).end();
   if (a.file) {
     const fp = path.join(S.UP, path.basename(a.file));
     if (fs.existsSync(fp)) return res.sendFile(fp, { maxAge: '30d', headers: { 'Access-Control-Allow-Origin': '*' } });

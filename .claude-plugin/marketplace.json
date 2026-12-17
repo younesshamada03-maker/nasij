@@ -1,0 +1,11 @@
+{
+  "name": "nasij",
+  "owner": { "name": "Nasij" },
+  "plugins": [
+    {
+      "name": "nasij",
+      "source": "./claude-plugin/nasij",
+      "description": "مهارة «دير خدمتك» لمسوّقي منصة نسيج"
+    }
+  ]
+}

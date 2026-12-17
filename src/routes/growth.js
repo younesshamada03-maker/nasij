@@ -169,6 +169,9 @@ r.get('/lp/:id', (req, res) => {
     <label>الوصف<textarea name="description" rows="5">${h(c.description || '')}</textarea></label>
     <label>أسئلة متكررة (سطر لكل سؤال: السؤال | الجواب)<textarea name="faq" rows="4">${h((c.faq || []).map(f => `${f.q} | ${f.a}`).join('\n'))}</textarea></label>
     <label>سطر في الشريط العلوي (اختياري)<input name="urgency" maxlength="160" value="${h(c.urgency || '')}"></label>
+    <label>اسم العلامة في أعلى الصفحة (اختياري)<input name="brand" maxlength="40" value="${h(c.brand || '')}"></label>
+    <label class="check"><input type="checkbox" name="sticky" value="1" ${c.sticky ? 'checked' : ''}> زر طلب ثابت أسفل الشاشة يظهر عند التمرير</label>
+    <label class="check"><input type="checkbox" name="animate" value="1" ${c.animate !== false ? 'checked' : ''}> حركة خفيفة عند التمرير وتشغيل الفيديوهات تلقائياً بدون صوت</label>
     <button class="btn">حفظ</button>
   </form>
 
@@ -238,6 +241,7 @@ r.post('/lp/:id', (req, res) => {
     headline: String(b.headline || '').slice(0, 120), subheadline: String(b.subheadline || '').slice(0, 200),
     bullets: linesOf(b.bullets).slice(0, 8).map(x => x.slice(0, 160)), description: String(b.description || '').slice(0, 3000),
     faq: faq.slice(0, 8), cta: String(b.cta || '').slice(0, 40), urgency: String(b.urgency || '').slice(0, 160),
+    brand: String(b.brand || '').slice(0, 40), sticky: b.sticky === '1', animate: b.animate === '1',
   };
   const domainId = Number(b.domain_id) || null;
   if (domainId && !q.get('SELECT id FROM domains WHERE id = ? AND marketer_id = ?', domainId, req.user.id)) return res.status(400).end();
@@ -256,6 +260,8 @@ r.post('/lp/:id/regen', async (req, res, next) => {
     const p = q.get('SELECT * FROM products WHERE id = ?', lp.product_id);
     const style = LP.STYLES[req.body.style] ? req.body.style : lp.style, lang = LP.LANGS[req.body.lang] ? req.body.lang : lp.lang;
     const gen = await AI.generateLpContent({ marketerId: req.user.id, product: p, style, lang });
+    let old = {}; try { old = JSON.parse(lp.content_json || '{}'); } catch {}
+    for (const k of ['brand', 'sticky', 'animate']) if (k in old) gen.content[k] = old[k];
     q.run("UPDATE landing_pages SET style = ?, lang = ?, title = ?, content_json = ?, updated_at = datetime('now') WHERE id = ?", style, lang, gen.content.headline || lp.title, JSON.stringify(gen.content), lp.id);
     redirectMsg(res, `/m/lp/${lp.id}`, gen.ai ? 'تمت إعادة كتابة النص' : 'الذكاء الاصطناعي غير مفعّل، وُضع النص الجاهز');
   } catch (e) { redirectMsg(res, `/m/lp/${req.params.id}`, e.message, true); }

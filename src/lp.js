@@ -94,6 +94,15 @@ details{background:var(--card);border:1px solid var(--ln);border-radius:12px;pad
 .err{background:#fee2e2;color:#991b1b;border-radius:10px;padding:.6rem .8rem;margin-bottom:.7rem;font-weight:600}
 .foot{text-align:center;color:var(--mu);font-size:.82rem;padding:28px 0 40px}
 .thx{max-width:520px;margin:12vh auto;text-align:center;padding:0 16px}.thx .ok{font-size:3rem}
+.brand{display:flex;align-items:center;justify-content:center;padding:.8rem 16px .2rem;font-weight:800;letter-spacing:.06em;font-size:1.15rem;color:var(--pr)}
+.sticky{position:fixed;inset-inline:0;bottom:0;z-index:50;display:flex;align-items:center;gap:12px;justify-content:space-between;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--ln);box-shadow:0 -10px 30px -18px rgba(0,0,0,.45);transform:translateY(110%);transition:transform .35s ease}
+.sticky.on{transform:none}.sticky b{font-size:1.2rem;color:var(--pr);white-space:nowrap}
+.sticky .btn{text-align:center;text-decoration:none;width:auto;flex:1;max-width:340px;padding:.8rem 1rem;animation:pulse 2.2s ease-in-out infinite}
+body.has-sticky .foot{padding-bottom:110px}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.035)}}
+.js .rv{opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .6s ease}.js .rv.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.js .rv{opacity:1;transform:none;transition:none}.sticky .btn{animation:none}.sticky{transition:none}}
+@media (min-width:821px){.sticky{justify-content:center}}
 @media (max-width:820px){.hero{grid-template-columns:1fr;gap:14px;padding-top:12px}.gal{position:static}}
 `;
 const THEME = {
@@ -139,6 +148,8 @@ function renderLp({ lp, product, content, media, variants, cities, pixels, actio
     <button class="btn" type="submit">${h(c.cta || t.order)}</button>
   </form>` : `<div class="form"><p>${h(t.soldout)}</p></div>`;
 
+  const anim = c.animate !== false; const rv = anim ? ' rv' : '';
+  const sticky = !!c.sticky && inStock.length;
   const storyBlock = style === 'story' && c.description ? `<div class="story desc">${h(c.description)}</div>` : '';
   return `<!doctype html><html lang="${lp.lang === 'fr' ? 'fr' : 'ar'}" dir="${dir}"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -149,10 +160,12 @@ ${preview ? '<meta name="robots" content="noindex">' : ''}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=${FONT[style]}&display=swap">
 <style>:root{${THEME[style]}}${CSS}</style>
+${anim ? '<script>document.documentElement.classList.add("js")</script>' : ''}
 ${preview ? '' : pixelHead(pixels)}
-</head><body>
+</head><body${sticky ? ' class="has-sticky"' : ''}>
 ${preview ? '<div class="bar" style="background:#111;color:#a3e635">معاينة — البيكسلات لا تعمل هنا ولا تُسجَّل الطلبيات</div>' : ''}
 <div class="bar">${h(t.cod)} · ${h(t.ship)}${c.urgency ? ' · ' + h(c.urgency) : ''}</div>
+${c.brand ? `<div class="brand">${h(c.brand)}</div>` : ''}
 <div class="wrap">
   <section class="hero">
     <div class="gal">
@@ -168,16 +181,28 @@ ${preview ? '<div class="bar" style="background:#111;color:#a3e635">معاينة
       ${formHtml}
     </div>
   </section>
-  ${storyBlock ? `<section class="sec">${storyBlock}</section>` : ''}
-  ${style === 'story' && bullets ? `<section class="sec"><ul class="bul">${bullets}</ul></section>` : ''}
-  ${videos.length ? `<section class="sec"><h2>${h(t.videos)}</h2><div class="vids">${videos.map(m => `<video src="${h(m.src)}" muted playsinline loop controls preload="metadata"></video>`).join('')}</div></section>` : ''}
-  ${images.length > 1 ? `<section class="sec"><div class="pics">${images.slice(1, 13).map(m => `<img src="${h(m.src)}" alt="" loading="lazy">`).join('')}</div></section>` : ''}
-  ${style !== 'story' && c.description ? `<section class="sec"><p class="desc">${h(c.description)}</p></section>` : ''}
-  ${faq ? `<section class="sec"><h2>${h(t.faq)}</h2>${faq}</section>` : ''}
+  ${storyBlock ? `<section class="sec${rv}">${storyBlock}</section>` : ''}
+  ${style === 'story' && bullets ? `<section class="sec${rv}"><ul class="bul">${bullets}</ul></section>` : ''}
+  ${videos.length ? `<section class="sec${rv}"><h2>${h(t.videos)}</h2><div class="vids">${videos.map(m => `<video src="${h(m.src)}" muted playsinline loop ${anim ? 'data-auto' : 'controls'} preload="metadata"></video>`).join('')}</div></section>` : ''}
+  ${images.length > 1 ? `<section class="sec${rv}"><div class="pics">${images.slice(1, 13).map(m => `<img src="${h(m.src)}" alt="" loading="lazy">`).join('')}</div></section>` : ''}
+  ${style !== 'story' && c.description ? `<section class="sec${rv}"><p class="desc">${h(c.description)}</p></section>` : ''}
+  ${faq ? `<section class="sec${rv}"><h2>${h(t.faq)}</h2>${faq}</section>` : ''}
   <div class="foot">${h(t.cod)} · ${h(t.ship)}</div>
 </div>
+${sticky ? `<div class="sticky" id="stk" aria-hidden="true"><b>${lp.price} ${h(cur)}</b><a class="btn" href="#order">${h(c.cta || t.order)}</a></div>` : ''}
 <script>
 (function(){
+  var io=('IntersectionObserver' in window);
+  if(io){var ro=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');ro.unobserve(e.target)}})},{threshold:.12});document.querySelectorAll('.rv').forEach(function(el){ro.observe(el)});
+    var vo=new IntersectionObserver(function(es){es.forEach(function(e){var v=e.target;if(e.isIntersecting){var p=v.play();if(p&&p.catch)p.catch(function(){})}else v.pause()})},{threshold:.4});document.querySelectorAll('video[data-auto]').forEach(function(v){vo.observe(v)});
+  }else{document.querySelectorAll('.rv').forEach(function(el){el.classList.add('in')});document.querySelectorAll('video[data-auto]').forEach(function(v){v.controls=true})}
+  var stk=document.getElementById('stk'),of=document.getElementById('order');
+  if(stk&&of){var formIn=true,past=false;
+    function upd(){var on=past&&!formIn;stk.classList.toggle('on',on);stk.setAttribute('aria-hidden',on?'false':'true')}
+    if(io){new IntersectionObserver(function(es){formIn=es[0].isIntersecting;past=past||(!formIn&&window.scrollY>200);upd()},{threshold:0}).observe(of)}
+    window.addEventListener('scroll',function(){if(window.scrollY>200)past=true;upd()},{passive:true});
+    stk.querySelector('a').addEventListener('click',function(e){e.preventDefault();of.scrollIntoView({behavior:'smooth',block:'start'});var n=of.querySelector('input[name=name]');if(n)setTimeout(function(){n.focus({preventScroll:true})},500)});
+  }
   var cur=${JSON.stringify(' ' + cur)},p1=${Number(lp.price)},p2=${Number(lp.offer2_price) || 0};
   document.querySelectorAll('.thumbs button').forEach(function(b){b.onclick=function(){var m=document.getElementById('mainImg');if(m)m.src=b.dataset.src;document.querySelectorAll('.thumbs button').forEach(function(x){x.classList.remove('on')});b.classList.add('on')}});
   var f=document.getElementById('order');if(!f)return;

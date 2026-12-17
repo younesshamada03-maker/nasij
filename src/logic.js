@@ -14,19 +14,54 @@ function notify(userId, title, body = '', link = '') {
 function notifyRole(role, title, body = '', link = '') {
   for (const u of q.all("SELECT id FROM users WHERE role = ? AND status = 'active'", role)) notify(u.id, title, body, link);
 }
-// واتساب: معطل افتراضياً. يحتاج رقم WhatsApp Business API (Meta Cloud API) ورسائل نموذجية مقبولة.
+// واتساب: معطل افتراضياً. يحتاج رقم WhatsApp Business API (Meta Cloud API).
+// الرسائل التي تبدأ منا (خارج 24 ساعة من آخر رسالة من المستعمل) تحتاج نموذجاً معتمداً: whatsapp_template بمتغير واحد.
+function waNumber(p) {
+  let d = String(p || '').replace(/[^\d]/g, '');
+  if (d.startsWith('00')) d = d.slice(2);
+  if (/^0[5-7]\d{8}$/.test(d)) d = '212' + d.slice(1);
+  return d.length >= 10 ? d : '';
+}
+function whatsappReady() { return setting('whatsapp_enabled') === '1' && !!setting('whatsapp_phone_id') && !!setting('whatsapp_api_token'); }
 async function sendWhatsApp(userId, text) {
-  if (setting('whatsapp_enabled') !== '1') return;
+  if (!whatsappReady()) return { ok: false, status: 'not_configured' };
   const u = q.get('SELECT whatsapp, phone FROM users WHERE id = ?', userId);
-  const to = (u && (u.whatsapp || u.phone) || '').replace(/[^\d]/g, '');
-  const phoneId = setting('whatsapp_phone_id'), token = setting('whatsapp_api_token');
-  if (!to || !phoneId || !token) return;
+  const to = waNumber(u && (u.whatsapp || u.phone));
+  if (!to) return { ok: false, status: 'no_number' };
   const base = setting('whatsapp_api_url') || 'https://graph.facebook.com/v21.0';
-  await fetch(`${base}/${phoneId}/messages`, {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ messaging_product: 'whatsapp', to, type: 'text', text: { body: text.slice(0, 4000) } }),
-  });
+  const tpl = setting('whatsapp_template');
+  const body = tpl
+    ? { messaging_product: 'whatsapp', to, type: 'template', template: { name: tpl, language: { code: setting('whatsapp_template_lang') || 'ar' }, components: [{ type: 'body', parameters: [{ type: 'text', text: String(text).replace(/[\r\n\t]+/g, ' · ').replace(/ {4,}/g, ' ').slice(0, 1000) }] }] } }
+    : { messaging_product: 'whatsapp', to, type: 'text', text: { body: String(text).slice(0, 4000) } };
+  try {
+    const res = await fetch(`${base}/${setting('whatsapp_phone_id')}/messages`, {
+      method: 'POST', headers: { Authorization: `Bearer ${setting('whatsapp_api_token')}`, 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+    });
+    if (!res.ok) return { ok: false, status: 'failed', http: res.status, error: (await res.text()).slice(0, 300) };
+    return { ok: true, status: 'sent' };
+  } catch (e) { return { ok: false, status: 'failed', error: e.message }; }
+}
+
+// ملخص كل ساعة على واتساب للمسوّقين الذين فعّلوه
+function hourlyDigestText(userId) {
+  const since = new Date(Date.now() - 3600e3).toISOString().replace('T', ' ').slice(0, 19);
+  const cnt = (w, ...p) => q.get(`SELECT COUNT(*) n FROM orders WHERE marketer_id = ? AND ${w}`, userId, ...p).n;
+  const ev = st => q.get('SELECT COUNT(*) n FROM order_events e JOIN orders o ON o.id = e.order_id WHERE o.marketer_id = ? AND e.status = ? AND e.created_at >= ?', userId, st, since).n;
+  const today = q.get("SELECT COUNT(*) n, SUM(status IN ('confirmed','packed','shipped','delivered')) c FROM orders WHERE marketer_id = ? AND created_at >= date('now')", userId);
+  const top = q.all("SELECT title, views, orders_count FROM landing_pages WHERE marketer_id = ? AND status = 'published' ORDER BY orders_count DESC LIMIT 3", userId);
+  return [`${setting('platform_name')}: آخر ساعة`,
+    `طلبيات جديدة: ${cnt('created_at >= ?', since)} · مؤكدة: ${ev('confirmed')} · مسلمة: ${ev('delivered')} · مرتجعة: ${ev('returned')}`,
+    `اليوم: ${today.n || 0} طلبية، منها ${today.c || 0} مؤكدة`,
+    ...top.map(t => `${t.title}: ${t.views} زيارة، ${t.orders_count} طلبية`)].join('\n');
+}
+async function runHourlyDigests() {
+  if (!whatsappReady()) return 0;
+  const due = q.all("SELECT id FROM users WHERE role = 'marketer' AND status = 'active' AND wa_hourly = 1 AND (wa_last_digest IS NULL OR wa_last_digest <= datetime('now', '-59 minutes'))");
+  for (const u of due) {
+    q.run("UPDATE users SET wa_last_digest = datetime('now') WHERE id = ?", u.id);
+    await sendWhatsApp(u.id, hourlyDigestText(u.id));
+  }
+  return due.length;
 }
 
 // ───────────── أدوات ─────────────
@@ -345,5 +380,5 @@ function runDuePayouts(adminId) {
 module.exports = {
   round, notify, notifyRole, genRef, genToken, normPhone, cityFee, findVariant, createOrder, setStatus, setStatusInner, TRANSITIONS,
   orderItems, stockAvailable, receiveReturn, orderBreakdown, balance, pendingEarnings, nextPayoutDate, requestPayout, markPayout,
-  runDuePayouts, event, sourceLabel, checkStockAlerts,
+  runDuePayouts, event, sourceLabel, checkStockAlerts, sendWhatsApp, waNumber, whatsappReady, hourlyDigestText, runHourlyDigests,
 };

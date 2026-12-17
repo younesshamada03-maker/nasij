@@ -26,6 +26,8 @@ app.use(require('./src/routes/landing').router);
 const machineBody = [express.json({ limit: '5mb', type: ['application/json', 'application/*+json', 'text/plain'] }), express.urlencoded({ extended: true, limit: '5mb' })];
 app.use(['/hooks', '/mcp', '/api'], ...machineBody);
 app.use(require('./src/routes/hooks'));
+// موصل Claude لكل مسوّق (/mcp/m/...) قبل موصل الإدارة (/mcp/:token)
+app.use(require('./src/mcp-marketer').router);
 app.use(require('./src/routes/api').router);
 
 // واجهة المستعملين
@@ -35,6 +37,7 @@ app.use(sessionMiddleware);
 app.use(csrfCheck);
 app.use(require('./src/routes/common').router);
 app.use('/m', require('./src/routes/growth'));
+app.use('/m', require('./src/routes/claude'));
 app.use('/m', require('./src/routes/marketer'));
 app.use('/f', require('./src/routes/factory'));
 app.use(require('./src/routes/ops'));
@@ -49,6 +52,9 @@ app.use((err, req, res, next) => {
 
 // متابعة مهام توليد الصور والفيديو
 require('./src/ai').startWorker();
+
+// ملخص واتساب كل ساعة للمسوّقين الذين فعّلوه (يعمل فقط إذا أُضيف WhatsApp Business API)
+setInterval(() => require('./src/logic').runHourlyDigests().catch(e => console.error('wa digest', e)), 10 * 60e3).unref();
 
 // تنظيف الجلسات المنتهية
 setInterval(() => q.run('DELETE FROM sessions WHERE expires_at < ?', new Date().toISOString()), 3600e3).unref();

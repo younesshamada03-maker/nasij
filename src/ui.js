@@ -48,12 +48,12 @@ const NAV = {
   admin: [
     ['/admin', 'لوحة التحكم', 'grid'], ['/admin/orders', 'الطلبيات', 'box'], ['/admin/products', 'المنتجات', 'tag'],
     ['/agent', 'التأكيد', 'phone'], ['/warehouse', 'المخزن والتغليف', 'pack'],
-    ['/admin/users', 'الحسابات', 'users'], ['/admin/payouts', 'السحوبات', 'cash'], ['/admin/cities', 'المدن والتوصيل', 'truck'],
+    ['/admin/users', 'الحسابات', 'users'], ['/admin/payouts', 'السحوبات', 'cash'], ['/admin/cities', 'المدن والتوصيل', 'truck'], ['/admin/talent', 'صور العارضات', 'camera'],
     ['/admin/settings', 'الإعدادات والربط', 'gear'],
   ],
   marketer: [
     ['/m', 'الرئيسية', 'grid'], ['/m/catalog', 'المنتجات', 'tag'], ['/m/orders', 'طلبياتي', 'box'], ['/m/stores', 'ربط المتاجر', 'link'],
-    ['/m/lp', 'صفحات الهبوط', 'page'], ['/m/pixels', 'البيكسلات', 'pulse'], ['/m/domains', 'الدومينات', 'globe'], ['/m/ads', 'الإعلانات', 'mega'], ['/m/ai', 'توليد بالذكاء الاصطناعي', 'spark'],
+    ['/m/lp', 'صفحات الهبوط', 'page'], ['/m/pixels', 'البيكسلات', 'pulse'], ['/m/domains', 'الدومينات', 'globe'], ['/m/ads', 'الإعلانات', 'mega'], ['/m/ai', 'توليد بالذكاء الاصطناعي', 'spark'], ['/m/claude', 'Claude ديالك', 'bot'],
     ['/m/own', 'منتجاتي الخاصة', 'pack'], ['/wallet', 'الأرباح والسحب', 'cash'], ['/profile', 'الحساب والبنك', 'user'],
   ],
   factory: [
@@ -65,6 +65,8 @@ const NAV = {
 };
 
 const ICONS = {
+  bot: '<rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 4v4M9 13h.01M15 13h.01M9 17h6"/>',
+  camera: '<path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="4"/>',
   page: '<path d="M5 3h10l4 4v14H5zM15 3v4h4M8 12h8M8 16h5"/>',
   pulse: '<path d="M3 12h4l3-7 4 14 3-7h4"/>',
   globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',

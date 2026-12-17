@@ -1,5 +1,6 @@
 'use strict';
 const express = require('express');
+const path = require('node:path');
 const { q, tx, setting, setSetting, num, audit } = require('../db');
 const { requireRole, hashPassword } = require('../auth');
 const { h, layout, money, date, table, stat, csrfInput, redirectMsg, statusBadge, badge, PRODUCT_STATUS, PAYOUT_STATUS, ROLE, pageArgs, pager, STATUS } = require('../ui');
@@ -247,8 +248,19 @@ r.get('/settings', (req, res) => {
   <h3>واتساب (اختياري)</h3><div class="grid2">
     <label class="check"><input type="checkbox" name="whatsapp_enabled" value="1"${chk('whatsapp_enabled')}> إرسال الإشعارات على واتساب</label>
     <label>Phone number ID (Meta)<input name="whatsapp_phone_id" value="${s('whatsapp_phone_id')}" dir="ltr"></label>
-    <label>Access token<input type="password" name="whatsapp_api_token" placeholder="${setting('whatsapp_api_token') ? '•••••• (محفوظ)' : 'غير محدد'}" autocomplete="off"></label></div>
+    <label>Access token<input type="password" name="whatsapp_api_token" placeholder="${setting('whatsapp_api_token') ? '•••••• (محفوظ)' : 'غير محدد'}" autocomplete="off"></label>
+    <label>اسم النموذج المعتمد من Meta (للملخص كل ساعة)<input name="whatsapp_template" value="${s('whatsapp_template')}" dir="ltr" placeholder="nasij_update"><small class="muted">نموذج فيه متغير واحد {{1}}. بدونه تُرسل رسالة نصية عادية، ولا تصل إلا إذا راسلكم المسوّق خلال آخر 24 ساعة.</small></label>
+    <label>لغة النموذج<input name="whatsapp_template_lang" value="${s('whatsapp_template_lang')}" dir="ltr" placeholder="ar"></label></div>
   <small class="muted">يحتاج رقم WhatsApp Business API. الرسائل التي تبدأ منكم تحتاج إلى نماذج معتمدة من Meta.</small>
+  <h3>قواعد الإعلانات (يقرأها Claude ديال كل مسوّق)</h3><div class="grid2">
+    <label>أقصى ثمن للنقرة CPC<input type="number" step="0.01" min="0" name="ad_cpc_max" value="${s('ad_cpc_max')}"></label>
+    <label>أقل نسبة نقر CTR (%)<input type="number" step="0.1" min="0" name="ad_ctr_min" value="${s('ad_ctr_min')}"></label>
+    <label>أقصى ثمن لألف ظهور CPM<input type="number" step="0.01" min="0" name="ad_cpm_max" value="${s('ad_cpm_max')}"></label>
+    <label>أقل عدد ظهور قبل الحكم على الإعلان<input type="number" min="0" name="ad_min_impressions" value="${s('ad_min_impressions')}"></label>
+    <label>عملة الإعلانات<input name="ad_currency" value="${s('ad_currency')}" dir="ltr"></label></div>
+  <label>طريقة السكيلينغ (يطبّقها Claude فقط عندما يقول له المسوّق «سكيلي»)<textarea name="ad_scaling" rows="4" placeholder="اتركه فارغاً لاستعمال الطريقة الافتراضية">${s('ad_scaling')}</textarea></label>
+  <label>قواعد إضافية (سطر لكل قاعدة)<textarea name="ad_extra_rules" rows="4">${s('ad_extra_rules')}</textarea></label>
+  <small class="muted">Claude يقرأ هذه القيم في كل مرة قبل إطلاق أو تقييم إعلان، فأي تعديل هنا يصل لكل المسوّقين مباشرة. الإعلانات تُنشأ متوقفة ولا تُشغَّل إلا بعد موافقة المسوّق.</small>
   <h3>صفحات الهبوط والذكاء الاصطناعي والإعلانات</h3>
   <div class="hint">المفاتيح السرية تُضاف في متغيرات البيئة في لوحة الاستضافة (Render)، وليس هنا. هذه الحالة فقط:
     ${table(['المتغير', 'الاستعمال', 'الحالة'], ENV_STATUS.map(([k, use]) => [`<code dir="ltr">${k}</code>`, use, process.env[k] ? '<span class="badge b-green">موجود</span>' : '<span class="badge b-gray">غير موجود</span>']))}</div>
@@ -282,14 +294,14 @@ r.get('/settings', (req, res) => {
     <div class="copyrow"><input readonly dir="ltr" value="${h(base)}/mcp/${s('api_token')}"><button type="button" class="btn sm" data-copy="${h(base)}/mcp/${s('api_token')}">نسخ</button></div>
     <p class="muted">ويوجد أيضاً API عادي: <code dir="ltr">${h(base)}/api/v1/…</code> بالرأس <code dir="ltr">Authorization: Bearer &lt;token&gt;</code>. الرابط يحتوي على المفتاح السري، فلا تشاركه مع أي أحد.</p>
     <form method="post" action="/admin/settings/rotate" class="inline">${csrfInput(req)}<button name="which" value="api_token" class="btn ghost sm" data-confirm="سيتوقف الرابط القديم. هل أنت متأكد؟">تغيير مفتاح Claude</button><button name="which" value="delivery_webhook_secret" class="btn ghost sm" data-confirm="سيتوقف رابط شركة التوصيل القديم. هل أنت متأكد؟">تغيير رابط شركة التوصيل</button></form></div>
-  <div class="card"><h3>آخر العمليات</h3>${table(['من', 'العملية', 'التفاصيل', 'الوقت'], q.all('SELECT * FROM audit ORDER BY id DESC LIMIT 20').map(a => [h(a.actor), h(a.action), `<small dir="ltr">${h(String(a.detail).slice(0, 120))}</small>`, date(a.created_at)]))}</div>`));
+  <div class="card"><h3>آخر العمليات</h3>${table(['من', 'العملية', 'التفاصيل', 'الوقت'], q.all('SELECT * FROM audit ORDER BY id DESC LIMIT 20').map(a => [h(a.actor), h(a.action), `<small dir="ltr" style="word-break:break-all">${h(String(a.detail).slice(0, 120))}</small>`, date(a.created_at)]))}</div>`));
 });
 const ENV_STATUS = [
   ['PUBLIC_URL', 'رابط المنصة العام (https)'], ['ANTHROPIC_API_KEY', 'كتابة نصوص الصفحات والإعلانات'], ['HIGGSFIELD_API_KEY', 'توليد الصور والفيديو'],
   ['S3_ENDPOINT', 'التخزين الخارجي للملفات'], ['S3_BUCKET', 'اسم الحاوية'], ['S3_ACCESS_KEY', 'مفتاح التخزين'], ['S3_SECRET', 'سر التخزين'], ['S3_PUBLIC_URL', 'رابط الملفات العام'],
   ['META_APP_ID', 'ربط حسابات Meta'], ['META_APP_SECRET', 'سر تطبيق Meta'], ['TIKTOK_APP_ID', 'ربط حسابات TikTok'], ['TIKTOK_APP_SECRET', 'سر تطبيق TikTok'], ['TOKEN_SECRET', 'تشفير رموز الإعلانات'],
 ];
-const SETTING_KEYS = ['lp_base_domain', 'ai_billing', 'ai_price_text', 'ai_price_image', 'ai_price_video', 'ai_text_model', 'ads_meta_api_version', 'hf_api_base', 'hf_submit_path', 'hf_status_path', 'hf_image_model', 'hf_video_model', 'hf_swap_model', 'hf_image_template', 'hf_video_template', 'hf_swap_template', 'platform_name', 'platform_tagline', 'currency', 'max_call_attempts', 'low_stock_threshold', 'payout_interval_days', 'payout_min_amount', 'delivery_provider', 'delivery_api_base', 'delivery_create_path', 'delivery_status_map', 'whatsapp_phone_id'];
+const SETTING_KEYS = ['lp_base_domain', 'ai_billing', 'ai_price_text', 'ai_price_image', 'ai_price_video', 'ai_text_model', 'ads_meta_api_version', 'hf_api_base', 'hf_submit_path', 'hf_status_path', 'hf_image_model', 'hf_video_model', 'hf_swap_model', 'hf_image_template', 'hf_video_template', 'hf_swap_template', 'platform_name', 'platform_tagline', 'currency', 'max_call_attempts', 'low_stock_threshold', 'payout_interval_days', 'payout_min_amount', 'delivery_provider', 'delivery_api_base', 'delivery_create_path', 'delivery_status_map', 'whatsapp_phone_id', 'whatsapp_template', 'whatsapp_template_lang', 'ad_cpc_max', 'ad_ctr_min', 'ad_cpm_max', 'ad_min_impressions', 'ad_currency', 'ad_scaling', 'ad_extra_rules'];
 r.post('/settings', (req, res) => {
   for (const k of SETTING_KEYS) if (req.body[k] !== undefined) setSetting(k, String(req.body[k]).trim());
   for (const k of ['allow_registration', 'require_approval', 'whatsapp_enabled']) setSetting(k, req.body[k] ? '1' : '0');
@@ -305,6 +317,74 @@ r.post('/settings/rotate', (req, res) => {
   if (['api_token', 'delivery_webhook_secret'].includes(req.body.which)) setSetting(req.body.which, L.genToken(req.body.which === 'api_token' ? 24 : 16));
   audit(req.user.id, 'rotate', req.body.which);
   redirectMsg(res, '/admin/settings', 'تم تغيير المفتاح');
+});
+
+// ───── صور العارضات (بموافقة مكتوبة) — يستعملها Claude ديال المسوّقين لتبديل اللباس فقط ─────
+const S = require('../storage');
+const fs = require('node:fs');
+const talentUpload = require('multer')({
+  storage: require('multer').diskStorage({ destination: S.UP, filename: (req, f, cb) => cb(null, `tmp-${Date.now()}-${L.genToken(6)}`) }),
+  limits: { fileSize: 25 * 1024 * 1024, files: 31 },
+  fileFilter: (req, f, cb) => cb(null, f.fieldname === 'consent_file' ? /^(image\/|application\/pdf)/.test(f.mimetype) : /^image\//.test(f.mimetype)),
+});
+r.get('/talent', (req, res) => {
+  const rows = q.all('SELECT t.*, a.key, a.url FROM talent_photos t JOIN assets a ON a.id = t.asset_id ORDER BY t.id DESC');
+  const active = rows.filter(t => t.active && t.consent).length;
+  res.send(layout(req, 'صور العارضات', `
+  <div class="card"><h3>إضافة صور</h3>
+    <p>هذه الصور وحدها يستعملها Claude ديال المسوّقين ليلبس العارضة موديلاتنا (يبدّل اللباس فقط ويترك الوجه والجسم كما هما). أضف فقط صور فتيات وقّعن موافقة مكتوبة على استعمال صورهن في الإعلانات وصفحات البيع.</p>
+    <form method="post" action="/admin/talent?_csrf=${h(req.csrf)}" enctype="multipart/form-data" class="form">
+      <div class="grid2"><label>اسم العارضة (أو رمز)<input name="name" required maxlength="60"></label>
+      <label>الصور (حتى 30)<input type="file" name="photos" accept="image/*" multiple required></label>
+      <label>وثيقة الموافقة (اختياري: صورة أو PDF)<input type="file" name="consent_file" accept="image/*,application/pdf"></label>
+      <label>ملاحظة عن الموافقة (اختياري)<input name="consent_note" maxlength="200" placeholder="مثلاً: عقد موقّع بتاريخ …، مدة الاستعمال …"></label></div>
+      <label class="check"><input type="checkbox" name="consent" value="1" required> أؤكد أن هذه العارضة وقّعت موافقة مكتوبة على استعمال صورها وتعديل لباسها في الإعلانات وصفحات البيع</label>
+      <div class="actions"><button class="btn">رفع</button></div>
+    </form></div>
+  <div class="card"><h3>الصور (${active} متاحة لـ Claude)</h3>
+    ${rows.length ? `<div class="talent-grid">${rows.map(t => `<div class="t"><img src="${h(S.assetSrc(t))}" alt="" loading="lazy"><div><b>${h(t.name)}</b><br>
+      ${t.active && t.consent ? badge({ on: ['متاحة', 'green'] }, 'on') : badge({ off: ['موقوفة', 'gray'] }, 'off')}
+      ${t.consent_asset_id ? ' <a href="/admin/talent/consent/' + t.id + '">الموافقة</a>' : ''}<br>
+      <form method="post" action="/admin/talent/${t.id}/toggle">${csrfInput(req)}<button class="btn ghost sm">${t.active ? 'إيقاف' : 'تفعيل'}</button></form>
+      <form method="post" action="/admin/talent/${t.id}/delete">${csrfInput(req)}<button class="btn ghost sm" data-confirm="حذف هذه الصورة نهائياً؟">حذف</button></form></div></div>`).join('')}</div>`
+      : '<div class="empty">لا توجد صور بعد.</div>'}</div>`));
+});
+r.post('/talent', talentUpload.fields([{ name: 'photos', maxCount: 30 }, { name: 'consent_file', maxCount: 1 }]), async (req, res, next) => {
+  const photos = (req.files && req.files.photos) || [], cf = (req.files && req.files.consent_file || [])[0];
+  const clean = () => { for (const f of [...photos, ...(cf ? [cf] : [])]) fs.rmSync(f.path, { force: true }); };
+  const name = String(req.body.name || '').trim().slice(0, 60);
+  if (req.body.consent !== '1' || !name || !photos.length) { clean(); return redirectMsg(res, '/admin/talent', 'أدخل الاسم والصور وأكّد الموافقة المكتوبة', true); }
+  try {
+    let consentId = null;
+    if (cf) { // وثيقة الموافقة تبقى خاصة على الخادم: لا تُرفع للتخزين العام ولا تُفتح من رابط عام
+      const key = require('node:crypto').randomBytes(16).toString('hex'), name = `consent-${key}${cf.mimetype === 'application/pdf' ? '.pdf' : ''}`;
+      fs.renameSync(cf.path, path.join(S.UP, name));
+      consentId = Number(q.run("INSERT INTO assets(owner_id, key, kind, source, file, mime, size, original_name) VALUES (?,?,'doc','consent',?,?,?,?)", req.user.id, key, name, cf.mimetype, cf.size || 0, cf.originalname || '').lastInsertRowid);
+    }
+    for (const f of photos) {
+      const a = await S.saveAsset({ ownerId: req.user.id, kind: 'image', source: 'talent', filePath: f.path, mime: f.mimetype, originalName: f.originalname });
+      q.run('INSERT INTO talent_photos(name, asset_id, consent, consent_note, consent_asset_id, active, created_by) VALUES (?,?,1,?,?,1,?)', name, a.id, String(req.body.consent_note || '').slice(0, 200), consentId, req.user.id);
+    }
+    audit(req.user.id, 'talent_add', `${name} ×${photos.length}`);
+    redirectMsg(res, '/admin/talent', `أُضيفت ${photos.length} صورة`);
+  } catch (e) { clean(); next(e); }
+});
+r.get('/talent/consent/:id', (req, res) => {
+  const a = q.get('SELECT a.* FROM talent_photos t JOIN assets a ON a.id = t.consent_asset_id WHERE t.id = ?', req.params.id);
+  if (!a) return res.status(404).end();
+  const fp = path.join(S.UP, path.basename(a.file || ''));
+  if (!a.file || !fs.existsSync(fp)) return res.status(404).end();
+  res.set('Cache-Control', 'private, no-store');
+  res.sendFile(fp);
+});
+r.post('/talent/:id/toggle', (req, res) => {
+  q.run('UPDATE talent_photos SET active = 1 - active WHERE id = ?', req.params.id);
+  redirectMsg(res, '/admin/talent', 'تم');
+});
+r.post('/talent/:id/delete', (req, res) => {
+  q.run('DELETE FROM talent_photos WHERE id = ?', req.params.id);
+  audit(req.user.id, 'talent_delete', String(req.params.id));
+  redirectMsg(res, '/admin/talent', 'تم الحذف');
 });
 
 module.exports = r;

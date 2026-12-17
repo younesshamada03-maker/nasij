@@ -593,3 +593,8 @@ code[dir=ltr]{word-break:break-all}
 @media (max-width:640px){.style-pick{grid-template-columns:repeat(2,minmax(0,1fr))}.stats.small{gap:.4rem}.stats.small .stat{padding:.6rem}}
 .copyrow input{min-width:0}.copyrow .btn{flex:none;width:auto}
 .copyrow.lnk{flex-direction:row;flex-wrap:wrap;margin-bottom:.5rem}.copyrow.lnk input{flex:1 1 100%}.copyrow.lnk .btn{flex:1 1 0}
+/* صفحة Claude ديالك والعارضات */
+ol.steps{margin:.4rem 0 1rem;padding-inline-start:1.3rem}ol.steps li{margin:.35rem 0}
+pre.pre{white-space:pre-wrap;word-break:break-word;background:var(--bg2,#f6f6f6);border-radius:10px;padding:.8rem;font:inherit;font-size:.92rem;margin:.6rem 0 0}
+.talent-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}.talent-grid .t{border:1px solid var(--ln,#e5e5e5);border-radius:12px;overflow:hidden;background:var(--card,#fff)}
+.talent-grid img{width:100%;aspect-ratio:4/5;object-fit:cover;display:block}.talent-grid .t div{padding:.5rem;font-size:.88rem}.talent-grid form{display:inline}

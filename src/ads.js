@@ -170,7 +170,15 @@ router.get('/', (req, res) => {
   </form>
   <div class="card"><h3>حملاتي</h3>${table(['الحملة', 'المنصة', 'الصفحة', 'الميزانية اليومية', 'الحالة', ''], camps.map(c => [
     `<a href="/m/ads/${c.id}">${h(c.name)}</a>`, c.platform === 'meta' ? 'Meta' : 'TikTok', h(c.lt || '—'), `${c.daily_budget}`, badge(CAMP_STATUS, c.status) + (c.error ? `<br><small class="neg">${h(c.error)}</small>` : ''),
-    `<a class="btn ghost sm" href="/m/ads/${c.id}">فتح</a>`]), 'لا توجد حملات بعد.')}</div>`));
+    `<a class="btn ghost sm" href="/m/ads/${c.id}">فتح</a>`]), 'لا توجد حملات بعد.')}</div>
+  ${(() => {
+    const reps = q.all('SELECT r.*, l.title lt FROM ad_reports r LEFT JOIN landing_pages l ON l.id = r.lp_id WHERE r.marketer_id = ? ORDER BY r.id DESC LIMIT 40', req.user.id);
+    const V = { too_early: ['مبكر للحكم', 'gray'], outside_rules: ['خارج القواعد', 'red'], within_rules: ['ضمن القواعد', 'green'], within_rules_selling: ['ضمن القواعد ويبيع', 'green'] };
+    const n = (x, d = 2) => (x == null ? '—' : Number(x).toFixed(d));
+    return `<div class="card"><h3>تقييمات Claude للإعلانات</h3><p class="muted">يسجّلها Claude ديالك كل ساعة حسب قواعد المنصة. أي تغيير في الإعلانات يتم فقط بعد موافقتك. <a href="/m/claude">ربط Claude</a></p>
+    ${table(['الوقت', 'المنصة', 'الإعلان', 'الصرف', 'CPC', 'CTR %', 'CPM', 'مبيعات', 'التقييم'], reps.map(x => [date(x.created_at), h(x.platform || ''), h(x.ad_name || x.campaign_ref || x.lt || '—'),
+      n(x.spend), n(x.cpc), n(x.ctr), n(x.cpm), x.purchases ?? '—', badge(V, x.verdict) + (x.note ? `<br><small>${h(x.note)}</small>` : '')]), 'لا توجد تقييمات بعد.')}</div>`;
+  })()}`));
 });
 
 // ربط Meta

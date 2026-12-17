@@ -236,6 +236,17 @@ const DEFAULT_SETTINGS = {
   hf_video_template: '{"model":"{{model}}","prompt":"{{prompt}}","input_images":["{{image_url}}"]}',
   hf_swap_template: '{"model":"{{model}}","prompt":"{{prompt}}","input_images":["{{image_url}}"],"input_videos":["{{video_url}}"]}',
   ads_meta_api_version: 'v21.0',
+  // قواعد الإعلانات التي يتبعها Claude ديال المسوّق (تتبدل من الإعدادات)
+  ad_cpc_max: '0.25',
+  ad_ctr_min: '1',
+  ad_cpm_max: '3',
+  ad_min_impressions: '1000',
+  ad_currency: 'USD',
+  ad_scaling: '',
+  ad_extra_rules: '',
+  // واتساب: نموذج معتمد من Meta للرسائل التي تبدأ منا (بمتغير واحد {{1}})
+  whatsapp_template: '',
+  whatsapp_template_lang: 'ar',
 };
 
 // ───────────── صفحات الهبوط والتسويق والذكاء الاصطناعي ─────────────
@@ -352,6 +363,45 @@ function addCol(table, col, def) {
 }
 addCol('orders', 'lp_id', 'INTEGER');
 addCol('users', 'subdomain', 'TEXT');
+addCol('users', 'wa_hourly', 'INTEGER NOT NULL DEFAULT 0');
+addCol('users', 'wa_last_digest', 'TEXT');
+db.exec(`
+CREATE TABLE IF NOT EXISTS mcp_tokens (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  token_hash TEXT NOT NULL UNIQUE,
+  hint TEXT NOT NULL,
+  label TEXT,
+  last_used_at TEXT,
+  revoked_at TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE TABLE IF NOT EXISTS talent_photos (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  name TEXT NOT NULL,
+  asset_id INTEGER NOT NULL REFERENCES assets(id) ON DELETE CASCADE,
+  consent INTEGER NOT NULL DEFAULT 0,
+  consent_note TEXT,
+  consent_asset_id INTEGER REFERENCES assets(id) ON DELETE SET NULL,
+  active INTEGER NOT NULL DEFAULT 1,
+  created_by INTEGER,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE TABLE IF NOT EXISTS ad_reports (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  marketer_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  lp_id INTEGER REFERENCES landing_pages(id) ON DELETE SET NULL,
+  platform TEXT NOT NULL,
+  campaign_ref TEXT,
+  ad_name TEXT,
+  spend REAL, impressions INTEGER, clicks INTEGER, purchases INTEGER,
+  cpc REAL, ctr REAL, cpm REAL,
+  verdict TEXT,
+  note TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_ad_reports_m ON ad_reports(marketer_id, created_at);
+`);
 
 const getSetting = db.prepare('SELECT value FROM settings WHERE key = ?');
 const insSetting = db.prepare('INSERT OR IGNORE INTO settings(key, value) VALUES (?, ?)');

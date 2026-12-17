@@ -219,7 +219,140 @@ const DEFAULT_SETTINGS = {
   whatsapp_phone_id: '',
   allow_registration: '1',
   require_approval: '0',
+  // صفحات الهبوط والذكاء الاصطناعي (المفاتيح نفسها تُقرأ من متغيرات البيئة فقط)
+  lp_base_domain: '',
+  ai_billing: 'platform',
+  ai_price_text: '0',
+  ai_price_image: '5',
+  ai_price_video: '25',
+  ai_text_model: 'claude-opus-5-5',
+  hf_api_base: 'https://api.higgsfield.ai',
+  hf_submit_path: '/v1/generations',
+  hf_status_path: '/v1/generations/{id}',
+  hf_image_model: '',
+  hf_video_model: '',
+  hf_swap_model: '',
+  hf_image_template: '{"model":"{{model}}","prompt":"{{prompt}}","input_images":["{{image_url}}"]}',
+  hf_video_template: '{"model":"{{model}}","prompt":"{{prompt}}","input_images":["{{image_url}}"]}',
+  hf_swap_template: '{"model":"{{model}}","prompt":"{{prompt}}","input_images":["{{image_url}}"],"input_videos":["{{video_url}}"]}',
+  ads_meta_api_version: 'v21.0',
 };
+
+// ───────────── صفحات الهبوط والتسويق والذكاء الاصطناعي ─────────────
+db.exec(`
+CREATE TABLE IF NOT EXISTS assets (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  owner_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  key TEXT NOT NULL UNIQUE,
+  kind TEXT NOT NULL,
+  source TEXT NOT NULL DEFAULT 'upload',
+  file TEXT,
+  url TEXT,
+  mime TEXT,
+  size INTEGER,
+  original_name TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE TABLE IF NOT EXISTS domains (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  marketer_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  host TEXT NOT NULL UNIQUE,
+  kind TEXT NOT NULL CHECK (kind IN ('custom','subdomain')),
+  verify_token TEXT NOT NULL,
+  verified INTEGER NOT NULL DEFAULT 0,
+  checked_at TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE TABLE IF NOT EXISTS landing_pages (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  marketer_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  product_id INTEGER NOT NULL REFERENCES products(id) ON DELETE CASCADE,
+  slug TEXT NOT NULL UNIQUE,
+  style TEXT NOT NULL DEFAULT 'luxury',
+  lang TEXT NOT NULL DEFAULT 'ar',
+  title TEXT NOT NULL,
+  content_json TEXT NOT NULL DEFAULT '{}',
+  media_json TEXT NOT NULL DEFAULT '[]',
+  price REAL NOT NULL DEFAULT 0,
+  compare_price REAL,
+  offer2_price REAL,
+  status TEXT NOT NULL DEFAULT 'draft' CHECK (status IN ('draft','published','paused')),
+  domain_id INTEGER REFERENCES domains(id) ON DELETE SET NULL,
+  views INTEGER NOT NULL DEFAULT 0,
+  orders_count INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_lp_marketer ON landing_pages(marketer_id);
+CREATE INDEX IF NOT EXISTS idx_events_user ON order_events(user_id, created_at);
+CREATE TABLE IF NOT EXISTS pixels (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  marketer_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  platform TEXT NOT NULL CHECK (platform IN ('meta','tiktok','snapchat','google_ads','ga4')),
+  pixel_id TEXT NOT NULL,
+  label TEXT,
+  capi_token TEXT,
+  event TEXT NOT NULL DEFAULT 'purchase',
+  active INTEGER NOT NULL DEFAULT 1,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE TABLE IF NOT EXISTS ai_jobs (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  marketer_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  product_id INTEGER REFERENCES products(id) ON DELETE SET NULL,
+  lp_id INTEGER REFERENCES landing_pages(id) ON DELETE SET NULL,
+  kind TEXT NOT NULL,
+  provider TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'queued',
+  prompt TEXT,
+  input_json TEXT,
+  external_id TEXT,
+  asset_id INTEGER REFERENCES assets(id) ON DELETE SET NULL,
+  cost REAL NOT NULL DEFAULT 0,
+  error TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_ai_jobs_status ON ai_jobs(status);
+CREATE TABLE IF NOT EXISTS ad_accounts (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  marketer_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  platform TEXT NOT NULL CHECK (platform IN ('meta','tiktok')),
+  account_id TEXT,
+  account_name TEXT,
+  page_id TEXT,
+  token_enc TEXT,
+  expires_at TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  UNIQUE(marketer_id, platform)
+);
+CREATE TABLE IF NOT EXISTS ad_campaigns (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  marketer_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  lp_id INTEGER REFERENCES landing_pages(id) ON DELETE SET NULL,
+  platform TEXT NOT NULL,
+  name TEXT NOT NULL,
+  daily_budget REAL NOT NULL DEFAULT 0,
+  country TEXT NOT NULL DEFAULT 'MA',
+  age_min INTEGER NOT NULL DEFAULT 18,
+  age_max INTEGER NOT NULL DEFAULT 45,
+  gender TEXT NOT NULL DEFAULT 'all',
+  primary_text TEXT,
+  headline TEXT,
+  asset_ids TEXT NOT NULL DEFAULT '[]',
+  status TEXT NOT NULL DEFAULT 'draft',
+  external_json TEXT,
+  error TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+`);
+// أعمدة مضافة لاحقاً
+function addCol(table, col, def) {
+  if (!db.prepare(`PRAGMA table_info(${table})`).all().some(c => c.name === col)) db.exec(`ALTER TABLE ${table} ADD COLUMN ${col} ${def}`);
+}
+addCol('orders', 'lp_id', 'INTEGER');
+addCol('users', 'subdomain', 'TEXT');
+
 const getSetting = db.prepare('SELECT value FROM settings WHERE key = ?');
 const insSetting = db.prepare('INSERT OR IGNORE INTO settings(key, value) VALUES (?, ?)');
 for (const [k, v] of Object.entries(DEFAULT_SETTINGS)) insSetting.run(k, v);

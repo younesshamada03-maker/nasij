@@ -249,6 +249,32 @@ r.get('/settings', (req, res) => {
     <label>Phone number ID (Meta)<input name="whatsapp_phone_id" value="${s('whatsapp_phone_id')}" dir="ltr"></label>
     <label>Access token<input type="password" name="whatsapp_api_token" placeholder="${setting('whatsapp_api_token') ? '•••••• (محفوظ)' : 'غير محدد'}" autocomplete="off"></label></div>
   <small class="muted">يحتاج رقم WhatsApp Business API. الرسائل التي تبدأ منكم تحتاج إلى نماذج معتمدة من Meta.</small>
+  <h3>صفحات الهبوط والذكاء الاصطناعي والإعلانات</h3>
+  <div class="hint">المفاتيح السرية تُضاف في متغيرات البيئة في لوحة الاستضافة (Render)، وليس هنا. هذه الحالة فقط:
+    ${table(['المتغير', 'الاستعمال', 'الحالة'], ENV_STATUS.map(([k, use]) => [`<code dir="ltr">${k}</code>`, use, process.env[k] ? '<span class="badge b-green">موجود</span>' : '<span class="badge b-gray">غير موجود</span>']))}</div>
+  <div class="grid2">
+    <label>الدومين الأساسي للدومينات الفرعية<input name="lp_base_domain" value="${s('lp_base_domain')}" dir="ltr" placeholder="mypages.ma"><small class="muted">يحتاج سجل DNS من نوع * (wildcard) يشير إلى الخادم.</small></label>
+    <label>من يدفع تكلفة الذكاء الاصطناعي<select name="ai_billing"><option value="platform" ${setting('ai_billing') === 'platform' ? 'selected' : ''}>المنصة</option><option value="marketer" ${setting('ai_billing') === 'marketer' ? 'selected' : ''}>تُخصم من رصيد المسوّق</option></select></label>
+    <label>ثمن كتابة النص<input type="number" min="0" step="0.5" name="ai_price_text" value="${s('ai_price_text')}"></label>
+    <label>ثمن الصورة<input type="number" min="0" step="0.5" name="ai_price_image" value="${s('ai_price_image')}"></label>
+    <label>ثمن الفيديو<input type="number" min="0" step="0.5" name="ai_price_video" value="${s('ai_price_video')}"></label>
+    <label>نموذج Claude للنصوص<input name="ai_text_model" value="${s('ai_text_model')}" dir="ltr"></label>
+    <label>نسخة Meta Graph API<input name="ads_meta_api_version" value="${s('ads_meta_api_version')}" dir="ltr"></label>
+  </div>
+  <h4>Higgsfield (الصور والفيديو)</h4>
+  <div class="grid2">
+    <label>رابط الـ API<input name="hf_api_base" value="${s('hf_api_base')}" dir="ltr"></label>
+    <label>مسار إرسال الطلب<input name="hf_submit_path" value="${s('hf_submit_path')}" dir="ltr"></label>
+    <label>مسار حالة الطلب<input name="hf_status_path" value="${s('hf_status_path')}" dir="ltr"></label>
+    <label>نموذج الصور<input name="hf_image_model" value="${s('hf_image_model')}" dir="ltr"></label>
+    <label>نموذج الفيديو من صورة<input name="hf_video_model" value="${s('hf_video_model')}" dir="ltr"></label>
+    <label>نموذج تبديل اللباس (Genjutsu)<input name="hf_swap_model" value="${s('hf_swap_model')}" dir="ltr"></label>
+  </div>
+  <label>شكل طلب الصور (JSON)<textarea name="hf_image_template" rows="3" dir="ltr">${s('hf_image_template')}</textarea></label>
+  <label>شكل طلب الفيديو (JSON)<textarea name="hf_video_template" rows="3" dir="ltr">${s('hf_video_template')}</textarea></label>
+  <label>شكل طلب تبديل اللباس (JSON)<textarea name="hf_swap_template" rows="3" dir="ltr">${s('hf_swap_template')}</textarea></label>
+  <small class="muted">المتغيرات المتاحة: {{model}} {{prompt}} {{image_url}} {{video_url}}. أسماء النماذج تؤخذ من حسابك في Higgsfield.</small>
+  ${(() => { const ds = q.all("SELECT d.host, u.name FROM domains d JOIN users u ON u.id = d.marketer_id WHERE d.kind = 'custom' AND d.verified = 1 ORDER BY d.id DESC LIMIT 50"); return ds.length ? `<h4>دومينات المسوّقين المتحقَّق منها</h4><p class="muted">أضف كل دومين في لوحة الاستضافة (Custom Domains) لتفعيل https.</p>${table(['الدومين', 'المسوّق'], ds.map(d => [`<code dir="ltr">${h(d.host)}</code>`, h(d.name)]))}` : ''; })()}
   <div class="actions"><button class="btn">حفظ الإعدادات</button></div></form>
 
   <div class="card"><h3>ربط Claude (تحكم كامل)</h3>
@@ -258,12 +284,20 @@ r.get('/settings', (req, res) => {
     <form method="post" action="/admin/settings/rotate" class="inline">${csrfInput(req)}<button name="which" value="api_token" class="btn ghost sm" data-confirm="سيتوقف الرابط القديم. هل أنت متأكد؟">تغيير مفتاح Claude</button><button name="which" value="delivery_webhook_secret" class="btn ghost sm" data-confirm="سيتوقف رابط شركة التوصيل القديم. هل أنت متأكد؟">تغيير رابط شركة التوصيل</button></form></div>
   <div class="card"><h3>آخر العمليات</h3>${table(['من', 'العملية', 'التفاصيل', 'الوقت'], q.all('SELECT * FROM audit ORDER BY id DESC LIMIT 20').map(a => [h(a.actor), h(a.action), `<small dir="ltr">${h(String(a.detail).slice(0, 120))}</small>`, date(a.created_at)]))}</div>`));
 });
-const SETTING_KEYS = ['platform_name', 'platform_tagline', 'currency', 'max_call_attempts', 'low_stock_threshold', 'payout_interval_days', 'payout_min_amount', 'delivery_provider', 'delivery_api_base', 'delivery_create_path', 'delivery_status_map', 'whatsapp_phone_id'];
+const ENV_STATUS = [
+  ['PUBLIC_URL', 'رابط المنصة العام (https)'], ['ANTHROPIC_API_KEY', 'كتابة نصوص الصفحات والإعلانات'], ['HIGGSFIELD_API_KEY', 'توليد الصور والفيديو'],
+  ['S3_ENDPOINT', 'التخزين الخارجي للملفات'], ['S3_BUCKET', 'اسم الحاوية'], ['S3_ACCESS_KEY', 'مفتاح التخزين'], ['S3_SECRET', 'سر التخزين'], ['S3_PUBLIC_URL', 'رابط الملفات العام'],
+  ['META_APP_ID', 'ربط حسابات Meta'], ['META_APP_SECRET', 'سر تطبيق Meta'], ['TIKTOK_APP_ID', 'ربط حسابات TikTok'], ['TIKTOK_APP_SECRET', 'سر تطبيق TikTok'], ['TOKEN_SECRET', 'تشفير رموز الإعلانات'],
+];
+const SETTING_KEYS = ['lp_base_domain', 'ai_billing', 'ai_price_text', 'ai_price_image', 'ai_price_video', 'ai_text_model', 'ads_meta_api_version', 'hf_api_base', 'hf_submit_path', 'hf_status_path', 'hf_image_model', 'hf_video_model', 'hf_swap_model', 'hf_image_template', 'hf_video_template', 'hf_swap_template', 'platform_name', 'platform_tagline', 'currency', 'max_call_attempts', 'low_stock_threshold', 'payout_interval_days', 'payout_min_amount', 'delivery_provider', 'delivery_api_base', 'delivery_create_path', 'delivery_status_map', 'whatsapp_phone_id'];
 r.post('/settings', (req, res) => {
   for (const k of SETTING_KEYS) if (req.body[k] !== undefined) setSetting(k, String(req.body[k]).trim());
   for (const k of ['allow_registration', 'require_approval', 'whatsapp_enabled']) setSetting(k, req.body[k] ? '1' : '0');
   for (const k of ['delivery_api_key', 'whatsapp_api_token']) if (req.body[k]) setSetting(k, req.body[k].trim());
   if (Number(setting('payout_interval_days')) < 1) setSetting('payout_interval_days', '1');
+  if (!['platform', 'marketer'].includes(setting('ai_billing'))) setSetting('ai_billing', 'platform');
+  const bd = setting('lp_base_domain').toLowerCase().replace(/^https?:\/\//, '').replace(/\/.*$/, '');
+  setSetting('lp_base_domain', /^([a-z0-9-]+\.)+[a-z]{2,}$/.test(bd) ? bd : '');
   audit(req.user.id, 'settings_save', '');
   redirectMsg(res, '/admin/settings', 'تم حفظ الإعدادات');
 });

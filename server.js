@@ -19,6 +19,9 @@ app.use('/static', express.static(path.join(__dirname, 'public'), { maxAge: '1d'
 app.get('/favicon.ico', (req, res) => res.redirect('/static/favicon.svg'));
 app.get('/healthz', (req, res) => res.json({ ok: true }));
 
+// صفحات الهبوط العامة والدومينات الخاصة بالمسوّقين (بدون جلسة)
+app.use(require('./src/routes/landing').router);
+
 // الطلبيات من السطورات وشركة التوصيل و Claude: JSON أو form، بدون جلسة
 const machineBody = [express.json({ limit: '5mb', type: ['application/json', 'application/*+json', 'text/plain'] }), express.urlencoded({ extended: true, limit: '5mb' })];
 app.use(['/hooks', '/mcp', '/api'], ...machineBody);
@@ -31,6 +34,7 @@ app.use(express.json({ limit: '2mb' }));
 app.use(sessionMiddleware);
 app.use(csrfCheck);
 app.use(require('./src/routes/common').router);
+app.use('/m', require('./src/routes/growth'));
 app.use('/m', require('./src/routes/marketer'));
 app.use('/f', require('./src/routes/factory'));
 app.use(require('./src/routes/ops'));
@@ -42,6 +46,9 @@ app.use((err, req, res, next) => {
   if (req.path.startsWith('/hooks') || req.path.startsWith('/api') || req.path.startsWith('/mcp')) return res.status(500).json({ ok: false, error: err.message });
   res.status(500).send(layout(req, 'خطأ', `<div class="card empty"><p>وقع خطأ: ${h(err.message)}</p><a class="btn" href="javascript:history.back()">الرجوع</a></div>`));
 });
+
+// متابعة مهام توليد الصور والفيديو
+require('./src/ai').startWorker();
 
 // تنظيف الجلسات المنتهية
 setInterval(() => q.run('DELETE FROM sessions WHERE expires_at < ?', new Date().toISOString()), 3600e3).unref();

@@ -14,15 +14,16 @@ const r = express.Router();
 const QUEUE = `o.status IN ('new','no_answer','postponed') AND o.self_confirmed = 0 AND (o.postponed_to IS NULL OR o.postponed_to <= ?)`;
 r.get('/agent', requireRole('agent', 'admin'), (req, res) => {
   const now = new Date().toISOString();
-  const rows = q.all(`SELECT o.*, u.name mname FROM orders o JOIN users u ON u.id = o.marketer_id WHERE ${QUEUE} ORDER BY (o.status = 'new') DESC, o.id ASC LIMIT 200`, now);
+  const rows = q.all(`SELECT o.*, u.name mname FROM orders o JOIN users u ON u.id = o.marketer_id WHERE ${QUEUE} ORDER BY (o.status = 'new') DESC, o.id ASC LIMIT 100`, now);
+  const waiting = q.get(`SELECT COUNT(*) c FROM orders o WHERE ${QUEUE}`, now).c;
   const later = q.get("SELECT COUNT(*) c FROM orders WHERE status = 'postponed' AND postponed_to > ?", now).c;
   const mine = q.get(`SELECT SUM(status NOT IN ('new','no_answer','postponed')) done, COUNT(*) n FROM orders WHERE agent_id = ? AND date(updated_at) = date('now')`, req.user.id);
-  const today = q.get(`SELECT COUNT(*) n, SUM(e.status='confirmed') c, SUM(e.status='cancelled') x FROM order_events e WHERE e.user_id = ? AND date(e.created_at) = date('now') AND e.status IN ('confirmed','cancelled','no_answer','postponed')`, req.user.id);
+  const today = q.get(`SELECT COUNT(*) n, SUM(e.status='confirmed') c, SUM(e.status='cancelled') x FROM order_events e WHERE e.user_id = ? AND e.created_at >= date('now') AND e.status IN ('confirmed','cancelled','no_answer','postponed')`, req.user.id);
   res.send(layout(req, 'طلبيات التأكيد', `
-  <div class="stats">${stat('في الانتظار', rows.length, later ? `${later} مؤجلة لوقت لاحق` : '')}${stat('اتصالاتي اليوم', today.n || 0)}${stat('أكدت اليوم', today.c || 0, '', 'brand')}${stat('ألغيت اليوم', today.x || 0)}</div>
+  <div class="stats">${stat('في الانتظار', waiting, later ? `${later} مؤجلة لوقت لاحق` : '')}${stat('اتصالاتي اليوم', today.n || 0)}${stat('أكدت اليوم', today.c || 0, '', 'brand')}${stat('ألغيت اليوم', today.x || 0)}</div>
   <div class="actions"><a class="btn lg" href="/agent/next">ابدأ: الطلبية التالية</a></div>
   <div class="card">${table(['الطلبية', 'الزبون', 'المدينة', 'الثمن', 'الحالة', 'المحاولات', 'دخلت'], rows.map(o => [
-    `<a href="/agent/${o.id}" dir="ltr">${h(o.ref)}</a>`, `${h(o.customer_name)}<br><a dir="ltr" href="tel:${h(o.phone)}">${h(o.phone)}</a>`, h(o.city), money(o.total_price), statusBadge(o.status), o.attempts, `<small>${date(o.created_at)}</small>`]), 'لا توجد أي طلبية في الانتظار.')}</div>`));
+    `<a href="/agent/${o.id}" dir="ltr">${h(o.ref)}</a>`, `${h(o.customer_name)}<br><a dir="ltr" href="tel:${h(o.phone)}">${h(o.phone)}</a>`, h(o.city), money(o.total_price), statusBadge(o.status), o.attempts, `<small>${date(o.created_at)}</small>`]), 'لا توجد أي طلبية في الانتظار.')}${waiting > rows.length ? `<p class="muted">تظهر أول ${rows.length} طلبية. استعمل «الطلبية التالية» للمتابعة.</p>` : ''}</div>`));
 });
 r.get('/agent/next', requireRole('agent', 'admin'), (req, res) => {
   const now = new Date().toISOString();

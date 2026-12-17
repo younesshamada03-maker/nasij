@@ -71,6 +71,7 @@ r.get('/catalog/:id', (req, res) => {
     <div class="card">
       <div class="phead">${V.productCover(p)}<div><h2>${h(p.name)}</h2><small dir="ltr" class="muted">${h(p.code)}</small>
         <div class="tags">${p.tested ? '<span class="badge b-green">مُجرّب</span>' : ''}${p.category ? `<span class="badge b-gray">${h(p.category)}</span>` : ''}</div></div></div>
+      <a class="btn" href="/m/lp/new?product=${p.id}">إنشاء صفحة هبوط لهذا الموديل</a>
       ${p.description ? `<p>${h(p.description).replace(/\n/g, '<br>')}</p>` : ''}
       ${p.tested && p.test_notes ? `<div class="hint"><b>نتيجة التجربة:</b> ${h(p.test_notes)}</div>` : ''}
       <div class="kv"><div><small>${p.owner_type === 'factory' ? 'ثمن الجملة' : 'رسوم الخدمة عن القطعة'}</small><b>${money(cost)}</b></div>

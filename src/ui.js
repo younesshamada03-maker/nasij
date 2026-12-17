@@ -5,17 +5,18 @@ function h(v) {
   if (v === null || v === undefined) return '';
   return String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
+const NUM_FMT = new Intl.NumberFormat('fr-MA', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+const DATE_FMT = new Intl.DateTimeFormat('fr-MA', { timeZone: 'Africa/Casablanca', year: 'numeric', month: '2-digit', day: '2-digit' });
+const DT_FMT = new Intl.DateTimeFormat('fr-MA', { timeZone: 'Africa/Casablanca', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false });
 function money(v) {
   const n = Number(v) || 0;
-  return `${n.toLocaleString('fr-MA', { minimumFractionDigits: 0, maximumFractionDigits: 2 })} ${h(setting('currency'))}`;
+  return `${NUM_FMT.format(n)} ${h(setting('currency'))}`;
 }
 function date(v, withTime = true) {
   if (!v) return '—';
   const d = new Date(v.includes('T') ? v : v.replace(' ', 'T') + 'Z');
   if (isNaN(d)) return h(v);
-  const opts = { timeZone: 'Africa/Casablanca', year: 'numeric', month: '2-digit', day: '2-digit' };
-  if (withTime) Object.assign(opts, { hour: '2-digit', minute: '2-digit', hour12: false });
-  return d.toLocaleString('fr-MA', opts);
+  return (withTime ? DT_FMT : DATE_FMT).format(d);
 }
 
 const STATUS = {
@@ -52,6 +53,7 @@ const NAV = {
   ],
   marketer: [
     ['/m', 'الرئيسية', 'grid'], ['/m/catalog', 'المنتجات', 'tag'], ['/m/orders', 'طلبياتي', 'box'], ['/m/stores', 'ربط المتاجر', 'link'],
+    ['/m/lp', 'صفحات الهبوط', 'page'], ['/m/pixels', 'البيكسلات', 'pulse'], ['/m/domains', 'الدومينات', 'globe'], ['/m/ads', 'الإعلانات', 'mega'], ['/m/ai', 'توليد بالذكاء الاصطناعي', 'spark'],
     ['/m/own', 'منتجاتي الخاصة', 'pack'], ['/wallet', 'الأرباح والسحب', 'cash'], ['/profile', 'الحساب والبنك', 'user'],
   ],
   factory: [
@@ -63,6 +65,11 @@ const NAV = {
 };
 
 const ICONS = {
+  page: '<path d="M5 3h10l4 4v14H5zM15 3v4h4M8 12h8M8 16h5"/>',
+  pulse: '<path d="M3 12h4l3-7 4 14 3-7h4"/>',
+  globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
+  mega: '<path d="M3 10v4h4l6 4V6L7 10zM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/>',
+  spark: '<path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/>',
   grid: '<path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/>',
   box: '<path d="M3 7l9-4 9 4-9 4-9-4zM3 7v10l9 4 9-4V7M12 11v10"/>',
   tag: '<path d="M3 12V3h9l9 9-9 9-9-9z"/><circle cx="7.5" cy="7.5" r="1.5"/>',

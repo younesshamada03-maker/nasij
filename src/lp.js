@@ -1,0 +1,209 @@
+'use strict';
+// عرض صفحة الهبوط العامة (4 أساليب) + أكواد البيكسلات
+const { h } = require('./ui');
+const { setting } = require('./db');
+
+const STYLES = {
+  luxury: { name: 'فاخر', desc: 'ألوان داكنة وذهبية، مناسب للعبايات والقفاطين والقطع الراقية' },
+  minimal: { name: 'بسيط', desc: 'أبيض ونظيف، الصور هي البطل' },
+  offer: { name: 'عروض', desc: 'ألوان قوية وثمن مشطوب، مناسب للتخفيضات والقطعتين' },
+  story: { name: 'قصة', desc: 'يبدأ بموقف يومي ثم يقدّم الموديل، مناسب للفيديوهات' },
+};
+const LANGS = { ar: 'العربية الفصحى', darija: 'الدارجة المغربية', fr: 'Français' };
+
+const T = {
+  ar: { cod: 'الدفع عند الاستلام', ship: 'توصيل إلى جميع المدن', name: 'الاسم الكامل', phone: 'رقم الهاتف', city: 'المدينة', address: 'العنوان', variant: 'المقاس واللون', qty: 'الكمية', one: 'قطعة واحدة', two: 'قطعتان', order: 'اطلب الآن', faq: 'أسئلة متكررة', total: 'المجموع', choose: 'اختر', soldout: 'هذا الموديل غير متوفر حالياً', thanks: 'شكراً، تم تسجيل طلبك', thanksSub: 'سنتصل بك قريباً لتأكيد الطلب قبل الإرسال.', ref: 'رقم الطلب', back: 'الرجوع إلى الصفحة', formTitle: 'املأ معلوماتك للطلب', err: 'تحقق من المعلومات', videos: 'شاهد الموديل' },
+  darija: { cod: 'الخلاص ملّي توصلك', ship: 'التوصيل لكاع المدن', name: 'الإسم الكامل', phone: 'رقم التيليفون', city: 'المدينة', address: 'العنوان', variant: 'المقاس واللون', qty: 'الكمية', one: 'حبة وحدة', two: 'جوج حبات', order: 'طلب دابا', faq: 'أسئلة كتطرح بزاف', total: 'المجموع', choose: 'ختار', soldout: 'هاد الموديل ما كاينش دابا', thanks: 'شكراً، الطلب ديالك تسجل', thanksSub: 'غادي نعيطو ليك قريب باش نأكدو الطلب قبل ما نصيفطوه.', ref: 'رقم الطلب', back: 'رجع للصفحة', formTitle: 'عمّر المعلومات ديالك باش تطلب', err: 'شوف المعلومات', videos: 'شوف الموديل' },
+  fr: { cod: 'Paiement à la livraison', ship: 'Livraison partout au Maroc', name: 'Nom complet', phone: 'Téléphone', city: 'Ville', address: 'Adresse', variant: 'Taille et couleur', qty: 'Quantité', one: '1 pièce', two: '2 pièces', order: 'Commander', faq: 'Questions fréquentes', total: 'Total', choose: 'Choisir', soldout: 'Ce modèle est indisponible pour le moment', thanks: 'Merci, votre commande est enregistrée', thanksSub: 'Nous vous appelons bientôt pour confirmer avant l’envoi.', ref: 'N° de commande', back: 'Retour à la page', formTitle: 'Vos informations', err: 'Vérifiez les informations', videos: 'Voir le modèle' },
+};
+
+const safeId = s => /^[A-Za-z0-9_\-./]{2,80}$/.test(String(s || '')) ? String(s) : null;
+
+// ───────── البيكسلات ─────────
+function pixelHead(pixels) {
+  const out = [];
+  const gtagIds = [];
+  for (const p of pixels) {
+    const id = safeId(p.pixel_id); if (!id) continue;
+    if (p.platform === 'meta') out.push(`<script>!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init',${JSON.stringify(id)});fbq('track','PageView');</script>`);
+    if (p.platform === 'tiktok') out.push(`<script>!function(w,d,t){w.TiktokAnalyticsObject=t;var ttq=w[t]=w[t]||[];ttq.methods=["page","track","identify","instances","debug","on","off","once","ready","alias","group","enableCookie","disableCookie","holdConsent","revokeConsent","grantConsent"],ttq.setAndDefer=function(t,e){t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}};for(var i=0;i<ttq.methods.length;i++)ttq.setAndDefer(ttq,ttq.methods[i]);ttq.instance=function(t){for(var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n]);return e},ttq.load=function(e,n){var r="https://analytics.tiktok.com/i18n/pixel/events.js";ttq._i=ttq._i||{},ttq._i[e]=[],ttq._i[e]._u=r,ttq._t=ttq._t||{},ttq._t[e]=+new Date,ttq._o=ttq._o||{},ttq._o[e]=n||{};var o=d.createElement("script");o.type="text/javascript",o.async=!0,o.src=r+"?sdkid="+e+"&lib="+t;var a=d.getElementsByTagName("script")[0];a.parentNode.insertBefore(o,a)};ttq.load(${JSON.stringify(id)});ttq.page();}(window,document,'ttq');</script>`);
+    if (p.platform === 'snapchat') out.push(`<script>(function(e,t,n){if(e.snaptr)return;var a=e.snaptr=function(){a.handleRequest?a.handleRequest.apply(a,arguments):a.queue.push(arguments)};a.queue=[];var s='script';var r=t.createElement(s);r.async=!0;r.src=n;var u=t.getElementsByTagName(s)[0];u.parentNode.insertBefore(r,u);})(window,document,'https://sc-static.net/scevent.min.js');snaptr('init',${JSON.stringify(id)},{});snaptr('track','PAGE_VIEW');</script>`);
+    if (p.platform === 'google_ads' || p.platform === 'ga4') gtagIds.push(id);
+  }
+  if (gtagIds.length) out.push(`<script async src="https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(gtagIds[0])}"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());${gtagIds.map(i => `gtag('config',${JSON.stringify(i)});`).join('')}</script>`);
+  return out.join('\n');
+}
+// حدث من الصفحة: view | checkout | purchase
+function pixelEvent(pixels, ev, { value = 0, currency = 'MAD', eventId = '', contentId = '' } = {}) {
+  const js = [];
+  const v = Number(value) || 0;
+  for (const p of pixels) {
+    const id = safeId(p.pixel_id); if (!id) continue;
+    const lead = p.event === 'lead';
+    if (p.platform === 'meta') {
+      const name = ev === 'view' ? 'ViewContent' : ev === 'checkout' ? 'InitiateCheckout' : lead ? 'Lead' : 'Purchase';
+      js.push(`fbq('track',${JSON.stringify(name)},{value:${v},currency:${JSON.stringify(currency)},content_ids:[${JSON.stringify(String(contentId))}],content_type:'product'}${eventId ? `,{eventID:${JSON.stringify(eventId)}}` : ''});`);
+    }
+    if (p.platform === 'tiktok') {
+      const name = ev === 'view' ? 'ViewContent' : ev === 'checkout' ? 'InitiateCheckout' : lead ? 'SubmitForm' : 'CompletePayment';
+      js.push(`ttq.track(${JSON.stringify(name)},{value:${v},currency:${JSON.stringify(currency)},contents:[{content_id:${JSON.stringify(String(contentId))},content_type:'product'}]}${eventId ? `,{event_id:${JSON.stringify(eventId)}}` : ''});`);
+    }
+    if (p.platform === 'snapchat') {
+      const name = ev === 'view' ? 'VIEW_CONTENT' : ev === 'checkout' ? 'START_CHECKOUT' : lead ? 'SIGN_UP' : 'PURCHASE';
+      js.push(`snaptr('track',${JSON.stringify(name)},{price:${v},currency:${JSON.stringify(currency)}${eventId ? `,client_dedup_id:${JSON.stringify(eventId)}` : ''}});`);
+    }
+    if (p.platform === 'google_ads' && ev === 'purchase' && safeId(p.label)) js.push(`gtag('event','conversion',{send_to:${JSON.stringify(id + '/' + p.label)},value:${v},currency:${JSON.stringify(currency)},transaction_id:${JSON.stringify(eventId)}});`);
+    if (p.platform === 'ga4') {
+      const name = ev === 'view' ? 'view_item' : ev === 'checkout' ? 'begin_checkout' : lead ? 'generate_lead' : 'purchase';
+      js.push(`gtag('event',${JSON.stringify(name)},{value:${v},currency:${JSON.stringify(currency)}${eventId ? `,transaction_id:${JSON.stringify(eventId)}` : ''}});`);
+    }
+  }
+  return js.map(s => `try{${s}}catch(e){}`).join('');
+}
+
+// ───────── الصفحة ─────────
+const CSS = `
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}body{margin:0;font-family:var(--f);background:var(--bg);color:var(--tx);line-height:1.65;font-size:16px}
+img,video{max-width:100%;display:block}a{color:inherit}
+.wrap{max-width:1080px;margin:0 auto;padding:0 16px}
+.bar{background:var(--bar);color:var(--barTx);text-align:center;font-size:.88rem;padding:.45rem 1rem;font-weight:600}
+.hero{display:grid;grid-template-columns:1.05fr 1fr;gap:28px;padding:22px 0 10px;align-items:start}
+.gal{position:sticky;top:12px}.gal .main{border-radius:var(--r);overflow:hidden;background:var(--card);aspect-ratio:4/5}.gal .main img,.gal .main video{width:100%;height:100%;object-fit:cover}
+.thumbs{display:flex;gap:8px;margin-top:8px;overflow-x:auto;padding-bottom:4px}.thumbs button{border:2px solid transparent;padding:0;border-radius:10px;overflow:hidden;width:64px;height:80px;flex:none;cursor:pointer;background:var(--card)}.thumbs button.on{border-color:var(--ac)}.thumbs img{width:100%;height:100%;object-fit:cover}
+h1{font-size:clamp(1.6rem,4vw,2.4rem);line-height:1.25;margin:.2rem 0 .4rem;font-weight:700}
+.sub{color:var(--mu);margin:0 0 .8rem;font-size:1.05rem}
+.price{display:flex;align-items:baseline;gap:.7rem;margin:.4rem 0 1rem}.price b{font-size:2rem;color:var(--pr)}.price s{color:var(--mu);font-size:1.15rem}.price .off{background:var(--ac);color:var(--acTx);border-radius:30px;padding:.1rem .6rem;font-size:.85rem;font-weight:700}
+.badges{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 1rem}.badges span{background:var(--chip);border-radius:30px;padding:.3rem .8rem;font-size:.88rem;font-weight:600}
+ul.bul{list-style:none;padding:0;margin:0 0 1rem}ul.bul li{padding:.35rem 0;display:flex;gap:.55rem}ul.bul li:before{content:"✓";color:var(--ac);font-weight:700}
+.form{background:var(--card);border:1px solid var(--ln);border-radius:var(--r);padding:16px;box-shadow:var(--sh)}
+.form h3{margin:0 0 .7rem;font-size:1.08rem}
+.form label{display:block;font-weight:600;font-size:.9rem;margin:0 0 .65rem}
+.form input,.form select,.form textarea{display:block;width:100%;margin-top:.25rem;font:inherit;font-size:16px;padding:.72rem .8rem;border:1px solid var(--ln);border-radius:12px;background:var(--inBg);color:var(--tx)}
+.form input:focus,.form select:focus{outline:2px solid var(--ac);border-color:var(--ac)}
+.qty{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 .7rem}.qty label{margin:0;border:1px solid var(--ln);border-radius:12px;padding:.6rem;cursor:pointer;display:flex;gap:.5rem;align-items:center;justify-content:space-between}.qty input{width:auto;margin:0}.qty label:has(input:checked){border-color:var(--ac);box-shadow:0 0 0 1px var(--ac)}
+.tot{display:flex;justify-content:space-between;font-weight:700;margin:.3rem 0 .8rem}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:1rem;font:inherit;font-weight:700;font-size:1.12rem;background:var(--btn);color:var(--btnTx);cursor:pointer;box-shadow:var(--bsh)}
+.btn:active{transform:translateY(1px)}.btn[disabled]{opacity:.6}
+.hp{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;opacity:0;pointer-events:none}
+.sec{padding:26px 0}.sec h2{font-size:1.35rem;margin:0 0 .8rem}
+.desc{white-space:pre-line;color:var(--tx2)}
+.vids{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}.vids video{width:100%;border-radius:var(--r);background:#000;aspect-ratio:9/16;object-fit:cover}
+.pics{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}.pics img{width:100%;border-radius:var(--r);aspect-ratio:4/5;object-fit:cover}
+details{background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:.8rem 1rem;margin-bottom:8px}summary{font-weight:600;cursor:pointer}
+.story{font-size:1.1rem;background:var(--card);border-radius:var(--r);padding:18px;border:1px solid var(--ln)}
+.err{background:#fee2e2;color:#991b1b;border-radius:10px;padding:.6rem .8rem;margin-bottom:.7rem;font-weight:600}
+.foot{text-align:center;color:var(--mu);font-size:.82rem;padding:28px 0 40px}
+.thx{max-width:520px;margin:12vh auto;text-align:center;padding:0 16px}.thx .ok{font-size:3rem}
+@media (max-width:820px){.hero{grid-template-columns:1fr;gap:14px;padding-top:12px}.gal{position:static}}
+`;
+const THEME = {
+  luxury: '--bg:#0f0d0b;--card:#1a1613;--tx:#f5efe6;--tx2:#d9cfc0;--mu:#a89b88;--ln:#3a322a;--ac:#c9a45c;--acTx:#1a1613;--pr:#e3c27d;--chip:#2a231d;--bar:#c9a45c;--barTx:#1a1613;--btn:linear-gradient(135deg,#e3c27d,#b48a3f);--btnTx:#1a1613;--inBg:#120f0d;--r:16px;--sh:0 10px 40px -20px #000;--bsh:0 10px 30px -12px rgba(201,164,92,.6);--f:"Noto Kufi Arabic","IBM Plex Sans Arabic",system-ui,sans-serif',
+  minimal: '--bg:#ffffff;--card:#fafafa;--tx:#111;--tx2:#333;--mu:#777;--ln:#e8e8e8;--ac:#111;--acTx:#fff;--pr:#111;--chip:#f2f2f2;--bar:#111;--barTx:#fff;--btn:#111;--btnTx:#fff;--inBg:#fff;--r:10px;--sh:none;--bsh:none;--f:"IBM Plex Sans Arabic",system-ui,sans-serif',
+  offer: '--bg:#fff7ed;--card:#fff;--tx:#1c1917;--tx2:#292524;--mu:#78716c;--ln:#fed7aa;--ac:#ea580c;--acTx:#fff;--pr:#dc2626;--chip:#ffedd5;--bar:#dc2626;--barTx:#fff;--btn:linear-gradient(135deg,#f97316,#dc2626);--btnTx:#fff;--inBg:#fff;--r:16px;--sh:0 12px 30px -18px rgba(234,88,12,.5);--bsh:0 12px 28px -10px rgba(220,38,38,.55);--f:"Cairo","IBM Plex Sans Arabic",system-ui,sans-serif',
+  story: '--bg:#f6f3ef;--card:#fff;--tx:#2b2622;--tx2:#4a423b;--mu:#8a7f74;--ln:#e7dfd5;--ac:#b5654a;--acTx:#fff;--pr:#8f3f28;--chip:#efe6dc;--bar:#2b2622;--barTx:#f6f3ef;--btn:#b5654a;--btnTx:#fff;--inBg:#fff;--r:20px;--sh:0 10px 30px -22px rgba(0,0,0,.35);--bsh:0 10px 24px -12px rgba(181,101,74,.55);--f:"Amiri","IBM Plex Sans Arabic",system-ui,serif',
+};
+const FONT = {
+  luxury: 'Noto+Kufi+Arabic:wght@400;600;700', minimal: 'IBM+Plex+Sans+Arabic:wght@400;600;700', offer: 'Cairo:wght@400;600;800', story: 'Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;600',
+};
+
+function renderLp({ lp, product, content, media, variants, cities, pixels, actionPath, error, form = {}, preview = false }) {
+  const t = T[lp.lang] || T.ar;
+  const dir = lp.lang === 'fr' ? 'ltr' : 'rtl';
+  const cur = setting('currency');
+  const c = content;
+  const images = media.filter(m => m.type === 'image');
+  const videos = media.filter(m => m.type === 'video');
+  const inStock = variants.filter(v => v.stock > 0);
+  const off = lp.compare_price && lp.compare_price > lp.price ? Math.round(100 * (1 - lp.price / lp.compare_price)) : 0;
+  const style = THEME[lp.style] ? lp.style : 'luxury';
+  const vLabel = v => [v.size, v.color].filter(Boolean).join(' · ') || product.name;
+  const main = images[0] || videos[0];
+  const mainHtml = !main ? '' : main.type === 'image'
+    ? `<img src="${h(main.src)}" alt="${h(product.name)}" id="mainImg" fetchpriority="high">`
+    : `<video src="${h(main.src)}" muted playsinline autoplay loop preload="metadata"></video>`;
+  const bullets = (c.bullets || []).map(b => `<li>${h(b)}</li>`).join('');
+  const faq = (c.faq || []).map(f => `<details><summary>${h(f.q)}</summary><p>${h(f.a)}</p></details>`).join('');
+  const formHtml = inStock.length ? `
+  <form class="form" id="order" method="post" action="${h(actionPath)}" novalidate>
+    <h3>${h(t.formTitle)}</h3>
+    ${error ? `<div class="err">${h(error)}</div>` : ''}
+    <div class="hp" aria-hidden="true"><label>website<input name="website" tabindex="-1" autocomplete="off"></label></div>
+    <input type="hidden" name="utm" id="utm" value="${h(form.utm || '')}">
+    ${inStock.length > 1 || (inStock[0] && (inStock[0].size || inStock[0].color)) ? `<label>${h(t.variant)}<select name="variant" required>${inStock.length > 1 ? `<option value="">${h(t.choose)}…</option>` : ''}${inStock.map(v => `<option value="${v.id}"${String(form.variant) === String(v.id) ? ' selected' : ''}>${h(vLabel(v))}</option>`).join('')}</select></label>` : `<input type="hidden" name="variant" value="${inStock[0].id}">`}
+    ${lp.offer2_price ? `<div class="qty"><label><span><input type="radio" name="qty" value="1" ${form.qty !== '2' ? 'checked' : ''}> ${h(t.one)}</span><b>${lp.price} ${h(cur)}</b></label><label><span><input type="radio" name="qty" value="2" ${form.qty === '2' ? 'checked' : ''}> ${h(t.two)}</span><b>${lp.offer2_price} ${h(cur)}</b></label></div>` : '<input type="hidden" name="qty" value="1">'}
+    <label>${h(t.name)}<input name="name" required maxlength="80" autocomplete="name" value="${h(form.name || '')}"></label>
+    <label>${h(t.phone)}<input name="phone" required inputmode="tel" autocomplete="tel" maxlength="20" placeholder="06XXXXXXXX" dir="ltr" value="${h(form.phone || '')}"></label>
+    <label>${h(t.city)}<select name="city" required><option value="">${h(t.choose)}…</option>${cities.map(ci => `<option${form.city === ci.name ? ' selected' : ''}>${h(ci.name)}</option>`).join('')}</select></label>
+    <label>${h(t.address)}<input name="address" required maxlength="200" autocomplete="street-address" value="${h(form.address || '')}"></label>
+    <div class="tot"><span>${h(t.total)}</span><span id="tot">${lp.price} ${h(cur)}</span></div>
+    <button class="btn" type="submit">${h(c.cta || t.order)}</button>
+  </form>` : `<div class="form"><p>${h(t.soldout)}</p></div>`;
+
+  const storyBlock = style === 'story' && c.description ? `<div class="story desc">${h(c.description)}</div>` : '';
+  return `<!doctype html><html lang="${lp.lang === 'fr' ? 'fr' : 'ar'}" dir="${dir}"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>${h(c.headline || product.name)}</title>
+<meta name="description" content="${h(c.subheadline || '')}">
+<meta property="og:title" content="${h(c.headline || product.name)}">${images[0] ? `<meta property="og:image" content="${h(images[0].abs || images[0].src)}">` : ''}
+${preview ? '<meta name="robots" content="noindex">' : ''}
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=${FONT[style]}&display=swap">
+<style>:root{${THEME[style]}}${CSS}</style>
+${preview ? '' : pixelHead(pixels)}
+</head><body>
+${preview ? '<div class="bar" style="background:#111;color:#a3e635">معاينة — البيكسلات لا تعمل هنا ولا تُسجَّل الطلبيات</div>' : ''}
+<div class="bar">${h(t.cod)} · ${h(t.ship)}${c.urgency ? ' · ' + h(c.urgency) : ''}</div>
+<div class="wrap">
+  <section class="hero">
+    <div class="gal">
+      <div class="main">${mainHtml}</div>
+      ${images.length > 1 ? `<div class="thumbs">${images.slice(0, 10).map((m, i) => `<button type="button" class="${i ? '' : 'on'}" data-src="${h(m.src)}"><img src="${h(m.src)}" alt="" loading="lazy"></button>`).join('')}</div>` : ''}
+    </div>
+    <div>
+      <h1>${h(c.headline || product.name)}</h1>
+      ${c.subheadline ? `<p class="sub">${h(c.subheadline)}</p>` : ''}
+      <div class="price"><b>${lp.price} ${h(cur)}</b>${lp.compare_price && lp.compare_price > lp.price ? `<s>${lp.compare_price} ${h(cur)}</s><span class="off">-${off}%</span>` : ''}</div>
+      <div class="badges"><span>${h(t.cod)}</span><span>${h(t.ship)}</span></div>
+      ${style !== 'story' && bullets ? `<ul class="bul">${bullets}</ul>` : ''}
+      ${formHtml}
+    </div>
+  </section>
+  ${storyBlock ? `<section class="sec">${storyBlock}</section>` : ''}
+  ${style === 'story' && bullets ? `<section class="sec"><ul class="bul">${bullets}</ul></section>` : ''}
+  ${videos.length ? `<section class="sec"><h2>${h(t.videos)}</h2><div class="vids">${videos.map(m => `<video src="${h(m.src)}" muted playsinline loop controls preload="metadata"></video>`).join('')}</div></section>` : ''}
+  ${images.length > 1 ? `<section class="sec"><div class="pics">${images.slice(1, 13).map(m => `<img src="${h(m.src)}" alt="" loading="lazy">`).join('')}</div></section>` : ''}
+  ${style !== 'story' && c.description ? `<section class="sec"><p class="desc">${h(c.description)}</p></section>` : ''}
+  ${faq ? `<section class="sec"><h2>${h(t.faq)}</h2>${faq}</section>` : ''}
+  <div class="foot">${h(t.cod)} · ${h(t.ship)}</div>
+</div>
+<script>
+(function(){
+  var cur=${JSON.stringify(' ' + cur)},p1=${Number(lp.price)},p2=${Number(lp.offer2_price) || 0};
+  document.querySelectorAll('.thumbs button').forEach(function(b){b.onclick=function(){var m=document.getElementById('mainImg');if(m)m.src=b.dataset.src;document.querySelectorAll('.thumbs button').forEach(function(x){x.classList.remove('on')});b.classList.add('on')}});
+  var f=document.getElementById('order');if(!f)return;
+  var u=document.getElementById('utm');if(u&&!u.value)u.value=location.search.slice(1,500);
+  function tot(){var q=(f.querySelector('input[name=qty]:checked')||f.querySelector('input[name=qty]'));document.getElementById('tot').textContent=((q&&q.value==='2'&&p2)?p2:p1)+cur}
+  f.addEventListener('change',tot);tot();
+  var started=false;f.addEventListener('focusin',function(){if(started)return;started=true;${preview ? '' : pixelEvent(pixels, 'checkout', { value: lp.price, contentId: product.code || product.id })}});
+  f.addEventListener('submit',function(e){var ok=true;f.querySelectorAll('[required]').forEach(function(i){if(!String(i.value).trim()){ok=false;i.style.borderColor='#dc2626'}else i.style.borderColor=''});var ph=f.querySelector('[name=phone]');if(ph&&!/^(\\+?212|0)[5-7][0-9 ]{8,11}$/.test(ph.value.replace(/[\\s.-]/g,''))){ok=false;ph.style.borderColor='#dc2626'}if(!ok){e.preventDefault();alert(${JSON.stringify(t.err)});return}f.querySelector('button[type=submit]').disabled=true});
+})();
+${preview ? '' : pixelEvent(pixels, 'view', { value: lp.price, contentId: product.code || product.id })}
+</script>
+</body></html>`;
+}
+
+function renderThanks({ lp, product, order, pixels, backPath }) {
+  const t = T[lp.lang] || T.ar;
+  const style = THEME[lp.style] ? lp.style : 'luxury';
+  return `<!doctype html><html lang="${lp.lang === 'fr' ? 'fr' : 'ar'}" dir="${lp.lang === 'fr' ? 'ltr' : 'rtl'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>${h(t.thanks)}</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=${FONT[style]}&display=swap">
+<style>:root{${THEME[style]}}${CSS}</style>${pixelHead(pixels)}</head><body>
+<div class="thx"><div class="ok">✓</div><h1>${h(t.thanks)}</h1><p class="sub">${h(t.thanksSub)}</p>
+<div class="form"><p>${h(t.ref)}: <b dir="ltr">${h(order.ref)}</b></p><p>${h(product.name)} · ${order.total_price} ${h(setting('currency'))}</p></div>
+<p><a href="${h(backPath)}">${h(t.back)}</a></p></div>
+<script>${pixelEvent(pixels, 'purchase', { value: order.total_price, eventId: order.ref, contentId: product.code || product.id })}</script>
+</body></html>`;
+}
+
+module.exports = { STYLES, LANGS, T, renderLp, renderThanks, pixelHead, pixelEvent, safeId };

@@ -120,7 +120,7 @@ function createOrder(data) {
     return { id: orderId, ref };
   });
 }
-function sourceLabel(s) { return ({ manual: 'يدوي', excel: 'ملف Excel', shopify: 'Shopify', youcan: 'YouCan', woocommerce: 'WooCommerce', xpage: 'Xpage', webhook: 'Webhook', api: 'API' })[s] || s; }
+function sourceLabel(s) { return ({ manual: 'يدوي', excel: 'ملف Excel', shopify: 'Shopify', youcan: 'YouCan', woocommerce: 'WooCommerce', xpage: 'Xpage', webhook: 'Webhook', api: 'API', landing: 'صفحة هبوط' })[s] || s; }
 
 function event(orderId, status, note, userId) {
   q.run('INSERT INTO order_events(order_id, status, note, user_id) VALUES (?,?,?,?)', orderId, status, note || '', userId || null);

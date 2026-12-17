@@ -1,0 +1,244 @@
+'use strict';
+// الذكاء الاصطناعي: نص صفحة الهبوط ونص الإعلانات (Claude) + الصور والفيديوهات (Higgsfield).
+// المفاتيح تُقرأ من متغيرات البيئة فقط: ANTHROPIC_API_KEY و HIGGSFIELD_API_KEY.
+// كل ميزة تبقى متوقفة حتى يُضاف مفتاحها.
+const { q, tx, setting, num } = require('./db');
+const L = require('./logic');
+const S = require('./storage');
+
+const env = k => (process.env[k] || '').trim();
+const textEnabled = () => !!env('ANTHROPIC_API_KEY');
+const mediaEnabled = () => !!env('HIGGSFIELD_API_KEY');
+
+// ───────────── الفوترة ─────────────
+// ai_billing = platform (المنصة تتحمل التكلفة) أو marketer (تُخصم من رصيد المسوّق)
+function priceFor(kind) {
+  if (setting('ai_billing') !== 'marketer') return 0;
+  return num(kind === 'text' ? 'ai_price_text' : kind === 'image' ? 'ai_price_image' : 'ai_price_video');
+}
+function charge(userId, kind, note) {
+  const price = priceFor(kind);
+  if (!price) return 0;
+  if (L.balance(userId) < price) throw new Error(`رصيدك لا يكفي. تكلفة هذه العملية ${price} ${setting('currency')}`);
+  q.run('INSERT INTO ledger(user_id, kind, amount, note) VALUES (?,?,?,?)', userId, 'ai_charge', -price, note);
+  return price;
+}
+function refund(userId, amount, note) {
+  if (amount > 0) q.run('INSERT INTO ledger(user_id, kind, amount, note) VALUES (?,?,?,?)', userId, 'ai_refund', amount, note);
+}
+
+// ───────────── النص (Claude) ─────────────
+let _client = null;
+function client() {
+  if (!_client) { const Anthropic = require('@anthropic-ai/sdk'); _client = new Anthropic(); }
+  return _client;
+}
+const LANG_NAME = { ar: 'العربية الفصحى البسيطة', darija: 'الدارجة المغربية بحروف عربية', fr: 'الفرنسية' };
+const STYLE_NAME = { luxury: 'فاخر وأنيق', minimal: 'بسيط وهادئ', offer: 'عرض وتخفيض (بدون مبالغة وبدون عدّاد وهمي)', story: 'قصة قصيرة تبدأ من موقف يومي' };
+
+function productBrief(p) {
+  const vs = q.all('SELECT size, color, stock FROM variants WHERE product_id = ?', p.id);
+  const sizes = [...new Set(vs.map(v => v.size).filter(Boolean))].join('، ');
+  const colors = [...new Set(vs.map(v => v.color).filter(Boolean))].join('، ');
+  return `اسم الموديل: ${p.name}\nالصنف: ${p.category || '—'}\nالوصف من المصنع: ${p.description || '—'}\nالمقاسات: ${sizes || '—'}\nالألوان: ${colors || '—'}`;
+}
+
+async function askJson(prompt, maxTokens = 4000) {
+  const res = await client().beta.messages.create({
+    model: setting('ai_text_model') || 'claude-opus-5-5',
+    max_tokens: maxTokens,
+    betas: ['server-side-fallback-2026-07-01'],
+    fallbacks: 'default',
+    output_config: { effort: 'low' },
+    system: 'أنت كاتب نصوص تسويقية لمتاجر الملابس في المغرب (الدفع عند الاستلام). تكتب نصاً صادقاً: لا تخترع آراء زبائن ولا أرقام مبيعات ولا عدّادات وهمية ولا ادعاءات لم ترد في وصف المنتج. أجب بكائن JSON واحد فقط بدون أي نص قبله أو بعده.',
+    messages: [{ role: 'user', content: prompt }],
+  });
+  if (res.stop_reason === 'refusal') throw new Error('رفض النموذج هذا الطلب');
+  const text = res.content.filter(b => b.type === 'text').map(b => b.text).join('');
+  const m = text.match(/\{[\s\S]*\}/);
+  if (!m) throw new Error('لم يُرجع النموذج نصاً صالحاً');
+  return JSON.parse(m[0]);
+}
+
+// نص احتياطي بدون مفتاح (قالب ثابت) حتى تعمل الصفحة من أول يوم
+function fallbackContent(p, lang) {
+  const fr = lang === 'fr';
+  if (fr) return {
+    headline: p.name, subheadline: 'Paiement à la livraison partout au Maroc',
+    bullets: ['Tissu agréable au quotidien', 'Plusieurs tailles et couleurs', 'Livraison dans toutes les villes', 'Vous payez à la réception'],
+    description: p.description || '', faq: [{ q: 'Comment payer ?', a: 'Vous payez en espèces au livreur à la réception.' }, { q: 'Délai de livraison ?', a: 'Généralement 24 à 72 heures selon la ville.' }],
+    cta: 'Commander maintenant', urgency: '',
+  };
+  return {
+    headline: p.name,
+    subheadline: lang === 'darija' ? 'خلّص ملّي توصلك الطلبية، التوصيل لجميع المدن' : 'الدفع عند الاستلام والتوصيل إلى جميع المدن',
+    bullets: lang === 'darija'
+      ? ['ثوب مريح للّبس اليومي', 'مقاسات وألوان مختلفة', 'التوصيل لكاع المدن', 'كتخلّص غير ملّي كتوصلك']
+      : ['قماش مريح للاستعمال اليومي', 'مقاسات وألوان متعددة', 'توصيل إلى جميع المدن', 'تدفع فقط عند الاستلام'],
+    description: p.description || '',
+    faq: lang === 'darija'
+      ? [{ q: 'كيفاش نخلّص؟', a: 'كتخلّص كاش للموزع ملّي توصلك الطلبية.' }, { q: 'شحال كتاخد التوصيلة؟', a: 'غالباً من 24 حتى 72 ساعة على حسب المدينة.' }]
+      : [{ q: 'كيف أدفع؟', a: 'تدفع نقداً لعامل التوصيل عند استلام الطلبية.' }, { q: 'كم يستغرق التوصيل؟', a: 'عادة من 24 إلى 72 ساعة حسب المدينة.' }],
+    cta: lang === 'darija' ? 'طلب دابا' : 'اطلب الآن',
+    urgency: '',
+  };
+}
+
+async function generateLpContent({ marketerId, product, style, lang, notes }) {
+  if (!textEnabled()) return { content: fallbackContent(product, lang), ai: false };
+  const cost = charge(marketerId, 'text', `نص صفحة هبوط: ${product.name}`);
+  try {
+    const c = await askJson(`اكتب نص صفحة هبوط لهذا الموديل.
+${productBrief(product)}
+الأسلوب: ${STYLE_NAME[style] || style}
+اللغة: ${LANG_NAME[lang] || lang}
+${notes ? 'ملاحظات المسوّق: ' + String(notes).slice(0, 600) : ''}
+أرجع JSON بهذه المفاتيح: headline (عنوان قصير)، subheadline (سطر واحد)، bullets (4 إلى 6 جمل قصيرة)، description (فقرة أو فقرتان)، faq (3 إلى 5 عناصر {q,a})، cta (نص زر الطلب، كلمتان أو ثلاث)، urgency (سطر صادق قصير أو نص فارغ).`);
+    return { content: normalizeContent(c, product, lang), ai: true, cost };
+  } catch (e) { refund(marketerId, cost, 'استرجاع: فشل توليد النص'); throw e; }
+}
+function normalizeContent(c, p, lang) {
+  const fb = fallbackContent(p, lang);
+  const str = (v, d, n = 400) => (typeof v === 'string' && v.trim() ? v.trim().slice(0, n) : d);
+  return {
+    headline: str(c.headline, fb.headline, 120), subheadline: str(c.subheadline, fb.subheadline, 200),
+    bullets: Array.isArray(c.bullets) && c.bullets.length ? c.bullets.slice(0, 8).map(b => String(b).slice(0, 160)) : fb.bullets,
+    description: str(c.description, fb.description, 2000),
+    faq: Array.isArray(c.faq) && c.faq.length ? c.faq.slice(0, 8).map(f => ({ q: String(f.q || '').slice(0, 200), a: String(f.a || '').slice(0, 600) })).filter(f => f.q) : fb.faq,
+    cta: str(c.cta, fb.cta, 40), urgency: typeof c.urgency === 'string' ? c.urgency.slice(0, 160) : fb.urgency,
+  };
+}
+
+async function generateAdCopy({ marketerId, product, lang, platform }) {
+  if (!textEnabled()) return { primary_text: `${product.name} — الدفع عند الاستلام والتوصيل إلى جميع المدن. اطلب الآن.`, headline: product.name, ai: false };
+  const cost = charge(marketerId, 'text', `نص إعلان: ${product.name}`);
+  try {
+    const c = await askJson(`اكتب نص إعلان ${platform === 'tiktok' ? 'تيك توك' : 'فيسبوك وإنستغرام'} لهذا الموديل.
+${productBrief(product)}
+اللغة: ${LANG_NAME[lang] || lang}
+أرجع JSON: primary_text (نص الإعلان، 2 إلى 4 أسطر قصيرة)، headline (عنوان قصير لا يتجاوز 40 حرفاً).`, 1500);
+    return { primary_text: String(c.primary_text || '').slice(0, 1000), headline: String(c.headline || product.name).slice(0, 60), ai: true };
+  } catch (e) { refund(marketerId, cost, 'استرجاع: فشل توليد نص الإعلان'); throw e; }
+}
+
+// ───────────── الصور والفيديو (Higgsfield) ─────────────
+// الواجهة البرمجية لـ Higgsfield غير متزامنة: نرسل الطلب، نأخذ رقمه، ثم نسأل عن حالته.
+// المسارات وشكل الطلب قابلة للتعديل من الإعدادات لأن أسماء النماذج تتغير.
+const JOB_KIND = { image: ['hf_image_model', 'hf_image_template', 'image'], video: ['hf_video_model', 'hf_video_template', 'video'], swap: ['hf_swap_model', 'hf_swap_template', 'video'] };
+
+function fillTemplate(tpl, vars) {
+  const esc = v => JSON.stringify(String(v ?? '')).slice(1, -1);
+  const out = tpl.replace(/\{\{(\w+)\}\}/g, (_, k) => esc(vars[k]));
+  const obj = JSON.parse(out);
+  // حذف القوائم الفارغة مثل ["" ]
+  for (const [k, v] of Object.entries(obj)) if (Array.isArray(v) && v.every(x => x === '')) delete obj[k];
+  return obj;
+}
+function hfHeaders() {
+  const key = env('HIGGSFIELD_API_KEY');
+  const scheme = env('HIGGSFIELD_AUTH_SCHEME') || 'Bearer';
+  return { Authorization: scheme ? `${scheme} ${key}` : key, 'Content-Type': 'application/json', Accept: 'application/json' };
+}
+const hfUrl = p => setting('hf_api_base').replace(/\/$/, '') + p;
+
+// البحث عن أول رابط ملف في رد غير معروف الشكل
+function findMediaUrl(o, depth = 0) {
+  if (depth > 6 || o == null) return null;
+  if (typeof o === 'string') return /^https?:\/\/\S+\.(mp4|mov|webm|jpe?g|png|webp)(\?|$)/i.test(o) ? o : null;
+  if (Array.isArray(o)) { for (const x of o) { const r = findMediaUrl(x, depth + 1); if (r) return r; } return null; }
+  if (typeof o === 'object') {
+    for (const k of ['url', 'video_url', 'image_url', 'output', 'result', 'results', 'outputs', 'media', 'images', 'videos', 'data']) {
+      if (k in o) { const r = findMediaUrl(o[k], depth + 1); if (r) return r; }
+    }
+    for (const v of Object.values(o)) { const r = findMediaUrl(v, depth + 1); if (r) return r; }
+  }
+  return null;
+}
+function findStatus(o) {
+  const s = String((o && (o.status || o.state || (o.data && o.data.status))) || '').toLowerCase();
+  if (/(complete|succe|done|finish|ready)/.test(s)) return 'done';
+  if (/(fail|error|cancel|nsfw|reject)/.test(s)) return 'failed';
+  return 'running';
+}
+
+// إنشاء مهمة: kind = image | video | swap
+function createMediaJob({ marketerId, productId, lpId, kind, prompt, imageUrl, videoUrl, req }) {
+  if (!mediaEnabled()) throw new Error('توليد الصور والفيديو متوقف حتى يُضاف مفتاح Higgsfield في إعدادات الخادم');
+  const [modelKey] = JOB_KIND[kind] || [];
+  if (!modelKey) throw new Error('نوع غير معروف');
+  if (!setting(modelKey)) throw new Error('لم يُحدَّد اسم النموذج بعد في إعدادات الإدارة');
+  if (!S.publicBase(req).startsWith('https://') && !env('ALLOW_HTTP_MEDIA')) throw new Error('يجب أن يكون الموقع منشوراً برابط https حتى يقرأ Higgsfield صور المنتج');
+  return tx(() => {
+    const cost = charge(marketerId, kind === 'image' ? 'image' : 'video', `توليد ${kind === 'image' ? 'صورة' : 'فيديو'}`);
+    const r = q.run('INSERT INTO ai_jobs(marketer_id, product_id, lp_id, kind, provider, status, prompt, input_json, cost) VALUES (?,?,?,?,?,?,?,?,?)',
+      marketerId, productId || null, lpId || null, kind, 'higgsfield', 'queued', String(prompt || '').slice(0, 2000), JSON.stringify({ image_url: imageUrl || '', video_url: videoUrl || '' }), cost);
+    return Number(r.lastInsertRowid);
+  });
+}
+
+async function submitJob(job) {
+  const [modelKey, tplKey] = JOB_KIND[job.kind];
+  const inp = JSON.parse(job.input_json || '{}');
+  const body = fillTemplate(setting(tplKey), { model: setting(modelKey), prompt: job.prompt, image_url: inp.image_url, video_url: inp.video_url });
+  const res = await fetch(hfUrl(setting('hf_submit_path')), { method: 'POST', headers: hfHeaders(), body: JSON.stringify(body) });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(`Higgsfield رفض الطلب (${res.status}): ${JSON.stringify(data).slice(0, 300)}`);
+  const id = data.id || data.job_id || data.request_id || (data.data && data.data.id) || (data.job_set && data.job_set.id);
+  const url = findMediaUrl(data);
+  q.run("UPDATE ai_jobs SET status = 'running', external_id = ?, updated_at = datetime('now') WHERE id = ?", id ? String(id) : null, job.id);
+  if (url) await finishJob(job, url);
+  else if (!id) throw new Error('لم يُرجع Higgsfield رقم المهمة');
+}
+
+async function pollJob(job) {
+  const res = await fetch(hfUrl(setting('hf_status_path').replace('{id}', encodeURIComponent(job.external_id))), { headers: hfHeaders() });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(`تعذرت قراءة حالة المهمة (${res.status})`);
+  const st = findStatus(data);
+  const url = findMediaUrl(data);
+  if (st === 'failed') throw new Error(`فشلت المهمة عند Higgsfield: ${String(data.error || data.message || data.status || '').slice(0, 200)}`);
+  if (url && st !== 'running') await finishJob(job, url);
+  else if (url && Date.now() - new Date(job.updated_at.replace(' ', 'T') + 'Z') > 30 * 60e3) await finishJob(job, url);
+}
+
+async function finishJob(job, url) {
+  const asset = await S.saveFromUrl({ ownerId: job.marketer_id, kind: JOB_KIND[job.kind][2], source: 'ai', url });
+  q.run("UPDATE ai_jobs SET status = 'done', asset_id = ?, updated_at = datetime('now') WHERE id = ?", asset.id, job.id);
+  if (job.lp_id) {
+    const lp = q.get('SELECT media_json FROM landing_pages WHERE id = ?', job.lp_id);
+    if (lp) {
+      const media = JSON.parse(lp.media_json || '[]');
+      media.push({ t: asset.kind, a: asset.id });
+      q.run("UPDATE landing_pages SET media_json = ?, updated_at = datetime('now') WHERE id = ?", JSON.stringify(media), job.lp_id);
+    }
+  }
+  L.notify(job.marketer_id, job.kind === 'image' ? 'الصورة جاهزة' : 'الفيديو جاهز', '', job.lp_id ? `/m/lp/${job.lp_id}` : '/m/ai');
+}
+
+function failJob(job, err) {
+  q.run("UPDATE ai_jobs SET status = 'failed', error = ?, updated_at = datetime('now') WHERE id = ?", String(err.message || err).slice(0, 500), job.id);
+  refund(job.marketer_id, job.cost, `استرجاع: فشل مهمة #${job.id}`);
+  L.notify(job.marketer_id, 'فشل توليد الملف', String(err.message || err).slice(0, 200), '/m/ai');
+}
+
+let busy = false;
+async function tick() {
+  if (busy || !mediaEnabled()) return;
+  busy = true;
+  try {
+    for (const job of q.all("SELECT * FROM ai_jobs WHERE status IN ('queued','running') ORDER BY id LIMIT 20")) {
+      try {
+        if (job.status === 'queued') await submitJob(job);
+        else if (job.external_id) await pollJob(job);
+        // مهلة قصوى: ساعتان
+        if (Date.now() - new Date(job.created_at.replace(' ', 'T') + 'Z') > 2 * 3600e3) {
+          const cur = q.get('SELECT status FROM ai_jobs WHERE id = ?', job.id);
+          if (cur.status !== 'done') failJob(job, new Error('انتهت المهلة'));
+        }
+      } catch (e) { failJob(job, e); }
+    }
+  } finally { busy = false; }
+}
+function startWorker() { setInterval(() => tick().catch(e => console.error('ai worker', e)), 15e3).unref(); }
+
+module.exports = { textEnabled, mediaEnabled, priceFor, generateLpContent, generateAdCopy, fallbackContent, createMediaJob, startWorker, tick, findMediaUrl, findStatus, fillTemplate };

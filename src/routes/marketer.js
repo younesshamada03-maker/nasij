@@ -72,6 +72,7 @@ r.get('/catalog/:id', (req, res) => {
   if (!p) return res.status(404).send(layout(req, 'غير موجود', '<div class="empty">المنتج غير متاح.</div>'));
   const vs = q.all('SELECT * FROM variants WHERE product_id = ? ORDER BY color, size', p.id);
   const cost = p.owner_type === 'factory' ? p.wholesale_price : p.service_fee;
+  const lab = ['lab', 'validated', 'producing'].includes(p.stage), LAB = require('../lab');
   const stats = q.get(`SELECT COUNT(DISTINCT o.id) n, SUM(o.status='delivered') d, SUM(o.status='returned') rt FROM orders o JOIN order_items i ON i.order_id = o.id WHERE i.product_id = ?`, p.id);
   res.send(layout(req, p.name, `
   <div class="cols">

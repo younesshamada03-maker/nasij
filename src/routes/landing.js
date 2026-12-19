@@ -90,13 +90,16 @@ function rateHit(ip) {
 }
 const thanksSig = ref => crypto.createHmac('sha256', setting('api_token')).update('thx' + ref).digest('hex').slice(0, 16);
 
-// ───────── إرسال الحدث من الخادم (Meta Conversions API / TikTok Events API) ─────────
+// ───────── إرسال الحدث من الخادم (Meta Conversions API / TikTok Events API / Snapchat Conversions API) ─────────
 const sha = s => crypto.createHash('sha256').update(String(s).trim().toLowerCase()).digest('hex');
 function intlPhone(p) { const d = String(p).replace(/\D/g, ''); return d.startsWith('0') ? '212' + d.slice(1) : d; }
 async function serverEvents({ pixels, order, lp, product, req }) {
   const url = `${S.publicBase(req)}${req.originalUrl.replace(/\/order$/, '')}`;
   const ua = req.get('user-agent') || '', ip = req.ip;
   const cookies = Object.fromEntries((req.headers.cookie || '').split(';').map(c => c.trim().split('=')).filter(x => x[0]));
+  // معرّفات النقر من رابط الإعلان (محفوظة في utm عند الطلب)
+  let qs = new URLSearchParams(); try { qs = new URLSearchParams(String((req.body || {}).utm || '')); } catch {}
+  const fbc = cookies._fbc || (qs.get('fbclid') ? `fb.1.${Date.now()}.${qs.get('fbclid')}` : undefined);
   for (const p of pixels) {
     if (!p.capi_token || !LP.safeId(p.pixel_id)) continue;
     try {
@@ -106,7 +109,7 @@ async function serverEvents({ pixels, order, lp, product, req }) {
           body: JSON.stringify({ data: [{
             event_name: p.event === 'lead' ? 'Lead' : 'Purchase', event_time: Math.floor(Date.now() / 1000), event_id: order.ref,
             action_source: 'website', event_source_url: url,
-            user_data: { ph: [sha(intlPhone(order.phone))], ct: [sha(order.city || '')], country: [sha('ma')], client_ip_address: ip, client_user_agent: ua, fbp: cookies._fbp, fbc: cookies._fbc },
+            user_data: { ph: [sha(intlPhone(order.phone))], ct: [sha(order.city || '')], country: [sha('ma')], client_ip_address: ip, client_user_agent: ua, fbp: cookies._fbp, fbc },
             custom_data: { value: order.total_price, currency: 'MAD', content_ids: [String(product.code || product.id)], content_type: 'product' },
           }] }),
         });
@@ -116,13 +119,37 @@ async function serverEvents({ pixels, order, lp, product, req }) {
           method: 'POST', headers: { 'Content-Type': 'application/json', 'Access-Token': p.capi_token },
           body: JSON.stringify({ event_source: 'web', event_source_id: p.pixel_id, data: [{
             event: p.event === 'lead' ? 'SubmitForm' : 'CompletePayment', event_time: Math.floor(Date.now() / 1000), event_id: order.ref,
-            user: { phone: sha('+' + intlPhone(order.phone)), ip, user_agent: ua, ttp: cookies._ttp },
+            user: { phone: sha('+' + intlPhone(order.phone)), ip, user_agent: ua, ttp: cookies._ttp, ...(qs.get('ttclid') ? { ttclid: qs.get('ttclid') } : {}) },
             page: { url }, properties: { value: order.total_price, currency: 'MAD', contents: [{ content_id: String(product.code || product.id), content_type: 'product' }] },
+          }] }),
+        });
+      }
+      if (p.platform === 'snapchat') {
+        await fetch(`https://tr.snapchat.com/v3/${encodeURIComponent(p.pixel_id)}/events?access_token=${encodeURIComponent(p.capi_token)}`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ data: [{
+            event_name: p.event === 'lead' ? 'SIGN_UP' : 'PURCHASE', action_source: 'WEB', event_time: Math.floor(Date.now() / 1000), event_id: order.ref, event_source_url: url,
+            user_data: { ph: [sha(intlPhone(order.phone))], client_ip_address: ip, client_user_agent: ua, ...(cookies._scid ? { sc_cookie1: cookies._scid } : {}), ...(qs.get('ScCid') ? { sc_click_id: qs.get('ScCid') } : {}) },
+            custom_data: { value: order.total_price, currency: 'MAD', order_id: order.ref, contents: [{ id: String(product.code || product.id), quantity: 1 }] },
           }] }),
         });
       }
     } catch (e) { console.error('server event', p.platform, e.message); }
   }
+}
+
+// ───────── المدينة من خانة «المدينة والعنوان» ─────────
+// كنقلبو على اسم مدينة مفعّلة فالنص (بالعربية أو بالحروف اللاتينية). إلا ما لقيناهاش، كتبقى خاوية وموظف التأكيد كيكتبها فالمكالمة.
+const CITY_ALIASES = { 'الدار البيضاء': ['البيضاء', 'كازا', 'casablanca', 'casa'], 'الرباط': ['rabat'], 'فاس': ['fes', 'fès', 'fez'], 'مراكش': ['marrakech', 'marrakesh'],
+  'طنجة': ['tanger', 'tangier', 'tanja'], 'أكادير': ['اكادير', 'agadir'], 'وجدة': ['oujda'], 'مكناس': ['meknes', 'meknès'], 'تطوان': ['tetouan', 'tétouan'], 'القنيطرة': ['kenitra', 'kénitra'],
+  'سلا': ['sale', 'salé'], 'آسفي': ['اسفي', 'safi'], 'الجديدة': ['el jadida', 'eljadida'], 'الناظور': ['nador'], 'بني ملال': ['beni mellal', 'béni mellal'], 'تمارة': ['temara', 'témara'],
+  'المحمدية': ['mohammedia'], 'خريبكة': ['khouribga'], 'العيون': ['laayoune', 'laâyoune'], 'سطات': ['settat'], 'العرائش': ['larache'], 'تازة': ['taza'], 'الصويرة': ['essaouira'] };
+function detectCity(text) {
+  const t = ' ' + String(text || '').toLowerCase().replace(/[،,.\-–]/g, ' ').replace(/\s+/g, ' ') + ' ';
+  const names = q.all('SELECT name FROM cities WHERE active = 1').map(c => c.name);
+  const all = [...new Set([...names, ...Object.keys(CITY_ALIASES)])].sort((a, b) => b.length - a.length);
+  for (const n of all) for (const w of [n, ...(CITY_ALIASES[n] || [])]) if (t.includes(' ' + w.toLowerCase() + ' ')) return n;
+  return '';
 }
 
 // ───────── استقبال الطلبية ─────────
@@ -137,11 +164,11 @@ function handleOrder(found, req, res, base) {
   if (!rateOk(req.ip)) return again(lp.lang === 'fr' ? 'Trop de commandes, réessayez plus tard.' : 'عدد كبير من الطلبات من نفس الجهاز، حاول لاحقاً.');
   const name = String(b.name || '').trim().slice(0, 80);
   const phone = L.normPhone(b.phone);
-  const city = String(b.city || '').trim();
+  const city = String(b.city || '').trim() || detectCity(b.address);
   const address = String(b.address || '').trim().slice(0, 200);
   const qty = b.qty === '2' && lp.offer2_price ? 2 : 1;
   const v = q.get('SELECT * FROM variants WHERE id = ? AND product_id = ?', Number(b.variant) || 0, product.id);
-  if (!name || !address || !/^0[5-7]\d{8}$/.test(phone) || !q.get('SELECT id FROM cities WHERE name = ? AND active = 1', city) || !v) return again(t.err);
+  if (!name || address.length < 5 || !/^0[5-7]\d{8}$/.test(phone) || !v) return again(t.err);
   if (v.stock < qty) return again(t.soldout);
   // نفس الرقم ونفس الصفحة خلال 30 دقيقة: نعتبرها نفس الطلبية
   const dup = q.get("SELECT ref FROM orders WHERE lp_id = ? AND phone = ? AND created_at > datetime('now','-30 minutes')", lp.id, phone);

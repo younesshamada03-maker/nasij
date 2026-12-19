@@ -26,9 +26,9 @@ const frWord = s => FR_WORDS[String(s).trim()] || s;
 const LANGS = { ar: 'العربية الفصحى', darija: 'الدارجة المغربية', fr: 'Français' };
 
 const T = {
-  ar: { cod: 'الدفع عند الاستلام', ship: 'توصيل إلى جميع المدن', name: 'الاسم الكامل', phone: 'رقم الهاتف', city: 'المدينة', address: 'العنوان', variant: 'المقاس واللون', qty: 'الكمية', one: 'قطعة واحدة', two: 'قطعتان', order: 'اطلب الآن', faq: 'أسئلة متكررة', total: 'المجموع', choose: 'اختر', soldout: 'هذا الموديل غير متوفر حالياً', thanks: 'شكراً، تم تسجيل طلبك', thanksSub: 'سنتصل بك قريباً لتأكيد الطلب قبل الإرسال.', ref: 'رقم الطلب', back: 'الرجوع إلى الصفحة', formTitle: 'املأ معلوماتك للطلب', err: 'تحقق من المعلومات', videos: 'شاهد الموديل' },
-  darija: { cod: 'الخلاص ملّي توصلك', ship: 'التوصيل لكاع المدن', name: 'الإسم الكامل', phone: 'رقم التيليفون', city: 'المدينة', address: 'العنوان', variant: 'المقاس واللون', qty: 'الكمية', one: 'حبة وحدة', two: 'جوج حبات', order: 'طلب دابا', faq: 'أسئلة كتطرح بزاف', total: 'المجموع', choose: 'ختار', soldout: 'هاد الموديل ما كاينش دابا', thanks: 'شكراً، الطلب ديالك تسجل', thanksSub: 'غادي نعيطو ليك قريب باش نأكدو الطلب قبل ما نصيفطوه.', ref: 'رقم الطلب', back: 'رجع للصفحة', formTitle: 'عمّر المعلومات ديالك باش تطلب', err: 'شوف المعلومات', videos: 'شوف الموديل' },
-  fr: { cod: 'Paiement à la livraison', ship: 'Livraison partout au Maroc', name: 'Nom complet', phone: 'Téléphone', city: 'Ville', address: 'Adresse', variant: 'Taille et couleur', qty: 'Quantité', one: '1 pièce', two: '2 pièces', order: 'Commander', faq: 'Questions fréquentes', total: 'Total', choose: 'Choisir', soldout: 'Ce modèle est indisponible pour le moment', thanks: 'Merci, votre commande est enregistrée', thanksSub: 'Nous vous appelons bientôt pour confirmer avant l’envoi.', ref: 'N° de commande', back: 'Retour à la page', formTitle: 'Vos informations', err: 'Vérifiez les informations', videos: 'Voir le modèle' },
+  ar: { cod: 'الدفع عند الاستلام', ship: 'توصيل إلى جميع المدن', name: 'الاسم الكامل', phone: 'رقم الهاتف', city: 'المدينة', address: 'العنوان', variant: 'المقاس واللون', qty: 'الكمية', one: 'قطعة واحدة', two: 'قطعتان', order: 'اطلب الآن', faq: 'أسئلة متكررة', total: 'المجموع', choose: 'اختر', soldout: 'هذا الموديل غير متوفر حالياً', thanks: 'شكراً، تم تسجيل طلبك', thanksSub: 'سنتصل بك قريباً لتأكيد الطلب قبل الإرسال.', ref: 'رقم الطلب', back: 'الرجوع إلى الصفحة', formTitle: 'املأ معلوماتك للطلب', err: 'تحقق من المعلومات', videos: 'شاهد الموديل', cityAddr: 'المدينة والعنوان', addrPh: 'المدينة، الحي، الزنقة', sizeQ: 'لا تعرفين مقاسك؟', height: 'الطول (سم)', weight: 'الوزن (كلغ)', calc: 'احسبي مقاسي', sizeRes: 'المقاس المقترح لك:', sizeNote: 'اقتراح تقريبي، ونؤكده معك عند الاتصال.', sizeOne: 'هذا الموديل بمقاس واحد ويناسبك.', sizeOut: 'قد لا يناسبك هذا الموديل، وسنؤكد معك عند الاتصال.', sizeAsk: 'سنساعدك على اختيار المقاس عند الاتصال.', sizeBad: 'اكتبي الطول والوزن' },
+  darija: { cod: 'الخلاص ملّي توصلك', ship: 'التوصيل لكاع المدن', name: 'الإسم الكامل', phone: 'رقم التيليفون', city: 'المدينة', address: 'العنوان', variant: 'المقاس واللون', qty: 'الكمية', one: 'حبة وحدة', two: 'جوج حبات', order: 'طلب دابا', faq: 'أسئلة كتطرح بزاف', total: 'المجموع', choose: 'ختار', soldout: 'هاد الموديل ما كاينش دابا', thanks: 'شكراً، الطلب ديالك تسجل', thanksSub: 'غادي نعيطو ليك قريب باش نأكدو الطلب قبل ما نصيفطوه.', ref: 'رقم الطلب', back: 'رجع للصفحة', formTitle: 'عمّر المعلومات ديالك باش تطلب', err: 'شوف المعلومات', videos: 'شوف الموديل', cityAddr: 'المدينة والعنوان', addrPh: 'المدينة، الحي، الزنقة', sizeQ: 'ما عرفتيش المقاس ديالك؟', height: 'الطول (سم)', weight: 'الوزن (كلغ)', calc: 'حسبي المقاس ديالي', sizeRes: 'المقاس اللي كيناسبك:', sizeNote: 'اقتراح تقريبي، وكنأكدوه معاك فالمكالمة.', sizeOne: 'هاد الموديل مقاس واحد وكيناسبك.', sizeOut: 'يمكن هاد الموديل ما يناسبكش، غادي نأكدو معاك فالمكالمة.', sizeAsk: 'غادي نعاونوك تختاري المقاس فالمكالمة.', sizeBad: 'كتبي الطول والوزن' },
+  fr: { cod: 'Paiement à la livraison', ship: 'Livraison partout au Maroc', name: 'Nom complet', phone: 'Téléphone', city: 'Ville', address: 'Adresse', variant: 'Taille et couleur', qty: 'Quantité', one: '1 pièce', two: '2 pièces', order: 'Commander', faq: 'Questions fréquentes', total: 'Total', choose: 'Choisir', soldout: 'Ce modèle est indisponible pour le moment', thanks: 'Merci, votre commande est enregistrée', thanksSub: 'Nous vous appelons bientôt pour confirmer avant l’envoi.', ref: 'N° de commande', back: 'Retour à la page', formTitle: 'Vos informations', err: 'Vérifiez les informations', videos: 'Voir le modèle', cityAddr: 'Ville et adresse', addrPh: 'Ville, quartier, rue', sizeQ: 'Vous ne connaissez pas votre taille ?', height: 'Taille (cm)', weight: 'Poids (kg)', calc: 'Calculer ma taille', sizeRes: 'Taille conseillée :', sizeNote: 'Estimation, confirmée avec vous lors de l’appel.', sizeOne: 'Ce modèle en taille unique vous convient.', sizeOut: 'Ce modèle risque de ne pas vous convenir, nous confirmerons à l’appel.', sizeAsk: 'Nous vous aiderons à choisir votre taille lors de l’appel.', sizeBad: 'Indiquez votre taille et votre poids' },
 };
 
 const safeId = s => /^[A-Za-z0-9_\-./]{2,80}$/.test(String(s || '')) ? String(s) : null;
@@ -64,7 +64,7 @@ function pixelEvent(pixels, ev, { value = 0, currency = 'MAD', eventId = '', con
     }
     if (p.platform === 'snapchat') {
       const name = ev === 'view' ? 'VIEW_CONTENT' : ev === 'checkout' ? 'START_CHECKOUT' : lead ? 'SIGN_UP' : 'PURCHASE';
-      js.push(`snaptr('track',${JSON.stringify(name)},{price:${v},currency:${JSON.stringify(currency)}${eventId ? `,client_dedup_id:${JSON.stringify(eventId)}` : ''}});`);
+      js.push(`snaptr('track',${JSON.stringify(name)},{price:${v},currency:${JSON.stringify(currency)}${eventId ? `,client_dedup_id:${JSON.stringify(eventId)}${ev === 'purchase' ? `,transaction_id:${JSON.stringify(eventId)}` : ''}` : ''}});`);
     }
     if (p.platform === 'google_ads' && ev === 'purchase' && safeId(p.label)) js.push(`gtag('event','conversion',{send_to:${JSON.stringify(id + '/' + p.label)},value:${v},currency:${JSON.stringify(currency)},transaction_id:${JSON.stringify(eventId)}});`);
     if (p.platform === 'ga4') {
@@ -126,11 +126,17 @@ const CSS2 = `
 .clips.n1{grid-template-columns:minmax(0,1fr);max-width:340px}.clips.n3 video:first-child{grid-column:1/-1;max-width:340px;justify-self:center}
 .clips video{width:100%;min-width:0;aspect-ratio:9/16;object-fit:cover;border-radius:16px;background:#000;display:block}
 @media(min-width:760px){.clips.n3,.clips.n4{grid-template-columns:repeat(4,minmax(0,1fr))}.clips.n3{grid-template-columns:repeat(3,minmax(0,1fr));max-width:720px}.clips.n3 video:first-child{grid-column:auto;max-width:none}}
-.offers{display:grid;gap:8px;margin:0 0 .8rem}
-.ofr{display:flex!important;align-items:center;gap:.6rem;margin:0!important;border:1.5px solid var(--ln);border-radius:14px;padding:.75rem .85rem;cursor:pointer;background:var(--inBg)}
-.ofr input{width:auto!important;margin:0!important;accent-color:var(--ac)}
-.ofr .o-n{flex:1;display:flex;flex-direction:column;gap:.1rem}.ofr em{font-style:normal;font-size:.8rem;font-weight:700;color:var(--acTx);background:var(--ac);border-radius:30px;padding:.05rem .55rem;align-self:flex-start}
-.ofr .o-p{display:flex;flex-direction:column;align-items:flex-end;line-height:1.3}.ofr .o-p b{font-size:1.1rem}.ofr .o-p s{color:var(--mu);font-size:.82rem}
+.offers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 .6rem}
+.form>select,.form>input,.form .row2 input,.form .szp input{display:block;width:100%;min-width:0;font:inherit;font-size:16px;padding:.62rem .75rem;border:1px solid var(--ln);border-radius:12px;background:var(--inBg);color:var(--tx);margin:0 0 .5rem}
+.form .row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.form .btn[type=submit]{width:100%;margin-top:.2rem;font-size:1rem;padding-inline:.6rem}
+.szq{background:none;border:0;padding:0 0 .5rem;margin:-.2rem 0 0;color:var(--ac);font:inherit;font-size:.88rem;font-weight:700;text-decoration:underline;cursor:pointer}
+.szp{background:var(--chip);border-radius:12px;padding:.6rem;margin:0 0 .6rem}.szp .btn{width:100%;padding:.55rem}.szr{margin:.5rem 0 0;font-size:.9rem;font-weight:600}.szr:empty{display:none}
+.gnote{display:flex;gap:.45rem;align-items:center;justify-content:center;margin:.6rem 0 0;font-size:.82rem;color:var(--tx2)}.gnote .gi{width:20px;height:20px;font-size:.72rem}
+.ofr{display:flex!important;flex-direction:column;align-items:flex-start;gap:.15rem;position:relative;margin:0!important;border:1.5px solid var(--ln);border-radius:14px;padding:.55rem .65rem;min-width:0;cursor:pointer;background:var(--inBg)}
+.ofr input{position:absolute;opacity:0;pointer-events:none}
+.ofr .o-n{flex:1;display:flex;flex-direction:column;gap:.1rem}.ofr em{font-style:normal;font-size:.72rem;font-weight:700;color:var(--acTx);background:var(--ac);border-radius:30px;padding:.05rem .55rem;align-self:flex-start}
+.ofr .o-n{font-size:.88rem;font-weight:600;flex:none!important;flex-direction:row!important;flex-wrap:wrap;align-items:center;gap:.3rem!important}.ofr .o-p{display:flex;flex-direction:row;align-items:baseline;gap:.35rem;flex-wrap:wrap;line-height:1.3}.ofr .o-p b{font-size:1.1rem}.ofr .o-p s{color:var(--mu);font-size:.82rem}
 .ofr:has(input:checked){border-color:var(--ac);box-shadow:0 0 0 2px var(--ac) inset}
 .gbox{display:flex;gap:.6rem;align-items:flex-start;margin-top:.8rem;background:var(--chip);border-radius:12px;padding:.7rem .8rem}.gbox p{margin:0;font-size:.88rem;color:var(--tx2)}
 .gi{flex:none;width:24px;height:24px;border-radius:50%;background:var(--ac);color:var(--acTx);display:grid;place-items:center;font-weight:700;font-size:.85rem}
@@ -240,14 +246,15 @@ function renderLp({ lp, product, content, media, variants, cities, pixels, actio
       <label class="ofr"><input type="radio" name="qty" value="1" ${pick2 ? '' : 'checked'}><span class="o-n">${h(t.one)}</span><span class="o-p"><b>${lp.price} ${h(cur)}</b></span></label>
       <label class="ofr"><input type="radio" name="qty" value="2" ${pick2 ? 'checked' : ''}><span class="o-n">${h(t.two)}${save2 > 0 ? `<em>${h(H.save)} ${save2} ${h(cur)}</em>` : ''}</span><span class="o-p"><b>${lp.offer2_price} ${h(cur)}</b>${save2 > 0 ? `<s>${2 * lp.price} ${h(cur)}</s>` : ''}</span></label>
     </div>` : '<input type="hidden" name="qty" value="1">'}
-    ${inStock.length > 1 || (inStock[0] && (inStock[0].size || inStock[0].color)) ? `<label>${h(t.variant)}<select name="variant" required>${inStock.length > 1 ? `<option value="">${h(t.choose)}…</option>` : ''}${inStock.map(v => `<option value="${v.id}"${String(form.variant) === String(v.id) ? ' selected' : ''}>${h(vLabel(v))}</option>`).join('')}</select></label>` : `<input type="hidden" name="variant" value="${inStock[0].id}">`}
-    <label>${h(t.name)}<input name="name" required maxlength="80" autocomplete="name" value="${h(form.name || '')}"></label>
-    <label>${h(t.phone)}<input name="phone" required inputmode="tel" autocomplete="tel" maxlength="20" placeholder="06XXXXXXXX" dir="ltr" value="${h(form.phone || '')}"></label>
-    <label>${h(t.city)}<select name="city" required><option value="">${h(t.choose)}…</option>${cities.map(ci => `<option${form.city === ci.name ? ' selected' : ''}>${h(ci.name)}</option>`).join('')}</select></label>
-    <label>${h(t.address)}<input name="address" required maxlength="200" autocomplete="street-address" value="${h(form.address || '')}"></label>
-    <div class="tot"><span>${h(t.total)}</span><span id="tot">${pick2 ? lp.offer2_price : lp.price} ${h(cur)}</span></div>
-    <button class="btn" type="submit">${h(c.cta || t.order)}</button>
-    <div class="gbox"><span class="gi">✓</span><p>${h(c.guarantee || F.guarantee)}</p></div>
+    ${inStock.length > 1 || (inStock[0] && (inStock[0].size || inStock[0].color)) ? `<select name="variant" required aria-label="${h(t.variant)}">${inStock.length > 1 ? `<option value="">${h(t.variant)}…</option>` : ''}${inStock.map(v => `<option value="${v.id}"${String(form.variant) === String(v.id) ? ' selected' : ''}>${h(vLabel(v))}</option>`).join('')}</select>` : `<input type="hidden" name="variant" value="${inStock[0].id}">`}
+    ${sizes.length ? `<button type="button" class="szq" id="szq">${h(t.sizeQ)}</button>
+    <div class="szp" id="szp" hidden><div class="row2"><input type="number" inputmode="numeric" id="szh" min="120" max="210" placeholder="${h(t.height)}" aria-label="${h(t.height)}"><input type="number" inputmode="numeric" id="szw" min="30" max="200" placeholder="${h(t.weight)}" aria-label="${h(t.weight)}"></div>
+      <button type="button" class="btn ghost" id="szc">${h(t.calc)}</button><p class="szr" id="szr" aria-live="polite"></p></div>` : ''}
+    <div class="row2"><input name="name" required maxlength="80" autocomplete="name" placeholder="${h(t.name)}" aria-label="${h(t.name)}" value="${h(form.name || '')}">
+    <input name="phone" required inputmode="tel" autocomplete="tel" maxlength="20" placeholder="${h(t.phone)}" aria-label="${h(t.phone)}" dir="ltr" value="${h(form.phone || '')}"></div>
+    <input name="address" required maxlength="200" autocomplete="street-address" placeholder="${h(t.addrPh)}" aria-label="${h(t.cityAddr)}" value="${h(form.address || '')}">
+    <button class="btn" type="submit">${h(c.cta || t.order)} · <span id="tot">${pick2 ? lp.offer2_price : lp.price} ${h(cur)}</span></button>
+    <p class="gnote"><span class="gi">✓</span>${h(F.trust[0][0])} · ${h(F.trust[2][0])}</p>
   </form>` : `<div class="form"><p>${h(t.soldout)}</p></div>`;
   const trust = `<div class="trust">${F.trust.map(([a, b]) => `<div><b>${h(a)}</b><small>${h(b)}</small></div>`).join('')}</div>`;
 
@@ -343,6 +350,20 @@ ${sticky ? `<div class="sticky" id="stk" aria-hidden="true"><b>${lp.price} ${h(c
   var u=document.getElementById('utm');if(u&&!u.value)u.value=location.search.slice(1,500);
   function tot(){var q=(f.querySelector('input[name=qty]:checked')||f.querySelector('input[name=qty]'));document.getElementById('tot').textContent=((q&&q.value==='2'&&p2)?p2:p1)+cur}
   f.addEventListener('change',tot);tot();
+  var VS=${JSON.stringify(inStock.map(v => ({ id: v.id, s: W(v.size || ''), c: v.color || '' })))},TX=${JSON.stringify({ res: t.sizeRes, note: t.sizeNote, one: t.sizeOne, out: t.sizeOut, ask: t.sizeAsk, bad: t.sizeBad })};
+  var szq=document.getElementById('szq');if(szq){szq.onclick=function(){var p=document.getElementById('szp');p.hidden=!p.hidden};
+    document.getElementById('szc').onclick=function(){var hh=+document.getElementById('szh').value,ww=+document.getElementById('szw').value,r=document.getElementById('szr');
+      if(!(hh>=120&&hh<=210&&ww>=30&&ww<=200)){r.textContent=TX.bad;return}
+      var eu=ww<=48?34:ww<=54?36:ww<=60?38:ww<=66?40:ww<=73?42:ww<=80?44:ww<=88?46:ww<=96?48:50;if(hh>=176&&eu<50)eu+=2;
+      var L={34:'XS',36:'S',38:'M',40:'L',42:'XL',44:'XXL',46:'3XL',48:'4XL'},labels=[],sel=f.querySelector('select[name=variant]');
+      VS.forEach(function(v){if(v.s&&labels.indexOf(v.s)<0)labels.push(v.s)});
+      var pick=null,state='ask';
+      labels.forEach(function(l){var m=String(l).match(/^(\d{2})\s*-\s*(\d{2})$/);if(m){if(eu>=+m[1]&&eu<=+m[2]){pick=l;state='ok'}else if(state==='ask')state='out'}});
+      if(!pick){var nums=labels.filter(function(l){return /^\d{2}$/.test(l)}).map(Number).sort(function(a,b){return a-b});for(var i=0;i<nums.length;i++)if(nums[i]>=eu){pick=String(nums[i]);state='ok';break}if(!pick&&nums.length)state='out'}
+      if(!pick&&L[eu]&&labels.indexOf(L[eu])>=0){pick=L[eu];state='ok'}
+      if(!pick&&labels.length===1&&!/\d/.test(labels[0]))state='one';
+      if(pick){var cur=sel&&VS.filter(function(v){return String(v.id)===sel.value})[0],col=cur?cur.c:'',m2=VS.filter(function(v){return v.s===pick&&(!col||v.c===col)})[0]||VS.filter(function(v){return v.s===pick})[0];if(sel&&m2){sel.value=m2.id;sel.dispatchEvent(new Event('change',{bubbles:true}))}
+        r.textContent=labels.length===1?TX.one:TX.res+' '+pick+'. '+TX.note}else r.textContent=state==='one'?TX.one:state==='out'?TX.out:TX.ask}}
   var started=false;f.addEventListener('focusin',function(){if(started)return;started=true;${preview ? '' : pixelEvent(pixels, 'checkout', { value: lp.price, contentId: product.code || product.id })}});
   f.addEventListener('submit',function(e){var ok=true;f.querySelectorAll('[required]').forEach(function(i){if(!String(i.value).trim()){ok=false;i.style.borderColor='#dc2626'}else i.style.borderColor=''});var ph=f.querySelector('[name=phone]');if(ph&&!/^(\\+?212|0)[5-7][0-9 ]{8,11}$/.test(ph.value.replace(/[\\s.-]/g,''))){ok=false;ph.style.borderColor='#dc2626'}if(!ok){e.preventDefault();alert(${JSON.stringify(t.err)});return}f.querySelector('button[type=submit]').disabled=true});
 })();

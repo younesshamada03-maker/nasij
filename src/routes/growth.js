@@ -389,7 +389,7 @@ r.get('/pixels', (req, res) => {
       <label>Conversion label (لـ Google Ads فقط)<input name="label" dir="ltr" maxlength="80"></label>
       <label>الحدث عند الطلب<select name="event"><option value="purchase">Purchase (شراء)</option><option value="lead">Lead (طلب محتمل)</option></select></label>
     </div>
-    <label>رمز الإرسال من الخادم (اختياري، Meta Conversions API أو TikTok Events API)<input name="capi_token" dir="ltr" autocomplete="off" maxlength="400"><small class="muted">يحسّن دقة التتبع عندما يحجب المتصفح البيكسل. تجده في مدير الأحداث للمنصة.</small></label>
+    <label>رمز الإرسال من الخادم (اختياري: Meta Conversions API أو TikTok Events API أو Snapchat Conversions API)<input name="capi_token" dir="ltr" autocomplete="off" maxlength="400"><small class="muted">يحسّن دقة التتبع عندما يحجب المتصفح البيكسل. تجده في مدير الأحداث للمنصة.</small></label>
     <button class="btn">إضافة</button>
   </form>`));
 });

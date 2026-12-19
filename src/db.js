@@ -226,13 +226,17 @@ const DEFAULT_SETTINGS = {
   ai_price_image: '5',
   ai_price_video: '25',
   ai_text_model: 'claude-opus-5-5',
+  // شات Claude داخل المنصة
+  ai_chat_model: 'claude-opus-5-5',
+  ai_chat_enabled: '1',
+  ai_price_chat: '0.5',
   hf_api_base: 'https://api.higgsfield.ai',
   hf_submit_path: '/v1/generations',
   hf_status_path: '/v1/generations/{id}',
   hf_image_model: '',
   hf_video_model: '',
   hf_swap_model: '',
-  hf_image_template: '{"model":"{{model}}","prompt":"{{prompt}}","input_images":["{{image_url}}"]}',
+  hf_image_template: '{"model":"{{model}}","prompt":"{{prompt}}","input_images":["{{image_url}}","{{talent_url}}"]}',
   hf_video_template: '{"model":"{{model}}","prompt":"{{prompt}}","input_images":["{{image_url}}"]}',
   hf_swap_template: '{"model":"{{model}}","prompt":"{{prompt}}","input_images":["{{image_url}}"],"input_videos":["{{video_url}}"]}',
   ads_meta_api_version: 'v21.0',
@@ -365,7 +369,51 @@ addCol('orders', 'lp_id', 'INTEGER');
 addCol('users', 'subdomain', 'TEXT');
 addCol('users', 'wa_hourly', 'INTEGER NOT NULL DEFAULT 0');
 addCol('users', 'wa_last_digest', 'TEXT');
+addCol('users', 'chat_conv', 'INTEGER NOT NULL DEFAULT 1');
+addCol('users', 'chat_busy', 'TEXT');
+addCol('users', 'chat_error', 'TEXT');
 db.exec(`
+CREATE TABLE IF NOT EXISTS launches (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  marketer_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  product_id INTEGER NOT NULL REFERENCES products(id) ON DELETE CASCADE,
+  lp_id INTEGER REFERENCES landing_pages(id) ON DELETE SET NULL,
+  store_name TEXT NOT NULL,
+  talent_ids TEXT NOT NULL DEFAULT '[]',
+  photos INTEGER NOT NULL DEFAULT 5,
+  videos INTEGER NOT NULL DEFAULT 1,
+  videos_created INTEGER NOT NULL DEFAULT 0,
+  auto_publish INTEGER NOT NULL DEFAULT 1,
+  ad_platform TEXT,
+  ad_budget REAL,
+  ad_campaign_id INTEGER,
+  base TEXT,
+  status TEXT NOT NULL DEFAULT 'generating',
+  note TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_launches_m ON launches(marketer_id, id);
+CREATE TABLE IF NOT EXISTS chat_messages (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  marketer_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  conv INTEGER NOT NULL DEFAULT 1,
+  role TEXT NOT NULL CHECK (role IN ('user','assistant')),
+  content_json TEXT NOT NULL,
+  usage_json TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_chat_m ON chat_messages(marketer_id, conv, id);
+CREATE TABLE IF NOT EXISTS chat_pending (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  marketer_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  conv INTEGER NOT NULL DEFAULT 1,
+  tool TEXT NOT NULL,
+  args_json TEXT NOT NULL,
+  summary TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'pending',
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
 CREATE TABLE IF NOT EXISTS mcp_tokens (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,

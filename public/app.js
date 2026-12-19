@@ -143,4 +143,21 @@
 
   // إغلاق القائمة بعد اختيار رابط في الهاتف
   $$('.side .nav-a').forEach(a => a.addEventListener('click', () => { const t = $('#navtoggle'); if (t) t.checked = false; }));
+
+  // تكلفة الإطلاق بزر واحد
+  $$('form[data-quote]').forEach(f => {
+    const out = $('[data-quote-out]', f); if (!out || f.dataset.free === '1') return;
+    const img = Number(f.dataset.img) || 0, vid = Number(f.dataset.vid) || 0, txt = Number(f.dataset.txt) || 0;
+    const run = () => {
+      const p = Number((f.querySelector('input[name=photos]:checked') || {}).value) || 0;
+      const v = Number((f.querySelector('input[name=videos]:checked') || {}).value) || 0;
+      out.textContent = `${Math.round((txt + p * img + v * vid) * 100) / 100} ${f.dataset.cur}`;
+    };
+    f.addEventListener('change', run); run();
+  });
+
+  // الشات: إرسال بـ Enter، والنزول لآخر رسالة
+  const log = $('.chat-log'); if (log) log.scrollTop = log.scrollHeight;
+  const ta = $('.chat-in textarea');
+  if (ta) ta.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && window.matchMedia('(min-width:700px)').matches) { e.preventDefault(); if (ta.value.trim()) ta.form.requestSubmit(); } });
 })();

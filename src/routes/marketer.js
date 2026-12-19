@@ -34,7 +34,8 @@ r.get('/', (req, res) => {
     ${stat('في انتظار التأكيد', c.pending || 0)}${stat('مؤكدة', c.confirmed || 0)}${stat('قيد التوصيل', c.shipped || 0)}${stat('ملغاة', c.cancelled || 0)}
     ${c.blocked ? stat('تحتاج تدخلك', c.blocked, '<a href="/m/orders?status=needs_mapping">عرض</a>', 'warn') : ''}
   </div>
-  ${!q.get('SELECT id FROM stores WHERE marketer_id = ?', id) ? `<div class="card hint"><b>ابدأ من هنا:</b> اختر منتج من <a href="/m/catalog">المنتجات</a>، حمّل الصور والفيديوهات، ثم <a href="/m/stores">اربط متجرك</a> لكي تدخل الطلبيات تلقائياً.</div>` : ''}
+  ${!q.get('SELECT id FROM launches WHERE marketer_id = ?', id) ? `<div class="card start"><div><b>ابدأ من هنا</b><p>اختر موديلاً من المنتجات واضغط «أطلق هذا الموديل»: نولّد صوراً وفيديوهات خاصة بك، ونصنع الصفحة وننشرها. أو اكتب لـ Claude وهو يقوم بكل شيء معك.</p></div>
+    <div class="actions"><a class="btn" href="/m/catalog">اختر موديلاً</a><a class="btn ghost" href="/m/assistant">اكتب لـ Claude</a></div></div>` : ''}
   <div class="card"><div class="card-h"><h3>آخر الطلبيات</h3><a href="/m/orders">الكل</a></div>${V.ordersTable(recent, '/m/orders')}</div>`));
 });
 
@@ -51,13 +52,13 @@ r.get('/catalog', (req, res) => {
   <form class="filters" method="get"><input name="s" value="${h(s)}" placeholder="ابحث باسم أو كود المنتج">
     <select name="cat"><option value="">كل الأصناف</option>${cats.map(c => `<option${c.category === cat ? ' selected' : ''}>${h(c.category)}</option>`).join('')}</select>
     <label class="check"><input type="checkbox" name="tested" value="1"${tested ? ' checked' : ''}> المجربة فقط</label><button class="btn ghost sm">تصفية</button></form>
-  ${rows.length ? `<div class="pgrid">${rows.map(p => `<a class="pcard${p.stock <= 0 ? ' soldout' : ''}" href="/m/catalog/${p.id}">
+  ${rows.length ? `<div class="pgrid">${rows.map(p => `<div class="pcard${p.stock <= 0 ? ' soldout' : ''}"><a class="plink" href="/m/catalog/${p.id}">
     ${V.productCover(p)}
     <div class="pbody"><b>${h(p.name)}</b><small class="muted" dir="ltr">${h(p.code)}</small>
       <div class="prow"><span>الجملة</span><b>${money(p.owner_type === 'factory' ? p.wholesale_price : p.service_fee)}</b></div>
       ${p.suggested_price ? `<div class="prow"><span>البيع المقترح</span><b>${money(p.suggested_price)}</b></div>` : ''}
       <div class="tags">${p.tested ? '<span class="badge b-green">مُجرّب</span>' : ''}${p.owner_type === 'marketer_own' ? '<span class="badge b-purple">منتجك الخاص</span>' : ''}${p.stock <= 0 ? '<span class="badge b-red">نفد</span>' : `<span class="badge b-gray">${p.stock} قطعة</span>`}</div>
-    </div></a>`).join('')}</div>` : '<div class="empty card">لا توجد منتجات معروضة حالياً.</div>'}`));
+    </div></a>${p.stock > 0 ? `<a class="btn sm plaunch" href="/m/launch/${p.id}">أطلق هذا الموديل</a>` : ''}</div>`).join('')}</div>` : '<div class="empty card">لا توجد منتجات معروضة حالياً.</div>'}`));
 });
 
 r.get('/catalog/:id', (req, res) => {
@@ -71,7 +72,7 @@ r.get('/catalog/:id', (req, res) => {
     <div class="card">
       <div class="phead">${V.productCover(p)}<div><h2>${h(p.name)}</h2><small dir="ltr" class="muted">${h(p.code)}</small>
         <div class="tags">${p.tested ? '<span class="badge b-green">مُجرّب</span>' : ''}${p.category ? `<span class="badge b-gray">${h(p.category)}</span>` : ''}</div></div></div>
-      <a class="btn" href="/m/lp/new?product=${p.id}">إنشاء صفحة هبوط لهذا الموديل</a>
+      <div class="actions"><a class="btn" href="/m/launch/${p.id}">أطلق هذا الموديل</a><a class="btn ghost" href="/m/assistant">اسأل Claude عنه</a></div>
       ${p.description ? `<p>${h(p.description).replace(/\n/g, '<br>')}</p>` : ''}
       ${p.tested && p.test_notes ? `<div class="hint"><b>نتيجة التجربة:</b> ${h(p.test_notes)}</div>` : ''}
       <div class="kv"><div><small>${p.owner_type === 'factory' ? 'ثمن الجملة' : 'رسوم الخدمة عن القطعة'}</small><b>${money(cost)}</b></div>

@@ -351,6 +351,32 @@ router.post('/:id/launch', async (req, res) => {
   }
 });
 
+// إنشاء حملة Meta متوقفة من مكان آخر (الإطلاق بزر واحد). ترجع null إذا كانت خطوة ناقصة.
+function metaReady(userId) {
+  const acc = q.get("SELECT * FROM ad_accounts WHERE marketer_id = ? AND platform = 'meta'", userId);
+  const pixel = q.get("SELECT * FROM pixels WHERE marketer_id = ? AND platform = 'meta' AND active = 1 ORDER BY id LIMIT 1", userId);
+  return metaEnabled() && acc && acc.account_id && acc.page_id && pixel ? { acc, pixel } : null;
+}
+async function createPausedMeta(campId, base) {
+  const c = q.get('SELECT * FROM ad_campaigns WHERE id = ?', campId);
+  const ready = c && metaReady(c.marketer_id);
+  const lp = c && c.lp_id && q.get('SELECT * FROM landing_pages WHERE id = ?', c.lp_id);
+  if (!ready || !lp) return null;
+  q.run("UPDATE ad_campaigns SET status = 'launching', error = NULL WHERE id = ?", c.id);
+  try {
+    const dom = lp.domain_id && q.get('SELECT host FROM domains WHERE id = ? AND verified = 1', lp.domain_id);
+    const link = dom ? `https://${dom.host}/${lp.slug}` : `${base}/p/${lp.slug}`;
+    const p = q.get('SELECT * FROM products WHERE id = ?', lp.product_id);
+    const ext = await metaLaunch({ ...c, link }, ready.acc, lp, p, ready.pixel);
+    q.run("UPDATE ad_campaigns SET status = 'created', external_json = ? WHERE id = ?", JSON.stringify(ext), c.id);
+    audit(c.marketer_id, 'ads_meta_created', { campaign: c.id, ext });
+    return ext;
+  } catch (e) {
+    q.run("UPDATE ad_campaigns SET status = 'failed', error = ? WHERE id = ?", String(e.message).slice(0, 400), c.id);
+    throw e;
+  }
+}
+
 router.post('/:id/delete', (req, res) => {
   const c = myCamp(req);
   if (!c) return res.status(404).end();
@@ -358,4 +384,4 @@ router.post('/:id/delete', (req, res) => {
   redirectMsg(res, '/m/ads', 'حُذفت الحملة من المنصة');
 });
 
-module.exports = { router, metaEnabled, tiktokEnabled, encrypt, decrypt };
+module.exports = { router, metaEnabled, tiktokEnabled, encrypt, decrypt, metaReady, createPausedMeta };

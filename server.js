@@ -36,6 +36,8 @@ app.use(express.json({ limit: '2mb' }));
 app.use(sessionMiddleware);
 app.use(csrfCheck);
 app.use(require('./src/routes/common').router);
+app.use('/m', require('./src/routes/launch'));
+app.use('/m', require('./src/routes/assistant'));
 app.use('/m', require('./src/routes/growth'));
 app.use('/m', require('./src/routes/claude'));
 app.use('/m', require('./src/routes/marketer'));

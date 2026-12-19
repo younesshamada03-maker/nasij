@@ -14,7 +14,7 @@ const mediaEnabled = () => !!env('HIGGSFIELD_API_KEY');
 // ai_billing = platform (المنصة تتحمل التكلفة) أو marketer (تُخصم من رصيد المسوّق)
 function priceFor(kind) {
   if (setting('ai_billing') !== 'marketer') return 0;
-  return num(kind === 'text' ? 'ai_price_text' : kind === 'image' ? 'ai_price_image' : 'ai_price_video');
+  return num({ text: 'ai_price_text', image: 'ai_price_image', video: 'ai_price_video', chat: 'ai_price_chat' }[kind] || 'ai_price_video');
 }
 function charge(userId, kind, note) {
   const price = priceFor(kind);
@@ -130,8 +130,8 @@ function fillTemplate(tpl, vars) {
   const esc = v => JSON.stringify(String(v ?? '')).slice(1, -1);
   const out = tpl.replace(/\{\{(\w+)\}\}/g, (_, k) => esc(vars[k]));
   const obj = JSON.parse(out);
-  // حذف القوائم الفارغة مثل ["" ]
-  for (const [k, v] of Object.entries(obj)) if (Array.isArray(v) && v.every(x => x === '')) delete obj[k];
+  // حذف العناصر الفارغة من القوائم، وحذف القائمة إذا فرغت
+  for (const [k, v] of Object.entries(obj)) if (Array.isArray(v)) { const f = v.filter(x => x !== ''); if (f.length) obj[k] = f; else delete obj[k]; }
   return obj;
 }
 function hfHeaders() {
@@ -162,7 +162,7 @@ function findStatus(o) {
 }
 
 // إنشاء مهمة: kind = image | video | swap
-function createMediaJob({ marketerId, productId, lpId, kind, prompt, imageUrl, videoUrl, req }) {
+function createMediaJob({ marketerId, productId, lpId, kind, prompt, imageUrl, videoUrl, talentUrl, req }) {
   if (!mediaEnabled()) throw new Error('توليد الصور والفيديو متوقف حتى يُضاف مفتاح Higgsfield في إعدادات الخادم');
   const [modelKey] = JOB_KIND[kind] || [];
   if (!modelKey) throw new Error('نوع غير معروف');
@@ -171,7 +171,7 @@ function createMediaJob({ marketerId, productId, lpId, kind, prompt, imageUrl, v
   return tx(() => {
     const cost = charge(marketerId, kind === 'image' ? 'image' : 'video', `توليد ${kind === 'image' ? 'صورة' : 'فيديو'}`);
     const r = q.run('INSERT INTO ai_jobs(marketer_id, product_id, lp_id, kind, provider, status, prompt, input_json, cost) VALUES (?,?,?,?,?,?,?,?,?)',
-      marketerId, productId || null, lpId || null, kind, 'higgsfield', 'queued', String(prompt || '').slice(0, 2000), JSON.stringify({ image_url: imageUrl || '', video_url: videoUrl || '' }), cost);
+      marketerId, productId || null, lpId || null, kind, 'higgsfield', 'queued', String(prompt || '').slice(0, 2000), JSON.stringify({ image_url: imageUrl || '', video_url: videoUrl || '', talent_url: talentUrl || '' }), cost);
     return Number(r.lastInsertRowid);
   });
 }
@@ -179,7 +179,9 @@ function createMediaJob({ marketerId, productId, lpId, kind, prompt, imageUrl, v
 async function submitJob(job) {
   const [modelKey, tplKey] = JOB_KIND[job.kind];
   const inp = JSON.parse(job.input_json || '{}');
-  const body = fillTemplate(setting(tplKey), { model: setting(modelKey), prompt: job.prompt, image_url: inp.image_url, video_url: inp.video_url });
+  const body = fillTemplate(setting(tplKey), { model: setting(modelKey), prompt: job.prompt, image_url: inp.image_url, video_url: inp.video_url, talent_url: inp.talent_url });
+  // صورة العارضة كمرجع ثانٍ حتى لو كان القالب القديم لا يذكرها
+  if (inp.talent_url && Array.isArray(body.input_images) && !body.input_images.includes(inp.talent_url)) body.input_images.push(inp.talent_url);
   const res = await fetch(hfUrl(setting('hf_submit_path')), { method: 'POST', headers: hfHeaders(), body: JSON.stringify(body) });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(`Higgsfield رفض الطلب (${res.status}): ${JSON.stringify(data).slice(0, 300)}`);
@@ -212,13 +214,17 @@ async function finishJob(job, url) {
       q.run("UPDATE landing_pages SET media_json = ?, updated_at = datetime('now') WHERE id = ?", JSON.stringify(media), job.lp_id);
     }
   }
-  L.notify(job.marketer_id, job.kind === 'image' ? 'الصورة جاهزة' : 'الفيديو جاهز', '', job.lp_id ? `/m/lp/${job.lp_id}` : '/m/ai');
+  const ln = job.lp_id && q.get('SELECT id FROM launches WHERE lp_id = ?', job.lp_id);
+  if (ln) { try { await require('./launch').onJobDone(job, asset); } catch (e) { console.error('launch hook', e); } }
+  else L.notify(job.marketer_id, job.kind === 'image' ? 'الصورة جاهزة' : 'الفيديو جاهز', '', job.lp_id ? `/m/lp/${job.lp_id}` : '/m/ai');
 }
 
 function failJob(job, err) {
   q.run("UPDATE ai_jobs SET status = 'failed', error = ?, updated_at = datetime('now') WHERE id = ?", String(err.message || err).slice(0, 500), job.id);
   refund(job.marketer_id, job.cost, `استرجاع: فشل مهمة #${job.id}`);
-  L.notify(job.marketer_id, 'فشل توليد الملف', String(err.message || err).slice(0, 200), '/m/ai');
+  const ln = job.lp_id && q.get('SELECT id FROM launches WHERE lp_id = ?', job.lp_id);
+  if (ln) require('./launch').onJobFailed(job).catch(e => console.error('launch hook', e));
+  else L.notify(job.marketer_id, 'فشل توليد الملف', String(err.message || err).slice(0, 200), '/m/ai');
 }
 
 let busy = false;
@@ -241,4 +247,4 @@ async function tick() {
 }
 function startWorker() { setInterval(() => tick().catch(e => console.error('ai worker', e)), 15e3).unref(); }
 
-module.exports = { textEnabled, mediaEnabled, priceFor, generateLpContent, generateAdCopy, fallbackContent, createMediaJob, startWorker, tick, findMediaUrl, findStatus, fillTemplate };
+module.exports = { textEnabled, mediaEnabled, priceFor, charge, refund, client, generateLpContent, generateAdCopy, fallbackContent, createMediaJob, startWorker, tick, findMediaUrl, findStatus, fillTemplate };

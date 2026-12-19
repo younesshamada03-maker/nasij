@@ -347,6 +347,19 @@ const TOOLS = [
   { name: 'list_ad_reports', description: 'آخر تقارير الإعلانات المسجلة.', inputSchema: Sch({ limit: int('افتراضي 30') }),
     run: (a, u) => q.all('SELECT * FROM ad_reports WHERE marketer_id = ? ORDER BY id DESC LIMIT ?', u.id, Math.min(Number(a.limit) || 30, 200)) },
 
+  // ───── الإطلاق بزر واحد ─────
+  { name: 'quote_launch', description: 'تكلفة إطلاق موديل قبل البدء (صور وفيديوهات جديدة + نص). photos: 3 أو 5 أو 8، videos: 0 أو 1 أو 2.', inputSchema: Sch({ photos: int(''), videos: int('') }),
+    run: a => { const LN = require('./launch'); const p = LN.PHOTO_CHOICES.includes(Number(a.photos)) ? Number(a.photos) : 5, v = LN.VIDEO_CHOICES.includes(Number(a.videos)) ? Number(a.videos) : 1; return { photos: p, videos: v, ...LN.quote(p, v), note: 'billing=platform تعني أن المنصة تتحمل التكلفة' }; } },
+  { name: 'launch_model', description: 'إطلاق موديل بخطوة واحدة: يولّد صوراً وفيديوهات جديدة خاصة بالمسوّق (صور المكتبة مرجع فقط)، ينشئ صفحة الهبوط بالنص، يربط الرابط والبيكسلات، ينشر تلقائياً عند جاهزية الصور إذا auto_publish، ويحضّر إعلان Meta متوقفاً إذا ad_platform=meta. يصرف من الرصيد وينشر: اعرض الملخص والتكلفة على المسوّق وانتظر موافقته.',
+    inputSchema: Sch({ product_id: int('الموديل'), store_name: str('اسم المتجر'), price: numb('ثمن البيع'), offer2_price: numb('ثمن قطعتين (اختياري)'), style: str('luxury أو minimal أو offer أو story'), lang: str('ar أو darija أو fr'),
+      talent_ids: { type: 'array', items: { type: 'integer' }, description: 'عارضات من list_talent_photos (فارغ = عارضة مولّدة)' }, photos: int('3 أو 5 أو 8'), videos: int('0 أو 1 أو 2'),
+      sub: str('اسم رابط فرعي جديد (اختياري)'), domain_id: int('دومين موجود (اختياري)'), auto_publish: bool('النشر تلقائياً عند جاهزية الصور'), ad_platform: str('meta أو فارغ'), ad_budget: numb('الميزانية اليومية'), marketer_approved: bool('المسوّق وافق على الملخص والتكلفة') }, ['product_id', 'store_name', 'price', 'marketer_approved']),
+    run: async (a, u, req) => { if (a.marketer_approved !== true) throw new Error('الإطلاق يحتاج موافقة المسوّق على الملخص والتكلفة'); const LN = require('./launch'); return LN.summary(await LN.createLaunch(u, a, req), req); } },
+  { name: 'list_launches', description: 'إطلاقاتك: الحالة، عدد الصور والفيديوهات الجاهزة، رابط الصفحة، الزيارات والطلبيات، والإعلان.', inputSchema: Sch({}),
+    run: (a, u, req) => { const LN = require('./launch'); return q.all('SELECT * FROM launches WHERE marketer_id = ? ORDER BY id DESC LIMIT 30', u.id).map(l => { const o = LN.summary(l, req); delete o.media; return o; }); } },
+  { name: 'get_launch', description: 'تفاصيل إطلاق واحد مع ملفاته.', inputSchema: Sch({ id: int('') }, ['id']),
+    run: (a, u, req) => { const l = q.get('SELECT * FROM launches WHERE id = ? AND marketer_id = ?', a.id, u.id); if (!l) throw new Error('الإطلاق غير موجود'); return require('./launch').summary(l, req); } },
+
   { name: 'send_whatsapp_update', description: 'إرسال تقرير قصير على واتساب المسوّق (الرقم المسجل في نسيج). 3 إلى 6 أسطر.', inputSchema: Sch({ text: str('نص التقرير (حتى 1000 حرف)') }, ['text']),
     run: async (a, u) => {
       const text = clip(a.text, 1000); if (!text) throw new Error('النص فارغ');
@@ -356,7 +369,7 @@ const TOOLS = [
     } },
 ];
 const TOOL_MAP = Object.fromEntries(TOOLS.map(t => [t.name, t]));
-const WRITES = /^(create|update|publish|pause|claim|add|remove|import|log|send)/;
+const WRITES = /^(create|update|publish|pause|claim|add|remove|import|log|send|launch)/;
 
 const INSTRUCTIONS = `موصل منصة نسيج للمسوّق. إذا قال المسوّق «دير خدمتك» أو طلب الخدمة الكاملة، نادِ get_playbook أولاً واتبعه خطوة بخطوة.
 قواعد: النشر والصرف وإطلاق الإعلانات وتغيير الميزانيات تحتاج موافقة المسوّق الصريحة في المحادثة. صور الفتيات فقط من list_talent_photos. قواعد الإعلانات من get_ad_rules.`;

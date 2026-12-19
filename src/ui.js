@@ -52,9 +52,8 @@ const NAV = {
     ['/admin/settings', 'الإعدادات والربط', 'gear'],
   ],
   marketer: [
-    ['/m', 'الرئيسية', 'grid'], ['/m/catalog', 'المنتجات', 'tag'], ['/m/orders', 'طلبياتي', 'box'], ['/m/stores', 'ربط المتاجر', 'link'],
-    ['/m/lp', 'صفحات الهبوط', 'page'], ['/m/pixels', 'البيكسلات', 'pulse'], ['/m/domains', 'الدومينات', 'globe'], ['/m/ads', 'الإعلانات', 'mega'], ['/m/ai', 'توليد بالذكاء الاصطناعي', 'spark'], ['/m/claude', 'Claude ديالك', 'bot'],
-    ['/m/own', 'منتجاتي الخاصة', 'pack'], ['/wallet', 'الأرباح والسحب', 'cash'], ['/profile', 'الحساب والبنك', 'user'],
+    ['/m', 'الرئيسية', 'grid'], ['/m/catalog', 'المنتجات', 'tag'], ['/m/launches', 'إطلاقاتي', 'spark'], ['/m/assistant', 'Claude', 'bot'], ['/m/orders', 'طلبياتي', 'box'],
+    ['/m/own', 'منتجاتي الخاصة', 'pack'], ['/wallet', 'الأرباح والسحب', 'cash'], ['/m/setup', 'الإعدادات', 'gear'], ['/profile', 'الحساب والبنك', 'user'],
   ],
   factory: [
     ['/f', 'الرئيسية', 'grid'], ['/f/products', 'منتجاتي', 'tag'], ['/f/orders', 'المبيعات', 'box'],
@@ -125,6 +124,7 @@ function layout(req, title, body, opts = {}) {
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="/static/style.css">
+${opts.head || ''}
 </head>
 <body class="${user ? 'app' : 'public'}${opts.bodyClass ? ' ' + opts.bodyClass : ''}">
 ${user ? `

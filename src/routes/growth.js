@@ -15,6 +15,7 @@ const AI = require('../ai');
 const LP = require('../lp');
 const ADS = require('../ads');
 const { pageData } = require('./landing');
+const LPC = require('../lpcontent');
 
 const r = express.Router();
 r.use(requireRole('marketer'));
@@ -123,6 +124,7 @@ r.get('/lp/:id', (req, res) => {
   if (!lp) return res.status(404).send(layout(req, 'غير موجود', '<div class="empty">الصفحة غير موجودة.</div>'));
   const p = q.get('SELECT * FROM products WHERE id = ?', lp.product_id);
   const c = JSON.parse(lp.content_json || '{}');
+  const F = LPC.toForm(c);
   const media = JSON.parse(lp.media_json || '[]');
   const data = pageData(lp, p, req);
   const creatives = q.all('SELECT * FROM creatives WHERE product_id = ? ORDER BY id', p.id);
@@ -150,6 +152,9 @@ r.get('/lp/:id', (req, res) => {
     ${data.pixels.length ? `<p class="muted">البيكسلات المفعّلة على هذه الصفحة: ${data.pixels.map(x => h(PLATFORM[x.platform])).join('، ')}</p>` : '<p class="muted">لم تضف أي بيكسل بعد. <a href="/m/pixels">أضف البيكسلات</a></p>'}
   </div>
 
+  ${(() => { const sc = LPC.scoreLp(lp); return `<div class="card qscore ${sc.ok ? 'ok' : 'low'}"><div class="qs-n"><b>${sc.score}</b><small>/100</small></div>
+    <div><h3>جودة الصفحة</h3><p class="muted">${sc.ok ? 'الصفحة جاهزة للنشر.' : `الصفحة ما تنشرش حتى توصل ${sc.min} نقطة.`}</p>
+    ${sc.missing.length ? `<ul class="qs-l">${sc.missing.map(m => `<li><span>+${m.points}</span>${h(m.tip)}</li>`).join('')}</ul>` : ''}</div></div>`; })()}
   <form method="post" action="/m/lp/${lp.id}" class="card">
     ${csrfInput(req)}
     <div class="card-h"><h3>المحتوى والثمن</h3>
@@ -165,9 +170,21 @@ r.get('/lp/:id', (req, res) => {
     </div>
     <label>العنوان<input name="headline" maxlength="120" value="${h(c.headline || '')}"></label>
     <label>السطر تحت العنوان<input name="subheadline" maxlength="200" value="${h(c.subheadline || '')}"></label>
-    <label>المميزات (سطر لكل ميزة)<textarea name="bullets" rows="5">${h((c.bullets || []).join('\n'))}</textarea></label>
+    <label>المميزات (سطر لكل ميزة)<textarea name="bullets" rows="5">${h(F.bullets)}</textarea></label>
     <label>الوصف<textarea name="description" rows="5">${h(c.description || '')}</textarea></label>
-    <label>أسئلة متكررة (سطر لكل سؤال: السؤال | الجواب)<textarea name="faq" rows="4">${h((c.faq || []).map(f => `${f.q} | ${f.a}`).join('\n'))}</textarea></label>
+    <label>أسئلة متكررة (سطر لكل سؤال: السؤال | الجواب)<textarea name="faq" rows="4">${h(F.faq)}</textarea></label>
+    <details class="more"><summary>أقسام الصفحة الكاملة (الزوايا، المواقف، التفاصيل، المخاوف…)</summary>
+      <label>الشريط المتحرك (سطر لكل جملة قصيرة)<textarea name="marquee" rows="3">${h(F.marquee)}</textarea></label>
+      <label>عنوان قسم المواقف<input name="pains_title" maxlength="120" value="${h(c.pains_title || '')}"></label>
+      <label>المواقف (سطر لكل موقف: العنوان | الشرح)<textarea name="pains" rows="4">${h(F.pains)}</textarea></label>
+      <label>زوايا البيع (سطر لكل زاوية: العنوان | المشكل | فائدة؛ فائدة؛ فائدة | جملة الختام)<textarea name="angles" rows="4">${h(F.angles)}</textarea></label>
+      <label>التفاصيل (سطر لكل تفصيل: الخاصية | القيمة)<textarea name="details" rows="4">${h(F.details)}</textarea></label>
+      <label>نصيحة المقاس<input name="size_note" maxlength="200" value="${h(c.size_note || '')}"></label>
+      <label>مخاوف الزبونة (سطر لكل واحدة: السؤال | الجواب)<textarea name="fears" rows="3">${h(F.fears)}</textarea></label>
+      <label>المقارنة (سطر لكل نقطة: النقطة | هذا الموديل | العادي)<textarea name="compare" rows="3">${h(F.compare)}</textarea></label>
+      <label>جملة الضمان (فارغ = الجملة الافتراضية: الدفع عند الاستلام ومكالمة التأكيد)<input name="guarantee" maxlength="240" value="${h(c.guarantee || '')}"></label>
+      <label>عنوان آخر الصفحة<input name="final_title" maxlength="120" value="${h(c.final_title || '')}"></label>
+    </details>
     <label>سطر في الشريط العلوي (اختياري)<input name="urgency" maxlength="160" value="${h(c.urgency || '')}"></label>
     <label>اسم العلامة في أعلى الصفحة (اختياري)<input name="brand" maxlength="40" value="${h(c.brand || '')}"></label>
     <label class="check"><input type="checkbox" name="sticky" value="1" ${c.sticky ? 'checked' : ''}> زر طلب ثابت أسفل الشاشة يظهر عند التمرير</label>
@@ -236,13 +253,8 @@ r.post('/lp/:id', (req, res) => {
   const lp = myLp(req, req.params.id);
   if (!lp) return res.status(404).end();
   const b = req.body;
-  const faq = linesOf(b.faq).map(l => { const [qq, ...a] = l.split('|'); return { q: qq.trim().slice(0, 200), a: a.join('|').trim().slice(0, 600) }; }).filter(f => f.q);
-  const content = {
-    headline: String(b.headline || '').slice(0, 120), subheadline: String(b.subheadline || '').slice(0, 200),
-    bullets: linesOf(b.bullets).slice(0, 8).map(x => x.slice(0, 160)), description: String(b.description || '').slice(0, 3000),
-    faq: faq.slice(0, 8), cta: String(b.cta || '').slice(0, 40), urgency: String(b.urgency || '').slice(0, 160),
-    brand: String(b.brand || '').slice(0, 40), sticky: b.sticky === '1', animate: b.animate === '1',
-  };
+  let old = {}; try { old = JSON.parse(lp.content_json || '{}'); } catch {}
+  const content = LPC.clean(LPC.fromForm(b), old);
   const domainId = Number(b.domain_id) || null;
   if (domainId && !q.get('SELECT id FROM domains WHERE id = ? AND marketer_id = ?', domainId, req.user.id)) return res.status(400).end();
   const price = Math.round(Number(b.price) || 0);
@@ -275,6 +287,7 @@ r.post('/lp/:id/status', (req, res) => {
     const p = q.get('SELECT status FROM products WHERE id = ?', lp.product_id);
     if (p.status !== 'active') return redirectMsg(res, `/m/lp/${lp.id}`, 'الموديل غير متاح حالياً', true);
     if (!JSON.parse(lp.media_json || '[]').length) return redirectMsg(res, `/m/lp/${lp.id}`, 'أضف صورة واحدة على الأقل قبل النشر', true);
+    try { LPC.assertPublishable(lp); } catch (e) { return redirectMsg(res, `/m/lp/${lp.id}`, e.message, true); }
   }
   q.run("UPDATE landing_pages SET status = ?, updated_at = datetime('now') WHERE id = ?", st, lp.id);
   redirectMsg(res, `/m/lp/${lp.id}`, st === 'published' ? 'الصفحة منشورة الآن' : 'تم إيقاف الصفحة');

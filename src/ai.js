@@ -93,20 +93,18 @@ ${productBrief(product)}
 الأسلوب: ${STYLE_NAME[style] || style}
 اللغة: ${LANG_NAME[lang] || lang}
 ${notes ? 'ملاحظات المسوّق: ' + String(notes).slice(0, 600) : ''}
-أرجع JSON بهذه المفاتيح: headline (عنوان قصير)، subheadline (سطر واحد)، bullets (4 إلى 6 جمل قصيرة)، description (فقرة أو فقرتان)، faq (3 إلى 5 عناصر {q,a})، cta (نص زر الطلب، كلمتان أو ثلاث)، urgency (سطر صادق قصير أو نص فارغ).`);
+${require('./lpcontent').AI_SPEC}`, 7000);
     return { content: normalizeContent(c, product, lang), ai: true, cost };
   } catch (e) { refund(marketerId, cost, 'استرجاع: فشل توليد النص'); throw e; }
 }
 function normalizeContent(c, p, lang) {
   const fb = fallbackContent(p, lang);
-  const str = (v, d, n = 400) => (typeof v === 'string' && v.trim() ? v.trim().slice(0, n) : d);
-  return {
-    headline: str(c.headline, fb.headline, 120), subheadline: str(c.subheadline, fb.subheadline, 200),
-    bullets: Array.isArray(c.bullets) && c.bullets.length ? c.bullets.slice(0, 8).map(b => String(b).slice(0, 160)) : fb.bullets,
-    description: str(c.description, fb.description, 2000),
-    faq: Array.isArray(c.faq) && c.faq.length ? c.faq.slice(0, 8).map(f => ({ q: String(f.q || '').slice(0, 200), a: String(f.a || '').slice(0, 600) })).filter(f => f.q) : fb.faq,
-    cta: str(c.cta, fb.cta, 40), urgency: typeof c.urgency === 'string' ? c.urgency.slice(0, 160) : fb.urgency,
-  };
+  const o = require('./lpcontent').clean(c || {});
+  for (const k of ['headline', 'subheadline', 'cta']) if (!o[k]) o[k] = fb[k];
+  if (!o.bullets || !o.bullets.length) o.bullets = fb.bullets;
+  if (!o.faq || !o.faq.length) o.faq = fb.faq;
+  if (!o.description) o.description = fb.description;
+  return o;
 }
 
 async function generateAdCopy({ marketerId, product, lang, platform }) {

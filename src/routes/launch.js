@@ -132,6 +132,7 @@ r.get('/launches/:id', (req, res) => {
       <div class="actions">${s.lp ? `<a class="btn ghost sm" href="/m/lp/${s.lp.id}/preview" target="_blank">معاينة</a><a class="btn ghost sm" href="/m/lp/${s.lp.id}">تعديل النص والثمن</a>` : ''}
         ${s.status === 'ready' ? `<form method="post" action="/m/launches/${s.id}/publish">${csrfInput(req)}<button class="btn sm">نشر الصفحة</button></form>` : ''}</div></div>
     ${progress(s)}
+    ${s.lp ? `<p class="muted">جودة الصفحة: <b>${s.lp.quality}/100</b> ${s.lp.quality >= (Number(setting('lp_min_score')) || 70) ? '· جاهزة للنشر' : `· خاصها ${Number(setting('lp_min_score')) || 70} باش تنشر، <a href="/m/lp/${s.lp.id}">كمّل الناقص</a>`}</p>` : ''}
     ${s.note ? `<div class="hint">${h(s.note)}</div>` : ''}
     ${s.status === 'generating' ? '<p class="muted">التوليد يأخذ بضع دقائق. يمكنك إغلاق هذه الصفحة، وستصلك إشعارات.</p>' : ''}
     ${s.lp && s.lp.status === 'published' ? linkRow(s.lp.url) : ''}

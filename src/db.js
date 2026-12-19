@@ -228,6 +228,8 @@ const DEFAULT_SETTINGS = {
   ai_text_model: 'claude-opus-5-5',
   // شات Claude داخل المنصة
   ai_chat_model: 'claude-opus-5-5',
+  // أقل نقطة جودة لنشر صفحة هبوط (من 100)
+  lp_min_score: '70',
   ai_chat_enabled: '1',
   ai_price_chat: '0.5',
   hf_api_base: 'https://api.higgsfield.ai',

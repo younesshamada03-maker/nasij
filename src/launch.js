@@ -169,7 +169,9 @@ async function maybeFinish(id) {
   let status = 'ready';
   if (ln.auto_publish) {
     const p = q.get('SELECT status FROM products WHERE id = ?', ln.product_id);
-    if (p && p.status === 'active') { q.run("UPDATE landing_pages SET status = 'published', updated_at = datetime('now') WHERE id = ?", ln.lp_id); status = 'published'; }
+    const sc = require('./lpcontent').scoreLp(q.get('SELECT * FROM landing_pages WHERE id = ?', ln.lp_id));
+    if (p && p.status === 'active' && sc.ok) { q.run("UPDATE landing_pages SET status = 'published', updated_at = datetime('now') WHERE id = ?", ln.lp_id); status = 'published'; }
+    else if (!sc.ok) q.run('UPDATE launches SET note = ? WHERE id = ?', `ما نشرناش الصفحة: الجودة ${sc.score}/100 والحد ${sc.min}. كمّل الناقص من «تعديل النص والثمن».`, id);
   }
   q.run("UPDATE launches SET status = ?, updated_at = datetime('now') WHERE id = ?", status, id);
   if (ln.ad_platform === 'meta' && !ln.ad_campaign_id && status === 'published') await prepareAd(ln).catch(e => q.run('UPDATE launches SET note = ? WHERE id = ?', `الإعلان: ${String(e.message).slice(0, 200)}`, id));
@@ -196,6 +198,7 @@ function publish(userId, id) {
   if (!ln || !ln.lp_id) throw new Error('الإطلاق غير موجود');
   const lp = q.get('SELECT media_json FROM landing_pages WHERE id = ?', ln.lp_id);
   if (!JSON.parse(lp.media_json || '[]').length) throw new Error('لا توجد صور جاهزة بعد');
+  require('./lpcontent').assertPublishable(q.get('SELECT * FROM landing_pages WHERE id = ?', ln.lp_id));
   q.run("UPDATE landing_pages SET status = 'published', updated_at = datetime('now') WHERE id = ?", ln.lp_id);
   q.run("UPDATE launches SET status = 'published', updated_at = datetime('now') WHERE id = ?", ln.id);
   return ln;
@@ -215,7 +218,7 @@ function summary(ln, req) {
     id: ln.id, status: ln.status, status_label: (STATUS[ln.status] || [ln.status])[0], store_name: ln.store_name, model: p, note: ln.note,
     photos: { done: cnt('image', 'done'), total: ln.photos, failed: cnt('image', 'failed') },
     videos: { done: cnt('video', 'done'), total: ln.videos, failed: cnt('video', 'failed') },
-    lp: lp && { id: lp.id, status: lp.status, url, views: lp.views, orders: lp.orders_count, price: lp.price, style: lp.style },
+    lp: lp && { id: lp.id, status: lp.status, url, views: lp.views, orders: lp.orders_count, price: lp.price, style: lp.style, quality: require('./lpcontent').scoreLp(lp).score },
     ad: camp ? { id: camp.id, status: camp.status, daily_budget: camp.daily_budget } : (ln.ad_platform ? { status: 'waiting' } : null),
     media: media.map(a => ({ kind: a.kind, src: S.assetSrc(a) })),
     created_at: ln.created_at,

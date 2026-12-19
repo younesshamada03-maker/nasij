@@ -85,14 +85,7 @@ const clip = (v, n) => String(v ?? '').trim().slice(0, n);
 const lines = (v, max, len) => (Array.isArray(v) ? v : String(v || '').split('\n')).map(x => clip(x, len)).filter(Boolean).slice(0, max);
 
 function buildContent(a, prev = {}) {
-  const c = { ...prev };
-  const set = (k, n) => { if (a[k] !== undefined) c[k] = clip(a[k], n); };
-  set('headline', 120); set('subheadline', 200); set('description', 3000); set('cta', 40); set('urgency', 160); set('brand', 40);
-  if (a.bullets !== undefined) c.bullets = lines(a.bullets, 8, 160);
-  if (a.faq !== undefined) c.faq = (Array.isArray(a.faq) ? a.faq : []).map(f => ({ q: clip(f && f.q, 200), a: clip(f && f.a, 600) })).filter(f => f.q).slice(0, 8);
-  if (a.sticky !== undefined) c.sticky = !!a.sticky;
-  if (a.animate !== undefined) c.animate = !!a.animate;
-  return c;
+  return require('./lpcontent').clean(a, prev);
 }
 function buildMedia(u, productId, list) {
   if (!Array.isArray(list)) throw new Error('media يجب أن تكون لائحة');
@@ -163,6 +156,13 @@ const lpProps = {
   headline: str('العنوان (حتى 120)'), subheadline: str('السطر تحت العنوان (حتى 200)'),
   bullets: { type: 'array', items: { type: 'string' }, description: 'المميزات الحقيقية، حتى 8' },
   description: str('وصف قصير'), faq: { type: 'array', items: { type: 'object', properties: { q: { type: 'string' }, a: { type: 'string' } } }, description: 'أسئلة متكررة حقيقية' },
+  marquee: { type: 'array', items: { type: 'string' }, description: 'جمل قصيرة جداً للشريط المتحرك، حتى 8' },
+  pains_title: str('عنوان قسم المواقف'), pains: { type: 'array', items: { type: 'object', properties: { t: { type: 'string' }, d: { type: 'string' } } }, description: '3 أو 4 مواقف يومية {t, d}' },
+  angles: { type: 'array', items: { type: 'object', properties: { title: { type: 'string' }, pain: { type: 'string' }, gets: { type: 'array', items: { type: 'string' } }, line: { type: 'string' } } }, description: '2 أو 3 زوايا بيع {title, pain, gets[], line}' },
+  details: { type: 'array', items: { type: 'object', properties: { k: { type: 'string' }, v: { type: 'string' } } }, description: 'تفاصيل من وصف المصنع فقط {k, v}' },
+  size_note: str('نصيحة المقاس'), fears: { type: 'array', items: { type: 'object', properties: { q: { type: 'string' }, a: { type: 'string' } } }, description: 'مخاوف الزبونة مع الجواب {q, a}' },
+  compare: { type: 'array', items: { type: 'object', properties: { k: { type: 'string' }, us: { type: 'string' }, them: { type: 'string' } } }, description: 'مقارنة صادقة {k, us, them} (اختياري)' },
+  guarantee: str('جملة الضمان (اختياري)'), final_title: str('عنوان آخر الصفحة'),
   cta: str('نص زر الطلب (حتى 40)'), urgency: str('سطر في الشريط العلوي، معلومة حقيقية فقط (اختياري)'),
   sticky: bool('زر طلب ثابت يتحرك أسفل الشاشة (افتراضي true)'), animate: bool('حركات ظهور عند التمرير وتشغيل الفيديوهات تلقائياً (افتراضي true)'),
   price: numb('ثمن البيع بالدرهم'), compare_price: numb('ثمن سابق حقيقي فقط (اختياري)'), offer2_price: numb('ثمن قطعتين (اختياري)'),
@@ -267,6 +267,7 @@ const TOOLS = [
       const p = q.get('SELECT status FROM products WHERE id = ?', lp.product_id);
       if (!p || p.status !== 'active') throw new Error('الموديل غير متاح حالياً');
       if (!JSON.parse(lp.media_json || '[]').length) throw new Error('أضف صورة واحدة على الأقل قبل النشر');
+      require('./lpcontent').assertPublishable(lp);
       let domainId = lp.domain_id;
       if (a.domain_id) { if (!q.get('SELECT id FROM domains WHERE id = ? AND marketer_id = ? AND verified = 1', a.domain_id, u.id)) throw new Error('الدومين غير جاهز أو ليس لك'); domainId = Number(a.domain_id); }
       q.run("UPDATE landing_pages SET status = 'published', domain_id = ?, updated_at = datetime('now') WHERE id = ?", domainId, lp.id);

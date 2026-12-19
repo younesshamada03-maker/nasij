@@ -2,6 +2,7 @@
 // عرض صفحة الهبوط العامة (4 أساليب) + أكواد البيكسلات
 const { h } = require('./ui');
 const { setting } = require('./db');
+const { FIXED } = require('./lpcontent');
 
 const STYLES = {
   luxury: { name: 'فاخر', desc: 'ألوان داكنة وذهبية، مناسب للعبايات والقفاطين والقطع الراقية' },
@@ -105,6 +106,49 @@ body.has-sticky .foot{padding-bottom:110px}
 @media (min-width:821px){.sticky{justify-content:center}}
 @media (max-width:820px){.hero{grid-template-columns:1fr;gap:14px;padding-top:12px}.gal{position:static}}
 `;
+const CSS2 = `
+.buy{min-width:0}
+.vstrip{display:flex;gap:10px;overflow-x:auto;margin:0 0 1rem;padding-bottom:4px;scroll-snap-type:x mandatory}
+.vstrip video{flex:0 0 40%;max-width:150px;aspect-ratio:9/16;object-fit:cover;border-radius:14px;background:#000;scroll-snap-align:start}
+.offers{display:grid;gap:8px;margin:0 0 .8rem}
+.ofr{display:flex!important;align-items:center;gap:.6rem;margin:0!important;border:1.5px solid var(--ln);border-radius:14px;padding:.75rem .85rem;cursor:pointer;background:var(--inBg)}
+.ofr input{width:auto!important;margin:0!important;accent-color:var(--ac)}
+.ofr .o-n{flex:1;display:flex;flex-direction:column;gap:.1rem}.ofr em{font-style:normal;font-size:.8rem;font-weight:700;color:var(--acTx);background:var(--ac);border-radius:30px;padding:.05rem .55rem;align-self:flex-start}
+.ofr .o-p{display:flex;flex-direction:column;align-items:flex-end;line-height:1.3}.ofr .o-p b{font-size:1.1rem}.ofr .o-p s{color:var(--mu);font-size:.82rem}
+.ofr:has(input:checked){border-color:var(--ac);box-shadow:0 0 0 2px var(--ac) inset}
+.gbox{display:flex;gap:.6rem;align-items:flex-start;margin-top:.8rem;background:var(--chip);border-radius:12px;padding:.7rem .8rem}.gbox p{margin:0;font-size:.88rem;color:var(--tx2)}
+.gi{flex:none;width:24px;height:24px;border-radius:50%;background:var(--ac);color:var(--acTx);display:grid;place-items:center;font-weight:700;font-size:.85rem}
+.trust{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}.trust div{background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:.6rem;text-align:center;display:flex;flex-direction:column;gap:.15rem}.trust b{font-size:.86rem}.trust small{color:var(--mu);font-size:.74rem;line-height:1.4}
+.mq{overflow:hidden;background:var(--bar);color:var(--barTx);padding:.7rem 0;margin:20px 0 6px;direction:ltr}
+.mq-t{display:flex;width:max-content;animation:mq 26s linear infinite}.mq span{padding:0 1.4rem;font-weight:700;white-space:nowrap;direction:rtl}.mq span:before{content:"✦";margin-inline-end:1.4rem;opacity:.7}
+@keyframes mq{to{transform:translateX(-50%)}}
+h2.ctr{text-align:center;font-size:clamp(1.3rem,3vw,1.75rem);margin-bottom:1rem}
+.pains,.steps,.fears{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.pain,.steps>div,.fears>div{background:var(--card);border:1px solid var(--ln);border-radius:var(--r);padding:16px;display:flex;flex-direction:column;gap:.3rem}
+.pain p,.steps p,.fears p{margin:0;color:var(--tx2);font-size:.94rem}
+.pn{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--chip);color:var(--pr);font-weight:800}
+.ang{display:grid;grid-template-columns:1fr 1.1fr;gap:28px;align-items:center}.ang.rev .ang-m{order:2}
+.ang-m img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:var(--r)}
+.ang h2{font-size:clamp(1.3rem,3vw,1.7rem)}.ang h4{margin:.9rem 0 .3rem}
+.pbox{display:flex;gap:.6rem;background:rgba(220,38,38,.08);border:1px solid rgba(220,38,38,.25);border-radius:12px;padding:.7rem .85rem}.pbox span{color:#dc2626;font-weight:800}.pbox p{margin:0;color:var(--tx2)}
+.aline{font-weight:700;color:var(--pr);margin:.6rem 0 0}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.tiles div{background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:.8rem;text-align:center;display:flex;flex-direction:column}.tiles small{color:var(--mu)}
+.sizes{margin-top:16px;background:var(--card);border:1px solid var(--ln);border-radius:var(--r);padding:16px}.sizes h4{margin:0 0 .6rem}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}.chips span{border:1.5px solid var(--ln);border-radius:10px;padding:.35rem .8rem;font-weight:600}
+.note{margin:.4rem 0 0;color:var(--tx2);font-size:.92rem}
+.cmp{background:var(--card);border:1px solid var(--ln);border-radius:var(--r);overflow:hidden}
+.cmp-r{display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:8px;padding:.7rem .9rem;border-top:1px solid var(--ln);align-items:center;font-size:.92rem}.cmp-r:first-child{border-top:0}
+.cmp-h{background:var(--chip)}.cmp .y{color:var(--pr)}.cmp .n{color:var(--mu);font-weight:500}
+.fin{display:grid;grid-template-columns:.8fr 1.2fr;gap:24px;align-items:center;background:var(--card);border:1px solid var(--ln);border-radius:var(--r);padding:18px;margin:26px 0}
+.fin img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:calc(var(--r) - 4px)}.fin h2{font-size:clamp(1.4rem,3.5vw,2rem)}.fin .btn{text-align:center;text-decoration:none}
+@media (max-width:820px){
+  .ang,.fin{grid-template-columns:1fr;gap:14px}.ang.rev .ang-m{order:0}
+  .ang-m img{aspect-ratio:1/1}.fin img{aspect-ratio:16/10}
+  .trust{gap:6px}.trust div{padding:.5rem .35rem}
+  .cmp-r{font-size:.84rem;padding:.6rem}
+}
+@media (prefers-reduced-motion:reduce){.mq-t{animation:none}}
+`;
 const THEME = {
   luxury: '--bg:#0f0d0b;--card:#1a1613;--tx:#f5efe6;--tx2:#d9cfc0;--mu:#a89b88;--ln:#3a322a;--ac:#c9a45c;--acTx:#1a1613;--pr:#e3c27d;--chip:#2a231d;--bar:#c9a45c;--barTx:#1a1613;--btn:linear-gradient(135deg,#e3c27d,#b48a3f);--btnTx:#1a1613;--inBg:#120f0d;--r:16px;--sh:0 10px 40px -20px #000;--bsh:0 10px 30px -12px rgba(201,164,92,.6);--f:"Noto Kufi Arabic","IBM Plex Sans Arabic",system-ui,sans-serif',
   minimal: '--bg:#ffffff;--card:#fafafa;--tx:#111;--tx2:#333;--mu:#777;--ln:#e8e8e8;--ac:#111;--acTx:#fff;--pr:#111;--chip:#f2f2f2;--bar:#111;--barTx:#fff;--btn:#111;--btnTx:#fff;--inBg:#fff;--r:10px;--sh:none;--bsh:none;--f:"IBM Plex Sans Arabic",system-ui,sans-serif',
@@ -117,6 +161,7 @@ const FONT = {
 
 function renderLp({ lp, product, content, media, variants, cities, pixels, actionPath, error, form = {}, preview = false }) {
   const t = T[lp.lang] || T.ar;
+  const F = FIXED[lp.lang] || FIXED.ar, H = F.h;
   const dir = lp.lang === 'fr' ? 'ltr' : 'rtl';
   const cur = setting('currency');
   const c = content;
@@ -130,27 +175,55 @@ function renderLp({ lp, product, content, media, variants, cities, pixels, actio
   const mainHtml = !main ? '' : main.type === 'image'
     ? `<img src="${h(main.src)}" alt="${h(product.name)}" id="mainImg" fetchpriority="high">`
     : `<video src="${h(main.src)}" muted playsinline autoplay loop preload="metadata"></video>`;
-  const bullets = (c.bullets || []).map(b => `<li>${h(b)}</li>`).join('');
-  const faq = (c.faq || []).map(f => `<details><summary>${h(f.q)}</summary><p>${h(f.a)}</p></details>`).join('');
+  const anim = c.animate !== false; const rv = anim ? ' rv' : '';
+  const arr = v => (Array.isArray(v) ? v : []);
+  const img = i => images.length ? images[i % images.length] : null;
+  const bullets = arr(c.bullets).map(b => `<li>${h(b)}</li>`).join('');
+  const faq = arr(c.faq).map(f => `<details><summary>${h(f.q)}</summary><p>${h(f.a)}</p></details>`).join('');
+  const save2 = lp.offer2_price ? Math.round(2 * lp.price - lp.offer2_price) : 0;
+  const pick2 = !!lp.offer2_price && form.qty !== '1';
+  const sizes = [...new Set(inStock.map(v => v.size).filter(Boolean))], colors = [...new Set(inStock.map(v => v.color).filter(Boolean))];
+
   const formHtml = inStock.length ? `
   <form class="form" id="order" method="post" action="${h(actionPath)}" novalidate>
     <h3>${h(t.formTitle)}</h3>
     ${error ? `<div class="err">${h(error)}</div>` : ''}
     <div class="hp" aria-hidden="true"><label>website<input name="website" tabindex="-1" autocomplete="off"></label></div>
     <input type="hidden" name="utm" id="utm" value="${h(form.utm || '')}">
+    ${lp.offer2_price ? `<div class="offers">
+      <label class="ofr"><input type="radio" name="qty" value="1" ${pick2 ? '' : 'checked'}><span class="o-n">${h(t.one)}</span><span class="o-p"><b>${lp.price} ${h(cur)}</b></span></label>
+      <label class="ofr"><input type="radio" name="qty" value="2" ${pick2 ? 'checked' : ''}><span class="o-n">${h(t.two)}${save2 > 0 ? `<em>${h(H.save)} ${save2} ${h(cur)}</em>` : ''}</span><span class="o-p"><b>${lp.offer2_price} ${h(cur)}</b>${save2 > 0 ? `<s>${2 * lp.price} ${h(cur)}</s>` : ''}</span></label>
+    </div>` : '<input type="hidden" name="qty" value="1">'}
     ${inStock.length > 1 || (inStock[0] && (inStock[0].size || inStock[0].color)) ? `<label>${h(t.variant)}<select name="variant" required>${inStock.length > 1 ? `<option value="">${h(t.choose)}…</option>` : ''}${inStock.map(v => `<option value="${v.id}"${String(form.variant) === String(v.id) ? ' selected' : ''}>${h(vLabel(v))}</option>`).join('')}</select></label>` : `<input type="hidden" name="variant" value="${inStock[0].id}">`}
-    ${lp.offer2_price ? `<div class="qty"><label><span><input type="radio" name="qty" value="1" ${form.qty !== '2' ? 'checked' : ''}> ${h(t.one)}</span><b>${lp.price} ${h(cur)}</b></label><label><span><input type="radio" name="qty" value="2" ${form.qty === '2' ? 'checked' : ''}> ${h(t.two)}</span><b>${lp.offer2_price} ${h(cur)}</b></label></div>` : '<input type="hidden" name="qty" value="1">'}
     <label>${h(t.name)}<input name="name" required maxlength="80" autocomplete="name" value="${h(form.name || '')}"></label>
     <label>${h(t.phone)}<input name="phone" required inputmode="tel" autocomplete="tel" maxlength="20" placeholder="06XXXXXXXX" dir="ltr" value="${h(form.phone || '')}"></label>
     <label>${h(t.city)}<select name="city" required><option value="">${h(t.choose)}…</option>${cities.map(ci => `<option${form.city === ci.name ? ' selected' : ''}>${h(ci.name)}</option>`).join('')}</select></label>
     <label>${h(t.address)}<input name="address" required maxlength="200" autocomplete="street-address" value="${h(form.address || '')}"></label>
-    <div class="tot"><span>${h(t.total)}</span><span id="tot">${lp.price} ${h(cur)}</span></div>
+    <div class="tot"><span>${h(t.total)}</span><span id="tot">${pick2 ? lp.offer2_price : lp.price} ${h(cur)}</span></div>
     <button class="btn" type="submit">${h(c.cta || t.order)}</button>
+    <div class="gbox"><span class="gi">✓</span><p>${h(c.guarantee || F.guarantee)}</p></div>
   </form>` : `<div class="form"><p>${h(t.soldout)}</p></div>`;
+  const trust = `<div class="trust">${F.trust.map(([a, b]) => `<div><b>${h(a)}</b><small>${h(b)}</small></div>`).join('')}</div>`;
 
-  const anim = c.animate !== false; const rv = anim ? ' rv' : '';
+  const marquee = arr(c.marquee).length ? `<div class="mq" aria-hidden="true"><div class="mq-t">${[0, 1].map(() => arr(c.marquee).map(x => `<span>${h(x)}</span>`).join('')).join('')}</div></div>` : '';
+  const pains = arr(c.pains).length ? `<section class="sec${rv}"><h2 class="ctr">${h(c.pains_title || H.pains)}</h2><div class="pains">${arr(c.pains).map((p, i) => `<div class="pain"><span class="pn">${i + 1}</span><b>${h(p.t)}</b><p>${h(p.d)}</p></div>`).join('')}</div></section>` : '';
+  const angles = arr(c.angles).map((a, i) => {
+    const im = img(i + 1);
+    return `<section class="sec ang${i % 2 ? ' rev' : ''}${rv}">${im ? `<div class="ang-m"><img src="${h(im.src)}" alt="" loading="lazy"></div>` : ''}<div class="ang-t">
+      <h2>${h(a.title)}</h2>${a.pain ? `<div class="pbox"><span>✕</span><p>${h(a.pain)}</p></div>` : ''}
+      <h4>${h(H.gets)}</h4><ul class="bul">${a.gets.map(g => `<li>${h(g)}</li>`).join('')}</ul>${a.line ? `<p class="aline">${h(a.line)}</p>` : ''}</div></section>`;
+  }).join('');
+  const details = arr(c.details).length || sizes.length || colors.length ? `<section class="sec${rv}"><h2 class="ctr">${h(H.details)}</h2>
+    ${arr(c.details).length ? `<div class="tiles">${arr(c.details).map(d => `<div><small>${h(d.k)}</small><b>${h(d.v)}</b></div>`).join('')}</div>` : ''}
+    ${sizes.length || colors.length ? `<div class="sizes"><h4>${h(H.sizes)}</h4>${sizes.length ? `<div class="chips">${sizes.map(s => `<span>${h(s)}</span>`).join('')}</div>` : ''}${colors.length ? `<div class="chips">${colors.map(s => `<span>${h(s)}</span>`).join('')}</div>` : ''}${c.size_note ? `<p class="note">${h(c.size_note)}</p>` : ''}</div>` : ''}
+  </section>` : '';
+  const steps = `<section class="sec${rv}"><h2 class="ctr">${h(H.steps)}</h2><div class="steps">${F.steps.map(([a, b], i) => `<div><span class="pn">${i + 1}</span><b>${h(a)}</b><p>${h(b)}</p></div>`).join('')}</div></section>`;
+  const fears = arr(c.fears).length ? `<section class="sec${rv}"><h2 class="ctr">${h(H.fears)}</h2><div class="fears">${arr(c.fears).map(f => `<div><b>${h(f.q)}</b><p>${h(f.a)}</p></div>`).join('')}</div></section>` : '';
+  const compare = arr(c.compare).length ? `<section class="sec${rv}"><h2 class="ctr">${h(H.compare)}</h2><div class="cmp"><div class="cmp-r cmp-h"><span></span><b>${h(H.us)}</b><b>${h(H.them)}</b></div>${arr(c.compare).map(r => `<div class="cmp-r"><span>${h(r.k)}</span><b class="y">✓ ${h(r.us)}</b><b class="n">${h(r.them || '—')}</b></div>`).join('')}</div></section>` : '';
+  const vstrip = videos.length ? `<div class="vstrip">${videos.map(m => `<video src="${h(m.src)}" muted playsinline loop ${anim ? 'data-auto' : 'controls'} preload="metadata"></video>`).join('')}</div>` : '';
+  const fin = img(images.length > 2 ? 2 : 0);
   const sticky = !!c.sticky && inStock.length;
-  const storyBlock = style === 'story' && c.description ? `<div class="story desc">${h(c.description)}</div>` : '';
+
   return `<!doctype html><html lang="${lp.lang === 'fr' ? 'fr' : 'ar'}" dir="${dir}"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>${h(c.headline || product.name)}</title>
@@ -159,7 +232,7 @@ function renderLp({ lp, product, content, media, variants, cities, pixels, actio
 ${preview ? '<meta name="robots" content="noindex">' : ''}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=${FONT[style]}&display=swap">
-<style>:root{${THEME[style]}}${CSS}</style>
+<style>:root{${THEME[style]}}${CSS}${CSS2}</style>
 ${anim ? '<script>document.documentElement.classList.add("js")</script>' : ''}
 ${preview ? '' : pixelHead(pixels)}
 </head><body${sticky ? ' class="has-sticky"' : ''}>
@@ -172,40 +245,51 @@ ${c.brand ? `<div class="brand">${h(c.brand)}</div>` : ''}
       <div class="main">${mainHtml}</div>
       ${images.length > 1 ? `<div class="thumbs">${images.slice(0, 10).map((m, i) => `<button type="button" class="${i ? '' : 'on'}" data-src="${h(m.src)}"><img src="${h(m.src)}" alt="" loading="lazy"></button>`).join('')}</div>` : ''}
     </div>
-    <div>
+    <div class="buy">
       <h1>${h(c.headline || product.name)}</h1>
       ${c.subheadline ? `<p class="sub">${h(c.subheadline)}</p>` : ''}
-      <div class="price"><b>${lp.price} ${h(cur)}</b>${lp.compare_price && lp.compare_price > lp.price ? `<s>${lp.compare_price} ${h(cur)}</s><span class="off">-${off}%</span>` : ''}</div>
-      <div class="badges"><span>${h(t.cod)}</span><span>${h(t.ship)}</span></div>
-      ${style !== 'story' && bullets ? `<ul class="bul">${bullets}</ul>` : ''}
+      ${vstrip}
+      <div class="price"><b>${lp.price} ${h(cur)}</b>${off ? `<s>${lp.compare_price} ${h(cur)}</s><span class="off">-${off}%</span>` : ''}</div>
+      ${bullets ? `<ul class="bul">${bullets}</ul>` : ''}
       ${formHtml}
+      ${trust}
     </div>
   </section>
-  ${storyBlock ? `<section class="sec${rv}">${storyBlock}</section>` : ''}
-  ${style === 'story' && bullets ? `<section class="sec${rv}"><ul class="bul">${bullets}</ul></section>` : ''}
-  ${videos.length ? `<section class="sec${rv}"><h2>${h(t.videos)}</h2><div class="vids">${videos.map(m => `<video src="${h(m.src)}" muted playsinline loop ${anim ? 'data-auto' : 'controls'} preload="metadata"></video>`).join('')}</div></section>` : ''}
-  ${images.length > 1 ? `<section class="sec${rv}"><div class="pics">${images.slice(1, 13).map(m => `<img src="${h(m.src)}" alt="" loading="lazy">`).join('')}</div></section>` : ''}
+</div>
+${marquee}
+<div class="wrap">
+  ${style === 'story' && c.description ? `<section class="sec${rv}"><div class="story desc">${h(c.description)}</div></section>` : ''}
+  ${pains}
+  ${angles}
+  ${details}
+  ${images.length > 3 ? `<section class="sec${rv}"><h2 class="ctr">${h(H.gallery)}</h2><div class="pics">${images.slice(1, 13).map(m => `<img src="${h(m.src)}" alt="" loading="lazy">`).join('')}</div></section>` : ''}
+  ${steps}
+  ${fears}
+  ${compare}
   ${style !== 'story' && c.description ? `<section class="sec${rv}"><p class="desc">${h(c.description)}</p></section>` : ''}
-  ${faq ? `<section class="sec${rv}"><h2>${h(t.faq)}</h2>${faq}</section>` : ''}
+  ${faq ? `<section class="sec${rv}"><h2 class="ctr">${h(t.faq)}</h2>${faq}</section>` : ''}
+  ${inStock.length ? `<section class="sec fin${rv}">${fin ? `<img src="${h(fin.src)}" alt="" loading="lazy">` : ''}<div><h2>${h(c.final_title || H.final)}</h2><p class="sub">${h(c.guarantee || F.guarantee)}</p><a class="btn" href="#order" data-go>${h(c.cta || t.order)}</a></div></section>` : ''}
   <div class="foot">${h(t.cod)} · ${h(t.ship)}</div>
 </div>
-${sticky ? `<div class="sticky" id="stk" aria-hidden="true"><b>${lp.price} ${h(cur)}</b><a class="btn" href="#order">${h(c.cta || t.order)}</a></div>` : ''}
+${sticky ? `<div class="sticky" id="stk" aria-hidden="true"><b>${lp.price} ${h(cur)}</b><a class="btn" href="#order" data-go>${h(c.cta || t.order)}</a></div>` : ''}
 <script>
 (function(){
   var io=('IntersectionObserver' in window);
   if(io){var ro=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');ro.unobserve(e.target)}})},{threshold:.12});document.querySelectorAll('.rv').forEach(function(el){ro.observe(el)});
     var vo=new IntersectionObserver(function(es){es.forEach(function(e){var v=e.target;if(e.isIntersecting){var p=v.play();if(p&&p.catch)p.catch(function(){})}else v.pause()})},{threshold:.4});document.querySelectorAll('video[data-auto]').forEach(function(v){vo.observe(v)});
   }else{document.querySelectorAll('.rv').forEach(function(el){el.classList.add('in')});document.querySelectorAll('video[data-auto]').forEach(function(v){v.controls=true})}
-  var stk=document.getElementById('stk'),of=document.getElementById('order');
+  var of=document.getElementById('order');
+  function goForm(e){if(!of)return;e.preventDefault();of.scrollIntoView({behavior:'smooth',block:'start'});var n=of.querySelector('input[name=name]');if(n)setTimeout(function(){n.focus({preventScroll:true})},500)}
+  document.querySelectorAll('[data-go]').forEach(function(a){a.addEventListener('click',goForm)});
+  var stk=document.getElementById('stk');
   if(stk&&of){var formIn=true,past=false;
     function upd(){var on=past&&!formIn;stk.classList.toggle('on',on);stk.setAttribute('aria-hidden',on?'false':'true')}
     if(io){new IntersectionObserver(function(es){formIn=es[0].isIntersecting;past=past||(!formIn&&window.scrollY>200);upd()},{threshold:0}).observe(of)}
     window.addEventListener('scroll',function(){if(window.scrollY>200)past=true;upd()},{passive:true});
-    stk.querySelector('a').addEventListener('click',function(e){e.preventDefault();of.scrollIntoView({behavior:'smooth',block:'start'});var n=of.querySelector('input[name=name]');if(n)setTimeout(function(){n.focus({preventScroll:true})},500)});
   }
   var cur=${JSON.stringify(' ' + cur)},p1=${Number(lp.price)},p2=${Number(lp.offer2_price) || 0};
   document.querySelectorAll('.thumbs button').forEach(function(b){b.onclick=function(){var m=document.getElementById('mainImg');if(m)m.src=b.dataset.src;document.querySelectorAll('.thumbs button').forEach(function(x){x.classList.remove('on')});b.classList.add('on')}});
-  var f=document.getElementById('order');if(!f)return;
+  var f=of;if(!f)return;
   var u=document.getElementById('utm');if(u&&!u.value)u.value=location.search.slice(1,500);
   function tot(){var q=(f.querySelector('input[name=qty]:checked')||f.querySelector('input[name=qty]'));document.getElementById('tot').textContent=((q&&q.value==='2'&&p2)?p2:p1)+cur}
   f.addEventListener('change',tot);tot();

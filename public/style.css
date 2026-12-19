@@ -674,3 +674,13 @@ body.app .wbar{inset-inline-start:var(--side)}
   .msg{max-width:90%}
   .card.start .actions{width:100%}.card.start .actions .btn{flex:1}
 }
+/* نقطة جودة الصفحة */
+.qscore{display:flex;gap:1rem;align-items:flex-start}
+.qs-n{flex:none;width:78px;height:78px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;border:5px solid var(--green);line-height:1}
+.qs-n b{font-size:1.6rem}.qs-n small{color:var(--muted)}
+.qscore.low .qs-n{border-color:var(--amber)}
+.qscore h3{margin:.1rem 0 .2rem}.qscore p{margin:0 0 .4rem}
+.qs-l{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:.25rem;font-size:.9rem}.qs-l span{display:inline-block;min-width:2.6rem;color:var(--amber);font-weight:700}
+details.more{border:1px solid var(--line);border-radius:12px;padding:.7rem .9rem;margin:.4rem 0 1rem;background:#fafaf9}details.more summary{font-weight:600;cursor:pointer}
+details.more[open] summary{margin-bottom:.7rem}
+@media (max-width:640px){.qs-n{width:62px;height:62px;border-width:4px}.qs-n b{font-size:1.25rem}}

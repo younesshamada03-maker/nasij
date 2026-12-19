@@ -89,7 +89,7 @@ const FIXED = {
   ar: { trust: [['الدفع عند الاستلام', 'لا تدفع شيئاً الآن'], ['توصيل لكل المدن', 'عادة من 24 إلى 72 ساعة'], ['مكالمة تأكيد', 'نتصل بك قبل الإرسال لتأكيد المقاس']],
     steps: [['اطلب من الفورم', 'اختر المقاس واللون واكتب معلوماتك'], ['نتصل بك', 'نؤكد معك المقاس والعنوان قبل الإرسال'], ['استلم وادفع', 'تدفع لعامل التوصيل عند الاستلام']],
     guarantee: 'لا تدفع أي شيء الآن. تدفع فقط عندما تصلك الطلبية، ونتصل بك قبل الإرسال لنتأكد من المقاس.',
-    h: { pains: 'لحظات تعرفينها', details: 'التفاصيل', sizes: 'المقاسات والألوان', steps: 'كيف تطلبين', fears: 'قبل أن تطلبي', compare: 'ما الذي يميّزه', us: 'هذه القطعة', them: 'العادي', final: 'قطعتك في انتظارك', save: 'وفّري', gets: 'ما تمنحك إياه', gallery: 'القطعة', videos: 'القطعة في الحركة' } },
+    h: { pains: 'لماذا ستحبينه', details: 'المواصفات', sizes: 'المقاسات والألوان المتوفرة', steps: 'اطلبي في 3 خطوات', fears: 'أجوبة قبل أن تطلبي', compare: 'الفرق واضح', us: 'هذا المنتج', them: 'العادي', final: 'اطلبي الآن وادفعي عند الاستلام', save: 'وفّري', gets: 'ستحصلين على', gallery: 'الصور', videos: 'شاهديه على الطبيعة' } },
   darija: { trust: [['الخلاص ملّي توصلك', 'ما كتخلصي والو دابا'], ['التوصيل لكاع المدن', 'غالباً من 24 حتى 72 ساعة'], ['كنعيطو ليك', 'قبل ما نصيفطو، كنأكدو معاك المقاس']],
     steps: [['طلبي من الفورم', 'ختاري المقاس واللون وكتبي المعلومات ديالك'], ['كنعيطو ليك', 'كنأكدو معاك المقاس والعنوان قبل ما نصيفطو'], ['توصلك وتخلصي', 'كتخلصي للموزع ملّي توصلك']],
     guarantee: 'ما كتخلصي والو دابا. كتخلصي غير ملّي توصلك الطلبية، وكنعيطو ليك قبل ما نصيفطو باش نتأكدو من المقاس.',
@@ -97,7 +97,7 @@ const FIXED = {
   fr: { trust: [['Paiement à la livraison', 'Rien à payer maintenant'], ['Livraison partout', 'En général 24 à 72 h'], ['Appel de confirmation', 'On confirme la taille avant l’envoi']],
     steps: [['Commandez via le formulaire', 'Choisissez la taille et la couleur'], ['On vous appelle', 'Pour confirmer la taille et l’adresse'], ['Recevez et payez', 'Vous payez le livreur à la réception']],
     guarantee: 'Rien à payer maintenant. Vous payez à la réception, et on vous appelle avant l’envoi pour confirmer la taille.',
-    h: { pains: 'Des moments que vous connaissez', details: 'Détails', sizes: 'Tailles et couleurs', steps: 'Comment commander', fears: 'Avant de commander', compare: 'Ce qui fait la différence', us: 'Cette pièce', them: 'Classique', final: 'Votre pièce vous attend', save: 'Économisez', gets: 'Ce qu’elle vous apporte', gallery: 'La pièce', videos: 'En mouvement' } },
+    h: { pains: 'Pourquoi vous allez l’adorer', details: 'Caractéristiques', sizes: 'Tailles et couleurs disponibles', steps: 'Commandez en 3 étapes', fears: 'Vos questions', compare: 'La différence', us: 'Ce produit', them: 'Classique', final: 'Commandez maintenant, payez à la livraison', save: 'Économisez', gets: 'Ce que vous obtenez', gallery: 'Photos', videos: 'Porté, en vrai' } },
 };
 
 // تعليمات الذكاء الاصطناعي لنفس البنية
@@ -118,6 +118,13 @@ faq: 4 أو 5 أسئلة {q, a}.
 final_title: عنوان آخر الصفحة.
 cta: نص زر الطلب (كلمتان أو ثلاث).
 urgency: سطر صادق قصير أو نص فارغ.
+أسلوب الكتابة (مهم): اكتب كيما كيكتب بائع شاطر كيبيع هاد النوع ديال المنتجات، ماشي إنشاء ولا شعر.
+- كل جملة خاصها تقول فايدة ملموسة أو معلومة حقيقية (القماش، الطول، المقاس، كيفاش كيتلبس، فين كيتلبس). احذف أي جملة عامة بحال «الأناقة في أبهى صورها».
+- العنوان: الفايدة الأولى + اللي كيفرق هاد المنتج، بكلمات بسيطة. الجمل قصيرة.
+- المميزات: كل ميزة كتبدا بالفايدة، ومن بعد التفصيل.
+- الوصف: من 2 حتى 4 جمل قصيرة: شنو هو، شنو كيفرقو، فين وكيفاش كيتستعمل.
+- العناوين ديال الأقسام كتشد الانتباه وكتبيع (مثلاً «علاش غادي تعجبك»)، ماشي عناوين عامة.
+- كيخدم لأي منتج (حوايج، تجميل، دار…): غير خلي المعلومات من وصف المصنع.
 القواعد: ما تخترعش آراء زبائن ولا أرقام مبيعات ولا تقييمات ولا عدّادات ولا ندرة وهمية، وما تقولش «الأكثر مبيعاً».`;
 
 module.exports = { clean, fromForm, toForm, score, scoreLp, assertPublishable, FIXED, AI_SPEC };

@@ -82,12 +82,13 @@ function creativesBlock(req, pid, { canUpload, uploadAction, canDelete }) {
   <h3>الصور والفيديوهات (المواد الإعلانية)</h3>
   ${cs.length ? `<div class="media-grid">${cs.map(c => `<div class="media">
       ${c.kind === 'image' ? `<img src="/files/${c.id}?inline=1" alt="" loading="lazy">` : `<video src="/files/${c.id}?inline=1" preload="metadata" controls playsinline></video>`}
-      <div class="media-a"><a class="btn sm" href="/files/${c.id}" download>تحميل</a>
+      <div class="media-a">${c.lang ? `<span class="badge b-gray">${{ darija: 'كتابة بالدارجة', ar: 'كتابة بالعربية', fr: 'كتابة بالفرنسية' }[c.lang] || ''}</span>` : ''}<a class="btn sm" href="/files/${c.id}" download>تحميل</a>
       ${canDelete ? `<form method="post" action="/creatives/${c.id}/delete">${csrfInput(req)}<button class="btn ghost sm danger" data-confirm="حذف الملف؟">حذف</button></form>` : ''}</div></div>`).join('')}</div>
     <a class="btn ghost sm" href="/products/${pid}/creatives.zip">تحميل الكل (ZIP)</a>` : '<div class="empty">لا توجد ملفات بعد.</div>'}
   ${canUpload ? `<form method="post" action="${uploadAction}?_csrf=${h(req.csrf)}" enctype="multipart/form-data" class="upload">
     <input type="file" name="files" multiple accept="image/*,video/*" required>
-    <button class="btn sm">رفع</button><small class="muted">صور أو فيديوهات، حتى 200 ميغا للملف.</small></form>` : ''}
+    <select name="lang" aria-label="لغة الكتابة داخل الملفات"><option value="">بدون كتابة (لكل اللغات)</option><option value="darija">فيها كتابة بالدارجة</option><option value="ar">فيها كتابة بالعربية</option><option value="fr">فيها كتابة بالفرنسية</option></select>
+    <button class="btn sm">رفع</button><small class="muted">صور أو فيديوهات، حتى 200 ميغا للملف. إذا كان في الفيديو كتابة، اختر لغتها: يظهر فقط في الصفحات بنفس اللغة.</small></form>` : ''}
 </div>`;
 }
 

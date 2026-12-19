@@ -226,7 +226,8 @@ r.post('/products/:id/creatives', requireRole('admin', 'factory', 'marketer'), (
 }, upload.array('files', 30), (req, res) => {
   const p = q.get('SELECT * FROM products WHERE id = ?', req.params.id);
   if (!canManageProduct(req.user, p)) { for (const f of req.files || []) fs.unlinkSync(f.path); return res.status(403).end(); }
-  for (const f of req.files || []) q.run('INSERT INTO creatives(product_id, kind, file, original_name, size, uploaded_by) VALUES (?,?,?,?,?,?)', p.id, f.mimetype.startsWith('video') ? 'video' : 'image', f.filename, f.originalname, f.size, req.user.id);
+  const clang = ['darija', 'ar', 'fr'].includes((req.body || {}).lang) ? req.body.lang : null;
+  for (const f of req.files || []) q.run('INSERT INTO creatives(product_id, kind, file, original_name, size, uploaded_by, lang) VALUES (?,?,?,?,?,?,?)', p.id, f.mimetype.startsWith('video') ? 'video' : 'image', f.filename, f.originalname, f.size, req.user.id, clang);
   redirectMsg(res, backPath(req), `تم رفع ${(req.files || []).length} ملف`);
 });
 r.post('/creatives/:id/delete', requireRole('admin', 'factory', 'marketer'), (req, res) => {

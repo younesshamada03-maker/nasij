@@ -395,6 +395,7 @@ addCol('ai_jobs', 'lab_idea_id', 'INTEGER');
 addCol('users', 'chat_busy', 'TEXT');
 addCol('users', 'chat_error', 'TEXT');
 addCol('products', 'lp_kit', 'TEXT');
+addCol('creatives', 'lang', 'TEXT');
 addCol('launches', 'media_source', "TEXT NOT NULL DEFAULT 'ai'");
 db.exec(`
 CREATE TABLE IF NOT EXISTS lab_ideas (

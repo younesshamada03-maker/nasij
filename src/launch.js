@@ -92,8 +92,9 @@ function validate(user, a) {
 }
 
 // صور وفيديوهات مكتبة الموديل كما هي (بدون توليد)، مرتبة: الصور ثم الفيديوهات
-function libraryMedia(productId) {
-  const all = q.all("SELECT id, kind FROM creatives WHERE product_id = ? AND kind IN ('image','video') ORDER BY id", productId);
+function libraryMedia(productId, lang) {
+  // ملف فيه كتابة بلغة معينة كيبان غير فالصفحات بنفس اللغة
+  const all = q.all("SELECT id, kind FROM creatives WHERE product_id = ? AND kind IN ('image','video') AND (lang IS NULL OR lang = ?) ORDER BY id", productId, lang || '');
   return [...all.filter(c => c.kind === 'image'), ...all.filter(c => c.kind === 'video')].map(c => ({ t: c.kind, c: c.id }));
 }
 
@@ -143,7 +144,7 @@ async function createLaunch(user, a, req) {
 
 // الإطلاق بصور الموديل الموجودة: الصفحة تُصنع فوراً وتُنشر إذا كانت الجودة كافية
 async function createLibraryLaunch(user, v, a, req) {
-  const media = libraryMedia(v.p.id);
+  const media = libraryMedia(v.p.id, v.lang);
   if (!media.length) throw new Error('هذا الموديل ليس له صور بعد');
   const domainId = pickDomain(user.id, { domainId: a.domain_id, sub: a.sub });
   const base = S.publicBase(req);

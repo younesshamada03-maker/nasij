@@ -396,7 +396,6 @@ addCol('users', 'chat_busy', 'TEXT');
 addCol('users', 'chat_error', 'TEXT');
 addCol('products', 'lp_kit', 'TEXT');
 addCol('creatives', 'lang', 'TEXT');
-addCol('launches', 'media_source', "TEXT NOT NULL DEFAULT 'ai'");
 db.exec(`
 CREATE TABLE IF NOT EXISTS lab_ideas (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -521,4 +520,5 @@ function audit(actor, action, detail) {
   q.run('INSERT INTO audit(actor, action, detail) VALUES (?,?,?)', String(actor), action, typeof detail === 'string' ? detail : JSON.stringify(detail));
 }
 
+addCol('launches', 'media_source', "TEXT NOT NULL DEFAULT 'ai'");
 module.exports = { db, q, tx, setting, setSetting, num, audit, DATA_DIR, DEFAULT_SETTINGS };

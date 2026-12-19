@@ -182,7 +182,8 @@ function renderLp({ lp, product, content, media, variants, cities, pixels, actio
   const faq = arr(c.faq).map(f => `<details><summary>${h(f.q)}</summary><p>${h(f.a)}</p></details>`).join('');
   const save2 = lp.offer2_price ? Math.round(2 * lp.price - lp.offer2_price) : 0;
   const pick2 = !!lp.offer2_price && form.qty !== '1';
-  const sizes = [...new Set(inStock.map(v => v.size).filter(Boolean))], colors = [...new Set(inStock.map(v => v.color).filter(Boolean))];
+  const SZ = ['XXS', 'XS', 'S', 'M', 'L', 'XL', 'XXL', '2XL', '3XL', '4XL'];
+  const sizes = [...new Set(inStock.map(v => v.size).filter(Boolean))].sort((a, b) => { const i = SZ.indexOf(String(a).toUpperCase()), j = SZ.indexOf(String(b).toUpperCase()); return (i < 0 ? 99 : i) - (j < 0 ? 99 : j) || String(a).localeCompare(String(b), undefined, { numeric: true }); }), colors = [...new Set(inStock.map(v => v.color).filter(Boolean))];
 
   const formHtml = inStock.length ? `
   <form class="form" id="order" method="post" action="${h(actionPath)}" novalidate>

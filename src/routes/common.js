@@ -72,26 +72,28 @@ r.get('/register', (req, res) => {
     <input type="hidden" name="role" value="${role}">
     <label>${role === 'factory' ? 'اسم المسؤول' : 'الاسم الكامل'}<input name="name" required></label>
     ${role === 'factory' ? '<label>اسم المصنع<input name="company" required></label>' : ''}
-    <label>الهاتف<input name="phone" required dir="ltr" inputmode="tel"></label>
-    <label>البريد الإلكتروني<input type="email" name="email" required dir="ltr"></label>
-    <label>المدينة<input name="city"></label>
+    <label>الهاتف<input name="phone" required dir="ltr" inputmode="tel" autocomplete="tel" placeholder="06 00 00 00 00"></label>
+    ${role === 'factory' ? '<label>البريد الإلكتروني<input type="email" name="email" required dir="ltr"></label><label>المدينة<input name="city"></label>' : ''}
     <label>كلمة المرور <small>(8 أحرف على الأقل)</small><input type="password" name="password" minlength="8" required autocomplete="new-password"></label>
+    ${role === 'factory' ? '' : '<details class="more"><summary>البريد الإلكتروني (اختياري)</summary><label>البريد الإلكتروني<input type="email" name="email" dir="ltr"></label></details>'}
     <button class="btn block">إنشاء الحساب</button></form>`, { gift: role === 'marketer', alt: '<p class="au-alt">لديك حساب؟ <a href="/login">تسجيل الدخول</a></p>' }));
 });
 r.post('/register', (req, res) => {
   if (setting('allow_registration') !== '1') return res.redirect('/register');
   const b = req.body;
   const role = b.role === 'factory' ? 'factory' : 'marketer';
-  if (!b.name || !b.email || !b.phone || String(b.password || '').length < 8) return redirectMsg(res, '/register?role=' + role, 'املأ جميع الخانات، وكلمة المرور 8 أحرف على الأقل', true);
-  if (q.get('SELECT id FROM users WHERE email = ? COLLATE NOCASE OR phone = ?', b.email.trim(), L.normPhone(b.phone)))
+  const email = String(b.email || '').trim().toLowerCase() || null;
+  if (!String(b.name || '').trim() || !b.phone || (role === 'factory' && !email) || String(b.password || '').length < 8) return redirectMsg(res, '/register?role=' + role, 'املأ جميع الخانات، وكلمة المرور 8 أحرف على الأقل', true);
+  if (!/^0[5-7]\d{8}$/.test(L.normPhone(b.phone).replace(/^\+?212/, '0'))) return redirectMsg(res, '/register?role=' + role, 'رقم الهاتف غير صحيح', true);
+  if (q.get('SELECT id FROM users WHERE (email IS NOT NULL AND email = ? COLLATE NOCASE) OR phone = ?', email || '', L.normPhone(b.phone)))
     return redirectMsg(res, '/register?role=' + role, 'هذا البريد أو الهاتف مستعمل', true);
   const status = setting('require_approval') === '1' ? 'pending' : 'active';
   const ins = q.run('INSERT INTO users(role, name, company, phone, email, city, password_hash, status) VALUES (?,?,?,?,?,?,?,?)',
-    role, b.name.trim(), b.company || null, L.normPhone(b.phone), b.email.trim().toLowerCase(), b.city || null, hashPassword(b.password), status);
+    role, b.name.trim(), b.company || null, L.normPhone(b.phone), email, b.city || null, hashPassword(b.password), status);
   L.notifyRole('admin', role === 'factory' ? 'مصنع جديد سجل' : 'مسوّق جديد سجل', b.name, '/admin/users');
   if (status !== 'active') return redirectMsg(res, '/login', 'تم إنشاء الحساب، في انتظار تفعيله من الإدارة');
   createSession(res, Number(ins.lastInsertRowid), req.secure);
-  res.redirect(HOME[role]);
+  res.redirect(role === 'marketer' ? '/m/welcome' : HOME[role]);
 });
 
 // ───── الإشعارات ─────

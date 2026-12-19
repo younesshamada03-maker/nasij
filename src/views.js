@@ -217,4 +217,25 @@ function profitCalc(p, cost, { price } = {}) {
     <div data-pcalc-out></div></div>`;
 }
 
-module.exports = { productRates, profitCalc, cityOptions, productCover, variantsSummary, productForm, variantsEditor, creativesBlock, orderView, ordersTable, statusFilter };
+// جاهزية قبل إطلاق كبير (مؤثرة ولا إعلان كبير): المخزون، فريق التأكيد، التوصيل، الصفحة
+function readiness(productId, expected, lp) {
+  const R = productRates(productId), conf = (R.conf ?? 60) / 100;
+  const stock = (q.get('SELECT COALESCE(SUM(stock),0) s FROM variants WHERE product_id = ?', productId) || {}).s || 0;
+  const need = Math.ceil(expected * conf);
+  const agents = (q.get("SELECT COUNT(*) n FROM users WHERE role = 'agent' AND status = 'active'") || {}).n || 0;
+  const cap = agents * (Number(setting('agent_daily_capacity')) || 120);
+  const backlog = (q.get("SELECT COUNT(*) n FROM orders WHERE status IN ('new','no_answer','postponed')") || {}).n || 0;
+  const noFee = (q.get('SELECT COUNT(*) n FROM cities WHERE active = 1 AND delivery_fee = 0') || {}).n || 0;
+  const min = Number(setting('lp_min_score')) || 70, sc = lp ? require('./lpcontent').scoreLp(lp).score : 0;
+  return [
+    { ok: stock >= need, t: 'المخزون', d: `كاين ${stock} قطعة، والمتوقع ${need} طلبية مؤكدة (${Math.round(conf * 100)}% من ${expected}).${stock >= need ? '' : ` خاص ${need - stock} قطعة زايدة من المصنع.`}` },
+    { ok: cap >= expected + backlog, t: 'فريق التأكيد', d: `${agents} موظف · ${cap} مكالمة فاليوم، والمتوقع ${expected} طلب + ${backlog} كيتسناو دابا.${cap >= expected + backlog ? '' : ' خاص تزيدو موظفين ولا تقسمو الإطلاق على يومين.'}` },
+    { ok: !noFee, t: 'التوصيل', d: noFee ? `${noFee} مدينة بلا ثمن توصيل.` : 'كل المدن عندها ثمن التوصيل.' },
+    { ok: !!lp && lp.status === 'published' && sc >= min, t: 'الصفحة', d: !lp ? 'ما كاينة حتى صفحة.' : lp.status !== 'published' ? 'الصفحة باقي ما تنشرات.' : `منشورة · الجودة ${sc}/100.` },
+  ];
+}
+function readinessHtml(checks) {
+  return `<ul class="ready">${checks.map(c => `<li class="${c.ok ? 'ok' : 'no'}"><b>${c.ok ? '✓' : '!'} ${h(c.t)}</b><span>${h(c.d)}</span></li>`).join('')}</ul>`;
+}
+
+module.exports = { readiness, readinessHtml, productRates, profitCalc, cityOptions, productCover, variantsSummary, productForm, variantsEditor, creativesBlock, orderView, ordersTable, statusFilter };

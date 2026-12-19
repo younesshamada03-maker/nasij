@@ -259,6 +259,7 @@ const DEFAULT_SETTINGS = {
   ads_meta_api_version: 'v21.0',
   // قواعد الإعلانات التي يتبعها Claude ديال المسوّق (تتبدل من الإعدادات)
   ad_cpc_max: '0.25',
+  agent_daily_capacity: '120',
   ad_ctr_min: '1',
   ad_cpm_max: '3',
   ad_min_impressions: '1000',
@@ -522,4 +523,37 @@ function audit(actor, action, detail) {
 
 addCol('launches', 'media_source', "TEXT NOT NULL DEFAULT 'ai'");
 addCol('orders', 'return_reason', 'TEXT');
+db.exec(`
+CREATE TABLE IF NOT EXISTS agency_accounts (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  platform TEXT NOT NULL DEFAULT 'meta',
+  name TEXT NOT NULL,
+  account_id TEXT NOT NULL,
+  page_id TEXT,
+  pixel_id TEXT,
+  token_env TEXT NOT NULL,
+  max_marketers INTEGER NOT NULL DEFAULT 20,
+  active INTEGER NOT NULL DEFAULT 1,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE TABLE IF NOT EXISTS agency_assignments (
+  marketer_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  platform TEXT NOT NULL DEFAULT 'meta',
+  agency_id INTEGER NOT NULL REFERENCES agency_accounts(id) ON DELETE CASCADE,
+  assigned_at TEXT NOT NULL DEFAULT (datetime('now')),
+  PRIMARY KEY (marketer_id, platform)
+);
+CREATE TABLE IF NOT EXISTS big_launches (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  marketer_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  launch_id INTEGER REFERENCES launches(id) ON DELETE SET NULL,
+  product_id INTEGER NOT NULL REFERENCES products(id) ON DELETE CASCADE,
+  kind TEXT NOT NULL DEFAULT 'influencer',
+  go_at TEXT NOT NULL,
+  expected_orders INTEGER NOT NULL,
+  note TEXT,
+  status TEXT NOT NULL DEFAULT 'requested',
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+`);
 module.exports = { db, q, tx, setting, setSetting, num, audit, DATA_DIR, DEFAULT_SETTINGS };

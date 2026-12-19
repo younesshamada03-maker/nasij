@@ -41,6 +41,8 @@ r.get('/', (req, res) => {
       ${stat('هامش المنصة فالطلبية المسلّمة', c.delivered ? money(Math.round(margin / c.delivered)) : '—')}${stat('سحوبات تخلصات', paid.n || 0, paid.n ? `${paid.ok || 0} منهم فـ 2 أيام ولا أقل` : '')}</div>
       ${rr.length ? `<div class="card"><h3>علاش كيرجعو الطلبيات</h3>${table(['السبب', 'العدد'], rr.map(x => [h(x.r), x.n]))}</div>` : ''}`;
   })()}
+  ${(() => { const up = q.all(`SELECT b.*, u.name mname, p.name pname FROM big_launches b JOIN users u ON u.id = b.marketer_id JOIN products p ON p.id = b.product_id WHERE b.go_at >= datetime('now','-1 day') ORDER BY b.go_at LIMIT 10`);
+    return up.length ? `<div class="card"><h3>إطلاقات كبيرة جاية</h3>${up.map(b => `<div class="bigl"><b>${h(b.kind === 'influencer' ? 'مؤثرة' : 'إعلان كبير')} · ${h(b.pname)} · ${h(b.mname)} · ${date(b.go_at)} · ${b.expected_orders} طلب</b>${b.note ? `<small class="muted">${h(b.note)}</small>` : ''}${V.readinessHtml(V.readiness(b.product_id, b.expected_orders, q.get("SELECT * FROM landing_pages WHERE id = (SELECT lp_id FROM launches WHERE id = ?)", b.launch_id)))}</div>`).join('')}</div>` : ''; })()}
   <div class="card"><h3>أنشط المسوّقين (30 يوم)</h3>${table(['المسوّق', 'الطلبيات', 'المسلمة'], top.map(t => [h(t.name), t.n, t.d]))}</div>`));
 });
 
@@ -89,6 +91,39 @@ r.post('/orders/:id/edit', (req, res) => {
   q.run('INSERT INTO order_events(order_id, status, note, user_id) VALUES (?,?,?,?)', o.id, o.status, 'الإدارة عدّلات معلومات الطلبية', req.user.id);
   audit(req.user.id, 'order_edit', o.id);
   redirectMsg(res, `/admin/orders/${o.id}`, 'تسجل التعديل');
+});
+
+// ───── حسابات الإعلانات ديال الوكالة ─────
+r.get('/agency', (req, res) => {
+  const rows = q.all(`SELECT g.*, (SELECT COUNT(*) FROM agency_assignments x WHERE x.agency_id = g.id) n FROM agency_accounts g ORDER BY g.id`);
+  const asg = q.all(`SELECT x.*, u.name mname, g.name gname FROM agency_assignments x JOIN users u ON u.id = x.marketer_id JOIN agency_accounts g ON g.id = x.agency_id ORDER BY g.id, u.name`);
+  const opts = (v) => rows.filter(g => g.active).map(g => `<option value="${g.id}"${g.id === v ? ' selected' : ''}>${h(g.name)}</option>`).join('');
+  res.send(layout(req, 'حسابات الوكالة', `<div class="card"><p class="muted">المسوّقين اللي ما ربطوش حساب Meta ديالهم، كيتعطاو حساب من هنا بوحدهم ملي يحضّرو أول إعلان، للحساب اللي فيه أقل عدد. الإعلانات كتتصاوب متوقفة دائماً.</p>
+    ${table(['الحساب', 'رقم الحساب', 'الصفحة', 'البيكسل', 'المفتاح', 'المسوّقين', 'الحالة', ''], rows.map(g => [h(g.name), `<code dir="ltr">${h(g.account_id)}</code>`, `<code dir="ltr">${h(g.page_id || '—')}</code>`, `<code dir="ltr">${h(g.pixel_id || '—')}</code>`,
+      process.env[g.token_env] ? `<span class="badge b-green">${h(g.token_env)}</span>` : `<span class="badge b-red">${h(g.token_env)} ناقص</span>`, `${g.n}/${g.max_marketers}`, g.active ? 'خدام' : 'موقوف',
+      `<form method="post" action="/admin/agency/${g.id}/toggle" class="inline">${csrfInput(req)}<button class="btn ghost sm">${g.active ? 'وقّف' : 'شغّل'}</button></form>`]), 'ما كاين حتى حساب.')}</div>
+  <form method="post" action="/admin/agency" class="card form">${csrfInput(req)}<h3>زيد حساب ديال الوكالة (Meta)</h3>
+    <div class="grid2"><label>السمية<input name="name" required placeholder="وكالة 1"></label><label>رقم الحساب الإعلاني<input name="account_id" required dir="ltr" placeholder="act_1234567890"></label>
+    <label>رقم صفحة فيسبوك<input name="page_id" dir="ltr"></label><label>رقم البيكسل <small>(إلا ما عندوش المسوّق بيكسل)</small><input name="pixel_id" dir="ltr"></label>
+    <label>سمية المتغير اللي فيه المفتاح <small>(تزيدو انت فلوحة الاستضافة)</small><input name="token_env" required dir="ltr" placeholder="AGENCY_META_TOKEN_1" pattern="[A-Z][A-Z0-9_]{2,60}"></label>
+    <label>أقصى عدد ديال المسوّقين<input type="number" name="max_marketers" min="1" value="20"></label></div>
+    <p class="muted">المفتاح السري ديال الحساب ما كيتكتبش هنا. زيدو فمتغيرات البيئة فلوحة الاستضافة بنفس السمية.</p><button class="btn">زيد الحساب</button></form>
+  <div class="card"><h3>شكون فين</h3>${table(['المسوّق', 'الحساب', ''], asg.map(x => [h(x.mname), h(x.gname), `<form method="post" action="/admin/agency/assign" class="inline">${csrfInput(req)}<input type="hidden" name="marketer_id" value="${x.marketer_id}"><select name="agency_id">${opts(x.agency_id)}</select><button class="btn ghost sm">بدّل</button></form>`]), 'حتى مسوّق ما تعطى ليه حساب باقي.')}</div>`));
+});
+r.post('/agency', (req, res) => {
+  const b = req.body, env = String(b.token_env || '').trim().toUpperCase();
+  if (!String(b.name || '').trim() || !String(b.account_id || '').trim() || !/^[A-Z][A-Z0-9_]{2,60}$/.test(env)) return redirectMsg(res, '/admin/agency', 'عمّر السمية، رقم الحساب، وسمية المتغير بالحروف الكبار', true);
+  q.run('INSERT INTO agency_accounts(platform, name, account_id, page_id, pixel_id, token_env, max_marketers) VALUES (?,?,?,?,?,?,?)', 'meta', b.name.trim(), b.account_id.trim(), (b.page_id || '').trim() || null, (b.pixel_id || '').trim() || null, env, Math.max(1, Number(b.max_marketers) || 20));
+  audit(req.user.id, 'agency_add', b.name);
+  redirectMsg(res, '/admin/agency', 'تزاد الحساب');
+});
+r.post('/agency/:id/toggle', (req, res) => { q.run('UPDATE agency_accounts SET active = 1 - active WHERE id = ?', req.params.id); audit(req.user.id, 'agency_toggle', req.params.id); redirectMsg(res, '/admin/agency', 'تم'); });
+r.post('/agency/assign', (req, res) => {
+  const g = q.get('SELECT * FROM agency_accounts WHERE id = ? AND active = 1', req.body.agency_id);
+  if (!g) return redirectMsg(res, '/admin/agency', 'الحساب غير موجود', true);
+  q.run('INSERT OR REPLACE INTO agency_assignments(marketer_id, platform, agency_id) VALUES (?,?,?)', Number(req.body.marketer_id), g.platform, g.id);
+  audit(req.user.id, 'agency_assign', { marketer: req.body.marketer_id, agency: g.id });
+  redirectMsg(res, '/admin/agency', 'تبدّل');
 });
 
 // ───── صفحات الهبوط (الإدارة تقدر تبدل أي صفحة) ─────

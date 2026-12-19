@@ -67,6 +67,25 @@ r.get('/catalog', (req, res) => {
     </div></a>${p.stock > 0 ? `<a class="btn sm plaunch" href="/m/launch/${p.id}">أطلق هذا الموديل</a>` : ''}</div>`).join('')}</div>` : '<div class="empty card">لا توجد منتجات معروضة حالياً.</div>'}`));
 });
 
+// أول دخول: موديل مجرّب مقترح وزر واحد للإطلاق
+r.get('/welcome', (req, res) => {
+  const p = q.get(`SELECT p.*, (SELECT COALESCE(SUM(stock),0) FROM variants WHERE product_id = p.id) stock,
+      (SELECT COUNT(DISTINCT o.id) FROM orders o JOIN order_items i ON i.order_id = o.id WHERE i.product_id = p.id AND o.status = 'delivered') sold
+    FROM products p WHERE p.status = 'active' AND p.owner_type = 'factory' AND COALESCE(p.stage,'catalog') = 'catalog'
+      AND (SELECT COALESCE(SUM(stock),0) FROM variants WHERE product_id = p.id) > 0
+    ORDER BY p.tested DESC, sold DESC, p.id DESC LIMIT 1`);
+  const first = h(String(req.user.name || '').split(' ')[0]);
+  res.send(layout(req, 'مرحبا', `<div class="card welcome">
+    <h2>مرحبا ${first}، الحساب ديالك واجد</h2>
+    <ol class="wsteps"><li class="ok">تسجلتي</li><li class="on">طلق صفحة لموديل</li><li>الإعلان كيجيب الطلبيات، والمنصة كتأكد وكتوصّل</li></ol>
+    ${p ? `<p>نقترحو عليك تبداي بهاد الموديل${p.tested ? '، حيت تجرّب وباع' : ''}:</p>
+    <div class="welcome-p">${V.productCover(p)}<div><h3>${h(p.name)}</h3>${p.tested && p.test_notes ? `<p class="muted">${h(p.test_notes)}</p>` : ''}
+      <p>ثمن الجملة: <b>${money(p.wholesale_price)}</b> + التوصيل${p.suggested_price ? ` · ثمن البيع المقترح: <b>${money(p.suggested_price)}</b>` : ''}</p>
+      <div class="actions"><a class="btn" href="/m/launch/${p.id}">أطلق هذا الموديل</a><a class="btn ghost" href="/m/catalog">شوف موديلات أخرى</a></div></div></div>
+    ${V.profitCalc(p, p.wholesale_price)}` : '<div class="empty">ما كاين حتى موديل متوفر دابا. <a href="/m/catalog">شوف المنتجات</a></div>'}
+  </div>`));
+});
+
 r.get('/catalog/:id', (req, res) => {
   const p = q.get("SELECT * FROM products WHERE id = ? AND status = 'active' AND (owner_type = 'factory' OR owner_id = ?)", req.params.id, req.user.id);
   if (!p) return res.status(404).send(layout(req, 'غير موجود', '<div class="empty">المنتج غير متاح.</div>'));

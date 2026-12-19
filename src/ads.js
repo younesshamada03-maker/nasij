@@ -162,6 +162,9 @@ router.get('/', (req, res) => {
       <form method="post" action="/m/ads/${pf}/disconnect">${csrfInput(req)}<button class="btn ghost sm danger" data-confirm="فصل الحساب؟">فصل</button></form></div></div>`;
   };
   res.send(layout(req, 'الإعلانات', `
+  ${(() => { const own = q.get("SELECT account_id FROM ad_accounts WHERE marketer_id = ? AND platform = 'meta'", req.user.id); const g = !(own && own.account_id) && agencyFor(req.user.id, 'meta', false);
+    return g ? `<div class="hint">الإعلانات ديالك فـ Meta كتمشي من حساب الوكالة «${h(g.name)}» ديال المنصة، ما خاصك تربط حتى حساب. إلا ربطتي حسابك، كتمشي منو.</div>`
+      : !(own && own.account_id) && q.get("SELECT id FROM agency_accounts WHERE platform = 'meta' AND active = 1") ? '<div class="hint">ما ربطتيش حساب Meta؟ ما مشكلش: ملي تحضّر أول إعلان، كيتعطى ليك حساب ديال الوكالة بوحدو.</div>' : ''; })()}
   <div class="card"><h3>حسابات الإعلانات</h3><div class="cols">${accCard('meta', 'Meta', metaEnabled())}${accCard('tiktok', 'TikTok', tiktokEnabled())}</div></div>
   <form method="post" action="/m/ads/new" class="card">${csrfInput(req)}<h3>حملة جديدة لصفحة هبوط</h3>
     ${lps.length ? `<div class="inline"><select name="lp_id" required>${lps.map(l => `<option value="${l.id}">${h(l.title)}</option>`).join('')}</select>
@@ -352,10 +355,23 @@ router.post('/:id/launch', async (req, res) => {
 });
 
 // إنشاء حملة Meta متوقفة من مكان آخر (الإطلاق بزر واحد). ترجع null إذا كانت خطوة ناقصة.
+// حسابات الإعلانات ديال الوكالة: كل مسوّق ما ربطش حسابو كيتعطى حساب، والحسابات كيتوزعو بالتساوي
+function agencyFor(userId, platform = 'meta', assign = true) {
+  let g = q.get('SELECT g.* FROM agency_assignments x JOIN agency_accounts g ON g.id = x.agency_id WHERE x.marketer_id = ? AND x.platform = ? AND g.active = 1', userId, platform);
+  if (g || !assign) return g || null;
+  g = q.get(`SELECT g.*, (SELECT COUNT(*) FROM agency_assignments x WHERE x.agency_id = g.id) n FROM agency_accounts g
+    WHERE g.platform = ? AND g.active = 1 AND (SELECT COUNT(*) FROM agency_assignments x WHERE x.agency_id = g.id) < g.max_marketers ORDER BY n ASC, g.id ASC LIMIT 1`, platform);
+  if (g) { q.run('INSERT OR REPLACE INTO agency_assignments(marketer_id, platform, agency_id) VALUES (?,?,?)', userId, platform, g.id); audit(userId, 'agency_assigned', { agency: g.id }); }
+  return g || null;
+}
 function metaReady(userId) {
   const acc = q.get("SELECT * FROM ad_accounts WHERE marketer_id = ? AND platform = 'meta'", userId);
   const pixel = q.get("SELECT * FROM pixels WHERE marketer_id = ? AND platform = 'meta' AND active = 1 ORDER BY id LIMIT 1", userId);
-  return metaEnabled() && acc && acc.account_id && acc.page_id && pixel ? { acc, pixel } : null;
+  if (metaEnabled() && acc && acc.account_id && acc.page_id && pixel) return { acc, pixel };
+  if (acc && acc.account_id) return null;
+  const g = agencyFor(userId, 'meta'), tok = g && process.env[g.token_env];
+  const px = pixel || (g && g.pixel_id ? { platform: 'meta', pixel_id: g.pixel_id, event: 'purchase' } : null);
+  return g && tok && g.page_id && px ? { acc: { account_id: g.account_id, page_id: g.page_id, token_enc: encrypt(tok) }, pixel: px, agency: g } : null;
 }
 async function createPausedMeta(campId, base) {
   const c = q.get('SELECT * FROM ad_campaigns WHERE id = ?', campId);
@@ -384,4 +400,4 @@ router.post('/:id/delete', (req, res) => {
   redirectMsg(res, '/m/ads', 'حُذفت الحملة من المنصة');
 });
 
-module.exports = { router, metaEnabled, tiktokEnabled, encrypt, decrypt, metaReady, createPausedMeta };
+module.exports = { router, metaEnabled, tiktokEnabled, encrypt, decrypt, metaReady, createPausedMeta, agencyFor };

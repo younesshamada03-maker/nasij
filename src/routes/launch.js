@@ -151,7 +151,36 @@ r.get('/launches/:id', (req, res) => {
       <div class="media-a"><a class="btn ghost sm" href="${h(m.src)}" download>تحميل</a></div></div>`).join('')}</div>` : '<div class="empty">الصور قيد التوليد…</div>'}
   </div>
   ${camp ? `<div class="card"><h3>الإعلان</h3><p>${s.ad.status === 'created' ? 'أُنشئ الإعلان متوقفاً في Meta. راجعه في مدير الإعلانات وشغّله بنفسك.' : 'الإعلان مسودة في المنصة.'} الميزانية اليومية: ${s.ad.daily_budget}.</p><a class="btn ghost sm" href="/m/ads/${camp}">فتح الإعلان</a></div>` : ''}
+  ${(() => {
+    const big = q.get('SELECT * FROM big_launches WHERE launch_id = ? AND marketer_id = ? ORDER BY id DESC LIMIT 1', ln.id, req.user.id);
+    const lpRow = ln.lp_id && q.get('SELECT * FROM landing_pages WHERE id = ?', ln.lp_id);
+    const exp = Number(req.query.expected) || (big && big.expected_orders) || 200;
+    return `<div class="card"><h3>إطلاق كبير مع مؤثرة ولا إعلان كبير</h3>
+      <p class="muted">قبل ما تطلق، شوف واش المخزون والتأكيد واجدين للطلبات اللي غادي يجيو، وخبّر الإدارة والمصنع باش يوجدو.</p>
+      <form method="get" class="inline"><label>شحال من طلب متوقع فـ 24 ساعة<input type="number" name="expected" min="10" value="${exp}" class="w80"></label><button class="btn ghost sm">شوف الجاهزية</button></form>
+      ${V.readinessHtml(V.readiness(ln.product_id, exp, lpRow))}
+      ${big ? `<div class="hint">خبّرتي الإدارة: ${h(big.kind === 'influencer' ? 'مؤثرة' : 'إعلان كبير')} نهار ${date(big.go_at)} · ${big.expected_orders} طلب متوقع.</div>` : ''}
+      <form method="post" action="/m/launches/${ln.id}/big" class="form">${csrfInput(req)}<input type="hidden" name="expected" value="${exp}">
+        <div class="grid2"><label>النوع<select name="kind"><option value="influencer">مؤثرة</option><option value="ads">إعلان كبير</option></select></label>
+        <label>فوقاش<input type="datetime-local" name="go_at" required></label></div>
+        <label>ملاحظة <small>(اختياري)</small><input name="note" maxlength="300" placeholder="مثلاً: ستوري فـ إنستغرام، 300 ألف متابع"></label>
+        <button class="btn">خبّر الإدارة والمصنع</button></form></div>`;
+  })()}
   <div class="card"><p class="muted">تريد تعديلاً؟ <a href="/m/assistant">اطلب من Claude</a> مثلاً: «بدّل العنوان» أو «زد 3 صور في الشارع».</p></div>`));
+});
+r.post('/launches/:id/big', (req, res) => {
+  const ln = q.get('SELECT * FROM launches WHERE id = ? AND marketer_id = ?', req.params.id, req.user.id);
+  if (!ln) return res.status(404).end();
+  const b = req.body, exp = Math.max(10, Math.round(Number(b.expected) || 0)), go = String(b.go_at || '').replace('T', ' ');
+  if (!/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}/.test(go)) return redirectMsg(res, `/m/launches/${ln.id}`, 'اختار النهار والساعة', true);
+  const kind = b.kind === 'ads' ? 'ads' : 'influencer';
+  q.run('INSERT INTO big_launches(marketer_id, launch_id, product_id, kind, go_at, expected_orders, note) VALUES (?,?,?,?,?,?,?)', req.user.id, ln.id, ln.product_id, kind, go, exp, String(b.note || '').slice(0, 300) || null);
+  const p = q.get('SELECT name, owner_id, owner_type FROM products WHERE id = ?', ln.product_id);
+  const L = require('../logic'), msg = `${req.user.name} · ${p.name} · ${go} · ${exp} طلب متوقع${b.note ? ' · ' + String(b.note).slice(0, 120) : ''}`;
+  L.notifyRole('admin', kind === 'influencer' ? 'إطلاق مع مؤثرة جاي' : 'إعلان كبير جاي', msg, '/admin');
+  L.notifyRole('agent', 'طلبات كثيرة جاية', `${go} · ${exp} طلب متوقع`, '/agent');
+  if (p.owner_type === 'factory') L.notify(p.owner_id, 'طلبات كثيرة جاية على موديل ديالك', `${p.name} · ${go} · ${exp} طلب متوقع. وجّد المخزون.`, '/f/products');
+  redirectMsg(res, `/m/launches/${ln.id}`, 'خبّرنا الإدارة والتأكيد والمصنع');
 });
 
 r.post('/launches/:id/publish', (req, res) => {

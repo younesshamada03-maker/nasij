@@ -48,6 +48,11 @@ function adRules() {
     min_impressions: n('ad_min_impressions') || 1000,
     scaling: setting('ad_scaling') || 'لم تحدد الإدارة طريقة التوسيع بعد. اقترح على المسوّق زيادة الميزانية بحذر (مثلاً 20% كل 24 ساعة للإعلان الرابح) وانتظر موافقته.',
     extra_rules: String(setting('ad_extra_rules') || '').split('\n').map(s => s.trim()).filter(Boolean),
+    profit_rules: [
+      'القاعدة الأولى هي الربح، ماشي غير CPC: لكل إعلان احسب الحد من get_model.break_even (أقصى ثمن لكل طلب، لكل طلبية مؤكدة، ولكل طلبية مسلّمة) بالثمن ديال الصفحة.',
+      'مثال: ربح 100 درهم فالطلبية المسلّمة × 60% تأكيد × 70% تسليم = 42 درهم أقصى ثمن لكل طلب. إلا فاتو الإعلان بعد ما يوصل لعدد كافي ديال الطلبات، اقترح التوقيف.',
+      'حكم على الإعلان بثمن الطلبية المؤكدة والمسلّمة ملي تكون الداتا كافية، ماشي بثمن الطلب بوحدو.',
+    ],
     always: ['الإعلانات تُنشأ متوقفة (PAUSED) ولا تُشغَّل إلا بموافقة المسوّق', 'أي تغيير في الميزانية أو إيقاف أو توسيع يحتاج موافقة المسوّق', 'لا يُحكم على إعلان قبل min_impressions ظهور'],
   };
 }
@@ -195,7 +200,7 @@ const TOOLS = [
         FROM products p WHERE ${w.join(' AND ')} ORDER BY p.tested DESC, p.id DESC LIMIT 200`, ...pr)
         .map(p => ({ ...p, your_cost: cost(p), preorder: ['lab', 'validated', 'producing'].includes(p.stage), note: 'your_cost بدون التوصيل. preorder=true: موديل فالمختبر، كيتباع بالطلب المسبق والتوصيل ' + setting('lab_delivery') }));
     } },
-  { name: 'get_model', description: 'تفاصيل موديل: الوصف، المقاسات والألوان والمخزون، وروابط صوره وفيديوهاته (للاستعمال كمرجع في Higgsfield).', inputSchema: Sch({ id: int('') }, ['id']),
+  { name: 'get_model', description: 'تفاصيل موديل: الوصف، المقاسات والألوان والمخزون، روابط صوره وفيديوهاته، والحد ديال الربح (break_even) لقواعد الإعلان.', inputSchema: Sch({ id: int(''), price: numb('ثمن البيع ديال الصفحة (اختياري)') }, ['id']),
     run: (a, u, req) => {
       const p = usableProduct(u, a.id); if (!p) throw new Error('الموديل غير متاح');
       return {
@@ -203,6 +208,13 @@ const TOOLS = [
         variants: q.all('SELECT id, size, color, stock FROM variants WHERE product_id = ? ORDER BY id', p.id),
         media: q.all('SELECT id, kind FROM creatives WHERE product_id = ? ORDER BY id', p.id).map(c => ({ creative_id: c.id, kind: c.kind, url: S.creativeUrl(c.id, req) })),
         delivery: 'ثمن التوصيل حسب المدينة ويُخصم من ربحك. الإرجاع مجاني للزبون.',
+        break_even: (() => {
+          const R = require('./views').productRates(p.id), conf = R.conf ?? 60, deliv = R.deliv ?? 70;
+          const fee = Math.round((q.get('SELECT AVG(delivery_fee) f FROM cities WHERE active = 1 AND delivery_fee > 0') || {}).f || 35);
+          const price = a.price || p.suggested_price || 0, margin = price - cost(p) - fee, c = conf / 100, d = deliv / 100;
+          return { price_used: price, delivery_fee: fee, confirmation_rate: conf, delivery_rate: deliv, rates_from_real_orders: R.conf !== null, profit_per_delivered: margin,
+            max_cost_per_lead: Math.round(margin * c * d * 10) / 10, max_cost_per_confirmed: Math.round(margin * d * 10) / 10, max_cost_per_delivered: margin, note: 'مرر price ديال الصفحة باش يتحسب بالثمن ديالها.' };
+        })(),
       };
     } },
   { name: 'list_talent_photos', description: 'صور العارضات اللواتي وقّعن موافقة مكتوبة. هذه وحدها المسموح بها لصور وفيديوهات الفتيات.', inputSchema: Sch({}),

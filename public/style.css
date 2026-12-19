@@ -721,3 +721,12 @@ details.more[open] summary{margin-bottom:.7rem}
 .aimic svg{width:20px;height:20px}
 .aimic.on{background:#dc2626}
 .aifill .row-btns{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.pcalc{border:1px solid var(--line);border-radius:12px;padding:12px;margin:12px 0;background:#fcfdfb}
+.pcalc h3{margin:0 0 8px}
+.pcalc .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+@media(max-width:600px){.pcalc .grid3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.pverdict{margin-top:10px;padding:10px 12px;border-radius:10px;font-weight:600}
+.pverdict.good{background:#ecfccb;color:#3f6212}.pverdict.bad{background:#fee2e2;color:#b91c1c}
+.pkvs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
+.pkvs div{background:#f6f7f4;border-radius:10px;padding:8px 10px}.pkvs small{display:block;font-size:.8rem;color:var(--muted)}.pkvs b{font-size:1.05rem}
+.pflow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:10px 0 4px;font-size:.85rem}.pflow span{background:#f1f5f9;border-radius:999px;padding:3px 10px}.pflow i{width:14px;height:2px;background:var(--line)}

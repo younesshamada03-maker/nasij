@@ -32,6 +32,15 @@ r.get('/', (req, res) => {
     ${stat('مبيعات مسلمة', money(revenue.sale))}${stat('هامش المنصة', money(margin), 'الفرق بين الجملة وثمن المصنع + رسوم الخدمة', 'brand')}
     ${stat('مستحقات الحسابات', money(owed), `${pendingPayouts.n} سحب في الانتظار · <a href="/admin/payouts">السحوبات</a>`)}</div>
   ${c.blocked || pendingProducts ? `<div class="stats small">${c.blocked ? stat('طلبيات متوقفة', c.blocked, '<a href="/admin/orders?status=needs_mapping">منتج غير معروف</a> · <a href="/admin/orders?status=out_of_stock">نفد</a>', 'warn') : ''}${pendingProducts ? stat('منتجات للمراجعة', pendingProducts, '<a href="/admin/products?status=pending">مراجعة</a>', 'warn') : ''}</div>` : ''}
+  ${(() => {
+    const act = q.get("SELECT COUNT(DISTINCT marketer_id) n FROM orders WHERE created_at >= datetime('now','-30 days')").n;
+    const pr = q.get("SELECT COUNT(*) n, SUM(status IN ('confirmed','packed','shipped','delivered','returned')) cf FROM orders WHERE status NOT IN ('new','needs_mapping','out_of_stock')");
+    const paid = q.get("SELECT COUNT(*) n, SUM(paid_at IS NOT NULL AND julianday(paid_at) - julianday(requested_at) <= 2) ok FROM payouts WHERE status = 'paid'");
+    const rr = q.all("SELECT return_reason r, COUNT(*) n FROM orders WHERE status = 'returned' AND return_reason IS NOT NULL GROUP BY 1 ORDER BY 2 DESC");
+    return `<div class="stats">${stat('مسوّقين نشيطين (30 يوم)', act || 0)}${stat('نسبة التأكيد', pr.n ? Math.round(100 * (pr.cf || 0) / pr.n) + '%' : '—')}
+      ${stat('هامش المنصة فالطلبية المسلّمة', c.delivered ? money(Math.round(margin / c.delivered)) : '—')}${stat('سحوبات تخلصات', paid.n || 0, paid.n ? `${paid.ok || 0} منهم فـ 2 أيام ولا أقل` : '')}</div>
+      ${rr.length ? `<div class="card"><h3>علاش كيرجعو الطلبيات</h3>${table(['السبب', 'العدد'], rr.map(x => [h(x.r), x.n]))}</div>` : ''}`;
+  })()}
   <div class="card"><h3>أنشط المسوّقين (30 يوم)</h3>${table(['المسوّق', 'الطلبيات', 'المسلمة'], top.map(t => [h(t.name), t.n, t.d]))}</div>`));
 });
 

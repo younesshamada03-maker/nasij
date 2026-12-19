@@ -73,6 +73,7 @@ r.get('/launch/:pid', (req, res) => {
         <label>ثمن قطعتين (اختياري)<input type="number" name="offer2_price" min="0" step="1"></label>
         <label>لغة الصفحة<select name="lang">${Object.entries(LP.LANGS).map(([k, v]) => `<option value="${k}">${h(v)}</option>`).join('')}</select></label>
       </div>
+      ${V.profitCalc(p, p.owner_type === 'factory' ? p.wholesale_price : p.service_fee, { price: p.suggested_price })}
       <p class="muted">${AI.textEnabled() ? 'النص يُكتب تلقائياً بالذكاء الاصطناعي، ويمكنك تعديله بعد ذلك.' : 'النص يُوضع جاهزاً، ويمكنك تعديله بعد ذلك.'}</p>
       <h4>شكل الصفحة</h4>
       <div class="style-pick">${Object.entries(LP.STYLES).map(([k, s], i) => `<label class="style-card st-${k}"><input type="radio" name="style" value="${k}" ${i ? '' : 'checked'}>${mini}<b>${h(s.name)}</b></label>`).join('')}</div>

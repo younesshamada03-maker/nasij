@@ -191,4 +191,30 @@ function statusFilter(req, base) {
     <button class="btn ghost sm">بحث</button></form>`;
 }
 
-module.exports = { cityOptions, productCover, variantsSummary, productForm, variantsEditor, creativesBlock, orderView, ordersTable, statusFilter };
+// حاسبة الربح ونقطة التعادل لموديل: التأكيد والتسليم من الطلبيات الحقيقية ديال الموديل إلا كانو كافيين
+function productRates(pid) {
+  const r = q.get(`SELECT COUNT(DISTINCT o.id) n, COUNT(DISTINCT CASE WHEN o.status IN ('confirmed','packed','shipped','delivered','returned') THEN o.id END) cf,
+    COUNT(DISTINCT CASE WHEN o.status = 'delivered' THEN o.id END) d, COUNT(DISTINCT CASE WHEN o.status = 'returned' THEN o.id END) rt
+    FROM orders o JOIN order_items i ON i.order_id = o.id WHERE i.product_id = ? AND o.status NOT IN ('new','needs_mapping','out_of_stock')`, pid) || {};
+  const fin = (r.d || 0) + (r.rt || 0);
+  return { conf: r.n >= 10 ? Math.round(100 * r.cf / r.n) : null, deliv: fin >= 5 ? Math.round(100 * r.d / fin) : null, n: r.n || 0, fin };
+}
+function profitCalc(p, cost, { price } = {}) {
+  const R = productRates(p.id), conf = R.conf ?? 60, deliv = R.deliv ?? 70;
+  const fee = Number(setting('default_delivery_fee')) || Math.round((q.get('SELECT AVG(delivery_fee) f FROM cities WHERE active = 1 AND delivery_fee > 0') || {}).f || 35);
+  const pr = price || p.suggested_price || Math.round((cost + fee) * 1.6);
+  return `<div class="pcalc" data-pcalc>
+    <h3>شحال غادي تربح؟</h3>
+    <div class="grid3">
+      <label>ثمن البيع<input type="number" min="0" data-k="price" value="${h(pr)}"></label>
+      <label>ثمن الجملة<input type="number" min="0" data-k="cost" value="${h(cost)}"></label>
+      <label>التوصيل<input type="number" min="0" data-k="del" value="${h(fee)}"></label>
+      <label>نسبة التأكيد %<input type="number" min="1" max="100" data-k="conf" value="${conf}"></label>
+      <label>نسبة التسليم %<input type="number" min="1" max="100" data-k="deliv" value="${deliv}"></label>
+      <label>ثمن الإعلان لكل طلب<input type="number" min="0" step="0.5" data-k="cpa" value="20"></label>
+    </div>
+    <small class="muted">${R.conf !== null ? `التأكيد من ${R.n} طلبية حقيقية ديال هاد الموديل.` : 'التأكيد تقدير حتى يكونو 10 طلبيات ديال هاد الموديل.'} ${R.deliv !== null ? `التسليم من ${R.fin} طلبية سالات.` : 'التسليم تقدير حتى يسالو 5 طلبيات.'} الرجوع بلاش.</small>
+    <div data-pcalc-out></div></div>`;
+}
+
+module.exports = { productRates, profitCalc, cityOptions, productCover, variantsSummary, productForm, variantsEditor, creativesBlock, orderView, ordersTable, statusFilter };

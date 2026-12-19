@@ -210,3 +210,26 @@
     go.disabled = false;
   });
 })();
+
+// حاسبة الربح ونقطة التعادل (لكل موديل)
+(() => {
+  const fmt = v => (Math.round(v * 10) / 10).toLocaleString('fr-MA') + ' درهم';
+  document.querySelectorAll('[data-pcalc]').forEach(box => {
+    const out = box.querySelector('[data-pcalc-out]');
+    const g = k => Number((box.querySelector(`[data-k=${k}]`) || {}).value) || 0;
+    const run = () => {
+      const margin = g('price') - g('cost') - g('del'), c = g('conf') / 100, d = g('deliv') / 100, cpa = g('cpa');
+      const be = c * d * margin, per = be - cpa;
+      const ok = per > 0;
+      out.innerHTML = `<div class="pverdict ${margin <= 0 || !ok ? 'bad' : 'good'}">${margin <= 0 ? 'الثمن ما كيغطيش الجملة والتوصيل' : ok ? `ربحك ${fmt(per)} فكل طلب، يعني ${fmt(per * 100)} فكل 100 طلب` : `خسارة ${fmt(-per)} فكل طلب بهاد ثمن الإعلان`}</div>
+        <div class="pkvs"><div><small>الربح فالطلبية المسلّمة</small><b>${fmt(margin)}</b></div><div><small>أقصى ثمن إعلان لكل طلب</small><b>${fmt(Math.max(0, be))}</b></div>
+        <div><small>أقصى ثمن للطلبية المؤكدة</small><b>${fmt(Math.max(0, c ? be / c : 0))}</b></div><div><small>أقصى ثمن للطلبية المسلّمة</small><b>${fmt(Math.max(0, margin))}</b></div></div>
+        <div class="pflow"><span>100 طلب</span><i></i><span>${Math.round(100 * c)} مؤكدة</span><i></i><span>${Math.round(100 * c * d)} مسلّمة</span><i></i><span>الإعلان ${fmt(cpa * 100)}</span></div>
+        <small class="muted">قاعدة الإعلان: إلا فات ثمن الطلب ${fmt(Math.max(0, be))}، Claude كيقترح عليك توقفو.</small>`;
+    };
+    box.addEventListener('input', run);
+    const form = box.closest('form'), src = form && form.querySelector('[name=price]');
+    if (src) src.addEventListener('input', () => { const t = box.querySelector('[data-k=price]'); if (t && src.value) { t.value = src.value; run(); } });
+    run();
+  });
+})();

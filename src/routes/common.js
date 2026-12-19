@@ -6,7 +6,7 @@ const multer = require('multer');
 const { q, tx, setting, num, DATA_DIR, audit } = require('../db');
 const { hashPassword, verifyPassword, createSession, destroySession, requireRole } = require('../auth');
 const ui = require('../ui');
-const { h, layout, money, date, table, stat, csrfInput, redirectMsg, badge, PAYOUT_STATUS, ROLE, logo } = ui;
+const { h, layout, money, date, table, stat, csrfInput, redirectMsg, badge, PAYOUT_STATUS, ROLE, logo, statusBadge } = ui;
 const L = require('../logic');
 const V = require('../views');
 const { streamZip } = require('../zip');
@@ -159,6 +159,12 @@ r.get('/wallet', requireRole('marketer', 'factory'), (req, res) => {
       `<form method="post" action="/wallet/payout" class="inline">${csrfInput(req)}<button class="btn" ${bal <= 0 || next ? 'disabled' : ''}>طلب سحب ${money(bal)}</button>
       <small class="muted">سيتم التحويل إلى ${h(u.bank_name || '')} · ${h(u.rib.slice(0, 6))}…${h(u.rib.slice(-4))}</small></form>`}
   </div>
+  ${u.role === 'marketer' ? (() => {
+    const os = q.all("SELECT * FROM orders WHERE marketer_id = ? ORDER BY id DESC LIMIT 40", u.id);
+    const when = o => o.status === 'delivered' ? (o.settled ? 'دخل للرصيد' : 'كيدخل للرصيد قريباً') : ['returned', 'cancelled'].includes(o.status) ? 'بلا ربح، الرجوع بلاش' : 'كيدخل للرصيد ملي تتسلّم';
+    return `<div class="card"><h3>طلبياتي وفين وصلو</h3><p class="muted">الربح ديال كل طلبية كيدخل للرصيد ملي تتسلّم، والسحب كل ${num('payout_interval_days')} أيام${next ? `، والسحب الجاي: ${date(next.toISOString())}` : ''}.</p>
+      ${table(['الطلبية', 'الحالة', 'الربح', 'الخلاص'], os.map(o => { const b = L.orderBreakdown(o); const none = ['returned', 'cancelled'].includes(o.status); return [`<a href="/m/orders/${o.id}" dir="ltr">${h(o.ref)}</a>`, statusBadge(o.status), none ? '0' : money(b.marketerProfit), when(o)]; }), 'ما كاين حتى طلبية باقي.')}</div>`;
+  })() : ''}
   <div class="card"><h3>الفواتير والسحوبات</h3>${table(['الفاتورة', 'المبلغ', 'تم التسليم', 'مرتجع', 'الحالة', 'التاريخ'],
     payouts.map(p => [`<a href="/wallet/invoice/${p.id}" dir="ltr">${h(p.invoice_no)}</a>`, money(p.amount), p.delivered_count, p.returned_count, badge(PAYOUT_STATUS, p.status), date(p.requested_at)]), 'لا توجد سحوبات بعد.')}</div>
   <div class="card"><h3>حركة الحساب</h3>${table(['النوع', 'الطلبية', 'المبلغ', 'التاريخ'],

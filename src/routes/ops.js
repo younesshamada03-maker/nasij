@@ -131,17 +131,18 @@ function labelsPage(ids) {
   <body class="labels-page"><div class="noprint actions"><button class="btn" onclick="print()">طباعة</button></div><div class="labels">${labels}</div><script>setTimeout(()=>print(),400)</script></body></html>`;
 }
 
+const RETURN_REASONS = ['الزبون ما جاوبش الموزع', 'الزبون بدّل رأيو', 'المقاس ما جاش', 'الجودة ما عجباتوش', 'العنوان غالط', 'ما كانش عندو الفلوس', 'سبب آخر'];
 r.get('/warehouse/returns', requireRole('warehouse', 'admin'), (req, res) => {
   const rows = q.all("SELECT * FROM orders WHERE status = 'returned' AND return_received = 0 ORDER BY returned_at ASC");
   const done = q.all("SELECT * FROM orders WHERE status = 'returned' AND return_received = 1 ORDER BY returned_at DESC LIMIT 30");
-  res.send(layout(req, 'المرتجعات', `<div class="card"><h3>في انتظار الاستلام في المخزن</h3>
+  res.send(layout(req, 'المرتجعات', `<div class="card"><h3>في انتظار الاستلام في المخزن</h3><p class="muted">اختر سبب الرجوع قبل تأكيد الاستلام، باش تبان الأسباب فلوحة الإدارة.</p>
   ${table(['الطلبية', 'الزبون', 'المنتجات', 'رقم التتبع', ''], rows.map(o => [`<span dir="ltr">${h(o.ref)}</span>`, h(o.customer_name), L.orderItems(o.id).map(i => `${h(i.pname)} ${h([i.size, i.color].filter(Boolean).join('/'))} ×${i.qty}`).join('<br>'), `<span dir="ltr">${h(o.tracking_number)}</span>`,
-    `<form method="post" action="/warehouse/returns/${o.id}">${csrfInput(req)}<button class="btn sm">استلمت السلعة</button></form>`]), 'لا توجد مرتجعات في الانتظار.')}
+    `<form method="post" action="/warehouse/returns/${o.id}" class="inline">${csrfInput(req)}<select name="reason" aria-label="سبب الرجوع">${RETURN_REASONS.map(x => `<option${x === o.return_reason ? ' selected' : ''}>${h(x)}</option>`).join('')}</select><button class="btn sm">استلمت السلعة</button></form>`]), 'لا توجد مرتجعات في الانتظار.')}
   <p class="muted">عند تأكيد الاستلام، تعود السلعة إلى المخزون تلقائياً.</p></div>
-  <div class="card"><h3>آخر المرتجعات المستلمة</h3>${table(['الطلبية', 'الزبون', 'تاريخ الرجوع'], done.map(o => [`<span dir="ltr">${h(o.ref)}</span>`, h(o.customer_name), date(o.returned_at)]))}</div>`));
+  <div class="card"><h3>آخر المرتجعات المستلمة</h3>${table(['الطلبية', 'الزبون', 'السبب', 'تاريخ الرجوع'], done.map(o => [`<span dir="ltr">${h(o.ref)}</span>`, h(o.customer_name), h(o.return_reason || '—'), date(o.returned_at)]))}</div>`));
 });
 r.post('/warehouse/returns/:id', requireRole('warehouse', 'admin'), (req, res) => {
-  try { L.receiveReturn(Number(req.params.id), req.user.id); redirectMsg(res, '/warehouse/returns', 'تم إرجاع السلعة للمخزون'); }
+  try { const rr = RETURN_REASONS.includes(req.body.reason) ? req.body.reason : null; if (rr) q.run('UPDATE orders SET return_reason = ? WHERE id = ?', rr, Number(req.params.id)); L.receiveReturn(Number(req.params.id), req.user.id); redirectMsg(res, '/warehouse/returns', 'تم إرجاع السلعة للمخزون'); }
   catch (e) { redirectMsg(res, '/warehouse/returns', e.message, true); }
 });
 

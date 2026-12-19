@@ -87,12 +87,7 @@ r.get('/catalog/:id', (req, res) => {
         ${p.suggested_price ? `<div><small>ثمن البيع المقترح</small><b>${money(p.suggested_price)}</b></div>` : ''}
         <div><small>طلبيات على هذا المنتج</small><b>${stats.n || 0}</b></div>
         ${(stats.d || 0) + (stats.rt || 0) ? `<div><small>نسبة التسليم</small><b>${Math.round(100 * (stats.d || 0) / ((stats.d || 0) + (stats.rt || 0)))}%</b></div>` : ''}</div>
-      <div class="calc" data-cost="${cost}">
-        <h3>حاسبة الربح</h3>
-        <div class="grid2"><label>ثمن البيع الخاص بك<input type="number" data-calc-price value="${h(p.suggested_price || '')}"></label>
-        <label>المدينة<select data-calc-city>${q.all('SELECT name, delivery_fee FROM cities WHERE active = 1 ORDER BY name').map(c => `<option value="${c.delivery_fee}">${h(c.name)} (${c.delivery_fee})</option>`).join('')}</select></label></div>
-        <div class="tot">ربحك في كل طلبية مسلمة: <b data-calc-out>—</b></div>
-      </div>
+      ${V.profitCalc(p, cost)}
     </div>
     <div class="card">
       <h3>المقاسات والألوان المتوفرة</h3>

@@ -521,4 +521,5 @@ function audit(actor, action, detail) {
 }
 
 addCol('launches', 'media_source', "TEXT NOT NULL DEFAULT 'ai'");
+addCol('orders', 'return_reason', 'TEXT');
 module.exports = { db, q, tx, setting, setSetting, num, audit, DATA_DIR, DEFAULT_SETTINGS };

@@ -108,8 +108,11 @@ body.has-sticky .foot{padding-bottom:110px}
 `;
 const CSS2 = `
 .buy{min-width:0}
-.vstrip{display:flex;gap:10px;overflow-x:auto;margin:0 0 1rem;padding-bottom:4px;scroll-snap-type:x mandatory}
-.vstrip video{flex:0 0 40%;max-width:150px;aspect-ratio:9/16;object-fit:cover;border-radius:14px;background:#000;scroll-snap-align:start}
+.hero>*,.hero .gal,.hero .buy{min-width:0}
+.clips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-width:880px;margin:0 auto}
+.clips.n1{grid-template-columns:minmax(0,1fr);max-width:340px}.clips.n3 video:first-child{grid-column:1/-1;max-width:340px;justify-self:center}
+.clips video{width:100%;min-width:0;aspect-ratio:9/16;object-fit:cover;border-radius:16px;background:#000;display:block}
+@media(min-width:760px){.clips.n3,.clips.n4{grid-template-columns:repeat(4,minmax(0,1fr))}.clips.n3{grid-template-columns:repeat(3,minmax(0,1fr));max-width:720px}.clips.n3 video:first-child{grid-column:auto;max-width:none}}
 .offers{display:grid;gap:8px;margin:0 0 .8rem}
 .ofr{display:flex!important;align-items:center;gap:.6rem;margin:0!important;border:1.5px solid var(--ln);border-radius:14px;padding:.75rem .85rem;cursor:pointer;background:var(--inBg)}
 .ofr input{width:auto!important;margin:0!important;accent-color:var(--ac)}
@@ -215,12 +218,13 @@ function renderLp({ lp, product, content, media, variants, cities, pixels, actio
 
   const marquee = arr(c.marquee).length ? `<div class="mq" aria-hidden="true"><div class="mq-t">${[0, 1].map(() => arr(c.marquee).map(x => `<span>${h(x)}</span>`).join('')).join('')}</div></div>` : '';
   const pains = arr(c.pains).length ? `<section class="sec${rv}"><h2 class="ctr">${h(c.pains_title || H.pains)}</h2><div class="pains">${arr(c.pains).map((p, i) => `<div class="pain"><span class="pn">${i + 1}</span><b>${h(p.t)}</b><p>${h(p.d)}</p></div>`).join('')}</div></section>` : '';
-  const angles = arr(c.angles).map((a, i) => {
+  const angleList = arr(c.angles).map((a, i) => {
     const im = img(i + 1);
     return `<section class="sec ang${i % 2 ? ' rev' : ''}${rv}">${im ? `<div class="ang-m"><img src="${h(im.src)}" alt="" loading="lazy"></div>` : ''}<div class="ang-t">
       <h2>${h(a.title)}</h2>${a.pain ? `<div class="pbox"><span>✕</span><p>${h(a.pain)}</p></div>` : ''}
       <h4>${h(H.gets)}</h4><ul class="bul">${a.gets.map(g => `<li>${h(g)}</li>`).join('')}</ul>${a.line ? `<p class="aline">${h(a.line)}</p>` : ''}</div></section>`;
-  }).join('');
+  });
+  const angles = angleList.slice(0, 1).join(''), anglesRest = angleList.slice(1).join('');
   const details = arr(c.details).length || sizes.length || colors.length ? `<section class="sec${rv}"><h2 class="ctr">${h(H.details)}</h2>
     ${arr(c.details).length ? `<div class="tiles">${arr(c.details).map(d => `<div><small>${h(d.k)}</small><b>${h(d.v)}</b></div>`).join('')}</div>` : ''}
     ${sizes.length || colors.length ? `<div class="sizes"><h4>${h(H.sizes)}</h4>${sizes.length ? `<div class="chips">${sizes.map(s => `<span>${h(s)}</span>`).join('')}</div>` : ''}${colors.length ? `<div class="chips">${colors.map(s => `<span>${h(s)}</span>`).join('')}</div>` : ''}${c.size_note ? `<p class="note">${h(c.size_note)}</p>` : ''}</div>` : ''}
@@ -228,7 +232,9 @@ function renderLp({ lp, product, content, media, variants, cities, pixels, actio
   const steps = `<section class="sec${rv}"><h2 class="ctr">${h(H.steps)}</h2><div class="steps">${F.steps.map(([a, b], i) => `<div><span class="pn">${i + 1}</span><b>${h(a)}</b><p>${h(b)}</p></div>`).join('')}</div></section>`;
   const fears = arr(c.fears).length ? `<section class="sec${rv}"><h2 class="ctr">${h(H.fears)}</h2><div class="fears">${arr(c.fears).map(f => `<div><b>${h(f.q)}</b><p>${h(f.a)}</p></div>`).join('')}</div></section>` : '';
   const compare = arr(c.compare).length ? `<section class="sec${rv}"><h2 class="ctr">${h(H.compare)}</h2><div class="cmp"><div class="cmp-r cmp-h"><span></span><b>${h(H.us)}</b><b>${h(H.them)}</b></div>${arr(c.compare).map(r => `<div class="cmp-r"><span>${h(r.k)}</span><b class="y">✓ ${h(r.us)}</b><b class="n">${h(r.them || '—')}</b></div>`).join('')}</div></section>` : '';
-  const vstrip = videos.length ? `<div class="vstrip">${videos.map(m => `<video src="${h(m.src)}" muted playsinline loop ${anim ? 'data-auto' : 'controls'} preload="metadata"></video>`).join('')}</div>` : '';
+  // Short clips go in the middle of the page, large enough to see how the model looks worn.
+  const vid = m => `<video src="${h(m.src)}"${m.poster ? ` poster="${h(m.poster)}"` : ''} muted playsinline loop ${anim ? 'data-auto' : 'controls'} preload="metadata"></video>`;
+  const vids = videos.length ? `<section class="sec${rv}"><h2 class="ctr">${h(c.videos_title || H.videos || '')}</h2><div class="clips n${Math.min(videos.length, 4)}">${videos.slice(0, 4).map(vid).join('')}</div></section>` : '';
   const fin = img(images.length > 2 ? 2 : 0);
   const sticky = !!c.sticky && inStock.length;
 
@@ -256,7 +262,6 @@ ${c.brand ? `<div class="brand">${h(c.brand)}</div>` : ''}
     <div class="buy">
       <h1>${h(c.headline || product.name)}</h1>
       ${c.subheadline ? `<p class="sub">${h(c.subheadline)}</p>` : ''}
-      ${vstrip}
       <div class="price"><b>${lp.price} ${h(cur)}</b>${off ? `<s>${lp.compare_price} ${h(cur)}</s><span class="off">-${off}%</span>` : ''}</div>
       ${bullets ? `<ul class="bul">${bullets}</ul>` : ''}
       ${formHtml}
@@ -269,6 +274,8 @@ ${marquee}
   ${style === 'story' && c.description ? `<section class="sec${rv}"><div class="story desc">${h(c.description)}</div></section>` : ''}
   ${pains}
   ${angles}
+  ${vids}
+  ${anglesRest}
   ${details}
   ${images.length > 3 ? `<section class="sec${rv}"><h2 class="ctr">${h(H.gallery)}</h2><div class="pics">${images.slice(1, 13).map(m => `<img src="${h(m.src)}" alt="" loading="lazy">`).join('')}</div></section>` : ''}
   ${steps}

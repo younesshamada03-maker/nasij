@@ -188,6 +188,13 @@ const TOOLS = [
       next_step: 'إذا قال المسوّق «دير خدمتك»، نادِ get_playbook واتبع الخطوات.',
     }) },
   { name: 'get_playbook', description: 'دليل الخدمة الكاملة («دير خدمتك»): الخطوات والقواعد. نادِه قبل البدء.', inputSchema: Sch({}), run: () => ({ playbook: playbook() }) },
+  { name: 'get_research_rules', description: 'قواعد البحث عن الموديلات الطالعة التي حددتها الإدارة (المصدر، الهاشتاغات لكل دولة، المدة، أقل عدد تعليقات، كلمات السؤال عن الثمن، الجمهور، الستايل). نادِه قبل أي بحث بـ Apify واتبعه حرفياً.', inputSchema: Sch({}),
+    run: () => { const LAB = require('./lab'); const words = String(setting('lab_buy_words') || '').split(/[،,]/).map(s => s.trim()).filter(Boolean);
+      return { source: setting('lab_source') || 'instagram', instagram_actor: (setting('lab_ig_actor') || 'apify~instagram-hashtag-scraper').replace('~', '/'), content_type: setting('lab_ig_type') || 'reels',
+        hashtags_by_country: LAB.igHashtags(), max_age_days: Number(setting('lab_days')) || 3, min_comments: Number(setting('lab_min_comments')) || 0,
+        min_buy_comment_share_percent: Number(setting('lab_min_buy_share')) || 0, buy_words: words, audience: setting('lab_audience') || '', style_refs: setting('lab_style_refs') || '',
+        results_per_hashtag: Math.min(50, Number(setting('lab_videos_per_query')) || 15), approx_cost_usd_per_result: 0.0026,
+        how: 'شغّل Actor الهاشتاغات بكل الهاشتاغات (resultsType حسب content_type). احتفظ فقط بما نُشر في آخر max_age_days أيام وتعليقاته أكثر من min_comments، والتعليقات (latestComments) تسأل عن الثمن أو تريد الطلب حسب buy_words. ثم احتفظ بما يناسب audience و style_refs فقط. قل للمسوّق التكلفة التقريبية وانتظر موافقته قبل التشغيل.' }; } },
   { name: 'get_ad_rules', description: 'قواعد الإعلانات الحالية في المنصة (CPC، CTR، CPM، التوسيع، قواعد إضافية). نادِه قبل كل قرار إعلاني.', inputSchema: Sch({}), run: () => adRules() },
 
   { name: 'list_models', description: 'الموديلات المتاحة للبيع مع المخزون والتكلفة والثمن المقترح، بما فيها موديلات المختبر (طلب مسبق).', inputSchema: Sch({ search: str('بحث بالاسم أو الكود أو الصنف'), category: str('') }),

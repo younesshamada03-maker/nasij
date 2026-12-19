@@ -25,12 +25,12 @@ admin.get('/', (req, res) => {
   res.send(layout(req, 'مختبر الترندات', `
   <div class="card"><div class="card-h"><h3>كيفاش خدام</h3>
     <form method="post" action="/admin/lab/run">${csrfInput(req)}<button class="btn sm" ${ok.anth && ok.apify ? '' : 'disabled'}>قلّب على الترندات دابا</button></form></div>
-    <ol class="steps"><li>كل نهار، كنقلبو فـ TikTok على الفيديوهات ديال الموضة اللي طالعين فآخر ${n('lab_days')} أيام.</li>
+    <ol class="steps"><li>${setting('lab_source') === 'tiktok' ? `كل يوم نبحث في TikTok عن فيديوهات الموضة المنشورة في آخر ${n('lab_days')} أيام.` : `كل يوم نبحث في Instagram بهاشتاغات كل دولة عن فيديوهات الملابس النسائية المنشورة في آخر ${n('lab_days')} أيام، وفيها أكثر من ${n('lab_min_comments')} تعليق، والتعليقات تسأل عن الثمن أو تريد الطلب. الجمهور: ${n('lab_audience')}.`}</li>
       <li>Claude كيقترح موديلات مستوحاة منهم (ماشي نسخة)، وHiggsfield كيصاوب ليهم صور واقعية.</li>
       <li>نتا كتوافق، كتحدد الثمن والمعمل، والموديل كيبان للمسوّقين فـ«المختبر» بالطلب المسبق.</li>
       <li>إلا فات ${n('lab_threshold_orders')} طلبية مؤكدة فـ ${n('lab_window_days')} أيام، كيتصيفط للمعمل يخيطو.</li></ol>
     <div class="chips">${[['Anthropic', ok.anth], ['APIFY_TOKEN', ok.apify], ['Higgsfield', ok.hf], ['رابط https', ok.https]].map(([t, v]) => `<span class="chip ${v ? '' : 'out'}">${v ? '✓' : '✕'} ${t}</span>`).join('')}</div>
-    <p class="muted">التكلفة التقريبية لكل نهار: Apify حوالي ${(Number(setting('lab_videos_per_query')) || 15) * 6 * 0.006 < 1 ? 'أقل من 1$' : '1$'}، وClaude درهم ولا جوج، وHiggsfield ${Number(setting('lab_max_ideas')) * Number(setting('lab_images_per_idea'))} صورة. كتخلصها المنصة.</p>
+    <p class="muted">التكلفة التقريبية لكل يوم: Apify حوالي ${setting('lab_source') === 'tiktok' ? ((Number(setting('lab_videos_per_query')) || 15) * 6 * 0.006).toFixed(2) : (LAB.igHashtags().reduce((s, r) => s + r.tags.length, 0) * (Number(setting('lab_videos_per_query')) || 15) * 0.0026).toFixed(2)}$، وClaude درهم ولا جوج، وHiggsfield ${Number(setting('lab_max_ideas')) * Number(setting('lab_images_per_idea'))} صورة. كتخلصها المنصة.</p>
   </div>
 
   <div class="card"><h3>اقتراحات جداد (${ideas.length})</h3>
@@ -48,7 +48,7 @@ admin.get('/', (req, res) => {
       </div>
       <p>${h(i.description || '')}</p>
       ${i.why ? `<p class="muted"><b>علاش:</b> ${h(i.why)}</p>` : ''}
-      ${src.url ? `<p class="muted">المصدر: <a href="${h(src.url)}" target="_blank" rel="noopener noreferrer" dir="ltr">TikTok</a> · ${Number(src.plays || 0).toLocaleString('en')} مشاهدة</p>` : ''}
+      ${src.url ? `<p class="muted">المصدر: <a href="${h(src.url)}" target="_blank" rel="noopener noreferrer" dir="ltr">${src.platform === 'instagram' ? 'Instagram' : 'TikTok'}</a>${src.country ? ` · ${h(src.country)}` : ''} · ${Number(src.plays || 0).toLocaleString('en')} مشاهدة${src.comments ? ` · ${Number(src.comments).toLocaleString('en')} تعليق` : ''}${src.buy_sample ? ` · ${src.buy_hits} من ${src.buy_sample} تعليقات تسأل عن الثمن أو الطلب` : ''}</p>` : ''}
       <div class="grid2">
         <label>السمية<input name="name" value="${h(i.title)}" maxlength="80" required></label>
         <label>الصنف<input name="category" value="${h(i.category || '')}" maxlength="40"></label>
@@ -86,7 +86,18 @@ admin.get('/', (req, res) => {
       <label>أقصى تكلفة إعلان لكل طلبية (0 = بلا شرط)<input type="number" name="lab_max_cpa" min="0" step="0.5" value="${n('lab_max_cpa')}"></label>
       <label>مدة التوصيل فالطلب المسبق<input name="lab_delivery" maxlength="60" value="${n('lab_delivery')}"></label>
     </div>
-    <label>كلمات البحث فـ TikTok (سطر لكل وحدة)<textarea name="lab_queries" rows="5">${n('lab_queries')}</textarea></label>
+    <h4>قواعد البحث</h4>
+    <div class="grid2">
+      <label>المصدر<select name="lab_source"><option value="instagram" ${setting('lab_source') !== 'tiktok' ? 'selected' : ''}>Instagram</option><option value="tiktok" ${setting('lab_source') === 'tiktok' ? 'selected' : ''}>TikTok</option></select></label>
+      <label>نوع المحتوى في Instagram<select name="lab_ig_type"><option value="reels" ${setting('lab_ig_type') !== 'posts' ? 'selected' : ''}>فيديوهات (Reels)</option><option value="posts" ${setting('lab_ig_type') === 'posts' ? 'selected' : ''}>كل المنشورات</option></select></label>
+      <label>أقل عدد من التعليقات<input type="number" name="lab_min_comments" min="0" value="${n('lab_min_comments')}"></label>
+      <label>نسبة التعليقات التي تسأل عن الثمن أو الطلب (%)<input type="number" name="lab_min_buy_share" min="0" max="100" value="${n('lab_min_buy_share')}"></label>
+    </div>
+    <label>هاشتاغات Instagram: سطر لكل دولة، «الدولة: هاشتاغ، هاشتاغ»<textarea name="lab_ig_hashtags" rows="5" dir="auto">${n('lab_ig_hashtags')}</textarea></label>
+    <label>كلمات السؤال عن الثمن أو الطلب (بلغات الدول، مفصولة بفواصل)<textarea name="lab_buy_words" rows="3" dir="auto">${n('lab_buy_words')}</textarea></label>
+    <label>الجمهور<input name="lab_audience" maxlength="300" value="${n('lab_audience')}"></label>
+    <label>الستايل المرجعي (وصف أو روابط موديلات تشبه ما تريد)<textarea name="lab_style_refs" rows="3" dir="auto">${n('lab_style_refs')}</textarea></label>
+    <label>كلمات البحث في TikTok (سطر لكل واحدة، إذا كان المصدر TikTok)<textarea name="lab_queries" rows="4">${n('lab_queries')}</textarea></label>
     <button class="btn">حفظ</button>
   </form>`));
 });
@@ -109,7 +120,13 @@ admin.post('/products/:id/close', (req, res) => {
 admin.post('/settings', (req, res) => {
   const b = req.body;
   setSetting('lab_enabled', b.lab_enabled === '1' ? '1' : '0');
-  for (const k of ['lab_hour', 'lab_days', 'lab_videos_per_query', 'lab_max_ideas', 'lab_images_per_idea', 'lab_threshold_orders', 'lab_window_days', 'lab_max_cpa']) if (b[k] !== undefined) setSetting(k, String(Math.max(0, Number(b[k]) || 0)));
+  if (b.lab_source !== undefined) setSetting('lab_source', b.lab_source === 'tiktok' ? 'tiktok' : 'instagram');
+  if (b.lab_ig_type !== undefined) setSetting('lab_ig_type', b.lab_ig_type === 'posts' ? 'posts' : 'reels');
+  if (b.lab_min_buy_share !== undefined) setSetting('lab_min_buy_share', String(Math.min(100, Math.max(0, Number(b.lab_min_buy_share) || 0))));
+  if (b.lab_ig_hashtags !== undefined) setSetting('lab_ig_hashtags', String(b.lab_ig_hashtags).split('\n').map(s => s.trim().slice(0, 160)).filter(Boolean).slice(0, 12).join('\n'));
+  for (const k of ['lab_buy_words', 'lab_style_refs']) if (b[k] !== undefined) setSetting(k, String(b[k]).slice(0, 1500));
+  if (b.lab_audience !== undefined) setSetting('lab_audience', String(b.lab_audience).slice(0, 300));
+  for (const k of ['lab_hour', 'lab_days', 'lab_videos_per_query', 'lab_max_ideas', 'lab_images_per_idea', 'lab_threshold_orders', 'lab_window_days', 'lab_max_cpa', 'lab_min_comments']) if (b[k] !== undefined) setSetting(k, String(Math.max(0, Number(b[k]) || 0)));
   if (b.lab_delivery !== undefined) setSetting('lab_delivery', String(b.lab_delivery).slice(0, 60));
   if (b.lab_queries !== undefined) setSetting('lab_queries', String(b.lab_queries).split('\n').map(s => s.trim().slice(0, 80)).filter(Boolean).slice(0, 10).join('\n'));
   redirectMsg(res, '/admin/lab', 'تحفظات الإعدادات');

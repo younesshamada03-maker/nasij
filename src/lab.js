@@ -46,6 +46,51 @@ async function fetchTrends() {
   }));
 }
 
+// ───────── 1ب. الترندات من Instagram (Apify) حسب قواعد البحث ─────────
+const listSet = k => String(setting(k) || '').split(/[،,\n]/).map(s => s.trim().toLowerCase()).filter(Boolean);
+function igHashtags() {
+  return lines('lab_ig_hashtags').slice(0, 12).map(l => { const i = l.search(/[:：]/); const country = i > 0 ? l.slice(0, i).trim() : ''; return { country, tags: (i > 0 ? l.slice(i + 1) : l).split(/[،,]/).map(t => t.trim().replace(/^#/, '').replace(/\s+/g, '')).filter(Boolean).slice(0, 4) }; }).filter(r => r.tags.length);
+}
+function buyIntent(comments) {
+  const words = listSet('lab_buy_words'); const texts = (comments || []).map(c => String((c && (c.text || c)) || '').toLowerCase()).filter(Boolean);
+  const hits = texts.filter(t => words.some(w => t.includes(w))).length;
+  return { sample: texts.length, hits, share: texts.length ? Math.round(100 * hits / texts.length) : null, examples: texts.filter(t => words.some(w => t.includes(w))).slice(0, 3).map(t => t.slice(0, 120)) };
+}
+async function fetchInstagram() {
+  if (!apifyEnabled()) throw new Error('البحث فـ Instagram كيحتاج APIFY_TOKEN فإعدادات الخادم');
+  const rows = igHashtags(); if (!rows.length) throw new Error('زيد الهاشتاغات فإعدادات المختبر');
+  const tagCountry = {}; for (const r of rows) for (const t of r.tags) tagCountry[t.toLowerCase()] = r.country;
+  const body = { hashtags: Object.keys(tagCountry), resultsType: setting('lab_ig_type') === 'posts' ? 'posts' : 'reels', resultsLimit: Math.min(50, n('lab_videos_per_query') || 15) };
+  const actor = setting('lab_ig_actor') || 'apify~instagram-hashtag-scraper';
+  const res = await fetch(`${env('APIFY_API_BASE') || 'https://api.apify.com/v2'}/acts/${encodeURIComponent(actor)}/run-sync-get-dataset-items?timeout=280&clean=true`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${env('APIFY_TOKEN')}` }, body: JSON.stringify(body),
+  });
+  if (!res.ok) throw new Error(`Apify رجع خطأ (${res.status})`);
+  const items = await res.json();
+  return filterInstagram(Array.isArray(items) ? items : [], tagCountry);
+}
+// القواعد: منشور فآخر lab_days أيام، تعليقات أكثر من lab_min_comments، والتعليقات كتسول على الثمن ولا بغاو يطلبو
+function filterInstagram(items, tagCountry = {}) {
+  const since = Date.now() - (n('lab_days') || 3) * 86400e3, minC = n('lab_min_comments'), minShare = n('lab_min_buy_share');
+  const seen = new Set(), out = [];
+  for (const v of items) {
+    const url = v.url || (v.shortCode ? `https://www.instagram.com/p/${v.shortCode}/` : '');
+    const t = Date.parse(v.timestamp || '') || 0, comments = Number(v.commentsCount) || 0;
+    if (!url || seen.has(url) || !t || t < since || comments <= minC) continue;
+    if (v.type && !/video|reel|clips/i.test(String(v.type)) && setting('lab_ig_type') !== 'posts') continue;
+    const bi = buyIntent(v.latestComments);
+    if (bi.share !== null && bi.share < minShare) continue;
+    seen.add(url);
+    const tag = String(v.inputUrl || v.hashtag || '').toLowerCase().split('/').filter(Boolean).pop() || '';
+    const caption = String(v.caption || '');
+    const country = tagCountry[tag] || Object.entries(tagCountry).find(([k]) => caption.toLowerCase().includes('#' + k))?.[1] || '';
+    out.push({ platform: 'instagram', url, comments, plays: Number(v.videoPlayCount || v.videoViewCount) || 0, likes: Number(v.likesCount) || 0, text: caption.slice(0, 300),
+      cover: v.displayUrl || '', date: v.timestamp || '', author: v.ownerUsername || '', country, buy: bi });
+  }
+  return out.sort((a, b) => (b.buy.hits - a.buy.hits) || (b.comments - a.comments)).slice(0, 12);
+}
+const fetchSource = () => setting('lab_source') === 'tiktok' ? fetchTrends() : fetchInstagram();
+
 async function imageB64(url) {
   try {
     const r = await fetch(url);
@@ -58,11 +103,13 @@ async function imageB64(url) {
 
 // ───────── 2. اقتراح موديلات مستوحاة (Claude) ─────────
 async function proposeIdeas(trends) {
-  const content = [{ type: 'text', text: `هادو فيديوهات TikTok طالعين فالموضة النسائية (آخر ${n('lab_days') || 3} أيام). اقترح ${n('lab_max_ideas') || 5} موديلات ديال الحوايج يقدر يخيطهم معمل مغربي، مستوحاين من الستايل اللي طالع، ماشي نسخة ديال موديل ديال شي علامة.
+  const src = setting('lab_source') === 'tiktok' ? 'TikTok' : 'Instagram';
+  const content = [{ type: 'text', text: `هادو فيديوهات ${src} طالعين فالموضة النسائية (آخر ${n('lab_days') || 3} أيام${src === 'Instagram' ? `، فيهم أكثر من ${n('lab_min_comments')} تعليق والتعليقات كتسول على الثمن ولا بغاو يطلبو` : ''}). اقترح ${n('lab_max_ideas') || 5} موديلات ديال الحوايج يقدر يخيطهم معمل مغربي، مستوحاين من الستايل اللي طالع، ماشي نسخة ديال موديل ديال شي علامة.
+الجمهور: ${setting('lab_audience') || ''}. الستايل المرجعي: ${setting('lab_style_refs') || ''}. خلّي غير الفيديوهات اللي كيناسبو هاد الجمهور، وما تقترحش حوايج ديال البنات الصغار ولا حوايج مكشوفة.
 لكل موديل: title (سمية قصيرة بالعربية)، category (عباية، قفطان، جلابة، سروال، فستان، طقم…)، description (القصة، نوع القماش، التفاصيل، الطول، الأكمام) بحال وصف المعمل، colors (3 ألوان)، sizes (المقاسات)، why (علاش غادي يتباع، من الفيديوهات)، video (رقم الفيديو اللي ستوحيتي منو).
 ما تقترحش حتى حاجة فيها لوغو ولا اسم علامة. أرجع JSON فقط: {"ideas":[...]}` }];
   for (const [i, t] of trends.entries()) {
-    content.push({ type: 'text', text: `#${i + 1} · ${t.plays} مشاهدة · ${t.text}` });
+    content.push({ type: 'text', text: `#${i + 1}${t.country ? ` · ${t.country}` : ''} · ${t.plays} مشاهدة${t.comments ? ` · ${t.comments} تعليق` : ''}${t.buy && t.buy.sample ? ` · ${t.buy.hits}/${t.buy.sample} تعليقات على الثمن أو الطلب` : ''} · ${t.text}` });
     if (t.cover) { const im = await imageB64(t.cover); if (im) { t._img = im; content.push({ type: 'image', source: { type: 'base64', media_type: im.type, data: im.buf.toString('base64') } }); } }
   }
   const res = await AI.client().beta.messages.create({
@@ -106,7 +153,7 @@ async function runScout({ base } = {}) {
   if (!AI.textEnabled()) throw new Error('اقتراح الموديلات كيحتاج مفتاح Anthropic');
   running = true;
   try {
-    const trends = await fetchTrends();
+    const trends = await fetchSource();
     if (!trends.length) throw new Error('ما لقيناش فيديوهات جداد هاد المرة');
     const ideas = await proposeIdeas(trends);
     const b = base || S.publicBase(null);
@@ -120,7 +167,7 @@ async function runScout({ base } = {}) {
       const idRow = q.run('INSERT INTO lab_ideas(title, category, description, colors, sizes, why, source_json, ref_asset_id, run_date) VALUES (?,?,?,?,?,?,?,?,?)',
         String(it.title || 'موديل').slice(0, 80), String(it.category || '').slice(0, 40), String(it.description || '').slice(0, 1200),
         [].concat(it.colors || []).map(String).slice(0, 6).join('، '), [].concat(it.sizes || []).map(String).slice(0, 8).join('، '), String(it.why || '').slice(0, 400),
-        JSON.stringify(src ? { url: src.url, plays: src.plays, likes: src.likes, text: src.text, date: src.date, author: src.author } : {}), ref ? ref.id : null, day);
+        JSON.stringify(src ? { platform: src.platform || 'tiktok', url: src.url, plays: src.plays, likes: src.likes, comments: src.comments || 0, country: src.country || '', buy_hits: src.buy ? src.buy.hits : null, buy_sample: src.buy ? src.buy.sample : null, text: src.text, date: src.date, author: src.author } : {}), ref ? ref.id : null, day);
       const idea = q.get('SELECT * FROM lab_ideas WHERE id = ?', Number(idRow.lastInsertRowid));
       if (fr && (b.startsWith('https://') || env('ALLOW_HTTP_MEDIA'))) queueIdeaImages(idea, ref ? S.assetUrl(ref, fr) : '', b);
       made++;
@@ -252,4 +299,4 @@ async function dailyTick() {
 }
 function startDaily() { setInterval(() => dailyTick().catch(e => console.error('lab', e)), 10 * 60e3).unref(); }
 
-module.exports = { STAGE, IDEA, LAB_STAGES, isPre, apifyEnabled, runScout, approveIdea, stats, sheet, validateAll, startProduction, finishProduction, closeLab, onIdeaImage, startDaily, dailyTick };
+module.exports = { filterInstagram, igHashtags, buyIntent, STAGE, IDEA, LAB_STAGES, isPre, apifyEnabled, runScout, approveIdea, stats, sheet, validateAll, startProduction, finishProduction, closeLab, onIdeaImage, startDaily, dailyTick };

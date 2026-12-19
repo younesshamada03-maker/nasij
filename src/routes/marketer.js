@@ -34,7 +34,7 @@ r.get('/', (req, res) => {
     ${stat('في انتظار التأكيد', c.pending || 0)}${stat('مؤكدة', c.confirmed || 0)}${stat('قيد التوصيل', c.shipped || 0)}${stat('ملغاة', c.cancelled || 0)}
     ${c.blocked ? stat('تحتاج تدخلك', c.blocked, '<a href="/m/orders?status=needs_mapping">عرض</a>', 'warn') : ''}
   </div>
-  ${!q.get('SELECT id FROM launches WHERE marketer_id = ?', id) ? `<div class="card start"><div><b>ابدأ من هنا</b><p>اختر موديلاً من المنتجات واضغط «أطلق هذا الموديل»: نولّد صوراً وفيديوهات خاصة بك، ونصنع الصفحة وننشرها. أو اكتب لـ Claude وهو يقوم بكل شيء معك.</p></div>
+  ${!q.get('SELECT id FROM launches WHERE marketer_id = ?', id) ? `<div class="card start"><div><b>ابدأ من هنا</b><p>اختر موديلاً من المنتجات واضغط «أطلق هذا الموديل»: نصنع لك صفحة الهبوط بصوره وفيديوهاته وننشرها، أو نولّد صوراً جديدة خاصة بك عندما يكون التوليد مفعّلاً. أو اكتب لـ Claude وهو يقوم بكل شيء معك.</p></div>
     <div class="actions"><a class="btn" href="/m/catalog">اختر موديلاً</a><a class="btn ghost" href="/m/assistant">اكتب لـ Claude</a></div></div>` : ''}
   <div class="card"><div class="card-h"><h3>آخر الطلبيات</h3><a href="/m/orders">الكل</a></div>${V.ordersTable(recent, '/m/orders')}</div>`));
 });

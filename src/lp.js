@@ -9,6 +9,14 @@ const STYLES = {
   minimal: { name: 'بسيط', desc: 'أبيض ونظيف، الصور هي البطل' },
   offer: { name: 'عروض', desc: 'ألوان قوية وثمن مشطوب، مناسب للتخفيضات والقطعتين' },
   story: { name: 'قصة', desc: 'يبدأ بموقف يومي ثم يقدّم الموديل، مناسب للفيديوهات' },
+  rose: { name: 'وردي ناعم', desc: 'ألوان وردية هادئة وأزرار مدوّرة، مناسب للقطع الناعمة' },
+  olive: { name: 'زيتوني', desc: 'أخضر هادئ وطبيعي، مناسب للقطع اليومية والقطنية' },
+  navy: { name: 'كحلي', desc: 'كحلي وكريمي رسمي، الصورة على اليسار' },
+  burgundy: { name: 'عنابي', desc: 'لون النبيذ مع خط عريض، مناسب للمعاطف والشتاء' },
+  sand: { name: 'رملي', desc: 'ألوان الرمل والطين، صور بشكل قوس مغربي' },
+  mono: { name: 'أبيض وأسود', desc: 'تباين قوي وزوايا حادة وعناوين كبيرة' },
+  velvet: { name: 'مخملي', desc: 'بنفسجي غامق وفخم، العنوان في الوسط' },
+  sky: { name: 'سماوي', desc: 'أزرق فاتح ومريح، بطاقات بظلال خفيفة' },
 };
 const LANGS = { ar: 'العربية الفصحى', darija: 'الدارجة المغربية', fr: 'Français' };
 
@@ -157,9 +165,30 @@ const THEME = {
   minimal: '--bg:#ffffff;--card:#fafafa;--tx:#111;--tx2:#333;--mu:#777;--ln:#e8e8e8;--ac:#111;--acTx:#fff;--pr:#111;--chip:#f2f2f2;--bar:#111;--barTx:#fff;--btn:#111;--btnTx:#fff;--inBg:#fff;--r:10px;--sh:none;--bsh:none;--f:"IBM Plex Sans Arabic",system-ui,sans-serif',
   offer: '--bg:#fff7ed;--card:#fff;--tx:#1c1917;--tx2:#292524;--mu:#78716c;--ln:#fed7aa;--ac:#ea580c;--acTx:#fff;--pr:#dc2626;--chip:#ffedd5;--bar:#dc2626;--barTx:#fff;--btn:linear-gradient(135deg,#f97316,#dc2626);--btnTx:#fff;--inBg:#fff;--r:16px;--sh:0 12px 30px -18px rgba(234,88,12,.5);--bsh:0 12px 28px -10px rgba(220,38,38,.55);--f:"Cairo","IBM Plex Sans Arabic",system-ui,sans-serif',
   story: '--bg:#f6f3ef;--card:#fff;--tx:#2b2622;--tx2:#4a423b;--mu:#8a7f74;--ln:#e7dfd5;--ac:#b5654a;--acTx:#fff;--pr:#8f3f28;--chip:#efe6dc;--bar:#2b2622;--barTx:#f6f3ef;--btn:#b5654a;--btnTx:#fff;--inBg:#fff;--r:20px;--sh:0 10px 30px -22px rgba(0,0,0,.35);--bsh:0 10px 24px -12px rgba(181,101,74,.55);--f:"Amiri","IBM Plex Sans Arabic",system-ui,serif',
+  rose: '--bg:#fff5f7;--card:#fff;--tx:#3b1d2a;--tx2:#5b3343;--mu:#9a6b7c;--ln:#f6d5df;--ac:#e11d74;--acTx:#fff;--pr:#be185d;--chip:#fde4ec;--bar:#f9c6d6;--barTx:#7a1240;--btn:linear-gradient(135deg,#f472b6,#e11d74);--btnTx:#fff;--inBg:#fff;--r:26px;--sh:0 14px 34px -22px rgba(225,29,116,.45);--bsh:0 12px 26px -12px rgba(225,29,116,.55);--f:"Tajawal","IBM Plex Sans Arabic",system-ui,sans-serif',
+  olive: '--bg:#f4f5ef;--card:#fff;--tx:#23291c;--tx2:#3b4430;--mu:#6f7861;--ln:#dfe3d3;--ac:#5f7a3a;--acTx:#fff;--pr:#4d6a2a;--chip:#e7ebdb;--bar:#3f5326;--barTx:#f4f5ef;--btn:#5f7a3a;--btnTx:#fff;--inBg:#fff;--r:14px;--sh:0 10px 28px -22px rgba(63,83,38,.5);--bsh:0 10px 22px -12px rgba(95,122,58,.55);--f:"Almarai","IBM Plex Sans Arabic",system-ui,sans-serif',
+  navy: '--bg:#fbf8f1;--card:#fff;--tx:#14213d;--tx2:#25335a;--mu:#6b7591;--ln:#e5e0d2;--ac:#14213d;--acTx:#fbf8f1;--pr:#14213d;--chip:#efeadb;--bar:#14213d;--barTx:#f3e9cf;--btn:#14213d;--btnTx:#fbf8f1;--inBg:#fff;--r:8px;--sh:0 10px 28px -22px rgba(20,33,61,.5);--bsh:0 10px 22px -12px rgba(20,33,61,.55);--f:"Readex Pro","IBM Plex Sans Arabic",system-ui,sans-serif',
+  burgundy: '--bg:#1f0b10;--card:#2b1218;--tx:#fbeef0;--tx2:#ecd3d8;--mu:#c09aa2;--ln:#4a2029;--ac:#e9b8a0;--acTx:#2b1218;--pr:#f3c9b3;--chip:#3a1820;--bar:#7a1f30;--barTx:#fbeef0;--btn:linear-gradient(135deg,#a3263d,#6d1424);--btnTx:#fff;--inBg:#1a090d;--r:12px;--sh:0 12px 34px -20px #000;--bsh:0 12px 28px -10px rgba(163,38,61,.6);--f:"Reem Kufi","IBM Plex Sans Arabic",system-ui,sans-serif',
+  sand: '--bg:#f7efe3;--card:#fffaf2;--tx:#3a2a1c;--tx2:#5a4330;--mu:#94785d;--ln:#ead9c2;--ac:#c2683d;--acTx:#fff;--pr:#a24f28;--chip:#f0e1cb;--bar:#c2683d;--barTx:#fff7ec;--btn:#c2683d;--btnTx:#fff;--inBg:#fffaf2;--r:18px;--sh:0 12px 30px -22px rgba(162,79,40,.45);--bsh:0 10px 24px -12px rgba(194,104,61,.6);--f:"Changa","IBM Plex Sans Arabic",system-ui,sans-serif',
+  mono: '--bg:#ffffff;--card:#f5f5f5;--tx:#000;--tx2:#111;--mu:#555;--ln:#000;--ac:#000;--acTx:#fff;--pr:#000;--chip:#ececec;--bar:#000;--barTx:#fff;--btn:#000;--btnTx:#fff;--inBg:#fff;--r:0px;--sh:none;--bsh:none;--f:"Rubik","IBM Plex Sans Arabic",system-ui,sans-serif',
+  velvet: '--bg:#17111f;--card:#221a2e;--tx:#f3edfb;--tx2:#ddd2ee;--mu:#a998c0;--ln:#3a2e4c;--ac:#c4a1f0;--acTx:#1b1326;--pr:#d8bdfb;--chip:#2c223b;--bar:#4b2f73;--barTx:#f3edfb;--btn:linear-gradient(135deg,#9b6ddc,#5b3a96);--btnTx:#fff;--inBg:#130e1a;--r:20px;--sh:0 12px 34px -20px #000;--bsh:0 12px 28px -10px rgba(155,109,220,.55);--f:"El Messiri","IBM Plex Sans Arabic",system-ui,sans-serif',
+  sky: '--bg:#f1f7fc;--card:#fff;--tx:#0f2a3f;--tx2:#23435c;--mu:#62809a;--ln:#d6e6f2;--ac:#1d7fc4;--acTx:#fff;--pr:#155f94;--chip:#e2eff9;--bar:#1d7fc4;--barTx:#fff;--btn:linear-gradient(135deg,#38a3e8,#1d6fb0);--btnTx:#fff;--inBg:#fff;--r:18px;--sh:0 14px 34px -22px rgba(29,127,196,.5);--bsh:0 12px 26px -12px rgba(29,127,196,.55);--f:"Baloo Bhaijaan 2","IBM Plex Sans Arabic",system-ui,sans-serif',
 };
 const FONT = {
   luxury: 'Noto+Kufi+Arabic:wght@400;600;700', minimal: 'IBM+Plex+Sans+Arabic:wght@400;600;700', offer: 'Cairo:wght@400;600;800', story: 'Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;600',
+  rose: 'Tajawal:wght@400;500;700;800', olive: 'Almarai:wght@400;700;800', navy: 'Readex+Pro:wght@400;500;700', burgundy: 'Reem+Kufi:wght@400;600;700&family=IBM+Plex+Sans+Arabic:wght@400;600',
+  sand: 'Changa:wght@400;600;700', mono: 'Rubik:wght@400;600;800', velvet: 'El+Messiri:wght@400;600;700', sky: 'Baloo+Bhaijaan+2:wght@400;600;700',
+};
+// لمسات شكل خاصة بكل أسلوب (فوق الألوان والخط)
+const STYLE_CSS = {
+  rose: '.buy .price b{background:var(--chip);padding:.1rem .7rem;border-radius:999px}.btn,.cta,button[type=submit]{border-radius:999px!important}.gal .main{border-radius:32px}',
+  olive: '.gal .main{border:6px solid #fff;box-shadow:0 0 0 1px var(--ln)}h1{letter-spacing:-.01em}',
+  navy: '@media(min-width:821px){.hero .gal{order:2}}h1{border-bottom:3px solid var(--ac);padding-bottom:.4rem;display:inline-block}',
+  burgundy: 'h1,h2{font-family:"Reem Kufi",var(--f)}h1{font-size:clamp(1.9rem,5vw,2.9rem)}.sec{border-top:1px solid var(--ln)}',
+  sand: '.gal .main{border-radius:999px 999px var(--r) var(--r);aspect-ratio:3/4}.clips video{border-radius:999px 999px 16px 16px}',
+  mono: 'h1{font-size:clamp(2rem,6vw,3.2rem);font-weight:800;line-height:1.1}h2{font-weight:800}.gal .main{border:2px solid #000}.thumbs button{border-radius:0}.thumbs button.on{border-color:#000}',
+  velvet: '.buy{text-align:center}.buy .price{justify-content:center}.bul{text-align:start}h1{background:linear-gradient(90deg,#f3edfb,#c4a1f0);-webkit-background-clip:text;background-clip:text;color:transparent}',
+  sky: '.buy{background:var(--card);border-radius:var(--r);padding:18px;box-shadow:var(--sh)}.gal .main{box-shadow:var(--sh)}',
 };
 
 function renderLp({ lp, product, content, media, variants, cities, pixels, actionPath, error, form = {}, preview = false }) {
@@ -246,10 +275,10 @@ function renderLp({ lp, product, content, media, variants, cities, pixels, actio
 ${preview ? '<meta name="robots" content="noindex">' : ''}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=${FONT[style]}&display=swap">
-<style>:root{${THEME[style]}}${CSS}${CSS2}</style>
+<style>:root{${THEME[style]}}${CSS}${CSS2}${STYLE_CSS[style] || ''}</style>
 ${anim ? '<script>document.documentElement.classList.add("js")</script>' : ''}
 ${preview ? '' : pixelHead(pixels)}
-</head><body${sticky ? ' class="has-sticky"' : ''}>
+</head><body class="st-${style}${sticky ? ' has-sticky' : ''}">
 ${preview ? '<div class="bar" style="background:#111;color:#a3e635">معاينة — البيكسلات لا تعمل هنا ولا تُسجَّل الطلبيات</div>' : ''}
 <div class="bar">${pre ? `${h(PRE[0])} · ${h(PRE[1])} · ${h(t.cod)}` : `${h(t.cod)} · ${h(t.ship)}`}${c.urgency ? ' · ' + h(c.urgency) : ''}</div>
 ${c.brand ? `<div class="brand">${h(c.brand)}</div>` : ''}

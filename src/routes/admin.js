@@ -1,4 +1,5 @@
 'use strict';
+const LPC = require('../lpcontent');
 const express = require('express');
 const path = require('node:path');
 const { q, tx, setting, setSetting, num, audit } = require('../db');
@@ -95,7 +96,36 @@ r.get('/products/:id', (req, res) => {
     ${p.status === 'pending' ? `<form method="post" action="/admin/products/${p.id}/quick" class="inline">${csrfInput(req)}<input type="number" step="0.01" name="wholesale_price" placeholder="ثمن الجملة" value="${h(p.wholesale_price || '')}" required><button class="btn sm" name="act" value="approve">قبول وعرض المنتج</button><button class="btn ghost sm danger" name="act" value="hide">رفض</button></form>` : ''}</div>
     ${V.productForm(req, p, { action: `/admin/products/${p.id}`, role: 'admin' })}
     ${V.variantsEditor(req, p.id, `/admin/products/${p.id}/variants`)}
-    ${V.creativesBlock(req, p.id, { canUpload: true, uploadAction: `/products/${p.id}/creatives`, canDelete: true })}`));
+    ${V.creativesBlock(req, p.id, { canUpload: true, uploadAction: `/products/${p.id}/creatives`, canDelete: true })}
+    ${kitForm(req, p)}`));
+});
+
+// النص الجاهز للموديل: يُستعمل في كل صفحة جديدة عندما لا يكون Claude مفعّلاً (يمكن للمسوّق تعديله بعد ذلك)
+function kitForm(req, p) {
+  let c = {}; try { c = JSON.parse(p.lp_kit || '{}'); } catch {}
+  const F = LPC.toForm(c);
+  const ta = (n, l, rows = 4) => `<label>${l}<textarea name="${n}" rows="${rows}">${h(F[n] ?? c[n] ?? '')}</textarea></label>`;
+  const inp = (n, l, max = 200) => `<label>${l}<input name="${n}" maxlength="${max}" value="${h(c[n] || '')}"></label>`;
+  return `<details class="card" ${p.lp_kit ? '' : 'open'}><summary><b>النص الجاهز للصفحة</b> <small class="muted">${p.lp_kit ? 'مكتوب' : 'فارغ'} · يُستعمل في كل صفحة جديدة عندما لا يكون Claude مفعّلاً</small></summary>
+  <form method="post" action="/admin/products/${p.id}/kit" class="form">${csrfInput(req)}
+    <label>اللغة<select name="lang">${['darija', 'ar', 'fr'].map(k => `<option value="${k}" ${(c.lang || 'darija') === k ? 'selected' : ''}>${{ darija: 'الدارجة', ar: 'العربية', fr: 'Français' }[k]}</option>`).join('')}</select></label>
+    ${inp('headline', 'العنوان', 120)}${inp('subheadline', 'السطر تحت العنوان')}
+    ${ta('bullets', 'المميزات (سطر لكل ميزة)', 5)}
+    <label>الوصف<textarea name="description" rows="4">${h(c.description || '')}</textarea></label>
+    ${ta('marquee', 'الشريط المتحرك (سطر لكل جملة)', 3)}${inp('pains_title', 'عنوان قسم المواقف', 120)}
+    ${ta('pains', 'المواقف (العنوان | الشرح)')}${ta('angles', 'زوايا البيع (العنوان | المشكل | فائدة؛ فائدة؛ فائدة | جملة الختام)')}
+    ${ta('details', 'التفاصيل (الخاصية | القيمة)')}${inp('size_note', 'نصيحة المقاس')}
+    ${ta('fears', 'مخاوف الزبونة (السؤال | الجواب)', 3)}${ta('faq', 'أسئلة متكررة (السؤال | الجواب)')}
+    ${ta('compare', 'المقارنة (النقطة | هذا الموديل | العادي)', 3)}${inp('cta', 'نص زر الطلب', 40)}${inp('final_title', 'عنوان آخر الصفحة', 120)}
+    <button class="btn">حفظ النص الجاهز</button></form></details>`;
+}
+r.post('/products/:id/kit', (req, res) => {
+  const p = q.get('SELECT id FROM products WHERE id = ?', req.params.id); if (!p) return res.status(404).end();
+  const c = LPC.clean(LPC.fromForm(req.body));
+  delete c.sticky; delete c.animate;
+  c.lang = ['darija', 'ar', 'fr'].includes(req.body.lang) ? req.body.lang : 'darija';
+  q.run('UPDATE products SET lp_kit = ? WHERE id = ?', c.headline ? JSON.stringify(c) : null, p.id);
+  redirectMsg(res, `/admin/products/${p.id}`, 'تم حفظ النص الجاهز');
 });
 r.post('/products/:id', (req, res) => {
   const p = q.get('SELECT * FROM products WHERE id = ?', req.params.id); if (!p) return res.status(404).end();

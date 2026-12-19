@@ -36,15 +36,21 @@ r.get('/launch/:pid', (req, res) => {
   const cost = p.owner_type === 'factory' ? p.wholesale_price : p.service_fee;
   const free = qt.billing !== 'marketer';
   const media = AI.mediaEnabled();
+  const lib = LN.libraryMedia(p.id);
   res.send(layout(req, 'إطلاق موديل', `
-  <form method="post" action="/m/launch/${p.id}" class="wiz" data-quote data-img="${qt.image}" data-vid="${qt.video}" data-txt="${qt.text}" data-cur="${cur()}" data-free="${free ? 1 : 0}">
+  <form method="post" action="/m/launch/${p.id}" class="wiz" data-quote data-img="${qt.image}" data-vid="${qt.video}" data-txt="${qt.text}" data-cur="${cur()}" data-free="${free ? 1 : 0}" data-lib="${media ? 0 : 1}">
     ${csrfInput(req)}
     <div class="card wiz-head">${V.productCover(p)}<div><h2>${h(p.name)}</h2><small class="muted">${p.owner_type === 'factory' ? 'ثمن الجملة' : 'رسوم الخدمة'}: ${money(cost)} + التوصيل</small></div></div>
-    ${media ? '' : '<div class="hint">توليد الصور والفيديو متوقف حتى تضيف الإدارة مفتاح Higgsfield في إعدادات الخادم.</div>'}
-
     <section class="card wstep"><div class="wnum">1</div><div class="wbody">
-      <h3>صور وفيديوهات جديدة خاصة بك</h3>
-      <p class="muted">نولّد صوراً وفيديوهات جديدة لهذا الموديل، لحسابك وحدك ولا يراها أي مسوّق آخر. صور المكتبة تُستعمل فقط كمرجع للقماش واللون، ولا تظهر في صفحتك.</p>
+      <h3>الصور والفيديوهات</h3>
+      <div class="src-pick">
+        <label class="src-card"><input type="radio" name="media_source" value="library" ${media ? '' : 'checked'}><b>صور وفيديوهات الموديل الجاهزة</b>
+          <span>${lib.filter(m => m.t === 'image').length} صور و${lib.filter(m => m.t === 'video').length} فيديو من مكتبة الموديل. تُنشأ الصفحة فوراً.</span>
+          <div class="src-th">${lib.slice(0, 6).map(m => m.t === 'image' ? `<img src="${h(S.creativeSrc(m.c))}" alt="" loading="lazy">` : `<video src="${h(S.creativeSrc(m.c))}" muted playsinline preload="metadata"></video>`).join('')}</div></label>
+        <label class="src-card${media ? '' : ' off'}"><input type="radio" name="media_source" value="ai" ${media ? 'checked' : 'disabled'}><b>صور وفيديوهات جديدة خاصة بك</b>
+          <span>${media ? 'نولّد صوراً وفيديوهات جديدة لحسابك وحدك. صور المكتبة كمرجع فقط.' : 'متوقف حتى تضيف الإدارة مفتاح Higgsfield.'}</span></label>
+      </div>
+      <div class="ai-only">
       ${refs.length ? '' : '<div class="hint">هذا الموديل ليس له صورة مرجعية بعد، فلا يمكن التوليد.</div>'}
       <h4>العارضة</h4>
       <div class="talent-pick">
@@ -55,6 +61,7 @@ r.get('/launch/:pid', (req, res) => {
       <div class="grid2">
         <div><h4>عدد الصور</h4><div class="seg">${LN.PHOTO_CHOICES.map(n => `<label><input type="radio" name="photos" value="${n}" ${n === 5 ? 'checked' : ''}><span>${n}</span></label>`).join('')}</div></div>
         <div><h4>عدد الفيديوهات القصيرة</h4><div class="seg">${LN.VIDEO_CHOICES.map(n => `<label><input type="radio" name="videos" value="${n}" ${n === 1 ? 'checked' : ''}><span>${n || 'بدون'}</span></label>`).join('')}</div></div>
+      </div>
       </div>
     </div></section>
 
@@ -77,13 +84,13 @@ r.get('/launch/:pid', (req, res) => {
         : base ? `<label>اسم الرابط<span class="sub-in"><input name="sub" pattern="[a-z0-9-]{3,30}" maxlength="30" dir="ltr" placeholder="mystore"><span dir="ltr">.${h(base)}</span></span></label><small class="muted">حروف لاتينية صغيرة وأرقام و - فقط. إذا تركته فارغاً تُنشر الصفحة على رابط المنصة.</small>`
         : '<p class="muted">تُنشر الصفحة على رابط المنصة.</p>'}
       <div class="chk-line">${px.length ? `✓ البيكسلات تُضاف تلقائياً: ${[...new Set(px.map(x => PLATFORM[x.platform] || x.platform))].map(h).join('، ')}` : 'لا توجد بيكسلات بعد. يمكنك إضافتها من <a href="/m/setup">الإعدادات</a> في أي وقت.'}</div>
-      <label class="check"><input type="checkbox" name="auto_publish" value="1" checked> انشر الصفحة تلقائياً عندما تجهز الصور</label>
+      <label class="check"><input type="checkbox" name="auto_publish" value="1" checked> انشر الصفحة تلقائياً عندما تكون جاهزة</label>
       <label class="check"><input type="checkbox" name="ad_platform" value="meta" ${metaOk ? '' : 'disabled'}> حضّر إعلان Meta متوقفاً (لا يُصرف شيء حتى تشغّله بنفسك)</label>
       ${metaOk ? `<label>الميزانية اليومية (بعملة الحساب الإعلاني)<input type="number" name="ad_budget" min="1" step="1" value="10"></label>` : '<small class="muted">لتفعيل هذا، اربط حساب Meta وأضف بيكسل Meta من <a href="/m/setup">الإعدادات</a>.</small>'}
     </div></section>
 
     <div class="wbar"><div><small>التكلفة</small><b data-quote-out>${free ? 'على المنصة' : `${qt.total} ${cur()}`}</b></div>
-      <button class="btn lg" ${media && refs.length ? '' : 'disabled'}>أطلق</button></div>
+      <button class="btn lg" ${lib.length || (media && refs.length) ? '' : 'disabled'}>أنشئ الصفحة</button></div>
   </form>`));
 });
 
@@ -91,7 +98,7 @@ r.post('/launch/:pid', async (req, res) => {
   try {
     const b = req.body;
     const ln = await LN.createLaunch(req.user, { ...b, product_id: req.params.pid, auto_publish: b.auto_publish === '1' }, req);
-    redirectMsg(res, `/m/launches/${ln.id}`, 'بدأ الإطلاق. ستصلك إشعارات عندما تجهز الصور والصفحة.');
+    redirectMsg(res, `/m/launches/${ln.id}`, ln.media_source === 'library' ? (ln.status === 'published' ? 'أُنشئت الصفحة ونُشرت' : 'أُنشئت الصفحة') : 'بدأ الإطلاق. ستصلك إشعارات عندما تجهز الصور والصفحة.');
   } catch (e) { redirectMsg(res, `/m/launch/${req.params.pid}`, e.message, true); }
 });
 
@@ -138,7 +145,7 @@ r.get('/launches/:id', (req, res) => {
     ${s.lp && s.lp.status === 'published' ? linkRow(s.lp.url) : ''}
     <div class="lnums big"><span><b>${s.lp ? s.lp.views : 0}</b> زيارة</span><span><b>${s.lp ? s.lp.orders : 0}</b> طلبية</span><span><b>${s.lp && s.lp.views ? (Math.round(1000 * s.lp.orders / s.lp.views) / 10) + '%' : '—'}</b> تحويل</span></div>
   </div>
-  <div class="card"><h3>صورك وفيديوهاتك الخاصة</h3>
+  <div class="card"><h3>${s.media_source === 'library' ? 'الصور والفيديوهات في الصفحة' : 'صورك وفيديوهاتك الخاصة'}</h3>
     ${s.media.length ? `<div class="media-grid">${s.media.map(m => `<div class="media">${m.kind === 'image' ? `<img src="${h(m.src)}" alt="" loading="lazy">` : `<video src="${h(m.src)}" controls muted playsinline preload="metadata"></video>`}
       <div class="media-a"><a class="btn ghost sm" href="${h(m.src)}" download>تحميل</a></div></div>`).join('')}</div>` : '<div class="empty">الصور قيد التوليد…</div>'}
   </div>

@@ -34,7 +34,7 @@ function client() {
   return _client;
 }
 const LANG_NAME = { ar: 'العربية الفصحى البسيطة', darija: 'الدارجة المغربية بحروف عربية', fr: 'الفرنسية' };
-const STYLE_NAME = { luxury: 'فاخر وأنيق', minimal: 'بسيط وهادئ', offer: 'عرض وتخفيض (بدون مبالغة وبدون عدّاد وهمي)', story: 'قصة قصيرة تبدأ من موقف يومي' };
+const STYLE_NAME = { luxury: 'فاخر وأنيق', minimal: 'بسيط وهادئ', offer: 'عرض وتخفيض (بدون مبالغة وبدون عدّاد وهمي)', story: 'قصة قصيرة تبدأ من موقف يومي', rose: 'ناعم ورقيق', olive: 'طبيعي وهادئ', navy: 'رسمي وأنيق', burgundy: 'شتوي دافئ وراقٍ', sand: 'مغربي دافئ', mono: 'جريء ومباشر', velvet: 'فخم وهادئ', sky: 'خفيف ومريح' };
 
 function productBrief(p) {
   const vs = q.all('SELECT size, color, stock FROM variants WHERE product_id = ?', p.id);
@@ -61,7 +61,17 @@ async function askJson(prompt, maxTokens = 4000) {
 }
 
 // نص احتياطي بدون مفتاح (قالب ثابت) حتى تعمل الصفحة من أول يوم
+// النص الجاهز للموديل (تكتبه الإدارة مرة واحدة) يُستعمل عندما لا يكون Claude مفعّلاً، أو يفشل
+function kitContent(p, lang) {
+  if (!p || !p.lp_kit) return null;
+  try { const j = JSON.parse(p.lp_kit); return (j.lang || 'darija') === lang ? require('./lpcontent').clean(j) : null; } catch { return null; }
+}
 function fallbackContent(p, lang) {
+  const kit = kitContent(p, lang);
+  if (kit && kit.headline) return { ...baseFallback(p, lang), ...kit };
+  return baseFallback(p, lang);
+}
+function baseFallback(p, lang) {
   const fr = lang === 'fr';
   if (fr) return {
     headline: p.name, subheadline: 'Paiement à la livraison partout au Maroc',

@@ -91,8 +91,16 @@ function validate(user, a) {
   return { p, storeName, price, offer2: Number(a.offer2_price) || null, photos, videos, style, lang, tl, adPlatform, adBudget, autoPublish: a.auto_publish !== false && a.auto_publish !== '0' };
 }
 
+// صور وفيديوهات مكتبة الموديل كما هي (بدون توليد)، مرتبة: الصور ثم الفيديوهات
+function libraryMedia(productId) {
+  const all = q.all("SELECT id, kind FROM creatives WHERE product_id = ? AND kind IN ('image','video') ORDER BY id", productId);
+  return [...all.filter(c => c.kind === 'image'), ...all.filter(c => c.kind === 'video')].map(c => ({ t: c.kind, c: c.id }));
+}
+
 async function createLaunch(user, a, req) {
   const v = validate(user, a);
+  const lib = a.media_source === 'library' || !AI.mediaEnabled();
+  if (lib) return createLibraryLaunch(user, v, a, req);
   if (!AI.mediaEnabled()) throw new Error('توليد الصور والفيديو متوقف حتى تضيف الإدارة مفتاح Higgsfield');
   const refs = refImages(v.p.id);
   if (!refs.length) throw new Error('هذا الموديل ليس له صورة مرجعية بعد');
@@ -130,6 +138,33 @@ async function createLaunch(user, a, req) {
   }
   audit(user.id, 'launch_created', { id, product: v.p.id, photos: v.photos, videos: v.videos });
   setImmediate(() => AI.tick().catch(() => {}));
+  return q.get('SELECT * FROM launches WHERE id = ?', id);
+}
+
+// الإطلاق بصور الموديل الموجودة: الصفحة تُصنع فوراً وتُنشر إذا كانت الجودة كافية
+async function createLibraryLaunch(user, v, a, req) {
+  const media = libraryMedia(v.p.id);
+  if (!media.length) throw new Error('هذا الموديل ليس له صور بعد');
+  const domainId = pickDomain(user.id, { domainId: a.domain_id, sub: a.sub });
+  const base = S.publicBase(req);
+  let gen;
+  try { gen = await AI.generateLpContent({ marketerId: user.id, product: v.p, style: v.style, lang: v.lang }); }
+  catch (e) { gen = { content: AI.fallbackContent(v.p, v.lang), ai: false }; }
+  gen.content.brand = v.storeName;
+  gen.content.sticky = true;
+  gen.content.animate = true;
+  const lpId = Number(q.run(`INSERT INTO landing_pages(marketer_id, product_id, slug, style, lang, title, content_json, media_json, price, offer2_price, domain_id)
+    VALUES (?,?,?,?,?,?,?,?,?,?,?)`, user.id, v.p.id, slugFor(v.p), v.style, v.lang, gen.content.headline || v.p.name, JSON.stringify(gen.content), JSON.stringify(media), v.price, v.offer2, domainId).lastInsertRowid);
+  const nImg = media.filter(m => m.t === 'image').length, nVid = media.length - nImg;
+  const id = Number(q.run(`INSERT INTO launches(marketer_id, product_id, lp_id, store_name, talent_ids, photos, videos, auto_publish, ad_platform, ad_budget, base, media_source)
+    VALUES (?,?,?,?,?,?,?,?,?,?,?,'library')`, user.id, v.p.id, lpId, v.storeName, '[]', nImg, nVid, v.autoPublish ? 1 : 0, v.adPlatform, v.adBudget, base).lastInsertRowid);
+  audit(user.id, 'launch_created', { id, product: v.p.id, media: 'library' });
+  let status = 'ready', note = null;
+  const sc = require('./lpcontent').scoreLp(q.get('SELECT * FROM landing_pages WHERE id = ?', lpId));
+  if (v.autoPublish && sc.ok) { q.run("UPDATE landing_pages SET status = 'published', updated_at = datetime('now') WHERE id = ?", lpId); status = 'published'; }
+  else if (v.autoPublish) note = `ما نشرناش الصفحة: الجودة ${sc.score}/100 والحد ${sc.min}. كمّل الناقص من «تعديل النص والثمن».`;
+  q.run("UPDATE launches SET status = ?, note = ?, updated_at = datetime('now') WHERE id = ?", status, note, id);
+  if (v.adPlatform === 'meta' && status === 'published') await prepareAd(q.get('SELECT * FROM launches WHERE id = ?', id)).catch(e => q.run('UPDATE launches SET note = ? WHERE id = ?', `الإعلان: ${String(e.message).slice(0, 200)}`, id));
   return q.get('SELECT * FROM launches WHERE id = ?', id);
 }
 
@@ -210,19 +245,22 @@ function summary(ln, req) {
   const p = q.get('SELECT id, name, code FROM products WHERE id = ?', ln.product_id);
   const jobs = ln.lp_id ? q.all('SELECT kind, status, asset_id FROM ai_jobs WHERE lp_id = ? ORDER BY id', ln.lp_id) : [];
   const cnt = (k, st) => jobs.filter(j => (k === 'image' ? j.kind === 'image' : j.kind !== 'image') && (!st || j.status === st)).length;
-  const media = jobs.filter(j => j.asset_id).map(j => q.get('SELECT * FROM assets WHERE id = ?', j.asset_id)).filter(Boolean);
+  const lib = ln.media_source === 'library';
+  const media = lib && lp ? JSON.parse(lp.media_json || '[]').map(m => ({ kind: m.t, src: S.creativeSrc(m.c) }))
+    : jobs.filter(j => j.asset_id).map(j => q.get('SELECT * FROM assets WHERE id = ?', j.asset_id)).filter(Boolean).map(a => ({ kind: a.kind, src: S.assetSrc(a) }));
   const dom = lp && lp.domain_id && q.get('SELECT host FROM domains WHERE id = ? AND verified = 1', lp.domain_id);
   const url = lp ? (dom ? `https://${dom.host}/${lp.slug}` : `${S.publicBase(req) || ln.base || ''}/p/${lp.slug}`) : '';
   const camp = ln.ad_campaign_id && q.get('SELECT id, status, daily_budget FROM ad_campaigns WHERE id = ?', ln.ad_campaign_id);
   return {
     id: ln.id, status: ln.status, status_label: (STATUS[ln.status] || [ln.status])[0], store_name: ln.store_name, model: p, note: ln.note,
-    photos: { done: cnt('image', 'done'), total: ln.photos, failed: cnt('image', 'failed') },
-    videos: { done: cnt('video', 'done'), total: ln.videos, failed: cnt('video', 'failed') },
+    media_source: lib ? 'library' : 'ai',
+    photos: lib ? { done: ln.photos, total: ln.photos, failed: 0 } : { done: cnt('image', 'done'), total: ln.photos, failed: cnt('image', 'failed') },
+    videos: lib ? { done: ln.videos, total: ln.videos, failed: 0 } : { done: cnt('video', 'done'), total: ln.videos, failed: cnt('video', 'failed') },
     lp: lp && { id: lp.id, status: lp.status, url, views: lp.views, orders: lp.orders_count, price: lp.price, style: lp.style, quality: require('./lpcontent').scoreLp(lp).score },
     ad: camp ? { id: camp.id, status: camp.status, daily_budget: camp.daily_budget } : (ln.ad_platform ? { status: 'waiting' } : null),
-    media: media.map(a => ({ kind: a.kind, src: S.assetSrc(a) })),
+    media,
     created_at: ln.created_at,
   };
 }
 
-module.exports = { STATUS, PHOTO_CHOICES, VIDEO_CHOICES, talents, refImages, quote, createLaunch, onJobDone, onJobFailed, maybeFinish, publish, summary, subOk };
+module.exports = { libraryMedia, STATUS, PHOTO_CHOICES, VIDEO_CHOICES, talents, refImages, quote, createLaunch, onJobDone, onJobFailed, maybeFinish, publish, summary, subOk };

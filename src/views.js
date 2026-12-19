@@ -24,8 +24,16 @@ function variantsSummary(pid) {
 // نموذج المنتج (للمصنع والإدارة والمسوّق لموديله الخاص)
 function productForm(req, p = {}, { action, role }) {
   const own = role === 'marketer';
+  const aiOn = require('./ai').textEnabled();
   return `<form method="post" action="${action}" class="card form">
   ${csrfInput(req)}
+  <div class="aifill" data-aifill${p.id ? ` data-product="${p.id}"` : ''}>
+    <b>خلّي Claude يعمّر الخانات</b>
+    <small class="muted">${p.id ? 'كيقرا التصاور ديال الموديل' : 'زيد التصاور'}، وقول ولا كتب على الموديل: السمية، القماش، المقاسات، الكمية، الثمن.</small>
+    <div class="aitalk"><textarea data-ai-text rows="3" placeholder="مثلاً: فستان طويل بالكتان، المقاسات من S حتى XL، 10 حبات فكل مقاس، الثمن 120 درهم"></textarea><button type="button" class="aimic" data-ai-mic hidden aria-label="سجّل بالصوت"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></div>
+    ${p.id ? '' : '<label class="aiph">التصاور (للقراءة فقط، رفعهم من بعد فصفحة الموديل)<input type="file" accept="image/*" multiple data-ai-photos></label>'}
+    <div class="row-btns"><button type="button" class="btn sm" data-ai-go${aiOn ? '' : ' disabled'}>عمّر الخانات</button><small class="muted" data-ai-msg>${aiOn ? '' : 'متوقف حتى تضيف الإدارة مفتاح Anthropic.'}</small></div>
+  </div>
   <div class="grid2">
     <label>اسم المنتج<input name="name" required value="${h(p.name)}"></label>
     <label>كود المنتج <small>(يُستعمل لربط الطلبيات، يولد تلقائياً إذا تركته فارغاً)</small><input name="code" value="${h(p.code)}" dir="ltr"></label>

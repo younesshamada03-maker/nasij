@@ -713,3 +713,11 @@ details.more[open] summary{margin-bottom:.7rem}
 .src-card.off{opacity:.55;cursor:not-allowed}.src-card input{position:absolute;opacity:0;pointer-events:none}.src-card span{font-size:.88rem;color:var(--muted,#666)}
 .src-th{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin-top:4px}.src-th img,.src-th video{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:6px;background:#eee}
 .wiz:has(input[name=media_source][value=library]:checked) .ai-only{display:none}
+.aifill{background:#ecfccb;border-radius:12px;padding:12px;margin-bottom:12px;display:grid;gap:6px}
+.aifill small{display:block}
+.aitalk{position:relative}
+.aitalk textarea{width:100%;padding-inline-end:56px}
+.aimic{position:absolute;inset-inline-end:8px;top:8px;width:44px;height:44px;border-radius:50%;border:0;background:#0b0f0c;color:#fff;display:grid;place-items:center;cursor:pointer}
+.aimic svg{width:20px;height:20px}
+.aimic.on{background:#dc2626}
+.aifill .row-btns{display:flex;gap:10px;align-items:center;flex-wrap:wrap}

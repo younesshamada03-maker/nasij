@@ -60,7 +60,65 @@ r.get('/orders/:id', (req, res) => {
   if (!o) return res.status(404).end();
   res.send(layout(req, 'الطلبية ' + o.ref, V.orderView(req, o, { role: 'admin' }) + `<div class="card"><h3>تغيير الحالة يدوياً (الإدارة)</h3>
     <form method="post" action="/admin/orders/${o.id}/force" class="form inline">${csrfInput(req)}<select name="status">${Object.entries(STATUS).map(([k, [l]]) => `<option value="${k}"${k === o.status ? ' selected' : ''}>${l}</option>`).join('')}</select>
-    <input name="note" placeholder="السبب" required><button class="btn ghost sm" data-confirm="تغيير الحالة بدون المرور بالمراحل؟">تطبيق</button></form></div>`));
+    <input name="note" placeholder="السبب" required><button class="btn ghost sm" data-confirm="تغيير الحالة بدون المرور بالمراحل؟">تطبيق</button></form></div>
+  <div class="card"><h3>تعديل معلومات الطلبية (الإدارة)</h3>
+    <form method="post" action="/admin/orders/${o.id}/edit" class="form">${csrfInput(req)}
+    <div class="grid2"><label>اسم الزبون<input name="customer_name" value="${h(o.customer_name)}"></label><label>الهاتف<input name="phone" value="${h(o.phone)}" dir="ltr"></label>
+    <label>المدينة<input name="city" value="${h(o.city)}" list="cities-dl"></label><label>العنوان<input name="address" value="${h(o.address)}"></label>
+    <label>المجموع<input type="number" step="0.01" min="0" name="total_price" value="${h(o.total_price)}"></label><label>ثمن التوصيل<input type="number" step="0.01" min="0" name="delivery_fee" value="${h(o.delivery_fee)}"></label></div>
+    <label>ملاحظات<textarea name="notes" rows="2">${h(o.notes)}</textarea></label>
+    <datalist id="cities-dl">${q.all('SELECT name FROM cities WHERE active = 1 ORDER BY name').map(c => `<option value="${h(c.name)}">`).join('')}</datalist>
+    ${o.settled ? '<p class="muted">هاد الطلبية تحسبات فالأرباح. تبديل المجموع ما كيبدلش داكشي اللي تحسب.</p>' : ''}
+    <button class="btn">سجّل التعديل</button></form></div>`));
+});
+r.post('/orders/:id/edit', (req, res) => {
+  const o = q.get('SELECT * FROM orders WHERE id = ?', req.params.id);
+  if (!o) return res.status(404).end();
+  const b = req.body, n = (v, d) => (v === undefined || v === '' ? d : Math.max(0, Number(v) || 0));
+  q.run("UPDATE orders SET customer_name = ?, phone = ?, city = ?, address = ?, notes = ?, total_price = ?, delivery_fee = ?, updated_at = datetime('now') WHERE id = ?",
+    String(b.customer_name || '').trim().slice(0, 120), String(b.phone || '').trim().slice(0, 30), String(b.city || '').trim().slice(0, 80), String(b.address || '').trim().slice(0, 300), String(b.notes || '').trim().slice(0, 1000), n(b.total_price, o.total_price), n(b.delivery_fee, o.delivery_fee), o.id);
+  q.run('INSERT INTO order_events(order_id, status, note, user_id) VALUES (?,?,?,?)', o.id, o.status, 'الإدارة عدّلات معلومات الطلبية', req.user.id);
+  audit(req.user.id, 'order_edit', o.id);
+  redirectMsg(res, `/admin/orders/${o.id}`, 'تسجل التعديل');
+});
+
+// ───── صفحات الهبوط (الإدارة تقدر تبدل أي صفحة) ─────
+const LPS = { draft: 'مسودة', published: 'منشورة', paused: 'متوقفة' };
+r.get('/pages', (req, res) => {
+  const rows = q.all(`SELECT l.*, u.name mname, p.name pname FROM landing_pages l JOIN users u ON u.id = l.marketer_id JOIN products p ON p.id = l.product_id ORDER BY l.id DESC LIMIT 300`);
+  res.send(layout(req, 'صفحات الهبوط', rows.length ? `<div class="card">${table(['الصفحة', 'المسوّق', 'الموديل', 'الثمن', 'الحالة', ''], rows.map(l => [h(l.title || l.pname), h(l.mname), h(l.pname), money(l.price), h(LPS[l.status] || l.status), `<a class="btn ghost sm" href="/admin/pages/${l.id}">تعديل</a>`]))}</div>` : '<div class="empty card">حتى صفحة ما تصاوبات باقي.</div>'));
+});
+r.get('/pages/:id', (req, res) => {
+  const l = q.get('SELECT l.*, p.name pname FROM landing_pages l JOIN products p ON p.id = l.product_id WHERE l.id = ?', req.params.id);
+  if (!l) return res.status(404).end();
+  let c = {}; try { c = JSON.parse(l.content_json || '{}'); } catch {}
+  const LPm = require('../lp'), sc = LPC.scoreLp(l);
+  const opt = (o, v) => Object.entries(o).map(([k, t]) => `<option value="${k}"${k === v ? ' selected' : ''}>${h(typeof t === 'string' ? t : t.name)}</option>`).join('');
+  res.send(layout(req, 'تعديل الصفحة', `<div class="card"><p>${h(l.pname)} · الجودة ${sc.score}/100${l.status === 'published' ? ` · <a href="/p/${h(l.slug)}" target="_blank" rel="noopener">حل الصفحة</a>` : ''}</p>
+    <form method="post" action="/admin/pages/${l.id}" class="form">${csrfInput(req)}
+    <div class="grid2"><label>الحالة<select name="status">${opt(LPS, l.status)}</select></label><label>الشكل<select name="style">${opt(LPm.STYLES, l.style)}</select></label>
+    <label>اللغة<select name="lang">${opt(LPm.LANGS, l.lang)}</select></label><label>ثمن البيع<input type="number" step="0.01" min="1" name="price" value="${h(l.price)}"></label>
+    <label>الثمن قبل التخفيض<input type="number" step="0.01" min="0" name="compare_price" value="${h(l.compare_price || '')}"></label><label>ثمن جوج حبات<input type="number" step="0.01" min="0" name="offer2_price" value="${h(l.offer2_price || '')}"></label></div>
+    <label>العنوان<input name="headline" value="${h(c.headline)}"></label><label>السطر تحت العنوان<input name="subheadline" value="${h(c.subheadline)}"></label>
+    <label>المميزات (وحدة فكل سطر)<textarea name="bullets" rows="5">${h((c.bullets || []).join('\n'))}</textarea></label>
+    <label>الوصف<textarea name="description" rows="4">${h(c.description)}</textarea></label>
+    <label>الأسئلة (سؤال | جواب فكل سطر)<textarea name="faq" rows="5">${h((c.faq || []).map(x => x.q + ' | ' + x.a).join('\n'))}</textarea></label>
+    <label>نص زر الطلب<input name="cta" value="${h(c.cta)}"></label>
+    <button class="btn">سجّل التعديل</button></form></div>`));
+});
+r.post('/pages/:id', (req, res) => {
+  const l = q.get('SELECT * FROM landing_pages WHERE id = ?', req.params.id);
+  if (!l) return res.status(404).end();
+  const b = req.body, LPm = require('../lp');
+  let old = {}; try { old = JSON.parse(l.content_json || '{}'); } catch {}
+  const lines = v => String(v || '').split('\n').map(x => x.trim()).filter(Boolean);
+  const content = LPC.clean({ headline: b.headline, subheadline: b.subheadline, description: b.description, cta: b.cta, bullets: lines(b.bullets),
+    faq: lines(b.faq).map(x => x.split('|')).filter(x => x.length >= 2).map(([qq, ...a]) => ({ q: qq.trim(), a: a.join('|').trim() })) }, old);
+  const price = Number(b.price) || l.price;
+  q.run("UPDATE landing_pages SET status = ?, style = ?, lang = ?, title = ?, content_json = ?, price = ?, compare_price = ?, offer2_price = ?, updated_at = datetime('now') WHERE id = ?",
+    LPS[b.status] ? b.status : l.status, LPm.STYLES[b.style] ? b.style : l.style, LPm.LANGS[b.lang] ? b.lang : l.lang, content.headline || l.title, JSON.stringify(content), price, Number(b.compare_price) || null, Number(b.offer2_price) || null, l.id);
+  audit(req.user.id, 'lp_admin_edit', l.id);
+  redirectMsg(res, `/admin/pages/${l.id}`, 'تسجل التعديل');
 });
 r.post('/orders/:id/force', (req, res) => {
   try { L.setStatus(Number(req.params.id), req.body.status, { force: true, note: 'الإدارة: ' + (req.body.note || ''), userId: req.user.id }); audit(req.user.id, 'order_force', req.params.id); redirectMsg(res, `/admin/orders/${req.params.id}`, 'تم'); }

@@ -219,6 +219,34 @@ r.get('/products/:id/creatives.zip', requireRole('admin', 'marketer', 'factory',
   res.setHeader('Content-Disposition', `attachment; filename="${encodeURIComponent((p.code || 'model') + '-creatives.zip')}"`);
   await streamZip(res, files);
 });
+// تعمير خانات الموديل بالذكاء الاصطناعي من الكلام (مكتوب أو بالصوت) والتصاور
+const fillUpload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 12 * 1024 * 1024, files: 4 }, fileFilter: (req, f, cb) => cb(null, /^image\/(jpeg|png|webp|gif)$/.test(f.mimetype)) });
+r.post('/ai/fill-product', requireRole('admin', 'factory', 'marketer'), (req, res, next) => {
+  if (req.query._csrf !== req.csrf) return res.status(403).json({ error: 'انتهت صلاحية الصفحة، عاود حلّها' });
+  next();
+}, fillUpload.array('photos', 4), async (req, res) => {
+  try {
+    const AI = require('../ai');
+    const b = req.body || {};
+    const images = (req.files || []).map(f => ({ media_type: f.mimetype, data: f.buffer.toString('base64') }));
+    const pid = Number(b.product_id) || 0;
+    if (pid && images.length < 4) {
+      const p = q.get('SELECT * FROM products WHERE id = ?', pid);
+      if (p && canManageProduct(req.user, p)) {
+        for (const c of q.all("SELECT * FROM creatives WHERE product_id = ? AND kind = 'image' ORDER BY id LIMIT 4", pid)) {
+          if (images.length >= 4) break;
+          const fp = path.join(UP, path.basename(c.file)), ext = path.extname(c.file).toLowerCase();
+          const mt = { '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp', '.gif': 'image/gif' }[ext];
+          if (mt && fs.existsSync(fp) && fs.statSync(fp).size < 5 * 1024 * 1024) images.push({ media_type: mt, data: fs.readFileSync(fp).toString('base64') });
+        }
+      }
+    }
+    if (!String(b.text || '').trim() && !images.length) return res.status(400).json({ error: 'قول ولا كتب شي حاجة على الموديل، ولا زيد تصاور' });
+    const out = await AI.fillProduct({ text: b.text, images, current: { name: b.name, category: b.category } });
+    audit(req.user.id, 'ai_fill_product', { product: pid || null, images: images.length });
+    res.json(out);
+  } catch (e) { res.status(e.message && e.message.includes('مفتاح') ? 503 : 500).json({ error: String(e.message || e).slice(0, 200) }); }
+});
 r.post('/products/:id/creatives', requireRole('admin', 'factory', 'marketer'), (req, res, next) => {
   // CSRF في الرابط لأن الجسم multipart
   if (req.query._csrf !== req.csrf) return res.status(403).send('انتهت صلاحية الصفحة');

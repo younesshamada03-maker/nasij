@@ -261,4 +261,45 @@ async function tick() {
 }
 function startWorker() { setInterval(() => tick().catch(e => console.error('ai worker', e)), 15e3).unref(); }
 
-module.exports = { textEnabled, mediaEnabled, priceFor, charge, refund, client, generateLpContent, generateAdCopy, fallbackContent, createMediaJob, startWorker, tick, findMediaUrl, findStatus, fillTemplate };
+// يعمّر خانات موديل من كلام صاحبه (مكتوب أو بالصوت) ومن التصاور. images: [{media_type, data}] بـ base64.
+async function fillProduct({ text, images = [], current = {} }) {
+  if (!textEnabled()) throw new Error('التعمير بالذكاء الاصطناعي متوقف حتى تضيف الإدارة مفتاح Anthropic');
+  const content = images.slice(0, 4).map(im => ({ type: 'image', source: { type: 'base64', media_type: im.media_type, data: im.data } }));
+  content.push({ type: 'text', text: `عمّر معلومات موديل فمنصة أفلييت ديال الحوايج فالمغرب.
+المعلومات الحالية: السمية «${current.name || ''}»، الصنف «${current.category || ''}».
+كلام صاحب الموديل (ممكن بالدارجة، وممكن فارغ): «${String(text || '').slice(0, 2000) || '—'}»
+${content.length > 0 ? `عندك ${content.length} تصاور ديال الموديل.` : 'ما كاينينش تصاور.'}
+أرجع JSON فقط بهذه المفاتيح:
+name: سمية قصيرة وواضحة بالعربية، ولا null إلا كانت الحالية مزيانة.
+category: الصنف بكلمة أو جوج (مثلاً فساتين، عبايات، أطقم).
+description: من 2 حتى 4 جمل بالعربية الفصحى البسيطة: نوع القطعة، القماش، القصّة، الطول، كيفاش كتلبس. غير اللي باين فالتصاور ولا اللي تقال.
+features: من 3 حتى 5 مميزات قصيرة، غير على حوايج باينة ولا متقالة.
+sizes: لائحة المقاسات اللي تقالو (مثلاً «من S حتى XL» = S, M, L, XL)، ولا لائحة فارغة.
+colors: الألوان اللي باينين فالتصاور ولا اللي تقالو، بالعربية.
+stock: عدد الحبات لكل مقاس ولون إلا تقال، ولا null.
+factory_price: ثمن المصنع للقطعة بالدرهم إلا تقال، ولا null.
+ما تخترعش الثمن ولا الكمية ولا المقاسات. إلا شي حاجة ما معروفاش، خليها فارغة.` });
+  const res = await client().beta.messages.create({
+    model: setting('ai_text_model') || 'claude-opus-5-5',
+    max_tokens: 2000,
+    betas: ['server-side-fallback-2026-07-01'],
+    fallbacks: 'default',
+    output_config: { effort: 'low' },
+    system: 'كتعمّر معلومات منتجات الملابس من الكلام والتصاور بصدق. ما تخترعش. جاوب بكائن JSON واحد فقط.',
+    messages: [{ role: 'user', content }],
+  });
+  if (res.stop_reason === 'refusal') throw new Error('رفض النموذج هذا الطلب');
+  const t = res.content.filter(b => b.type === 'text').map(b => b.text).join('');
+  const m = t.match(/\{[\s\S]*\}/);
+  if (!m) throw new Error('ما رجعش جواب مفهوم');
+  const v = JSON.parse(m[0]);
+  const arr = x => (Array.isArray(x) ? x.map(y => String(y).trim()).filter(Boolean).slice(0, 12) : []);
+  return {
+    name: v.name ? String(v.name).slice(0, 120) : null, category: v.category ? String(v.category).slice(0, 60) : null,
+    description: v.description ? String(v.description).slice(0, 1500) : null, features: arr(v.features).slice(0, 6),
+    sizes: arr(v.sizes), colors: arr(v.colors),
+    stock: Number(v.stock) > 0 ? Math.round(Number(v.stock)) : null, factory_price: Number(v.factory_price) > 0 ? Number(v.factory_price) : null,
+  };
+}
+
+module.exports = { fillProduct, textEnabled, mediaEnabled, priceFor, charge, refund, client, generateLpContent, generateAdCopy, fallbackContent, createMediaJob, startWorker, tick, findMediaUrl, findStatus, fillTemplate };

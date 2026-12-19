@@ -161,3 +161,52 @@
   const ta = $('.chat-in textarea');
   if (ta) ta.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && window.matchMedia('(min-width:700px)').matches) { e.preventDefault(); if (ta.value.trim()) ta.form.requestSubmit(); } });
 })();
+
+// تعمير خانات الموديل بـ Claude من الكلام (مكتوب أو بالصوت) والتصاور
+(() => {
+  const box = document.querySelector('[data-aifill]'); if (!box) return;
+  const form = box.closest('form'), ta = box.querySelector('[data-ai-text]'), mic = box.querySelector('[data-ai-mic]'), go = box.querySelector('[data-ai-go]'), msg = box.querySelector('[data-ai-msg]'), ph = box.querySelector('[data-ai-photos]');
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (SR && mic) {
+    mic.hidden = false; let rec = null;
+    mic.addEventListener('click', () => {
+      if (rec) { rec.stop(); return; }
+      rec = new SR(); rec.lang = 'ar-MA'; rec.continuous = true; rec.interimResults = false;
+      rec.onresult = e => { for (let i = e.resultIndex; i < e.results.length; i++) if (e.results[i].isFinal) ta.value = (ta.value ? ta.value.trim() + ' ' : '') + e.results[i][0].transcript.trim(); };
+      rec.onend = () => { rec = null; mic.classList.remove('on'); };
+      rec.onerror = e => { msg.textContent = e.error === 'not-allowed' ? 'ما عطيتيش الإذن للميكرو، كتب الكلام.' : 'الميكرو ما خدمش، كتب الكلام.'; };
+      try { rec.start(); mic.classList.add('on'); } catch { rec = null; }
+    });
+  }
+  const set = (sel, v) => { const e = form.querySelector(sel); if (e && v !== null && v !== undefined && v !== '') { e.value = v; return true; } return false; };
+  go && go.addEventListener('click', async () => {
+    const fd = new FormData();
+    fd.append('text', ta.value); fd.append('name', (form.querySelector('[name=name]') || {}).value || ''); fd.append('category', (form.querySelector('[name=category]') || {}).value || '');
+    if (box.dataset.product) fd.append('product_id', box.dataset.product);
+    if (ph) [...ph.files].slice(0, 4).forEach(f => fd.append('photos', f));
+    const csrf = (form.querySelector('[name=_csrf]') || {}).value || '';
+    go.disabled = true; msg.textContent = 'Claude كيقرا…';
+    try {
+      const r = await fetch('/ai/fill-product?_csrf=' + encodeURIComponent(csrf), { method: 'POST', body: fd, credentials: 'same-origin' });
+      const v = await r.json();
+      if (!r.ok) throw new Error(v.error || 'ما خدمش');
+      const done = [];
+      if (v.name && set('[name=name]', v.name)) done.push('السمية');
+      if (set('[name=category]', v.category)) done.push('الصنف');
+      const desc = [v.description, ...(v.features || []).map(f => '• ' + f)].filter(Boolean).join('\n');
+      if (set('[name=description]', desc)) done.push('الوصف');
+      if (v.factory_price && set('[name=factory_price]', v.factory_price)) done.push('الثمن');
+      const vs = form.querySelector('#vsizes'), vc = form.querySelector('#vcolors'), gen = form.querySelector('[data-gen-variants]');
+      if (vs && gen && ((v.sizes || []).length || (v.colors || []).length)) {
+        if ((v.sizes || []).length) vs.value = v.sizes.join(', ');
+        if ((v.colors || []).length) vc.value = v.colors.join('، ');
+        gen.click(); done.push('المقاسات والألوان');
+        if (v.stock) { form.querySelectorAll('#vgrid input[name="v_stock"]').forEach(i => { i.value = v.stock; }); done.push('الكمية'); }
+      } else if (!vs && ((v.sizes || []).length || (v.colors || []).length)) {
+        done.push('(المقاسات: ' + (v.sizes || []).join('، ') + ' · الألوان: ' + (v.colors || []).join('، ') + '، زيدهم فجدول المقاسات لتحت)');
+      }
+      msg.textContent = done.length ? 'عمّر: ' + done.join('، ') + '. راجع قبل ما تسجل.' : 'ما لقا حتى معلومة، زيد الكلام.';
+    } catch (e) { msg.textContent = e.message; }
+    go.disabled = false;
+  });
+})();

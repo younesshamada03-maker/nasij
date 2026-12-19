@@ -684,3 +684,10 @@ body.app .wbar{inset-inline-start:var(--side)}
 details.more{border:1px solid var(--line);border-radius:12px;padding:.7rem .9rem;margin:.4rem 0 1rem;background:#fafaf9}details.more summary{font-weight:600;cursor:pointer}
 details.more[open] summary{margin-bottom:.7rem}
 @media (max-width:640px){.qs-n{width:62px;height:62px;border-width:4px}.qs-n b{font-size:1.25rem}}
+/* المختبر */
+.tabs{display:flex;gap:.4rem;margin-bottom:1rem;flex-wrap:wrap}.tabs a{padding:.5rem .9rem;border-radius:999px;border:1px solid var(--line);background:#fff;text-decoration:none;color:var(--text);font-weight:600;font-size:.92rem}
+.tabs a.on{background:var(--ink);color:#fff;border-color:var(--ink)}.tabs a b{background:var(--brand);color:var(--ink);border-radius:999px;padding:0 .45rem;margin-inline-start:.2rem;font-size:.8rem}
+.lprog{margin:.4rem 0}.lbar{height:7px;border-radius:4px;background:#e5e7eb;overflow:hidden}.lbar i{display:block;height:100%;background:var(--green);border-radius:4px}.lprog small{color:var(--muted);font-size:.8rem}
+.idea-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:.6rem;margin:.4rem 0 .8rem}.idea-g figure{margin:0}.idea-g img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:10px;display:block}.idea-g figcaption{font-size:.75rem;color:var(--muted);text-align:center}
+.lab-p{display:flex;gap:.9rem;align-items:flex-start}.lab-p .cover{width:72px;height:90px;object-fit:cover;border-radius:10px;flex:none}.lab-p>div{flex:1;min-width:0}
+.chip.out{opacity:.6}

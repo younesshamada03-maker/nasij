@@ -48,7 +48,7 @@ const NAV = {
   admin: [
     ['/admin', 'لوحة التحكم', 'grid'], ['/admin/orders', 'الطلبيات', 'box'], ['/admin/products', 'المنتجات', 'tag'],
     ['/agent', 'التأكيد', 'phone'], ['/warehouse', 'المخزن والتغليف', 'pack'],
-    ['/admin/users', 'الحسابات', 'users'], ['/admin/payouts', 'السحوبات', 'cash'], ['/admin/cities', 'المدن والتوصيل', 'truck'], ['/admin/talent', 'صور العارضات', 'camera'],
+    ['/admin/users', 'الحسابات', 'users'], ['/admin/payouts', 'السحوبات', 'cash'], ['/admin/cities', 'المدن والتوصيل', 'truck'], ['/admin/talent', 'صور العارضات', 'camera'], ['/admin/lab', 'مختبر الترندات', 'spark'],
     ['/admin/settings', 'الإعدادات والربط', 'gear'],
   ],
   marketer: [
@@ -56,7 +56,7 @@ const NAV = {
     ['/m/own', 'منتجاتي الخاصة', 'pack'], ['/wallet', 'الأرباح والسحب', 'cash'], ['/m/setup', 'الإعدادات', 'gear'], ['/profile', 'الحساب والبنك', 'user'],
   ],
   factory: [
-    ['/f', 'الرئيسية', 'grid'], ['/f/products', 'منتجاتي', 'tag'], ['/f/orders', 'المبيعات', 'box'],
+    ['/f', 'الرئيسية', 'grid'], ['/f/products', 'منتجاتي', 'tag'], ['/f/lab', 'المختبر', 'spark'], ['/f/orders', 'المبيعات', 'box'],
     ['/wallet', 'الأرباح والسحب', 'cash'], ['/profile', 'الحساب والبنك', 'user'],
   ],
   agent: [['/agent', 'طلبيات التأكيد', 'phone'], ['/profile', 'حسابي', 'user']],

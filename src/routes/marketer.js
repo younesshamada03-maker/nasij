@@ -41,15 +41,20 @@ r.get('/', (req, res) => {
 
 // ───── الكاتالوغ ─────
 r.get('/catalog', (req, res) => {
-  const cat = req.query.cat || '', s = req.query.s || '', tested = req.query.tested === '1';
+  const cat = req.query.cat || '', s = req.query.s || '', tested = req.query.tested === '1', lab = req.query.tab === 'lab';
+  const LAB = require('../lab');
   const rows = q.all(`SELECT p.*, u.company, (SELECT COALESCE(SUM(stock),0) FROM variants WHERE product_id = p.id) stock
     FROM products p JOIN users u ON u.id = p.owner_id
     WHERE p.status = 'active' AND (p.owner_type = 'factory' OR p.owner_id = ?)
+    AND ${lab ? "p.stage IN ('lab','validated','producing')" : "p.stage = 'catalog'"}
     ${cat ? 'AND p.category = ?' : ''} ${s ? 'AND (p.name LIKE ? OR p.code LIKE ?)' : ''} ${tested ? 'AND p.tested = 1' : ''}
     ORDER BY p.tested DESC, p.id DESC`, req.user.id, ...(cat ? [cat] : []), ...(s ? [`%${s}%`, `%${s}%`] : []));
   const cats = q.all("SELECT DISTINCT category FROM products WHERE status = 'active' AND category IS NOT NULL AND category != ''");
+  const labCount = q.get("SELECT COUNT(*) c FROM products WHERE status = 'active' AND stage IN ('lab','validated','producing')").c;
   res.send(layout(req, 'المنتجات', `
-  <form class="filters" method="get"><input name="s" value="${h(s)}" placeholder="ابحث باسم أو كود المنتج">
+  <div class="tabs"><a href="/m/catalog" class="${lab ? '' : 'on'}">الكتالوغ</a><a href="/m/catalog?tab=lab" class="${lab ? 'on' : ''}">المختبر · طلب مسبق${labCount ? ` <b>${labCount}</b>` : ''}</a></div>
+  ${lab ? `<div class="hint">موديلات جداد طالعين فالترند. كتبيعهم بالطلب المسبق، والتوصيل ${h(require('../db').setting('lab_delivery'))}. الموديل اللي كيوصل للحد كيتخيط عند المعمل ويدخل للكتالوغ.</div>` : ''}
+  <form class="filters" method="get">${lab ? '<input type="hidden" name="tab" value="lab">' : ''}<input name="s" value="${h(s)}" placeholder="ابحث باسم أو كود المنتج">
     <select name="cat"><option value="">كل الأصناف</option>${cats.map(c => `<option${c.category === cat ? ' selected' : ''}>${h(c.category)}</option>`).join('')}</select>
     <label class="check"><input type="checkbox" name="tested" value="1"${tested ? ' checked' : ''}> المجربة فقط</label><button class="btn ghost sm">تصفية</button></form>
   ${rows.length ? `<div class="pgrid">${rows.map(p => `<div class="pcard${p.stock <= 0 ? ' soldout' : ''}"><a class="plink" href="/m/catalog/${p.id}">
@@ -57,7 +62,8 @@ r.get('/catalog', (req, res) => {
     <div class="pbody"><b>${h(p.name)}</b><small class="muted" dir="ltr">${h(p.code)}</small>
       <div class="prow"><span>الجملة</span><b>${money(p.owner_type === 'factory' ? p.wholesale_price : p.service_fee)}</b></div>
       ${p.suggested_price ? `<div class="prow"><span>البيع المقترح</span><b>${money(p.suggested_price)}</b></div>` : ''}
-      <div class="tags">${p.tested ? '<span class="badge b-green">مُجرّب</span>' : ''}${p.owner_type === 'marketer_own' ? '<span class="badge b-purple">منتجك الخاص</span>' : ''}${p.stock <= 0 ? '<span class="badge b-red">نفد</span>' : `<span class="badge b-gray">${p.stock} قطعة</span>`}</div>
+      ${lab ? (() => { const st = LAB.stats(p); return `<div class="lprog"><div class="lbar"><i style="width:${Math.min(100, Math.round(100 * st.confirmed / (st.threshold || 1)))}%"></i></div><small><b>${st.confirmed}/${st.threshold}</b> طلبية · ${st.left} يوم باقي</small></div>`; })() : ''}
+      <div class="tags">${lab ? '<span class="badge b-blue">طلب مسبق</span>' : ''}${p.tested ? '<span class="badge b-green">مُجرّب</span>' : ''}${p.owner_type === 'marketer_own' ? '<span class="badge b-purple">منتجك الخاص</span>' : ''}${lab ? '' : p.stock <= 0 ? '<span class="badge b-red">نفد</span>' : `<span class="badge b-gray">${p.stock} قطعة</span>`}</div>
     </div></a>${p.stock > 0 ? `<a class="btn sm plaunch" href="/m/launch/${p.id}">أطلق هذا الموديل</a>` : ''}</div>`).join('')}</div>` : '<div class="empty card">لا توجد منتجات معروضة حالياً.</div>'}`));
 });
 
@@ -71,7 +77,8 @@ r.get('/catalog/:id', (req, res) => {
   <div class="cols">
     <div class="card">
       <div class="phead">${V.productCover(p)}<div><h2>${h(p.name)}</h2><small dir="ltr" class="muted">${h(p.code)}</small>
-        <div class="tags">${p.tested ? '<span class="badge b-green">مُجرّب</span>' : ''}${p.category ? `<span class="badge b-gray">${h(p.category)}</span>` : ''}</div></div></div>
+        ${lab ? (() => { const st = LAB.stats(p); return `<div class="lprog"><div class="lbar"><i style="width:${Math.min(100, Math.round(100 * st.confirmed / (st.threshold || 1)))}%"></i></div><small><b>${st.confirmed}/${st.threshold}</b> طلبية · ${st.left} يوم باقي</small></div>`; })() : ''}
+      <div class="tags">${lab ? '<span class="badge b-blue">طلب مسبق</span>' : ''}${p.tested ? '<span class="badge b-green">مُجرّب</span>' : ''}${p.category ? `<span class="badge b-gray">${h(p.category)}</span>` : ''}</div></div></div>
       <div class="actions"><a class="btn" href="/m/launch/${p.id}">أطلق هذا الموديل</a><a class="btn ghost" href="/m/assistant">اسأل Claude عنه</a></div>
       ${p.description ? `<p>${h(p.description).replace(/\n/g, '<br>')}</p>` : ''}
       ${p.tested && p.test_notes ? `<div class="hint"><b>نتيجة التجربة:</b> ${h(p.test_notes)}</div>` : ''}

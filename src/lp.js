@@ -161,7 +161,14 @@ const FONT = {
 
 function renderLp({ lp, product, content, media, variants, cities, pixels, actionPath, error, form = {}, preview = false }) {
   const t = T[lp.lang] || T.ar;
-  const F = FIXED[lp.lang] || FIXED.ar, H = F.h;
+  const F0 = FIXED[lp.lang] || FIXED.ar, H = F0.h;
+  const pre = ['lab', 'validated', 'producing'].includes(product.stage);
+  const dl = setting('lab_delivery') || '';
+  const PRE = { ar: ['طلب مسبق', `التوصيل ${dl}`, `هذا الموديل جديد ويُخاط حسب الطلب. التوصيل ${dl}، وتدفع فقط عند الاستلام.`],
+    darija: ['طلب مسبق', `التوصيل ${dl}`, `هاد الموديل جديد وكيتخيط على حساب الطلب. التوصيل ${dl}، وكتخلصي غير ملّي يوصلك.`],
+    fr: ['Précommande', `Livraison ${dl.replace('من', '').replace('حتى', '-').replace('أيام', 'jours')}`, 'Modèle nouveau, fabriqué à la commande. Paiement à la livraison.'] }[lp.lang] || [];
+  const PRE_A = () => PRE[2];
+  const F = pre ? { ...F0, trust: [F0.trust[0], [PRE[0], PRE[1]], F0.trust[2]], guarantee: PRE[2] } : F0;
   const dir = lp.lang === 'fr' ? 'ltr' : 'rtl';
   const cur = setting('currency');
   const c = content;
@@ -179,7 +186,7 @@ function renderLp({ lp, product, content, media, variants, cities, pixels, actio
   const arr = v => (Array.isArray(v) ? v : []);
   const img = i => images.length ? images[i % images.length] : null;
   const bullets = arr(c.bullets).map(b => `<li>${h(b)}</li>`).join('');
-  const faq = arr(c.faq).map(f => `<details><summary>${h(f.q)}</summary><p>${h(f.a)}</p></details>`).join('');
+  const faq = (pre ? [{ q: lp.lang === 'fr' ? 'Quand vais-je recevoir ma commande ?' : lp.lang === 'darija' ? 'إيمتا توصلني الطلبية؟' : 'متى تصلني الطلبية؟', a: PRE_A() }] : []).concat(arr(c.faq)).map(f => `<details><summary>${h(f.q)}</summary><p>${h(f.a)}</p></details>`).join('');
   const save2 = lp.offer2_price ? Math.round(2 * lp.price - lp.offer2_price) : 0;
   const pick2 = !!lp.offer2_price && form.qty !== '1';
   const SZ = ['XXS', 'XS', 'S', 'M', 'L', 'XL', 'XXL', '2XL', '3XL', '4XL'];
@@ -238,7 +245,7 @@ ${anim ? '<script>document.documentElement.classList.add("js")</script>' : ''}
 ${preview ? '' : pixelHead(pixels)}
 </head><body${sticky ? ' class="has-sticky"' : ''}>
 ${preview ? '<div class="bar" style="background:#111;color:#a3e635">معاينة — البيكسلات لا تعمل هنا ولا تُسجَّل الطلبيات</div>' : ''}
-<div class="bar">${h(t.cod)} · ${h(t.ship)}${c.urgency ? ' · ' + h(c.urgency) : ''}</div>
+<div class="bar">${pre ? `${h(PRE[0])} · ${h(PRE[1])} · ${h(t.cod)}` : `${h(t.cod)} · ${h(t.ship)}`}${c.urgency ? ' · ' + h(c.urgency) : ''}</div>
 ${c.brand ? `<div class="brand">${h(c.brand)}</div>` : ''}
 <div class="wrap">
   <section class="hero">

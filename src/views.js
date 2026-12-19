@@ -120,6 +120,7 @@ function orderView(req, o, { role }) {
     ${o.postponed_to ? `<div><small>مؤجلة إلى</small><b>${date(o.postponed_to)}</b></div>` : ''}
   </div>
 </div>
+${items.some(i => i.product_id && ['lab', 'validated', 'producing'].includes((q.get('SELECT stage FROM products WHERE id = ?', i.product_id) || {}).stage)) ? `<div class="card hint"><b>طلب مسبق:</b> هاد الموديل مازال فالمختبر. قول للزبونة أن التوصيل ${h(require('./db').setting('lab_delivery'))}.</div>` : ''}
 <div class="cols">
   <div class="card">
     <h3>معلومات الزبون</h3>

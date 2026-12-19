@@ -230,6 +230,21 @@ const DEFAULT_SETTINGS = {
   ai_chat_model: 'claude-opus-5-5',
   // أقل نقطة جودة لنشر صفحة هبوط (من 100)
   lp_min_score: '70',
+  // مختبر الترندات
+  lab_enabled: '0',
+  lab_hour: '9',
+  lab_queries: ['قفطان مغربي 2026', 'عباية تركية', 'موضة إيرانية', 'جلابة عصرية', 'ملابس محجبات ستايل', 'tesettür kombin'].join('\n'),
+  lab_days: '3',
+  lab_videos_per_query: '15',
+  lab_max_ideas: '5',
+  lab_images_per_idea: '3',
+  lab_threshold_orders: '20',
+  lab_window_days: '10',
+  lab_max_cpa: '40',
+  lab_capacity: '50',
+  lab_delivery: 'من 7 حتى 10 أيام',
+  lab_last_run: '',
+  lab_apify_actor: 'clockworks~tiktok-scraper',
   ai_chat_enabled: '1',
   ai_price_chat: '0.5',
   hf_api_base: 'https://api.higgsfield.ai',
@@ -372,9 +387,30 @@ addCol('users', 'subdomain', 'TEXT');
 addCol('users', 'wa_hourly', 'INTEGER NOT NULL DEFAULT 0');
 addCol('users', 'wa_last_digest', 'TEXT');
 addCol('users', 'chat_conv', 'INTEGER NOT NULL DEFAULT 1');
+addCol('products', 'stage', "TEXT NOT NULL DEFAULT 'catalog'");
+addCol('products', 'lab_since', 'TEXT');
+addCol('products', 'lab_note', 'TEXT');
+addCol('products', 'lab_idea_id', 'INTEGER');
+addCol('ai_jobs', 'lab_idea_id', 'INTEGER');
 addCol('users', 'chat_busy', 'TEXT');
 addCol('users', 'chat_error', 'TEXT');
 db.exec(`
+CREATE TABLE IF NOT EXISTS lab_ideas (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  title TEXT NOT NULL,
+  category TEXT,
+  description TEXT,
+  colors TEXT,
+  sizes TEXT,
+  why TEXT,
+  source_json TEXT,
+  ref_asset_id INTEGER,
+  images_json TEXT NOT NULL DEFAULT '[]',
+  status TEXT NOT NULL DEFAULT 'new',
+  product_id INTEGER,
+  run_date TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
 CREATE TABLE IF NOT EXISTS launches (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   marketer_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,

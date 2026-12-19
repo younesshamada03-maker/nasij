@@ -185,15 +185,15 @@ const TOOLS = [
   { name: 'get_playbook', description: 'دليل الخدمة الكاملة («دير خدمتك»): الخطوات والقواعد. نادِه قبل البدء.', inputSchema: Sch({}), run: () => ({ playbook: playbook() }) },
   { name: 'get_ad_rules', description: 'قواعد الإعلانات الحالية في المنصة (CPC، CTR، CPM، التوسيع، قواعد إضافية). نادِه قبل كل قرار إعلاني.', inputSchema: Sch({}), run: () => adRules() },
 
-  { name: 'list_models', description: 'الموديلات المتاحة للبيع مع المخزون والتكلفة والثمن المقترح.', inputSchema: Sch({ search: str('بحث بالاسم أو الكود أو الصنف'), category: str('') }),
+  { name: 'list_models', description: 'الموديلات المتاحة للبيع مع المخزون والتكلفة والثمن المقترح، بما فيها موديلات المختبر (طلب مسبق).', inputSchema: Sch({ search: str('بحث بالاسم أو الكود أو الصنف'), category: str('') }),
     run: (a, u) => {
       const w = ["p.status = 'active'", "(p.owner_type = 'factory' OR p.owner_id = ?)"], pr = [u.id];
       if (a.search) { w.push('(p.name LIKE ? OR p.code LIKE ? OR p.category LIKE ?)'); pr.push(...Array(3).fill(`%${a.search}%`)); }
       if (a.category) { w.push('p.category = ?'); pr.push(a.category); }
-      return q.all(`SELECT p.id, p.code, p.name, p.category, p.owner_type, p.wholesale_price, p.service_fee, p.suggested_price, p.tested,
+      return q.all(`SELECT p.id, p.code, p.name, p.category, p.owner_type, p.wholesale_price, p.service_fee, p.suggested_price, p.tested, p.stage,
         (SELECT COALESCE(SUM(stock),0) FROM variants WHERE product_id = p.id) stock, (SELECT COUNT(*) FROM creatives WHERE product_id = p.id) media
         FROM products p WHERE ${w.join(' AND ')} ORDER BY p.tested DESC, p.id DESC LIMIT 200`, ...pr)
-        .map(p => ({ ...p, your_cost: cost(p), note: 'your_cost بدون التوصيل' }));
+        .map(p => ({ ...p, your_cost: cost(p), preorder: ['lab', 'validated', 'producing'].includes(p.stage), note: 'your_cost بدون التوصيل. preorder=true: موديل فالمختبر، كيتباع بالطلب المسبق والتوصيل ' + setting('lab_delivery') }));
     } },
   { name: 'get_model', description: 'تفاصيل موديل: الوصف، المقاسات والألوان والمخزون، وروابط صوره وفيديوهاته (للاستعمال كمرجع في Higgsfield).', inputSchema: Sch({ id: int('') }, ['id']),
     run: (a, u, req) => {

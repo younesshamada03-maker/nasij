@@ -212,6 +212,7 @@ async function finishJob(job, url) {
       q.run("UPDATE landing_pages SET media_json = ?, updated_at = datetime('now') WHERE id = ?", JSON.stringify(media), job.lp_id);
     }
   }
+  if (job.lab_idea_id) { require('./lab').onIdeaImage(job, asset); return; }
   const ln = job.lp_id && q.get('SELECT id FROM launches WHERE lp_id = ?', job.lp_id);
   if (ln) { try { await require('./launch').onJobDone(job, asset); } catch (e) { console.error('launch hook', e); } }
   else L.notify(job.marketer_id, job.kind === 'image' ? 'الصورة جاهزة' : 'الفيديو جاهز', '', job.lp_id ? `/m/lp/${job.lp_id}` : '/m/ai');
@@ -220,6 +221,7 @@ async function finishJob(job, url) {
 function failJob(job, err) {
   q.run("UPDATE ai_jobs SET status = 'failed', error = ?, updated_at = datetime('now') WHERE id = ?", String(err.message || err).slice(0, 500), job.id);
   refund(job.marketer_id, job.cost, `استرجاع: فشل مهمة #${job.id}`);
+  if (job.lab_idea_id) return;
   const ln = job.lp_id && q.get('SELECT id FROM launches WHERE lp_id = ?', job.lp_id);
   if (ln) require('./launch').onJobFailed(job).catch(e => console.error('launch hook', e));
   else L.notify(job.marketer_id, 'فشل توليد الملف', String(err.message || err).slice(0, 200), '/m/ai');

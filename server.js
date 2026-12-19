@@ -41,8 +41,10 @@ app.use('/m', require('./src/routes/assistant'));
 app.use('/m', require('./src/routes/growth'));
 app.use('/m', require('./src/routes/claude'));
 app.use('/m', require('./src/routes/marketer'));
+app.use('/f/lab', require('./src/routes/lab').factory);
 app.use('/f', require('./src/routes/factory'));
 app.use(require('./src/routes/ops'));
+app.use('/admin/lab', require('./src/routes/lab').admin);
 app.use('/admin', require('./src/routes/admin'));
 
 app.use((req, res) => res.status(404).send(layout(req, 'الصفحة غير موجودة', '<div class="card empty"><p>هذه الصفحة غير موجودة.</p><a class="btn" href="/">الرجوع</a></div>')));
@@ -54,6 +56,7 @@ app.use((err, req, res, next) => {
 
 // متابعة مهام توليد الصور والفيديو
 require('./src/ai').startWorker();
+require('./src/lab').startDaily();
 
 // ملخص واتساب كل ساعة للمسوّقين الذين فعّلوه (يعمل فقط إذا أُضيف WhatsApp Business API)
 setInterval(() => require('./src/logic').runHourlyDigests().catch(e => console.error('wa digest', e)), 10 * 60e3).unref();

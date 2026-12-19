@@ -51,11 +51,13 @@ r.get('/agent/:id', requireRole('agent', 'admin'), (req, res) => {
 
 // ═════════ المخزن والتغليف ═════════
 r.get('/warehouse', requireRole('warehouse', 'admin'), (req, res) => {
-  const confirmed = q.all(`SELECT o.* FROM orders o WHERE status = 'confirmed' ORDER BY confirmed_at ASC`);
+  const PRE = `EXISTS (SELECT 1 FROM order_items i JOIN products p ON p.id = i.product_id WHERE i.order_id = o.id AND p.stage IN ('lab','validated','producing'))`;
+  const confirmed = q.all(`SELECT o.* FROM orders o WHERE status = 'confirmed' AND NOT ${PRE} ORDER BY confirmed_at ASC`);
+  const preWait = q.get(`SELECT COUNT(*) c FROM orders o WHERE status = 'confirmed' AND ${PRE}`).c;
   const packed = q.all(`SELECT o.* FROM orders o WHERE status = 'packed' ORDER BY updated_at ASC`);
   const itemsTxt = id => L.orderItems(id).map(i => `${h(i.pname || i.raw_title)} <b>${h([i.size, i.color].filter(Boolean).join('/'))}</b> ×${i.qty}`).join('<br>');
   res.send(layout(req, 'التغليف والإرسال', `
-  <div class="stats">${stat('للتغليف', confirmed.length, '', 'brand')}${stat('جاهزة للإرسال', packed.length)}${stat('خرجت اليوم', q.get("SELECT COUNT(*) c FROM orders WHERE date(shipped_at) = date('now')").c)}</div>
+  <div class="stats">${stat('للتغليف', confirmed.length, '', 'brand')}${stat('جاهزة للإرسال', packed.length)}${stat('خرجت اليوم', q.get("SELECT COUNT(*) c FROM orders WHERE date(shipped_at) = date('now')").c)}${preWait ? stat('طلبات مسبقة كتسنى المعمل', preWait) : ''}</div>
   ${deliveryConfigured() ? '' : `<div class="card hint">الربط الأوتوماتيكي مع ${h(setting('delivery_provider'))} لم يُفعَّل بعد (نحتاج إلى الوثائق ومفتاح الـ API الخاص بهم). حالياً يُدخَل رقم التتبع يدوياً، ويُطبع الملصق من هنا.</div>`}
   <form method="post" action="/warehouse/bulk" class="card">${csrfInput(req)}
     <div class="card-h"><h3>1. مؤكدة: للتغليف</h3><label class="check"><input type="checkbox" data-check-all="c"> تحديد الكل</label></div>

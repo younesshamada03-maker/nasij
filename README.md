@@ -71,7 +71,7 @@ docker run -d -p 3000:3000 -v nasij-data:/data -e PUBLIC_URL=https://your-domain
 | المتغير | علاش |
 |---|---|
 | `PUBLIC_URL` | الرابط ديال المنصة بـ https |
-| `ANTHROPIC_API_KEY` | كتابة نصوص صفحات الهبوط والإعلانات |
+| `ANTHROPIC_API_KEY` | كتابة نصوص صفحات الهبوط والإعلانات، وشات Claude داخل المنصة لكل مسوّق |
 | `HIGGSFIELD_API_KEY` | الصور والفيديوهات وتبديل الملابس |
 | `S3_ENDPOINT`, `S3_BUCKET`, `S3_ACCESS_KEY`, `S3_SECRET`, `S3_REGION`, `S3_PUBLIC_URL` | تخزين الملفات فـ R2 أو S3 بلاصة القرص |
 | `META_APP_ID`, `META_APP_SECRET` | ربط حسابات إعلانات Meta |

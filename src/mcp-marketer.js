@@ -357,6 +357,10 @@ const TOOLS = [
       const next = { too_early: `انتظر حتى ${R.min_impressions} ظهور قبل الحكم.`, outside_rules: 'اقترح على المسوّق إيقاف الإعلان أو تبديل الكريياتيف، ونفّذ بعد موافقته.', within_rules: 'الإعلان داخل القواعد. تابع حتى تظهر المشتريات.', within_rules_selling: `مرشح للتوسيع: ${R.scaling}. نفّذ فقط إذا طلب المسوّق التوسيع.` }[verdict];
       return { cpc, ctr_percent: ctr, cpm, currency: R.currency, verdict, issues, next };
     } },
+  { name: 'get_my_account', description: 'حساب المسوّق: نسب التأكيد والتسليم الخاصة به، تكلفة الإعلانات اليومية، الربح المحقق والمتوقع يوماً بيوم، وتوقع 7 و30 يوماً القادمة بالنسب التقديرية. الربح المتوقع تقدير وليس وعداً.', inputSchema: Sch({ days: int('آخر كم يوم (7 إلى 90، افتراضي 30)') }),
+    run: (a, u) => L.accountReport(u.id, Math.min(90, Math.max(7, Number(a.days) || 30))) },
+  { name: 'log_ad_spend', description: 'تسجيل ما صرفه المسوّق على الإعلانات في يوم (يستبدل المبلغ إذا سُجّل اليوم نفسه). لا تسجّل إلا رقماً قاله المسوّق أو قرأته من منصة الإعلان بموافقته.', inputSchema: Sch({ day: str('YYYY-MM-DD، ليس في المستقبل'), platform: str('all أو meta أو tiktok أو snap أو google'), amount: numb('المبلغ بعملة المنصة') }, ['day', 'amount']),
+    run: (a, u) => { const d = String(a.day || ''); if (!/^\d{4}-\d{2}-\d{2}$/.test(d) || d > new Date().toISOString().slice(0, 10)) throw new Error('يوم غير صالح'); if (!(Number(a.amount) >= 0)) throw new Error('مبلغ غير صالح'); L.logAdSpend(u.id, d, a.platform, a.amount); return { ok: true, report: L.accountReport(u.id, 7).projection }; } },
   { name: 'list_ad_reports', description: 'آخر تقارير الإعلانات المسجلة.', inputSchema: Sch({ limit: int('افتراضي 30') }),
     run: (a, u) => q.all('SELECT * FROM ad_reports WHERE marketer_id = ? ORDER BY id DESC LIMIT ?', u.id, Math.min(Number(a.limit) || 30, 200)) },
 

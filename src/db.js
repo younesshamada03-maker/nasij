@@ -543,6 +543,14 @@ CREATE TABLE IF NOT EXISTS agency_assignments (
   assigned_at TEXT NOT NULL DEFAULT (datetime('now')),
   PRIMARY KEY (marketer_id, platform)
 );
+CREATE TABLE IF NOT EXISTS ad_spend (
+  marketer_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  day TEXT NOT NULL,
+  platform TEXT NOT NULL DEFAULT 'all',
+  amount REAL NOT NULL DEFAULT 0,
+  updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+  PRIMARY KEY (marketer_id, day, platform)
+);
 CREATE TABLE IF NOT EXISTS big_launches (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   marketer_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,

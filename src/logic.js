@@ -377,7 +377,38 @@ function runDuePayouts(adminId) {
   return done;
 }
 
+const SPEND_PLATFORMS = { all: 'كل المنصات', meta: 'Meta', tiktok: 'TikTok', snap: 'Snapchat', google: 'Google' };
+function logAdSpend(uid, day, platform, amount) {
+  const pf = SPEND_PLATFORMS[platform] ? platform : 'all';
+  q.run(`INSERT INTO ad_spend(marketer_id, day, platform, amount) VALUES (?,?,?,?) ON CONFLICT(marketer_id, day, platform) DO UPDATE SET amount = excluded.amount, updated_at = datetime('now')`, uid, day, pf, Number(amount) || 0);
+}
+// نسب المسوّق من طلبياته، الربح المحقق والمتوقع يوماً بيوم، وتوقع الأيام القادمة
+function accountReport(uid, days = 30) {
+  const all = q.get(`SELECT SUM(status NOT IN ('new','needs_mapping','out_of_stock')) proc, SUM(status IN ('confirmed','packed','shipped','delivered','returned')) cf, SUM(status='delivered') d, SUM(status='returned') rt FROM orders WHERE marketer_id = ?`, uid) || {};
+  const fin = (all.d || 0) + (all.rt || 0);
+  const rates = { conf: all.proc >= 10 ? Math.round(100 * all.cf / all.proc) : 60, deliv: fin >= 5 ? Math.round(100 * all.d / fin) : 70, realC: all.proc >= 10, realD: fin >= 5, processed: all.proc || 0, finished: fin };
+  const c = rates.conf / 100, dv = rates.deliv / 100;
+  const exp = (o, pr) => o.status === 'delivered' ? pr : ['returned', 'cancelled', 'needs_mapping', 'out_of_stock'].includes(o.status) ? 0 : ['confirmed', 'packed', 'shipped'].includes(o.status) ? pr * dv : pr * c * dv;
+  const D = {}, day = d => D[d] || (D[d] = { d, leads: 0, conf: 0, deliv: 0, spend: 0, real: 0, exp: 0 });
+  const os = q.all(`SELECT * FROM orders WHERE marketer_id = ? AND created_at >= date('now', ?) ORDER BY id`, uid, `-${days} days`);
+  let marginSum = 0;
+  for (const o of os) {
+    const pr = orderBreakdown(o).marketerProfit, x = day(String(o.created_at).slice(0, 10)); marginSum += pr;
+    x.leads++; if (['confirmed', 'packed', 'shipped', 'delivered', 'returned'].includes(o.status)) x.conf++;
+    if (o.status === 'delivered') { x.deliv++; x.real += pr; } x.exp += exp(o, pr);
+  }
+  for (const s of q.all(`SELECT day, SUM(amount) a FROM ad_spend WHERE marketer_id = ? AND day >= date('now', ?) GROUP BY day`, uid, `-${days} days`)) day(s.day).spend += s.a;
+  const list = Object.values(D).sort((a, b) => b.d.localeCompare(a.d));
+  const totals = list.reduce((t, x) => { for (const k of ['leads', 'conf', 'deliv', 'spend', 'real', 'exp']) t[k] += x[k]; return t; }, { leads: 0, conf: 0, deliv: 0, spend: 0, real: 0, exp: 0 });
+  const rec = list.slice(0, 7), nd = Math.max(1, rec.length);
+  const avgLeads = rec.reduce((s, x) => s + x.leads, 0) / nd, avgSpend = rec.reduce((s, x) => s + x.spend, 0) / nd, avgMargin = os.length ? marginSum / os.length : 0;
+  const perDay = avgLeads * c * dv * avgMargin - avgSpend;
+  return { days: list, totals: Object.fromEntries(Object.entries(totals).map(([k, v]) => [k, round(v)])), rates, breakEven: round(avgMargin * c * dv),
+    projection: { basis_days: rec.length, avgLeads: round(avgLeads), avgSpend: round(avgSpend), avgMargin: round(avgMargin), perDay: round(perDay), next7: round(perDay * 7), next30: round(perDay * 30) } };
+}
+
 module.exports = {
+  SPEND_PLATFORMS, logAdSpend, accountReport,
   round, notify, notifyRole, genRef, genToken, normPhone, cityFee, findVariant, createOrder, setStatus, setStatusInner, TRANSITIONS,
   orderItems, stockAvailable, receiveReturn, orderBreakdown, balance, pendingEarnings, nextPayoutDate, requestPayout, markPayout,
   runDuePayouts, event, sourceLabel, checkStockAlerts, sendWhatsApp, waNumber, whatsappReady, hourlyDigestText, runHourlyDigests,

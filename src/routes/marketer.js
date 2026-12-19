@@ -67,6 +67,36 @@ r.get('/catalog', (req, res) => {
     </div></a>${p.stock > 0 ? `<a class="btn sm plaunch" href="/m/launch/${p.id}">أطلق هذا الموديل</a>` : ''}</div>`).join('')}</div>` : '<div class="empty card">لا توجد منتجات معروضة حالياً.</div>'}`));
 });
 
+// «حسابي»: نسب المسوّق، تكلفة الإعلان اليومية، الربح المحقق والمتوقع
+r.get('/account', (req, res) => {
+  const days = Math.min(90, Math.max(7, Number(req.query.days) || 30));
+  const A = L.accountReport(req.user.id, days), R = A.rates, T = A.totals, P = A.projection;
+  const r1 = v => Math.round(v * 10) / 10, sg = v => `<b class="${v >= 0 ? 'pos' : 'neg'}">${money(Math.round(v))}</b>`;
+  const today = new Date().toISOString().slice(0, 10);
+  res.send(layout(req, 'حسابي', `
+  <div class="filters">${[7, 30, 90].map(n => `<a class="btn ${n === days ? '' : 'ghost'} sm" href="/m/account?days=${n}">${n} يوماً</a>`).join('')}</div>
+  <div class="stats">${stat('الطلبات الواردة', T.leads, `آخر ${days} يوماً`)}${stat('نسبة التأكيد', R.conf + '%', R.realC ? `من ${R.processed} طلبية لديك` : 'تقديرية حتى تصل 10 طلبيات')}
+    ${stat('نسبة التسليم', R.deliv + '%', R.realD ? `من ${R.finished} طلبية انتهت` : 'تقديرية حتى تنتهي 5 طلبيات')}${stat('المصروف على الإعلانات', money(Math.round(T.spend)), T.leads ? `${money(r1(T.spend / T.leads))} لكل طلبية` : '')}</div>
+  <div class="stats">${stat('الربح المحقق', money(Math.round(T.real - T.spend)), 'المسلَّم ناقص الإعلانات', 'brand')}${stat('الربح المتوقع', money(Math.round(T.exp - T.spend)), 'مع الطلبيات التي لم تنتهِ، بنسبك')}
+    ${stat('الأيام السبعة القادمة (تقدير)', money(Math.round(P.next7)), `${r1(P.avgLeads)} طلبية و${money(Math.round(P.avgSpend))} إعلانات يومياً`)}${stat('أقصى تكلفة لكل طلبية', money(r1(A.breakEven)), 'حتى لا تخسر')}</div>
+  <form method="post" action="/m/account/spend" class="card form">${csrfInput(req)}<h3>تكلفة الإعلانات اليومية</h3>
+    <p class="muted">أدخل ما صرفته كل يوم ليُحسب ربحك الحقيقي والتوقع. إذا أدخلت اليوم نفسه مرة أخرى يُستبدل المبلغ. يمكنك أيضاً أن تطلب من Claude في المحادثة تسجيله.</p>
+    <div class="grid3"><label>اليوم<input type="date" name="day" value="${today}" max="${today}" required></label>
+    <label>المنصة<select name="platform">${Object.entries(L.SPEND_PLATFORMS).map(([k, v]) => `<option value="${k}">${h(v)}</option>`).join('')}</select></label>
+    <label>المبلغ (${h(setting('currency'))})<input type="number" name="amount" min="0" step="1" inputmode="decimal" required></label></div>
+    <button class="btn">سجّل</button></form>
+  <div class="card"><h3>يوماً بيوم</h3>${table(['اليوم', 'طلبيات', 'مؤكدة', 'مسلَّمة', 'الإعلانات', 'لكل طلبية', 'الربح المحقق', 'الربح المتوقع'],
+    A.days.map(x => [date(x.d + ' 12:00:00', false), x.leads, x.conf, x.deliv, money(Math.round(x.spend)), x.leads ? money(r1(x.spend / x.leads)) : '—', sg(x.real - x.spend), sg(x.exp - x.spend)]), 'لا توجد أيام بعد.')}
+    <p class="muted">الربح المتوقع يحسب الطلبيات التي لم تنتهِ بنسبة تأكيد ${R.conf}% وتسليم ${R.deliv}%. وتوقع 30 يوماً: ${money(Math.round(P.next30))}. هذا تقدير وليس وعداً.</p></div>`));
+});
+r.post('/account/spend', (req, res) => {
+  const b = req.body, d = String(b.day || ''), today = new Date().toISOString().slice(0, 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(d) || d > today) return redirectMsg(res, '/m/account', 'اختر يوماً ليس في المستقبل', true);
+  const a = Number(b.amount); if (!(a >= 0)) return redirectMsg(res, '/m/account', 'أدخل المبلغ', true);
+  L.logAdSpend(req.user.id, d, b.platform, a);
+  redirectMsg(res, '/m/account', 'تم التسجيل');
+});
+
 // أول دخول: موديل مجرّب مقترح وزر واحد للإطلاق
 r.get('/welcome', (req, res) => {
   const p = q.get(`SELECT p.*, (SELECT COALESCE(SUM(stock),0) FROM variants WHERE product_id = p.id) stock,

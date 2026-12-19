@@ -233,3 +233,20 @@
     run();
   });
 })();
+
+// لمسات: إمالة 3D لبطاقات المنتجات، وعدّاد الأرقام
+(() => {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (matchMedia('(hover: hover)').matches) document.querySelectorAll('.pcard').forEach(c => {
+    c.addEventListener('pointermove', e => { const r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5; c.style.transform = `rotateY(${x * 8}deg) rotateX(${-y * 8}deg) translateY(-4px)`; });
+    c.addEventListener('pointerleave', () => { c.style.transform = ''; });
+  });
+  document.querySelectorAll('.stat strong').forEach(el => {
+    const t = el.textContent.trim(), m = t.match(/^([\d\s.,]+)(.*)$/); if (!m) return;
+    const raw = m[1].replace(/[\s.]/g, '').replace(',', '.'), end = Number(raw); if (!isFinite(end) || end <= 0 || end > 1e7) return;
+    const dec = (m[1].split(',')[1] || '').length, t0 = performance.now(), dur = 900;
+    const f = n => n.toLocaleString('fr-MA', { minimumFractionDigits: dec, maximumFractionDigits: dec }) + m[2];
+    const step = now => { const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3); el.textContent = f(end * e); if (k < 1) requestAnimationFrame(step); else el.textContent = t; };
+    requestAnimationFrame(step);
+  });
+})();

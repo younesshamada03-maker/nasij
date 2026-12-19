@@ -18,6 +18,11 @@ const STYLES = {
   velvet: { name: 'مخملي', desc: 'بنفسجي غامق وفخم، العنوان في الوسط' },
   sky: { name: 'سماوي', desc: 'أزرق فاتح ومريح، بطاقات بظلال خفيفة' },
 };
+// أسماء الألوان والمقاسات بالفرنسية في صفحة فرنسية (المتغيرات محفوظة بالعربية)
+const FR_WORDS = { 'أسود': 'Noir', 'أبيض': 'Blanc', 'أحمر': 'Rouge', 'عنابي': 'Bordeaux', 'كحلي': 'Bleu marine', 'رمادي': 'Gris', 'بيج': 'Beige', 'قهوي': 'Café', 'بني': 'Marron',
+  'أخضر': 'Vert', 'خاكي': 'Kaki', 'أنتراسيت': 'Anthracite', 'وردي': 'Rose', 'بنفسجي': 'Violet', 'كاميل': 'Camel', 'خردلي': 'Moutarde', 'إيكرو': 'Écru', 'كريمي': 'Crème',
+  'حجري': 'Pierre', 'رمادي بني': 'Taupe', 'بني رمادي': 'Taupe', 'بيج رمادي': 'Grège', 'أخضر زمردي': 'Émeraude', 'مقاس واحد': 'Taille unique' };
+const frWord = s => FR_WORDS[String(s).trim()] || s;
 const LANGS = { ar: 'العربية الفصحى', darija: 'الدارجة المغربية', fr: 'Français' };
 
 const T = {
@@ -131,7 +136,7 @@ const CSS2 = `
 .gi{flex:none;width:24px;height:24px;border-radius:50%;background:var(--ac);color:var(--acTx);display:grid;place-items:center;font-weight:700;font-size:.85rem}
 .trust{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}.trust div{background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:.6rem;text-align:center;display:flex;flex-direction:column;gap:.15rem}.trust b{font-size:.86rem}.trust small{color:var(--mu);font-size:.74rem;line-height:1.4}
 .mq{overflow:hidden;background:var(--bar);color:var(--barTx);padding:.7rem 0;margin:20px 0 6px;direction:ltr}
-.mq-t{display:flex;width:max-content;animation:mq 26s linear infinite}.mq span{padding:0 1.4rem;font-weight:700;white-space:nowrap;direction:rtl}.mq span:before{content:"✦";margin-inline-end:1.4rem;opacity:.7}
+.mq-t{display:flex;width:max-content;animation:mq 26s linear infinite}.mq span{padding:0 1.4rem;font-weight:700;white-space:nowrap;direction:rtl}.mq span:before{content:"✦";margin-inline-end:1.4rem;opacity:.7}html[lang=fr] .mq span{direction:ltr}
 @keyframes mq{to{transform:translateX(-50%)}}
 h2.ctr{text-align:center;font-size:clamp(1.3rem,3vw,1.75rem);margin-bottom:1rem}
 .pains,.steps,.fears{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
@@ -202,14 +207,15 @@ function renderLp({ lp, product, content, media, variants, cities, pixels, actio
   const PRE_A = () => PRE[2];
   const F = pre ? { ...F0, trust: [F0.trust[0], [PRE[0], PRE[1]], F0.trust[2]], guarantee: PRE[2] } : F0;
   const dir = lp.lang === 'fr' ? 'ltr' : 'rtl';
-  const cur = setting('currency');
+  const cur = lp.lang === 'fr' && setting('currency') === 'درهم' ? 'DH' : setting('currency');
+  const W = lp.lang === 'fr' ? frWord : x => x;
   const c = content;
   const images = media.filter(m => m.type === 'image');
   const videos = media.filter(m => m.type === 'video');
   const inStock = variants.filter(v => v.stock > 0);
   const off = lp.compare_price && lp.compare_price > lp.price ? Math.round(100 * (1 - lp.price / lp.compare_price)) : 0;
   const style = THEME[lp.style] ? lp.style : 'luxury';
-  const vLabel = v => [v.size, v.color].filter(Boolean).join(' · ') || product.name;
+  const vLabel = v => [v.size, v.color].filter(Boolean).map(W).join(' · ') || product.name;
   const main = images[0] || videos[0];
   const mainHtml = !main ? '' : main.type === 'image'
     ? `<img src="${h(main.src)}" alt="${h(product.name)}" id="mainImg" fetchpriority="high">`
@@ -222,7 +228,7 @@ function renderLp({ lp, product, content, media, variants, cities, pixels, actio
   const save2 = lp.offer2_price ? Math.round(2 * lp.price - lp.offer2_price) : 0;
   const pick2 = !!lp.offer2_price && form.qty !== '1';
   const SZ = ['XXS', 'XS', 'S', 'M', 'L', 'XL', 'XXL', '2XL', '3XL', '4XL'];
-  const sizes = [...new Set(inStock.map(v => v.size).filter(Boolean))].sort((a, b) => { const i = SZ.indexOf(String(a).toUpperCase()), j = SZ.indexOf(String(b).toUpperCase()); return (i < 0 ? 99 : i) - (j < 0 ? 99 : j) || String(a).localeCompare(String(b), undefined, { numeric: true }); }), colors = [...new Set(inStock.map(v => v.color).filter(Boolean))];
+  const sizes = [...new Set(inStock.map(v => W(v.size)).filter(Boolean))].sort((a, b) => { const i = SZ.indexOf(String(a).toUpperCase()), j = SZ.indexOf(String(b).toUpperCase()); return (i < 0 ? 99 : i) - (j < 0 ? 99 : j) || String(a).localeCompare(String(b), undefined, { numeric: true }); }), colors = [...new Set(inStock.map(v => v.color).filter(Boolean))].map(W);
 
   const formHtml = inStock.length ? `
   <form class="form" id="order" method="post" action="${h(actionPath)}" novalidate>
@@ -353,7 +359,7 @@ function renderThanks({ lp, product, order, pixels, backPath }) {
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=${FONT[style]}&display=swap">
 <style>:root{${THEME[style]}}${CSS}</style>${pixelHead(pixels)}</head><body>
 <div class="thx"><div class="ok">✓</div><h1>${h(t.thanks)}</h1><p class="sub">${h(t.thanksSub)}</p>
-<div class="form"><p>${h(t.ref)}: <b dir="ltr">${h(order.ref)}</b></p><p>${h(product.name)} · ${order.total_price} ${h(setting('currency'))}</p></div>
+<div class="form"><p>${h(t.ref)}: <b dir="ltr">${h(order.ref)}</b></p><p>${h(lp.lang === 'fr' ? String(lp.title || product.name).split(/[.:]/)[0] : product.name)} · ${order.total_price} ${h(lp.lang === 'fr' && setting('currency') === 'درهم' ? 'DH' : setting('currency'))}</p></div>
 <p><a href="${h(backPath)}">${h(t.back)}</a></p></div>
 <script>${pixelEvent(pixels, 'purchase', { value: order.total_price, eventId: order.ref, contentId: product.code || product.id })}</script>
 </body></html>`;

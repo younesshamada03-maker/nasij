@@ -101,14 +101,25 @@ r.get('/products/:id', (req, res) => {
 });
 
 // النص الجاهز للموديل: يُستعمل في كل صفحة جديدة عندما لا يكون Claude مفعّلاً (يمكن للمسوّق تعديله بعد ذلك)
+// النص الجاهز محفوظ لكل لغة: { kits: { darija: {...}, ar: {...}, fr: {...} } }
+const KIT_LANGS = { darija: 'الدارجة', ar: 'العربية الفصحى', fr: 'Français' };
+function kitsOf(p) {
+  let j = {}; try { j = JSON.parse(p.lp_kit || '{}'); } catch {}
+  if (j.kits) return j.kits;
+  return j.headline ? { [j.lang || 'darija']: j } : {};
+}
 function kitForm(req, p) {
-  let c = {}; try { c = JSON.parse(p.lp_kit || '{}'); } catch {}
+  const kits = kitsOf(p);
+  const kl = KIT_LANGS[req.query.kl] ? req.query.kl : 'darija';
+  const c = kits[kl] || {};
   const F = LPC.toForm(c);
   const ta = (n, l, rows = 4) => `<label>${l}<textarea name="${n}" rows="${rows}">${h(F[n] ?? c[n] ?? '')}</textarea></label>`;
   const inp = (n, l, max = 200) => `<label>${l}<input name="${n}" maxlength="${max}" value="${h(c[n] || '')}"></label>`;
-  return `<details class="card" ${p.lp_kit ? '' : 'open'}><summary><b>النص الجاهز للصفحة</b> <small class="muted">${p.lp_kit ? 'مكتوب' : 'فارغ'} · يُستعمل في كل صفحة جديدة عندما لا يكون Claude مفعّلاً</small></summary>
-  <form method="post" action="/admin/products/${p.id}/kit" class="form">${csrfInput(req)}
-    <label>اللغة<select name="lang">${['darija', 'ar', 'fr'].map(k => `<option value="${k}" ${(c.lang || 'darija') === k ? 'selected' : ''}>${{ darija: 'الدارجة', ar: 'العربية', fr: 'Français' }[k]}</option>`).join('')}</select></label>
+  const done = Object.keys(KIT_LANGS).filter(k => kits[k] && kits[k].headline);
+  return `<details class="card" id="kit" ${done.length && !req.query.kl ? '' : 'open'}><summary><b>النص الجاهز للصفحة</b> <small class="muted">${done.length ? 'مكتوب: ' + done.map(k => KIT_LANGS[k]).join('، ') : 'فارغ'} · يُستعمل في كل صفحة جديدة عندما لا يكون Claude مفعّلاً</small></summary>
+  <div class="seg">${Object.entries(KIT_LANGS).map(([k, n]) => `<a class="btn ${k === kl ? '' : 'ghost'} sm" href="/admin/products/${p.id}?kl=${k}#kit">${n}${done.includes(k) ? ' ✓' : ''}</a>`).join(' ')}</div>
+  <form method="post" action="/admin/products/${p.id}/kit" class="form" ${kl === 'fr' ? 'dir="ltr"' : ''}>${csrfInput(req)}
+    <input type="hidden" name="lang" value="${kl}">
     ${inp('headline', 'العنوان', 120)}${inp('subheadline', 'السطر تحت العنوان')}
     ${ta('bullets', 'المميزات (سطر لكل ميزة)', 5)}
     <label>الوصف<textarea name="description" rows="4">${h(c.description || '')}</textarea></label>
@@ -123,9 +134,11 @@ r.post('/products/:id/kit', (req, res) => {
   const p = q.get('SELECT id FROM products WHERE id = ?', req.params.id); if (!p) return res.status(404).end();
   const c = LPC.clean(LPC.fromForm(req.body));
   delete c.sticky; delete c.animate;
-  c.lang = ['darija', 'ar', 'fr'].includes(req.body.lang) ? req.body.lang : 'darija';
-  q.run('UPDATE products SET lp_kit = ? WHERE id = ?', c.headline ? JSON.stringify(c) : null, p.id);
-  redirectMsg(res, `/admin/products/${p.id}`, 'تم حفظ النص الجاهز');
+  const lang = KIT_LANGS[req.body.lang] ? req.body.lang : 'darija';
+  const kits = kitsOf(q.get('SELECT lp_kit FROM products WHERE id = ?', p.id));
+  if (c.headline) kits[lang] = c; else delete kits[lang];
+  q.run('UPDATE products SET lp_kit = ? WHERE id = ?', Object.keys(kits).length ? JSON.stringify({ kits }) : null, p.id);
+  redirectMsg(res, `/admin/products/${p.id}?kl=${lang}`, 'تم حفظ النص الجاهز');
 });
 r.post('/products/:id', (req, res) => {
   const p = q.get('SELECT * FROM products WHERE id = ?', req.params.id); if (!p) return res.status(404).end();

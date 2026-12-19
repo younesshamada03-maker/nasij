@@ -64,7 +64,11 @@ async function askJson(prompt, maxTokens = 4000) {
 // النص الجاهز للموديل (تكتبه الإدارة مرة واحدة) يُستعمل عندما لا يكون Claude مفعّلاً، أو يفشل
 function kitContent(p, lang) {
   if (!p || !p.lp_kit) return null;
-  try { const j = JSON.parse(p.lp_kit); return (j.lang || 'darija') === lang ? require('./lpcontent').clean(j) : null; } catch { return null; }
+  try {
+    const j = JSON.parse(p.lp_kit);
+    const k = j.kits ? j.kits[lang] : ((j.lang || 'darija') === lang ? j : null);
+    return k ? require('./lpcontent').clean(k) : null;
+  } catch { return null; }
 }
 function fallbackContent(p, lang) {
   const kit = kitContent(p, lang);

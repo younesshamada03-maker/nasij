@@ -89,7 +89,7 @@ const FIXED = {
   ar: { trust: [['الدفع عند الاستلام', 'لا تدفع شيئاً الآن'], ['توصيل لكل المدن', 'عادة من 24 إلى 72 ساعة'], ['مكالمة تأكيد', 'نتصل بك قبل الإرسال لتأكيد المقاس']],
     steps: [['اطلب من الفورم', 'اختر المقاس واللون واكتب معلوماتك'], ['نتصل بك', 'نؤكد معك المقاس والعنوان قبل الإرسال'], ['استلم وادفع', 'تدفع لعامل التوصيل عند الاستلام']],
     guarantee: 'لا تدفع أي شيء الآن. تدفع فقط عندما تصلك الطلبية، ونتصل بك قبل الإرسال لنتأكد من المقاس.',
-    h: { pains: 'هل تعرفين هذا الموقف؟', details: 'التفاصيل', sizes: 'المقاسات والألوان المتوفرة', steps: 'كيف تطلبين؟', fears: 'سؤال يدور في بالك؟', compare: 'لماذا هذا الموديل؟', us: 'هذا الموديل', them: 'العادي', final: 'جاهزة تطلبيها؟', save: 'وفّري', gets: 'مع هذا الموديل', gallery: 'صور الموديل', videos: 'شاهديه وهو ملبوس' } },
+    h: { pains: 'لحظات تعرفينها', details: 'التفاصيل', sizes: 'المقاسات والألوان', steps: 'كيف تطلبين', fears: 'قبل أن تطلبي', compare: 'ما الذي يميّزه', us: 'هذه القطعة', them: 'العادي', final: 'قطعتك في انتظارك', save: 'وفّري', gets: 'ما تمنحك إياه', gallery: 'القطعة', videos: 'القطعة في الحركة' } },
   darija: { trust: [['الخلاص ملّي توصلك', 'ما كتخلصي والو دابا'], ['التوصيل لكاع المدن', 'غالباً من 24 حتى 72 ساعة'], ['كنعيطو ليك', 'قبل ما نصيفطو، كنأكدو معاك المقاس']],
     steps: [['طلبي من الفورم', 'ختاري المقاس واللون وكتبي المعلومات ديالك'], ['كنعيطو ليك', 'كنأكدو معاك المقاس والعنوان قبل ما نصيفطو'], ['توصلك وتخلصي', 'كتخلصي للموزع ملّي توصلك']],
     guarantee: 'ما كتخلصي والو دابا. كتخلصي غير ملّي توصلك الطلبية، وكنعيطو ليك قبل ما نصيفطو باش نتأكدو من المقاس.',
@@ -97,7 +97,7 @@ const FIXED = {
   fr: { trust: [['Paiement à la livraison', 'Rien à payer maintenant'], ['Livraison partout', 'En général 24 à 72 h'], ['Appel de confirmation', 'On confirme la taille avant l’envoi']],
     steps: [['Commandez via le formulaire', 'Choisissez la taille et la couleur'], ['On vous appelle', 'Pour confirmer la taille et l’adresse'], ['Recevez et payez', 'Vous payez le livreur à la réception']],
     guarantee: 'Rien à payer maintenant. Vous payez à la réception, et on vous appelle avant l’envoi pour confirmer la taille.',
-    h: { pains: 'Ça vous parle ?', details: 'Détails', sizes: 'Tailles et couleurs disponibles', steps: 'Comment commander ?', fears: 'Une question ?', compare: 'Pourquoi ce modèle ?', us: 'Ce modèle', them: 'Classique', final: 'Prête à commander ?', save: 'Économisez', gets: 'Avec ce modèle', gallery: 'Photos du modèle', videos: 'Porté en vidéo' } },
+    h: { pains: 'Des moments que vous connaissez', details: 'Détails', sizes: 'Tailles et couleurs', steps: 'Comment commander', fears: 'Avant de commander', compare: 'Ce qui fait la différence', us: 'Cette pièce', them: 'Classique', final: 'Votre pièce vous attend', save: 'Économisez', gets: 'Ce qu’elle vous apporte', gallery: 'La pièce', videos: 'En mouvement' } },
 };
 
 // تعليمات الذكاء الاصطناعي لنفس البنية

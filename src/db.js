@@ -614,5 +614,14 @@ CREATE TABLE IF NOT EXISTS big_launches (
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 `);
-if (!db.prepare('SELECT COUNT(*) c FROM niches').get().c) db.prepare('INSERT INTO niches(name, country, keywords) VALUES (?,?,?)').run('ملابس نسائية · تركيا', 'TR', ['tesettür elbise', 'kadın kaban', 'panço', 'ferace', 'tesettür takım'].join('\n'));
+addCol('niches', 'include_words', "TEXT NOT NULL DEFAULT ''");
+addCol('niches', 'exclude_words', "TEXT NOT NULL DEFAULT ''");
+addCol('niches', 'require_store', 'INTEGER NOT NULL DEFAULT 1');
+const NICHE_DEFAULT = {
+  name: 'بانشو وكاب ومعاطف نسائية · تركيا',
+  keywords: ['panço', 'kapüşonlu panço', 'triko panço', 'kürk yakalı panço', 'şal panço', 'panço takım', 'pelerin kaban', 'kaşe kaban kadın', 'uzun kaban kadın', 'tesettür kaban'].join('\n'),
+  include: 'panço, panco, poncho, pelerin, kap, kaban, kaşe, şal, triko, manto, ferace, cape',
+  exclude: 'erkek, çocuk, bebek, ayakkabı, çanta, bot, çekiliş, avm, mağazamıza, toptan, kiralık, mobilya, havlu, perde',
+};
+if (!db.prepare('SELECT COUNT(*) c FROM niches').get().c) db.prepare('INSERT INTO niches(name, country, keywords, max_age_days, min_duplicates, per_keyword, include_words, exclude_words) VALUES (?,?,?,?,?,?,?,?)').run(NICHE_DEFAULT.name, 'TR', NICHE_DEFAULT.keywords, 4, 3, 20, NICHE_DEFAULT.include, NICHE_DEFAULT.exclude);
 module.exports = { db, q, tx, setting, setSetting, num, audit, DATA_DIR, DEFAULT_SETTINGS };

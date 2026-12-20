@@ -52,7 +52,7 @@ r.get('/', (req, res) => {
   </div>
   <div class="card"><div class="card-h"><h3>كيف يعمل</h3><span class="chip ${ok ? '' : 'out'}">${ok ? '✓' : '✕'} APIFY_TOKEN</span></div>
     <ol class="steps"><li>لكل نيش، نبحث في مكتبة إعلانات Meta في الدولة المختارة بكلمات النيش.</li>
-      <li>نحتفظ فقط بالإعلانات المنشورة منذ أقل من الحد (افتراضياً 7 أيام) والمكررة 3 مرات أو أكثر، ونعطي كل واحد نقطة من 100.</li>
+      <li>نحتفظ فقط بالإعلانات المنشورة منذ أقل من الحد والمكررة 3 مرات أو أكثر، التي تذكر نوع لباسنا، ولها رابط صفحة منتج في متجر. ثم نعطي كل واحد نقطة من 100.</li>
       <li>تظهر هنا أحسن 5 منتجات بصورها وفيديوها ورابط المتجر ورابط الإعلان.</li>
       <li>زر واحد «أضف إلى الكتالوغ» يضيف الموديل، بـ ${h(setting('radar_default_stock') || '25')} حبة لكل مقاس ولون.</li></ol>
     <p class="muted">الصور والفيديوهات المحمّلة للمرجع والاختبار الداخلي. الإعلانات العامة تُصنع من صور العارضات اللواتي وقّعن موافقة، لا من فيديو المنافس كما هو.</p>
@@ -72,6 +72,9 @@ r.get('/', (req, res) => {
         <label>إعلانات لكل كلمة<input type="number" name="per_keyword" min="5" max="100" value="${n.per_keyword}"></label>
       </div>
       <label>كلمات البحث (سطر لكل كلمة، بلغة الدولة)<textarea name="keywords" rows="4" dir="auto">${h(n.keywords)}</textarea></label>
+      <label>كلمات لازم يذكرها الإعلان (واحدة على الأقل، مفصولة بفواصل)<textarea name="include_words" rows="2" dir="auto">${h(n.include_words || '')}</textarea></label>
+      <label>كلمات ممنوعة (إعلان فيه وحدة منها كيتحيد)<textarea name="exclude_words" rows="2" dir="auto">${h(n.exclude_words || '')}</textarea></label>
+      <label class="check"><input type="checkbox" name="require_store" value="1" ${Number(n.require_store ?? 1) ? 'checked' : ''}> فقط الإعلانات اللي عندها رابط صفحة منتج فمتجر (بلا إنستغرام، واتساب، خرائط المحلات، والناس العاديين)</label>
       <label class="check"><input type="checkbox" name="active" value="1" ${n.active ? 'checked' : ''}> مفعّل</label>
       <label class="check"><input type="checkbox" name="auto_daily" value="1" ${n.auto_daily ? 'checked' : ''}> بحث تلقائي كل يوم (يصرف من حساب Apify)</label>
       <div class="actions"><button class="btn ghost sm">حفظ</button></div>
@@ -102,9 +105,9 @@ r.post('/niches', (req, res) => {
 r.post('/niches/:id', (req, res) => {
   const b = req.body, f = nicheFields(b);
   if (!f.name || !/^[A-Z]{2}$/.test(f.country)) return redirectMsg(res, '/admin/radar', 'الاسم والدولة مطلوبان', true);
-  q.run('UPDATE niches SET name=?, country=?, keywords=?, max_age_days=?, min_duplicates=?, pick=?, per_keyword=?, active=?, auto_daily=? WHERE id=?',
+  q.run('UPDATE niches SET name=?, country=?, keywords=?, max_age_days=?, min_duplicates=?, pick=?, per_keyword=?, active=?, auto_daily=?, include_words=?, exclude_words=?, require_store=? WHERE id=?',
     f.name, f.country, f.keywords, clamp(b.max_age_days, 1, 30, 7), clamp(b.min_duplicates, 1, 50, 3), clamp(b.pick, 1, 20, 5), clamp(b.per_keyword, 5, 100, 30),
-    b.active === '1' ? 1 : 0, b.auto_daily === '1' ? 1 : 0, req.params.id);
+    b.active === '1' ? 1 : 0, b.auto_daily === '1' ? 1 : 0, String(b.include_words || '').slice(0, 1500), String(b.exclude_words || '').slice(0, 1500), b.require_store === '1' ? 1 : 0, req.params.id);
   redirectMsg(res, '/admin/radar', 'حُفظ النيش');
 });
 // البحث كياخد حتى 5 دقايق: كيبدا فالخلفية، والنتيجة كتوصل كإشعار

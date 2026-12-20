@@ -47,5 +47,9 @@ services:
         sync: false
       - key: TIKTOK_APP_SECRET
         sync: false
+      - key: WHATSAPP_VERIFY_TOKEN
+        sync: false
+      - key: WHATSAPP_APP_SECRET
+        sync: false
       - key: TOKEN_SECRET
         generateValue: true

@@ -37,7 +37,7 @@ function normalize(a) {
   const video = https(pick(snap, 'videos.0.videoHdUrl', 'videos.0.video_hd_url', 'videos.0.videoSdUrl', 'videos.0.video_sd_url') || pick(cards[0] || {}, 'videoHdUrl', 'videoSdUrl') || '');
   const id = String(pick(a, 'adArchiveID', 'adArchiveId', 'ad_archive_id', 'adId') || '');
   return {
-    id, collation: String(pick(a, 'collationID', 'collation_id') || id),
+    id, collation: String(pick(a, 'collationID', 'collationId', 'collation_id') || id),
     page: String(pick(a, 'pageName', 'page_name', 'snapshot.page_name', 'snapshot.pageName') || ''),
     title: String(pick(snap, 'title', 'cards.0.title') || '').slice(0, 200),
     body: String(pick(snap, 'body.text', 'body.markup.__html', 'cards.0.body') || '').replace(/<[^>]+>/g, ' ').slice(0, 600),
@@ -73,7 +73,7 @@ async function fetchAds(niche) {
   if (!apifyEnabled()) throw new Error('الرادار كيحتاج APIFY_TOKEN فإعدادات الخادم');
   const words = kw(niche); if (!words.length) throw new Error('زيد كلمات البحث للنيش');
   const actor = setting('radar_actor') || 'apify~facebook-ads-scraper';
-  const body = { startUrls: words.map(w => ({ url: libraryUrl(niche.country || 'TR', w), userData: { keyword: w } })), resultsLimit: Math.min(100, Number(niche.per_keyword) || 30), activeStatus: 'active', onlyAdsNewerThan: `${Number(niche.max_age_days) || 7} days` };
+  const body = { startUrls: words.map(w => ({ url: libraryUrl(niche.country || 'TR', w), userData: { keyword: w } })), resultsLimit: Math.min(100, Number(niche.per_keyword) || 30), activeStatus: 'active', sorting: 'relevancy_monthly_grouped', onlyAdsNewerThan: `${Number(niche.max_age_days) || 7} days` };
   const res = await fetch(`${env('APIFY_API_BASE') || 'https://api.apify.com/v2'}/acts/${encodeURIComponent(actor)}/run-sync-get-dataset-items?timeout=290&clean=true`, {
     method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${env('APIFY_TOKEN')}` }, body: JSON.stringify(body),
   });

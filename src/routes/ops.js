@@ -3,7 +3,7 @@
 const express = require('express');
 const { q, setting, num, tx } = require('../db');
 const { requireRole } = require('../auth');
-const { h, layout, money, date, table, stat, csrfInput, redirectMsg, statusBadge, badge, PRODUCT_STATUS } = require('../ui');
+const { h, layout, money, omoney, date, table, stat, csrfInput, redirectMsg, statusBadge, badge, PRODUCT_STATUS } = require('../ui');
 const L = require('../logic');
 const V = require('../views');
 const { createShipment, deliveryConfigured } = require('../integrations');
@@ -23,7 +23,7 @@ r.get('/agent', requireRole('agent', 'admin'), (req, res) => {
   <div class="stats">${stat('في الانتظار', waiting, later ? `${later} مؤجلة لوقت لاحق` : '')}${stat('اتصالاتي اليوم', today.n || 0)}${stat('أكدت اليوم', today.c || 0, '', 'brand')}${stat('ألغيت اليوم', today.x || 0)}</div>
   <div class="actions"><a class="btn lg" href="/agent/next">ابدأ: الطلبية التالية</a></div>
   <div class="card">${table(['الطلبية', 'الزبون', 'المدينة', 'الثمن', 'الحالة', 'المحاولات', 'دخلت'], rows.map(o => [
-    `<a href="/agent/${o.id}" dir="ltr">${h(o.ref)}</a>`, `${h(o.customer_name)}<br><a dir="ltr" href="tel:${h(o.phone)}">${h(o.phone)}</a>`, h(o.city), money(o.total_price), statusBadge(o.status), o.attempts, `<small>${date(o.created_at)}</small>`]), 'لا توجد أي طلبية في الانتظار.')}${waiting > rows.length ? `<p class="muted">تظهر أول ${rows.length} طلبية. استعمل «الطلبية التالية» للمتابعة.</p>` : ''}</div>`));
+    `<a href="/agent/${o.id}" dir="ltr">${h(o.ref)}</a>`, `${h(o.customer_name)}<br><a dir="ltr" href="tel:${h(o.phone)}">${h(o.phone)}</a>`, h(o.city), omoney(o), statusBadge(o.status), o.attempts, `<small>${date(o.created_at)}</small>`]), 'لا توجد أي طلبية في الانتظار.')}${waiting > rows.length ? `<p class="muted">تظهر أول ${rows.length} طلبية. استعمل «الطلبية التالية» للمتابعة.</p>` : ''}</div>`));
 });
 r.get('/agent/next', requireRole('agent', 'admin'), (req, res) => {
   const now = new Date().toISOString();
@@ -52,16 +52,18 @@ r.get('/agent/:id', requireRole('agent', 'admin'), (req, res) => {
 // ═════════ المخزن والتغليف ═════════
 r.get('/warehouse', requireRole('warehouse', 'admin'), (req, res) => {
   const PRE = `EXISTS (SELECT 1 FROM order_items i JOIN products p ON p.id = i.product_id WHERE i.order_id = o.id AND p.stage IN ('lab','validated','producing'))`;
-  const confirmed = q.all(`SELECT o.* FROM orders o WHERE status = 'confirmed' AND NOT ${PRE} ORDER BY confirmed_at ASC`);
+  const DS = `EXISTS (SELECT 1 FROM order_items i JOIN products p ON p.id = i.product_id WHERE i.order_id = o.id AND p.fulfillment = 'dropship')`;
+  const confirmed = q.all(`SELECT o.* FROM orders o WHERE status = 'confirmed' AND NOT ${PRE} AND NOT ${DS} ORDER BY confirmed_at ASC`);
+  const dsWait = q.get(`SELECT COUNT(*) c FROM orders o WHERE status = 'confirmed' AND ${DS}`).c;
   const preWait = q.get(`SELECT COUNT(*) c FROM orders o WHERE status = 'confirmed' AND ${PRE}`).c;
   const packed = q.all(`SELECT o.* FROM orders o WHERE status = 'packed' ORDER BY updated_at ASC`);
   const itemsTxt = id => L.orderItems(id).map(i => `${h(i.pname || i.raw_title)} <b>${h([i.size, i.color].filter(Boolean).join('/'))}</b> ×${i.qty}`).join('<br>');
   res.send(layout(req, 'التغليف والإرسال', `
-  <div class="stats">${stat('للتغليف', confirmed.length, '', 'brand')}${stat('جاهزة للإرسال', packed.length)}${stat('خرجت اليوم', q.get("SELECT COUNT(*) c FROM orders WHERE date(shipped_at) = date('now')").c)}${preWait ? stat('طلبات مسبقة كتسنى المعمل', preWait) : ''}</div>
+  <div class="stats">${stat('للتغليف', confirmed.length, '', 'brand')}${stat('جاهزة للإرسال', packed.length)}${stat('خرجت اليوم', q.get("SELECT COUNT(*) c FROM orders WHERE date(shipped_at) = date('now')").c)}${preWait ? stat('طلبات مسبقة كتسنى المعمل', preWait) : ''}${dsWait ? stat('يرسلها المورّد', dsWait, req.user.role === 'admin' ? '<a href="/admin/dropship">الدروبشيبينغ</a>' : '') : ''}</div>
   ${deliveryConfigured() ? '' : `<div class="card hint">الربط الأوتوماتيكي مع ${h(setting('delivery_provider'))} لم يُفعَّل بعد (نحتاج إلى الوثائق ومفتاح الـ API الخاص بهم). حالياً يُدخَل رقم التتبع يدوياً، ويُطبع الملصق من هنا.</div>`}
   <form method="post" action="/warehouse/bulk" class="card">${csrfInput(req)}
     <div class="card-h"><h3>1. مؤكدة: للتغليف</h3><label class="check"><input type="checkbox" data-check-all="c"> تحديد الكل</label></div>
-    ${table(['', 'الطلبية', 'المنتجات', 'المدينة', 'المبلغ للتحصيل', 'الملصق'], confirmed.map(o => [`<input type="checkbox" name="ids" value="${o.id}" data-group="c">`, (req.user.role === 'admin' ? `<a href="/admin/orders/${o.id}" dir="ltr">${h(o.ref)}</a>` : `<span dir="ltr">${h(o.ref)}</span>`), itemsTxt(o.id), h(o.city), money(o.total_price), o.label_printed ? '<span class="badge b-green">طبعت</span>' : '—']), 'لا توجد طلبيات مؤكدة.')}
+    ${table(['', 'الطلبية', 'المنتجات', 'المدينة', 'المبلغ للتحصيل', 'الملصق'], confirmed.map(o => [`<input type="checkbox" name="ids" value="${o.id}" data-group="c">`, (req.user.role === 'admin' ? `<a href="/admin/orders/${o.id}" dir="ltr">${h(o.ref)}</a>` : `<span dir="ltr">${h(o.ref)}</span>`), itemsTxt(o.id), h(o.city), omoney(o), o.label_printed ? '<span class="badge b-green">طبعت</span>' : '—']), 'لا توجد طلبيات مؤكدة.')}
     <div class="actions"><button name="act" value="labels" class="btn" formtarget="_blank">طباعة الملصق</button><button name="act" value="pack" class="btn ghost">تم التغليف</button></div>
   </form>
   <form method="post" action="/warehouse/ship" class="card">${csrfInput(req)}
@@ -123,7 +125,7 @@ function labelsPage(ids) {
       ${code128(o.tracking_number || o.ref)}<div class="lref" dir="ltr">${h(o.tracking_number || o.ref)}</div>
       <div class="lto"><b>${h(o.customer_name)}</b><span dir="ltr">${h(o.phone)}</span><span><b>${h(o.city)}</b> · ${h(o.address)}</span></div>
       <div class="litems">${items.map(i => `${h(i.pname || i.raw_title)} · ${h([i.size, i.color].filter(Boolean).join('/'))} ×${i.qty}`).join('<br>')}</div>
-      <div class="lcod">المبلغ للتحصيل: <b>${money(o.total_price)}</b></div>
+      <div class="lcod">المبلغ للتحصيل: <b>${omoney(o)}</b></div>
       ${o.notes ? `<div class="lnote">${h(o.notes)}</div>` : ''}
       <div class="lfoot" dir="ltr">${h(o.ref)} · ${date(o.created_at, false)}</div></div>`;
   }).join('');

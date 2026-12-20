@@ -202,7 +202,7 @@ const STYLE_CSS = {
   sky: '.buy{background:var(--card);border-radius:var(--r);padding:18px;box-shadow:var(--sh)}.gal .main{box-shadow:var(--sh)}',
 };
 
-function renderLp({ lp, product, content, media, variants, cities, pixels, actionPath, error, form = {}, preview = false }) {
+function renderLp({ lp, product, content, media, variants, cities, pixels, actionPath, error, form = {}, preview = false, storeUrl = '' }) {
   const t = T[lp.lang] || T.ar;
   const F0 = FIXED[lp.lang] || FIXED.ar, H = F0.h;
   const pre = ['lab', 'validated', 'producing'].includes(product.stage);
@@ -213,7 +213,8 @@ function renderLp({ lp, product, content, media, variants, cities, pixels, actio
   const PRE_A = () => PRE[2];
   const F = pre ? { ...F0, trust: [F0.trust[0], [PRE[0], PRE[1]], F0.trust[2]], guarantee: PRE[2] } : F0;
   const dir = lp.lang === 'fr' ? 'ltr' : 'rtl';
-  const cur = lp.lang === 'fr' && setting('currency') === 'درهم' ? 'DH' : setting('currency');
+  const MK = require('./markets').get(product.market), gulf = MK.code !== 'MA';
+  const cur = gulf ? (lp.lang === 'fr' ? MK.symbol_fr : MK.symbol) : (lp.lang === 'fr' && setting('currency') === 'درهم' ? 'DH' : setting('currency'));
   const W = lp.lang === 'fr' ? frWord : x => x;
   const c = content;
   const images = media.filter(m => m.type === 'image');
@@ -247,12 +248,13 @@ function renderLp({ lp, product, content, media, variants, cities, pixels, actio
       <label class="ofr"><input type="radio" name="qty" value="2" ${pick2 ? 'checked' : ''}><span class="o-n">${h(t.two)}${save2 > 0 ? `<em>${h(H.save)} ${save2} ${h(cur)}</em>` : ''}</span><span class="o-p"><b>${lp.offer2_price} ${h(cur)}</b>${save2 > 0 ? `<s>${2 * lp.price} ${h(cur)}</s>` : ''}</span></label>
     </div>` : '<input type="hidden" name="qty" value="1">'}
     ${inStock.length > 1 || (inStock[0] && (inStock[0].size || inStock[0].color)) ? `<select name="variant" required aria-label="${h(t.variant)}">${inStock.length > 1 ? `<option value="">${h(t.variant)}…</option>` : ''}${inStock.map(v => `<option value="${v.id}"${String(form.variant) === String(v.id) ? ' selected' : ''}>${h(vLabel(v))}</option>`).join('')}</select>` : `<input type="hidden" name="variant" value="${inStock[0].id}">`}
-    ${sizes.length ? `<button type="button" class="szq" id="szq">${h(t.sizeQ)}</button>
+    ${sizes.length && (product.vertical || 'clothing') === 'clothing' ? `<button type="button" class="szq" id="szq">${h(t.sizeQ)}</button>
     <div class="szp" id="szp" hidden><div class="row2"><input type="number" inputmode="numeric" id="szh" min="120" max="210" placeholder="${h(t.height)}" aria-label="${h(t.height)}"><input type="number" inputmode="numeric" id="szw" min="30" max="200" placeholder="${h(t.weight)}" aria-label="${h(t.weight)}"></div>
       <button type="button" class="btn ghost" id="szc">${h(t.calc)}</button><p class="szr" id="szr" aria-live="polite"></p></div>` : ''}
     <div class="row2"><input name="name" required maxlength="80" autocomplete="name" placeholder="${h(t.name)}" aria-label="${h(t.name)}" value="${h(form.name || '')}">
-    <input name="phone" required inputmode="tel" autocomplete="tel" maxlength="20" placeholder="${h(t.phone)}" aria-label="${h(t.phone)}" dir="ltr" value="${h(form.phone || '')}"></div>
-    <input name="address" required maxlength="200" autocomplete="street-address" placeholder="${h(t.addrPh)}" aria-label="${h(t.cityAddr)}" value="${h(form.address || '')}">
+    <input name="phone" required inputmode="tel" autocomplete="tel" maxlength="20" placeholder="${h(gulf ? require('./markets').placeholder(MK.code) : t.phone)}" aria-label="${h(t.phone)}" dir="ltr" value="${h(form.phone || '')}"></div>
+    ${gulf ? `<select name="city" required aria-label="${h(lp.lang === 'fr' ? 'Ville' : 'المدينة')}"><option value="">${h(lp.lang === 'fr' ? 'Ville' : 'المدينة')}…</option>${require('./markets').cities(MK.code).map(ci => `<option${form.city === ci.name ? ' selected' : ''}>${h(ci.name)}</option>`).join('')}</select>` : ''}
+    <input name="address" required maxlength="200" autocomplete="street-address" placeholder="${h(gulf ? (lp.lang === 'fr' ? 'Quartier, rue, bâtiment' : 'المنطقة، الشارع، رقم المبنى') : t.addrPh)}" aria-label="${h(t.cityAddr)}" value="${h(form.address || '')}">
     <button class="btn" type="submit">${h(c.cta || t.order)} · <span id="tot">${pick2 ? lp.offer2_price : lp.price} ${h(cur)}</span></button>
     <p class="gnote"><span class="gi">✓</span>${h(F.trust[0][0])} · ${h(F.trust[2][0])}</p>
   </form>` : `<div class="form"><p>${h(t.soldout)}</p></div>`;
@@ -294,7 +296,7 @@ ${preview ? '' : pixelHead(pixels)}
 </head><body class="st-${style}${sticky ? ' has-sticky' : ''}">
 ${preview ? '<div class="bar" style="background:#111;color:#a3e635">معاينة — البيكسلات لا تعمل هنا ولا تُسجَّل الطلبيات</div>' : ''}
 <div class="bar">${pre ? `${h(PRE[0])} · ${h(PRE[1])} · ${h(t.cod)}` : `${h(t.cod)} · ${h(t.ship)}`}${c.urgency ? ' · ' + h(c.urgency) : ''}</div>
-${c.brand ? `<div class="brand">${h(c.brand)}</div>` : ''}
+${c.brand ? (storeUrl ? `<a class="brand" href="${h(storeUrl)}" style="text-decoration:none;color:inherit;display:block">${h(c.brand)}</a>` : `<div class="brand">${h(c.brand)}</div>`) : ''}
 <div class="wrap">
   <section class="hero">
     <div class="gal">
@@ -364,10 +366,10 @@ ${sticky ? `<div class="sticky" id="stk" aria-hidden="true"><b>${lp.price} ${h(c
       if(!pick&&labels.length===1&&!/\d/.test(labels[0]))state='one';
       if(pick){var cur=sel&&VS.filter(function(v){return String(v.id)===sel.value})[0],col=cur?cur.c:'',m2=VS.filter(function(v){return v.s===pick&&(!col||v.c===col)})[0]||VS.filter(function(v){return v.s===pick})[0];if(sel&&m2){sel.value=m2.id;sel.dispatchEvent(new Event('change',{bubbles:true}))}
         r.textContent=labels.length===1?TX.one:TX.res+' '+pick+'. '+TX.note}else r.textContent=state==='one'?TX.one:state==='out'?TX.out:TX.ask}}
-  var started=false;f.addEventListener('focusin',function(){if(started)return;started=true;${preview ? '' : pixelEvent(pixels, 'checkout', { value: lp.price, contentId: product.code || product.id })}});
+  var started=false;f.addEventListener('focusin',function(){if(started)return;started=true;${preview ? '' : pixelEvent(pixels, 'checkout', { value: lp.price, currency: MK.currency, contentId: product.code || product.id })}});
   f.addEventListener('submit',function(e){var ok=true;f.querySelectorAll('[required]').forEach(function(i){if(!String(i.value).trim()){ok=false;i.style.borderColor='#dc2626'}else i.style.borderColor=''});var ph=f.querySelector('[name=phone]');if(ph&&!/^(\\+?212|0)[5-7][0-9 ]{8,11}$/.test(ph.value.replace(/[\\s.-]/g,''))){ok=false;ph.style.borderColor='#dc2626'}if(!ok){e.preventDefault();alert(${JSON.stringify(t.err)});return}f.querySelector('button[type=submit]').disabled=true});
 })();
-${preview ? '' : pixelEvent(pixels, 'view', { value: lp.price, contentId: product.code || product.id })}
+${preview ? '' : pixelEvent(pixels, 'view', { value: lp.price, currency: MK.currency, contentId: product.code || product.id })}
 </script>
 </body></html>`;
 }
@@ -380,9 +382,9 @@ function renderThanks({ lp, product, order, pixels, backPath }) {
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=${FONT[style]}&display=swap">
 <style>:root{${THEME[style]}}${CSS}</style>${pixelHead(pixels)}</head><body>
 <div class="thx"><div class="ok">✓</div><h1>${h(t.thanks)}</h1><p class="sub">${h(t.thanksSub)}</p>
-<div class="form"><p>${h(t.ref)}: <b dir="ltr">${h(order.ref)}</b></p><p>${h(lp.lang === 'fr' ? String(lp.title || product.name).split(/[.:]/)[0] : product.name)} · ${order.total_price} ${h(lp.lang === 'fr' && setting('currency') === 'درهم' ? 'DH' : setting('currency'))}</p></div>
+<div class="form"><p>${h(t.ref)}: <b dir="ltr">${h(order.ref)}</b></p><p>${h(lp.lang === 'fr' ? String(lp.title || product.name).split(/[.:]/)[0] : product.name)} · ${order.total_price} ${h(order.currency && order.currency !== 'MAD' ? require('./markets').symbol(order.market, lp.lang) : lp.lang === 'fr' && setting('currency') === 'درهم' ? 'DH' : setting('currency'))}</p></div>
 <p><a href="${h(backPath)}">${h(t.back)}</a></p></div>
-<script>${pixelEvent(pixels, 'purchase', { value: order.total_price, eventId: order.ref, contentId: product.code || product.id })}</script>
+<script>${pixelEvent(pixels, 'purchase', { value: order.total_price, currency: order.currency || 'MAD', eventId: order.ref, contentId: product.code || product.id })}</script>
 </body></html>`;
 }
 

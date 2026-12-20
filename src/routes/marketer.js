@@ -42,13 +42,19 @@ r.get('/', (req, res) => {
 // ───── الكاتالوغ ─────
 r.get('/catalog', (req, res) => {
   const cat = req.query.cat || '', s = req.query.s || '', tested = req.query.tested === '1', lab = req.query.tab === 'lab';
+  const MK = require('../markets'), mkt = String(req.query.mkt || ''), vert = String(req.query.v || '');
   const LAB = require('../lab');
   const rows = q.all(`SELECT p.*, u.company, (SELECT COALESCE(SUM(stock),0) FROM variants WHERE product_id = p.id) stock
     FROM products p JOIN users u ON u.id = p.owner_id
     WHERE p.status = 'active' AND (p.owner_type = 'factory' OR p.owner_id = ?)
     AND ${lab ? "p.stage IN ('lab','validated','producing')" : "p.stage = 'catalog'"}
     ${cat ? 'AND p.category = ?' : ''} ${s ? 'AND (p.name LIKE ? OR p.code LIKE ?)' : ''} ${tested ? 'AND p.tested = 1' : ''}
-    ORDER BY p.tested DESC, p.id DESC`, req.user.id, ...(cat ? [cat] : []), ...(s ? [`%${s}%`, `%${s}%`] : []));
+    ${mkt ? 'AND p.market = ?' : ''} ${vert ? 'AND p.vertical = ?' : ''}
+    ORDER BY p.tested DESC, p.id DESC`, req.user.id, ...(cat ? [cat] : []), ...(s ? [`%${s}%`, `%${s}%`] : []), ...(mkt ? [mkt] : []), ...(vert ? [vert] : []));
+  const mkts = q.all("SELECT DISTINCT market FROM products WHERE status = 'active'").map(x => x.market);
+  const verts = q.all("SELECT DISTINCT vertical FROM products WHERE status = 'active'").map(x => x.vertical);
+  const pm = p => p.market && p.market !== 'MA' ? `${NUM(p.v)} ${h(MK.get(p.market).symbol)}` : money(p.v);
+  const NUM = v => new Intl.NumberFormat('ar-MA', { maximumFractionDigits: 2 }).format(Number(v) || 0);
   const cats = q.all("SELECT DISTINCT category FROM products WHERE status = 'active' AND category IS NOT NULL AND category != ''");
   const labCount = q.get("SELECT COUNT(*) c FROM products WHERE status = 'active' AND stage IN ('lab','validated','producing')").c;
   res.send(layout(req, 'المنتجات', `
@@ -56,14 +62,16 @@ r.get('/catalog', (req, res) => {
   ${lab ? `<div class="hint">موديلات جداد طالعين فالترند. كتبيعهم بالطلب المسبق، والتوصيل ${h(require('../db').setting('lab_delivery'))}. الموديل اللي كيوصل للحد كيتخيط عند المعمل ويدخل للكتالوغ.</div>` : ''}
   <form class="filters" method="get">${lab ? '<input type="hidden" name="tab" value="lab">' : ''}<input name="s" value="${h(s)}" placeholder="ابحث باسم أو كود المنتج">
     <select name="cat"><option value="">كل الأصناف</option>${cats.map(c => `<option${c.category === cat ? ' selected' : ''}>${h(c.category)}</option>`).join('')}</select>
+    ${mkts.length > 1 ? `<select name="mkt"><option value="">كل الأسواق</option>${mkts.map(m => `<option value="${m}"${m === mkt ? ' selected' : ''}>${h(MK.get(m).name)}</option>`).join('')}</select>` : ''}
+    ${verts.length > 1 ? `<select name="v"><option value="">كل الأنواع</option>${verts.map(x => `<option value="${x}"${x === vert ? ' selected' : ''}>${h(MK.VERTICALS[x] || x)}</option>`).join('')}</select>` : ''}
     <label class="check"><input type="checkbox" name="tested" value="1"${tested ? ' checked' : ''}> المجربة فقط</label><button class="btn ghost sm">تصفية</button></form>
   ${rows.length ? `<div class="pgrid">${rows.map(p => `<div class="pcard${p.stock <= 0 ? ' soldout' : ''}"><a class="plink" href="/m/catalog/${p.id}">
     ${V.productCover(p)}
     <div class="pbody"><b>${h(p.name)}</b><small class="muted" dir="ltr">${h(p.code)}</small>
-      <div class="prow"><span>الجملة</span><b>${money(p.owner_type === 'factory' ? p.wholesale_price : p.service_fee)}</b></div>
-      ${p.suggested_price ? `<div class="prow"><span>البيع المقترح</span><b>${money(p.suggested_price)}</b></div>` : ''}
+      <div class="prow"><span>الجملة</span><b>${pm({ market: p.market, v: p.owner_type === 'factory' ? p.wholesale_price : p.service_fee })}</b></div>
+      ${p.suggested_price ? `<div class="prow"><span>البيع المقترح</span><b>${pm({ market: p.market, v: p.suggested_price })}</b></div>` : ''}
       ${lab ? (() => { const st = LAB.stats(p); return `<div class="lprog"><div class="lbar"><i style="width:${Math.min(100, Math.round(100 * st.confirmed / (st.threshold || 1)))}%"></i></div><small><b>${st.confirmed}/${st.threshold}</b> طلبية · ${st.left} يوم باقي</small></div>`; })() : ''}
-      <div class="tags">${lab ? '<span class="badge b-blue">طلب مسبق</span>' : ''}${p.tested ? '<span class="badge b-green">مُجرّب</span>' : ''}${p.owner_type === 'marketer_own' ? '<span class="badge b-purple">منتجك الخاص</span>' : ''}${lab ? '' : p.stock <= 0 ? '<span class="badge b-red">نفد</span>' : `<span class="badge b-gray">${p.stock} قطعة</span>`}</div>
+      <div class="tags">${p.market && p.market !== 'MA' ? `<span class="badge b-amber">${h(MK.get(p.market).name)}</span>` : ''}${p.fulfillment === 'dropship' ? '<span class="badge b-blue">دروبشيبينغ</span>' : ''}${lab ? '<span class="badge b-blue">طلب مسبق</span>' : ''}${p.tested ? '<span class="badge b-green">مُجرّب</span>' : ''}${p.owner_type === 'marketer_own' ? '<span class="badge b-purple">منتجك الخاص</span>' : ''}${lab ? '' : p.stock <= 0 ? '<span class="badge b-red">نفد</span>' : p.fulfillment === 'dropship' ? '<span class="badge b-gray">متوفر عند المورّد</span>' : `<span class="badge b-gray">${p.stock} قطعة</span>`}</div>
     </div></a>${p.stock > 0 ? `<a class="btn sm plaunch" href="/m/launch/${p.id}">أطلق هذا الموديل</a>` : ''}</div>`).join('')}</div>` : '<div class="empty card">لا توجد منتجات معروضة حالياً.</div>'}`));
 });
 

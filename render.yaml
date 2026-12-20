@@ -41,6 +41,8 @@ services:
         sync: false
       - key: APIFY_TOKEN
         sync: false
+      - key: CJ_API_KEY
+        sync: false
       - key: TIKTOK_APP_ID
         sync: false
       - key: TIKTOK_APP_SECRET

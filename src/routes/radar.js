@@ -37,11 +37,12 @@ r.get('/', (req, res) => {
       <div class="grid2">
         <label>الاسم<input name="name" value="${h(i.title || '')}" maxlength="80" required></label>
         <label>الصنف<input name="category" maxlength="40"></label>
+        <label>النوع<select name="vertical">${Object.entries(require('../markets').VERTICALS).map(([k, l]) => `<option value="${k}"${(/تجميل|عناية/.test(i.niche || '') ? 'cosmetics' : 'clothing') === k ? ' selected' : ''}>${l}</option>`).join('')}</select></label>
         <label>المعمل<select name="factory_id" required><option value="">اختر…</option>${facs.map(f => `<option value="${f.id}">${h(f.company || f.name)}</option>`).join('')}</select></label>
         <label>ثمن المعمل للقطعة<input type="number" name="factory_price" min="1" step="1" required></label>
         <label>ثمن الجملة للمسوّق<input type="number" name="wholesale_price" min="1" step="1" required></label>
         <label>ثمن البيع المقترح<input type="number" name="suggested_price" min="1" step="1"></label>
-        <label>المقاسات<input name="sizes" placeholder="S، M، L، XL" required></label>
+        <label>المقاسات أو الأحجام<input name="sizes" placeholder="S، M، L أو 50ml، 100ml" required></label>
         <label>الألوان<input name="colors" placeholder="أسود، بيج" required></label>
         <label>حبات لكل مقاس ولون<input type="number" name="stock_per_variant" min="0" value="${h(setting('radar_default_stock') || '25')}"></label>
       </div>
@@ -142,6 +143,8 @@ health.get('/', (req, res) => {
     ['البحث (Apify)', R.apifyEnabled(), 'APIFY_TOKEN', 'رادار المنتجات ومختبر الترندات'],
     ['Meta (إعلانات)', e('META_APP_ID') && e('META_APP_SECRET'), 'META_APP_ID + META_APP_SECRET', 'ربط حسابات Meta وإطلاق الإعلانات'],
     ['TikTok (إعلانات)', e('TIKTOK_APP_ID') && e('TIKTOK_APP_SECRET'), 'TIKTOK_APP_ID + TIKTOK_APP_SECRET', 'ربط حسابات TikTok'],
+    ['CJ Dropshipping', e('CJ_API_KEY'), 'CJ_API_KEY', 'البحث والاستيراد من CJ (الاستيراد من رابط كيخدم بلا مفتاح)'],
+    ['أسواق الخليج', !!q.get("SELECT 1 FROM markets WHERE active = 1 AND code != 'MA'"), 'صفحة «الأسواق»', 'الإمارات والسعودية والكويت وقطر وعمان والبحرين'],
     ['حسابات الوكالة', !!q.get('SELECT id FROM agency_accounts WHERE active = 1'), 'صفحة «حسابات الوكالة»', 'المسوّقون بلا حساب إعلاني'],
     ['شركة التوصيل (Assap)', !!(setting('delivery_api_base') && setting('delivery_api_key')), 'الإعدادات ← التوصيل', 'مزامنة حالة الطلبيات'],
     ['واتساب', Lg.whatsappReady ? Lg.whatsappReady() : false, 'الإعدادات ← واتساب', 'الإشعارات والتقارير على واتساب'],

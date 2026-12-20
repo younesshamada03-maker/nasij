@@ -246,7 +246,7 @@
     const raw = m[1].replace(/[\s.]/g, '').replace(',', '.'), end = Number(raw); if (!isFinite(end) || end <= 0 || end > 1e7) return;
     const dec = (m[1].split(',')[1] || '').length, t0 = performance.now(), dur = 900;
     const f = n => n.toLocaleString('fr-MA', { minimumFractionDigits: dec, maximumFractionDigits: dec }) + m[2];
-    const step = now => { const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3); el.textContent = f(end * e); if (k < 1) requestAnimationFrame(step); else el.textContent = t; };
+    const step = now => { const k = Math.max(0, Math.min(1, (now - t0) / dur)), e = 1 - Math.pow(1 - k, 3); el.textContent = f(end * e); if (k < 1) requestAnimationFrame(step); else el.textContent = t; };
     requestAnimationFrame(step);
   });
 })();

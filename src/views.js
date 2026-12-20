@@ -1,7 +1,7 @@
 'use strict';
 // أجزاء واجهة مشتركة بين الأدوار
 const { q, setting } = require('./db');
-const { h, money, date, statusBadge, badge, PRODUCT_STATUS, csrfInput, table } = require('./ui');
+const { h, money, omoney, date, statusBadge, badge, PRODUCT_STATUS, csrfInput, table } = require('./ui');
 const { orderItems, orderBreakdown, TRANSITIONS, sourceLabel } = require('./logic');
 
 function cityOptions(selected) {
@@ -22,6 +22,23 @@ function variantsSummary(pid) {
 }
 
 // نموذج المنتج (للمصنع والإدارة والمسوّق لموديله الخاص)
+
+// السوق ونوع المنتج وطريقة التوصيل (المغرب أو الخليج، مخزون أو دروبشيبينغ)
+function marketFields(p, role, req) {
+  const MK = require('./markets');
+  const markets = MK.all().filter(m => m.active || m.code === p.market);
+  const cur = p.market || (req && req.user && req.user.country) || 'MA';
+  const mkSel = markets.length > 1 || role === 'admin' ? `<label>السوق <small>(الأثمنة بعملة هذا السوق)</small><select name="market">${MK.all().map(m => `<option value="${m.code}"${cur === m.code ? ' selected' : ''}>${h(m.name)} · ${h(m.symbol)}${m.active ? '' : ' (غير مفعّل)'}</option>`).join('')}</select></label>` : '';
+  const vert = `<label>نوع المنتج<select name="vertical">${Object.entries(MK.VERTICALS).map(([k, l]) => `<option value="${k}"${(p.vertical || 'clothing') === k ? ' selected' : ''}>${h(l)}</option>`).join('')}</select></label>`;
+  const ds = role === 'admin' ? `
+    <label>طريقة التوصيل<select name="fulfillment"><option value="stock"${p.fulfillment !== 'dropship' ? ' selected' : ''}>من المخزون (المخزن أو المصنع)</option><option value="dropship"${p.fulfillment === 'dropship' ? ' selected' : ''}>دروبشيبينغ (المورّد يرسل)</option></select></label>
+    <label>المورّد <small>(للدروبشيبينغ)</small><input name="supplier" value="${h(p.supplier)}" placeholder="CJ، مصنع في دبي…"></label>
+    <label>رابط المنتج عند المورّد<input name="supplier_url" value="${h(p.supplier_url)}" dir="ltr"></label>
+    <label>كود المورّد<input name="supplier_sku" value="${h(p.supplier_sku)}" dir="ltr"></label>
+    <label>ثمن المورّد<input type="number" step="0.01" min="0" name="supplier_cost" value="${h(p.supplier_cost)}"></label>
+    <label>عملة المورّد<input name="supplier_currency" value="${h(p.supplier_currency || '')}" placeholder="USD" dir="ltr"></label>` : '';
+  return mkSel + vert + ds;
+}
 function productForm(req, p = {}, { action, role }) {
   const own = role === 'marketer';
   const aiOn = require('./ai').textEnabled();
@@ -38,6 +55,7 @@ function productForm(req, p = {}, { action, role }) {
     <label>اسم المنتج<input name="name" required value="${h(p.name)}"></label>
     <label>كود المنتج <small>(يُستعمل لربط الطلبيات، يولد تلقائياً إذا تركته فارغاً)</small><input name="code" value="${h(p.code)}" dir="ltr"></label>
     <label>الصنف<input name="category" value="${h(p.category)}" placeholder="فساتين، قمصان، عبايات…" list="cats"></label>
+    ${marketFields(p, role, req)}
     ${own ? `<label>ثمن البيع المقترح<input type="number" step="0.01" min="0" name="suggested_price" value="${h(p.suggested_price)}"></label>` : `
     <label>ثمن المصنع للقطعة <small>(المبلغ الذي يأخذه المصنع)</small><input type="number" step="0.01" min="0" name="factory_price" required value="${h(p.factory_price)}"></label>
     <label>ربح المصنع في القطعة<input type="number" step="0.01" min="0" name="factory_profit" value="${h(p.factory_profit)}"></label>`}
@@ -178,7 +196,7 @@ ${role === 'admin' && ['shipped'].includes(o.status) ? `<div class="card"><h3>ت
 
 function ordersTable(rows, base, { showMarketer = false } = {}) {
   return table(['الطلبية', 'الزبون', 'المدينة', 'الثمن', 'الحالة', ...(showMarketer ? ['المسوّق'] : []), 'التاريخ'],
-    rows.map(o => [`<a href="${base}/${o.id}" dir="ltr">${h(o.ref)}</a>`, `${h(o.customer_name)}<br><small dir="ltr" class="muted">${h(o.phone)}</small>`, h(o.city), money(o.total_price), statusBadge(o.status),
+    rows.map(o => [`<a href="${base}/${o.id}" dir="ltr">${h(o.ref)}</a>`, `${h(o.customer_name)}<br><small dir="ltr" class="muted">${h(o.phone)}</small>`, h(o.city), omoney(o), statusBadge(o.status),
       ...(showMarketer ? [h(o.mname)] : []), `<small>${date(o.created_at)}</small>`]), 'لا توجد طلبيات.');
 }
 
@@ -201,7 +219,8 @@ function productRates(pid) {
 }
 function profitCalc(p, cost, { price } = {}) {
   const R = productRates(p.id), conf = R.conf ?? 60, deliv = R.deliv ?? 70;
-  const fee = Number(setting('default_delivery_fee')) || Math.round((q.get('SELECT AVG(delivery_fee) f FROM cities WHERE active = 1 AND delivery_fee > 0') || {}).f || 35);
+  const gulfM = p.market && p.market !== 'MA';
+  const fee = gulfM ? Math.round((q.get('SELECT AVG(delivery_fee) f FROM cities WHERE active = 1 AND delivery_fee > 0 AND market = ?', p.market) || {}).f || 15) : Number(setting('default_delivery_fee')) || Math.round((q.get("SELECT AVG(delivery_fee) f FROM cities WHERE active = 1 AND delivery_fee > 0 AND market = 'MA'") || {}).f || 35);
   const pr = price || p.suggested_price || Math.round((cost + fee) * 1.6);
   return `<div class="pcalc" data-pcalc>
     <h3>شحال غادي تربح؟</h3>

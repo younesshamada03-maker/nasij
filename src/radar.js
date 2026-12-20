@@ -176,9 +176,10 @@ async function addToCatalog(itemId, b, userId) {
   const stock = Math.max(0, Math.min(10000, Number(b.stock_per_variant) || Number(setting('radar_default_stock')) || 25));
   const code = 'RD' + crypto.randomBytes(3).toString('hex').toUpperCase();
   const pid = tx(() => {
-    const p = Number(q.run(`INSERT INTO products(owner_id, owner_type, name, code, category, description, factory_price, wholesale_price, suggested_price, status, stage)
-      VALUES (?, 'factory', ?, ?, ?, ?, ?, ?, ?, 'active', 'catalog')`, fac.id, String(b.name || it.title || 'موديل').slice(0, 80), code, String(b.category || '').slice(0, 40),
-      String(b.description || '').slice(0, 2000), fp, wp, Number(b.suggested_price) || null).lastInsertRowid);
+    const vert = require('./markets').VERTICALS[b.vertical] ? b.vertical : 'clothing';
+    const p = Number(q.run(`INSERT INTO products(owner_id, owner_type, name, code, category, description, factory_price, wholesale_price, suggested_price, status, stage, vertical)
+      VALUES (?, 'factory', ?, ?, ?, ?, ?, ?, ?, 'active', 'catalog', ?)`, fac.id, String(b.name || it.title || 'موديل').slice(0, 80), code, String(b.category || '').slice(0, 40),
+      String(b.description || '').slice(0, 2000), fp, wp, Number(b.suggested_price) || null, vert).lastInsertRowid);
     let k = 0;
     for (const c of colors) for (const s of sizes) q.run('INSERT INTO variants(product_id, size, color, sku, stock) VALUES (?,?,?,?,?)', p, s, c, `${code}-${++k}`, stock);
     q.run("UPDATE radar_items SET status = 'added', product_id = ? WHERE id = ?", p, it.id);

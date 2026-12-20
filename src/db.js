@@ -275,6 +275,7 @@ const DEFAULT_SETTINGS = {
   ad_cpm_max: '3',
   ad_min_impressions: '1000',
   ad_currency: 'USD',
+  usd_mad: '10',
   ad_scaling: '',
   ad_extra_rules: '',
   // واتساب: نموذج معتمد من Meta للرسائل التي تبدأ منا (بمتغير واحد {{1}})
@@ -624,4 +625,168 @@ const NICHE_DEFAULT = {
   exclude: 'erkek, çocuk, bebek, ayakkabı, çanta, bot, çekiliş, avm, mağazamıza, toptan, kiralık, mobilya, havlu, perde',
 };
 if (!db.prepare('SELECT COUNT(*) c FROM niches').get().c) db.prepare('INSERT INTO niches(name, country, keywords, max_age_days, min_duplicates, per_keyword, include_words, exclude_words) VALUES (?,?,?,?,?,?,?,?)').run(NICHE_DEFAULT.name, 'TR', NICHE_DEFAULT.keywords, 4, 3, 20, NICHE_DEFAULT.include, NICHE_DEFAULT.exclude);
+
+// ───────── التوسع: الأسواق (المغرب والخليج)، التعاونيات، الدروبشيبينغ، الوكالة ─────────
+// إضافة أدوار جديدة: SQLite ما كيبدلش CHECK، فكنعاودو بناء جدول users مرة وحدة
+(function rolesMigration() {
+  const row = db.prepare("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'users'").get();
+  if (!row || row.sql.includes("'client'")) return;
+  const sql = row.sql.replace("'agent','warehouse')", "'agent','warehouse','client')").replace(/CREATE TABLE "?users"?/, 'CREATE TABLE users_new');
+  db.exec('PRAGMA foreign_keys = OFF');
+  try {
+    db.exec('BEGIN');
+    db.exec(sql);
+    const cols = db.prepare('PRAGMA table_info(users)').all().map(c => c.name).join(', ');
+    db.exec(`INSERT INTO users_new(${cols}) SELECT ${cols} FROM users`);
+    db.exec('DROP TABLE users');
+    db.exec('ALTER TABLE users_new RENAME TO users');
+    db.exec('COMMIT');
+  } catch (e) { db.exec('ROLLBACK'); throw e; } finally { db.exec('PRAGMA foreign_keys = ON'); }
+})();
+db.exec(`
+CREATE TABLE IF NOT EXISTS markets (
+  code TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  currency TEXT NOT NULL,
+  symbol TEXT NOT NULL,
+  symbol_fr TEXT NOT NULL,
+  fx_to_mad REAL NOT NULL DEFAULT 1,
+  phone_cc TEXT NOT NULL,
+  phone_re TEXT NOT NULL,
+  active INTEGER NOT NULL DEFAULT 0,
+  sort INTEGER NOT NULL DEFAULT 0
+);
+CREATE TABLE IF NOT EXISTS biz_profiles (
+  user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+  kind TEXT NOT NULL DEFAULT 'restaurant',
+  name TEXT NOT NULL,
+  slug TEXT UNIQUE,
+  city TEXT, address TEXT, phone TEXT, whatsapp TEXT, instagram TEXT, maps_url TEXT,
+  hours TEXT, about TEXT, menu TEXT, colors TEXT,
+  logo TEXT, photos_json TEXT NOT NULL DEFAULT '[]',
+  site_json TEXT, site_status TEXT NOT NULL DEFAULT 'draft',
+  site_views INTEGER NOT NULL DEFAULT 0,
+  updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE TABLE IF NOT EXISTS agency_packages (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  name TEXT NOT NULL,
+  service TEXT NOT NULL,
+  description TEXT,
+  price REAL NOT NULL DEFAULT 0,
+  period TEXT NOT NULL DEFAULT 'month',
+  active INTEGER NOT NULL DEFAULT 1,
+  sort INTEGER NOT NULL DEFAULT 0
+);
+CREATE TABLE IF NOT EXISTS agency_projects (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  client_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  package_id INTEGER REFERENCES agency_packages(id) ON DELETE SET NULL,
+  title TEXT NOT NULL,
+  brief TEXT,
+  price REAL NOT NULL DEFAULT 0,
+  status TEXT NOT NULL DEFAULT 'requested',
+  paid INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE TABLE IF NOT EXISTS agency_files (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  project_id INTEGER REFERENCES agency_projects(id) ON DELETE CASCADE,
+  client_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  kind TEXT NOT NULL DEFAULT 'image',
+  file TEXT NOT NULL,
+  original_name TEXT,
+  side TEXT NOT NULL DEFAULT 'agency',
+  note TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE TABLE IF NOT EXISTS content_posts (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  client_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  day TEXT NOT NULL,
+  platform TEXT NOT NULL DEFAULT 'instagram',
+  caption TEXT,
+  file_id INTEGER REFERENCES agency_files(id) ON DELETE SET NULL,
+  status TEXT NOT NULL DEFAULT 'draft',
+  client_note TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE TABLE IF NOT EXISTS dropship_orders (
+  order_id INTEGER PRIMARY KEY REFERENCES orders(id) ON DELETE CASCADE,
+  supplier TEXT,
+  supplier_order_id TEXT,
+  status TEXT NOT NULL DEFAULT 'to_place',
+  note TEXT,
+  updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE TABLE IF NOT EXISTS launch_tests (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  marketer_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  lp_id INTEGER NOT NULL REFERENCES landing_pages(id) ON DELETE CASCADE,
+  platforms TEXT NOT NULL DEFAULT '[]',
+  budget_usd REAL NOT NULL DEFAULT 20,
+  status TEXT NOT NULL DEFAULT 'ready',
+  started_at TEXT, decided_at TEXT, decision TEXT, note TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+`);
+addCol('users', 'kind', "TEXT NOT NULL DEFAULT ''");
+addCol('users', 'country', "TEXT NOT NULL DEFAULT 'MA'");
+addCol('users', 'store_slug', 'TEXT');
+addCol('users', 'store_name', 'TEXT');
+addCol('users', 'store_bio', 'TEXT');
+addCol('users', 'store_on', 'INTEGER NOT NULL DEFAULT 0');
+addCol('cities', 'market', "TEXT NOT NULL DEFAULT 'MA'");
+addCol('products', 'market', "TEXT NOT NULL DEFAULT 'MA'");
+addCol('products', 'vertical', "TEXT NOT NULL DEFAULT 'clothing'");
+addCol('products', 'fulfillment', "TEXT NOT NULL DEFAULT 'stock'");
+addCol('products', 'supplier', 'TEXT');
+addCol('products', 'supplier_url', 'TEXT');
+addCol('products', 'supplier_sku', 'TEXT');
+addCol('products', 'supplier_cost', 'REAL');
+addCol('products', 'supplier_currency', 'TEXT');
+addCol('orders', 'currency', "TEXT NOT NULL DEFAULT 'MAD'");
+addCol('orders', 'fx', 'REAL NOT NULL DEFAULT 1');
+addCol('orders', 'market', "TEXT NOT NULL DEFAULT 'MA'");
+db.exec('CREATE UNIQUE INDEX IF NOT EXISTS idx_users_store ON users(store_slug)');
+{
+  // أسعار الصرف تقريبية: الإدارة كتبدلها من «الأسواق»
+  const M = [
+    ['MA', 'المغرب', 'MAD', 'درهم', 'DH', 1, '212', '^0[5-7]\\d{8}$', 1, 0],
+    ['AE', 'الإمارات', 'AED', 'درهم إماراتي', 'AED', 2.75, '971', '^05\\d{8}$', 0, 1],
+    ['SA', 'السعودية', 'SAR', 'ريال', 'SAR', 2.7, '966', '^05\\d{8}$', 0, 2],
+    ['KW', 'الكويت', 'KWD', 'دينار كويتي', 'KWD', 32.8, '965', '^[569]\\d{7}$', 0, 3],
+    ['QA', 'قطر', 'QAR', 'ريال قطري', 'QAR', 2.77, '974', '^[3567]\\d{7}$', 0, 4],
+    ['OM', 'عمان', 'OMR', 'ريال عماني', 'OMR', 26.2, '968', '^[79]\\d{7}$', 0, 5],
+    ['BH', 'البحرين', 'BHD', 'دينار بحريني', 'BHD', 26.8, '973', '^[36]\\d{7}$', 0, 6],
+  ];
+  const ins = db.prepare('INSERT OR IGNORE INTO markets(code, name, currency, symbol, symbol_fr, fx_to_mad, phone_cc, phone_re, active, sort) VALUES (?,?,?,?,?,?,?,?,?,?)');
+  for (const m of M) ins.run(...m);
+  const CITIES = {
+    AE: ['دبي', 'أبوظبي', 'الشارقة', 'عجمان', 'رأس الخيمة', 'الفجيرة', 'أم القيوين', 'العين'],
+    SA: ['الرياض', 'جدة', 'مكة', 'المدينة المنورة', 'الدمام', 'الخبر', 'الطائف', 'تبوك', 'أبها', 'بريدة'],
+    KW: ['مدينة الكويت', 'حولي', 'الفروانية', 'الأحمدي', 'الجهراء', 'مبارك الكبير'],
+    QA: ['الدوحة', 'الريان', 'الوكرة', 'الخور', 'أم صلال'],
+    OM: ['مسقط', 'صلالة', 'صحار', 'نزوى', 'صور'],
+    BH: ['المنامة', 'المحرق', 'الرفاع', 'مدينة عيسى', 'مدينة حمد'],
+  };
+  const ci = db.prepare('INSERT OR IGNORE INTO cities(name, delivery_fee, market) VALUES (?, 0, ?)');
+  for (const [m, list] of Object.entries(CITIES)) for (const c of list) ci.run(c, m);
+  if (!db.prepare('SELECT COUNT(*) c FROM agency_packages').get().c) {
+    const P = [
+      ['موقع إلكتروني', 'website', 'موقع بصفحة واحدة: القائمة أو الخدمات، الصور، الموقع على الخريطة، زر واتساب والحجز', 1500, 'once'],
+      ['صور احترافية بالذكاء الاصطناعي', 'photos', '20 صورة للأطباق أو الغرف أو المكان، من صورك الحقيقية', 900, 'month'],
+      ['فيديوهات قصيرة', 'videos', '8 فيديوهات ريلز بالمونتاج والنص', 1800, 'month'],
+      ['المونتاج', 'editing', 'مونتاج فيديوهاتك: قص، نص، موسيقى، ألوان', 700, 'month'],
+      ['إدارة إنستغرام', 'instagram', '12 منشوراً في الشهر بالنص، والرد على الرسائل، وتقرير شهري', 2000, 'month'],
+      ['الإعلانات', 'ads', 'إطلاق وتسيير إعلانات Meta وTikTok، الميزانية الإعلانية منفصلة', 1500, 'month'],
+    ];
+    const pi = db.prepare('INSERT INTO agency_packages(name, service, description, price, period, sort) VALUES (?,?,?,?,?,?)');
+    P.forEach((x, i) => pi.run(...x, i));
+  }
+  if (!db.prepare("SELECT COUNT(*) c FROM niches WHERE name LIKE '%تجميل%'").get().c) db.prepare('INSERT INTO niches(name, country, keywords, max_age_days, min_duplicates, per_keyword, include_words, exclude_words, active) VALUES (?,?,?,?,?,?,?,?,0)').run(
+    'منتجات التجميل والعناية · تركيا', 'TR', ['cilt bakım serumu', 'saç bakım yağı', 'doğal sabun', 'kolajen krem', 'leke kremi', 'kirpik serumu'].join('\n'), 4, 3, 20,
+    'serum, krem, yağ, bakım, sabun, maske, kolajen, cilt, saç, kirpik', 'erkek, çocuk, bebek, çekiliş, toptan, kiralık, mobilya');
+}
 module.exports = { db, q, tx, setting, setSetting, num, audit, DATA_DIR, DEFAULT_SETTINGS };

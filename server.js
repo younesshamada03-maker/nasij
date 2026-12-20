@@ -21,6 +21,8 @@ app.get('/healthz', (req, res) => res.json({ ok: true }));
 
 // صفحات الهبوط العامة والدومينات الخاصة بالمسوّقين (بدون جلسة)
 app.use(require('./src/routes/landing').router);
+app.use(require('./src/routes/store').pub);
+app.use(require('./src/routes/agency').files);
 
 // الطلبيات من السطورات وشركة التوصيل و Claude: JSON أو form، بدون جلسة
 const machineBody = [express.json({ limit: '5mb', type: ['application/json', 'application/*+json', 'text/plain'] }), express.urlencoded({ extended: true, limit: '5mb' })];
@@ -36,6 +38,10 @@ app.use(express.json({ limit: '2mb' }));
 app.use(sessionMiddleware);
 app.use(csrfCheck);
 app.use(require('./src/routes/common').router);
+app.use(require('./src/routes/agency').pub);
+app.use('/mystore', require('./src/routes/store').me);
+app.use('/c', require('./src/routes/agency').client);
+app.use('/m/test', require('./src/auth').requireRole('marketer'), require('./src/routes/testlab'));
 app.use('/m', require('./src/routes/launch'));
 app.use('/m', require('./src/routes/assistant'));
 app.use('/m', require('./src/routes/growth'));
@@ -47,6 +53,8 @@ app.use(require('./src/routes/ops'));
 app.use('/admin/lab', require('./src/routes/lab').admin);
 app.use('/admin/radar', require('./src/routes/radar'));
 app.use('/admin/health', require('./src/routes/radar').health);
+app.use('/admin/clients', require('./src/routes/agency').admin);
+app.use('/admin', require('./src/routes/expand'));
 app.use('/admin', require('./src/routes/admin'));
 
 app.use((req, res) => res.status(404).send(layout(req, 'الصفحة غير موجودة', '<div class="card empty"><p>هذه الصفحة غير موجودة.</p><a class="btn" href="/">الرجوع</a></div>')));

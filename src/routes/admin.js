@@ -346,9 +346,11 @@ r.get('/payouts.csv', (req, res) => {
 
 // ───── المدن وأثمنة التوصيل ─────
 r.get('/cities', (req, res) => {
-  const rows = q.all('SELECT * FROM cities ORDER BY name');
-  res.send(layout(req, 'المدن وأثمنة التوصيل', `<div class="card hint">يُقتطع ثمن التوصيل من ربح المسوّق في كل طلبية مُسلَّمة. المرتجع مجاني (لا يُقتطع أي شيء). أدخل الأثمنة المتفق عليها مع ${h(setting('delivery_provider'))}.</div>
-  <form method="post" action="/admin/cities" class="card">${csrfInput(req)}
+  const MKT = require('../markets'), mk = MKT.get(req.query.m || 'MA');
+  const rows = q.all('SELECT * FROM cities WHERE market = ? ORDER BY name', mk.code);
+  const tabs = `<div class="tabs">${MKT.all().filter(m => m.active || m.code === mk.code).map(m => `<a href="/admin/cities?m=${m.code}" class="${m.code === mk.code ? 'on' : ''}">${h(m.name)}</a>`).join('')}<a href="/admin/markets">الأسواق</a></div>`;
+  res.send(layout(req, 'المدن وأثمنة التوصيل', tabs + `<p class="muted">الأثمنة بعملة ${h(mk.name)}: ${h(mk.symbol)}</p>` + `<div class="card hint">يُقتطع ثمن التوصيل من ربح المسوّق في كل طلبية مُسلَّمة. المرتجع مجاني (لا يُقتطع أي شيء). أدخل الأثمنة المتفق عليها مع ${h(setting('delivery_provider'))}.</div>
+  <form method="post" action="/admin/cities?m=${mk.code}" class="card">${csrfInput(req)}<input type="hidden" name="market" value="${mk.code}">
   ${table(['المدينة', 'ثمن التوصيل', 'مفعلة', 'حذف'], rows.map(c => [`<input name="name_${c.id}" value="${h(c.name)}">`, `<input type="number" step="0.01" min="0" name="fee_${c.id}" value="${c.delivery_fee}" class="w80">${c.delivery_fee == 0 ? ' <span class="badge b-amber">حدد الثمن</span>' : ''}`, `<input type="checkbox" name="active_${c.id}" value="1"${c.active ? ' checked' : ''}>`, `<input type="checkbox" name="del_${c.id}" value="1">`]))}
   <div class="grid2"><label>إضافة مدن (سطر لكل مدينة، ويمكن "المدينة=الثمن")<textarea name="new" rows="3" placeholder="الدار البيضاء=35\nطنجة=40"></textarea></label>
   <label>تطبيق ثمن واحد على كل المدن (اختياري)<input type="number" step="0.01" name="all_fee"></label></div>
@@ -357,16 +359,17 @@ r.get('/cities', (req, res) => {
 r.post('/cities', (req, res) => {
   const b = req.body;
   tx(() => {
-    for (const c of q.all('SELECT * FROM cities')) {
+    const mkc = require('../markets').get(b.market || 'MA').code;
+    for (const c of q.all('SELECT * FROM cities WHERE market = ?', mkc)) {
       if (b[`del_${c.id}`]) { q.run('DELETE FROM cities WHERE id = ?', c.id); continue; }
       q.run('UPDATE cities SET name = ?, delivery_fee = ?, active = ? WHERE id = ?', b[`name_${c.id}`] || c.name, b.all_fee !== '' && b.all_fee !== undefined ? Number(b.all_fee) : Number(b[`fee_${c.id}`]) || 0, b[`active_${c.id}`] ? 1 : 0, c.id);
     }
     for (const line of String(b.new || '').split('\n')) {
       const [name, fee] = line.split('=').map(s => s && s.trim());
-      if (name) q.run('INSERT INTO cities(name, delivery_fee) VALUES (?,?) ON CONFLICT(name) DO UPDATE SET delivery_fee = excluded.delivery_fee', name, Number(fee) || 0);
+      if (name) q.run('INSERT INTO cities(name, delivery_fee, market) VALUES (?,?,?) ON CONFLICT(name) DO UPDATE SET delivery_fee = excluded.delivery_fee', name, Number(fee) || 0, mkc);
     }
   });
-  redirectMsg(res, '/admin/cities', 'تم الحفظ');
+  redirectMsg(res, '/admin/cities?m=' + (b.market || 'MA'), 'تم الحفظ');
 });
 
 // ───── الإعدادات والربط ─────

@@ -115,11 +115,15 @@ function createOrder(data) {
     }
     const ref = genRef();
     const fee = cityFee(data.city);
-    const r = q.run(`INSERT INTO orders(ref, marketer_id, store_id, source, external_id, customer_name, phone, city, address, notes, total_price, delivery_fee, raw_payload)
-      VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+    // السوق ديال الطلبية من أول منتج فيها (المغرب أو الخليج)
+    const v0 = (data.items || []).length ? findVariant(data.items[0]) : null;
+    const pm = v0 ? (q.get('SELECT market FROM products WHERE id = ?', v0.product_id) || {}).market : null;
+    const mk = require('./markets').get(data.market || pm || 'MA');
+    const r = q.run(`INSERT INTO orders(ref, marketer_id, store_id, source, external_id, customer_name, phone, city, address, notes, total_price, delivery_fee, raw_payload, market, currency, fx)
+      VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
       ref, data.marketer_id, data.store_id || null, data.source || 'manual', data.external_id ? String(data.external_id) : null,
-      data.customer_name || '', normPhone(data.phone), (data.city || '').trim(), data.address || '', data.notes || '',
-      round(data.total_price), fee, data.raw_payload ? String(data.raw_payload).slice(0, 20000) : null);
+      data.customer_name || '', mk.code === 'MA' ? normPhone(data.phone) : require('./markets').localPhone(data.phone, mk.code), (data.city || '').trim(), data.address || '', data.notes || '',
+      round(data.total_price), fee, data.raw_payload ? String(data.raw_payload).slice(0, 20000) : null, mk.code, mk.currency, Number(mk.fx_to_mad) || 1);
     const orderId = Number(r.lastInsertRowid);
     let unmatched = false, sum = 0;
     for (const it of data.items || []) {
@@ -142,7 +146,7 @@ function createOrder(data) {
     if (!data.items || !data.items.length) unmatched = true;
     if (!Number(data.total_price) && sum) q.run('UPDATE orders SET total_price = ? WHERE id = ?', round(sum), orderId);
     event(orderId, 'new', `طلبية جديدة (${sourceLabel(data.source)})`, data.user_id);
-    notify(data.marketer_id, 'طلبية جديدة', `${ref} · ${data.customer_name || ''} · ${data.city || ''}`, `/m/orders/${orderId}`);
+    notify(data.marketer_id, 'طلبية جديدة', `${ref} · ${data.customer_name || ''} · ${data.city || ''}`, (q.get('SELECT role FROM users WHERE id = ?', data.marketer_id) || {}).role === 'factory' ? '/f/orders' : `/m/orders/${orderId}`);
     if (unmatched) {
       setStatusInner(orderId, 'needs_mapping', { note: 'كود المنتج غير موجود أو غير متاح لهذا الحساب', force: true });
     } else if (data.self_confirmed) {
@@ -276,11 +280,13 @@ function orderBreakdown(o, items) {
 function settleOrder(orderId) {
   const o = q.get('SELECT * FROM orders WHERE id = ?', orderId);
   const b = orderBreakdown(o);
+  // طلبيات الخليج: المبالغ بعملة السوق، والرصيد بالدرهم المغربي بسعر الصرف ديال الطلبية
+  const fx = Number(o.fx) || 1, cv = v => round(v * fx), tag = fx !== 1 ? ` (${o.currency} × ${fx})` : '';
   q.run(`INSERT INTO ledger(user_id, order_id, kind, amount, gross, fees, note) VALUES (?,?,?,?,?,?,?)`,
-    o.marketer_id, orderId, 'sale_profit', b.marketerProfit, b.sale, round(b.delivery + b.wholesale + b.service), `ربح الطلبية ${o.ref}`);
+    o.marketer_id, orderId, 'sale_profit', cv(b.marketerProfit), cv(b.sale), cv(b.delivery + b.wholesale + b.service), `ربح الطلبية ${o.ref}${tag}`);
   for (const [fid, amt] of Object.entries(b.factories)) {
     q.run(`INSERT INTO ledger(user_id, order_id, kind, amount, gross, fees, note) VALUES (?,?,?,?,?,?,?)`,
-      Number(fid), orderId, 'factory_sale', round(amt), round(amt), 0, `بيع عبر الطلبية ${o.ref}`);
+      Number(fid), orderId, 'factory_sale', cv(amt), cv(amt), 0, `بيع عبر الطلبية ${o.ref}${tag}`);
     notify(Number(fid), 'بيع جديد تم تسليمه', `${o.ref} · ${round(amt)}`, '/wallet');
   }
   q.run('UPDATE orders SET settled = 1 WHERE id = ?', orderId);
@@ -300,7 +306,7 @@ function pendingEarnings(userId, role) {
   // أرباح متوقعة من الطلبيات قيد التوصيل (للمسوّق فقط)
   if (role !== 'marketer') return 0;
   const os = q.all("SELECT * FROM orders WHERE marketer_id = ? AND status IN ('confirmed','packed','shipped')", userId);
-  return round(os.reduce((s, o) => s + orderBreakdown(o).marketerProfit, 0));
+  return round(os.reduce((s, o) => s + orderBreakdown(o).marketerProfit * (Number(o.fx) || 1), 0));
 }
 
 function lastPayout(userId) {

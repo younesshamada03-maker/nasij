@@ -12,6 +12,11 @@ function money(v) {
   const n = Number(v) || 0;
   return `${NUM_FMT.format(n)} ${h(setting('currency'))}`;
 }
+// مبلغ الطلبية بعملة السوق ديالها (طلبيات الخليج)
+function omoney(o, v = o.total_price) {
+  if (!o || !o.currency || o.currency === 'MAD') return money(v);
+  return `${NUM_FMT.format(Number(v) || 0)} ${h(require('./markets').get(o.market).symbol)}`;
+}
 function date(v, withTime = true) {
   if (!v) return '—';
   const d = new Date(v.includes('T') ? v : v.replace(' ', 'T') + 'Z');
@@ -35,7 +40,7 @@ const STATUS = {
 const PRODUCT_STATUS = {
   pending: ['قيد المراجعة', 'amber'], active: ['معروض', 'green'], hidden: ['مخفي', 'gray'], awaiting_stock: ['في انتظار وصول السلعة', 'amber'],
 };
-const ROLE = { admin: 'الإدارة', marketer: 'مسوّق', factory: 'مصنع', agent: 'موظف التأكيد', warehouse: 'المخزن والتغليف' };
+const ROLE = { admin: 'الإدارة', marketer: 'مسوّق', factory: 'مصنع', agent: 'موظف التأكيد', warehouse: 'المخزن والتغليف', client: 'زبون الوكالة' };
 const PAYOUT_STATUS = { requested: ['قيد المعالجة', 'amber'], paid: ['تم الدفع', 'green'], rejected: ['مرفوض', 'red'] };
 
 function badge(map, key) {
@@ -46,20 +51,21 @@ const statusBadge = s => badge(STATUS, s);
 
 const NAV = {
   admin: [
-    ['/admin', 'لوحة التحكم', 'grid'], ['/admin/radar', 'رادار المنتجات', 'spark'], ['/admin/health', 'صحة السيستيم', 'gear'], ['/admin/orders', 'الطلبيات', 'box'], ['/admin/products', 'المنتجات', 'tag'], ['/admin/pages', 'صفحات الهبوط', 'page'], ['/admin/agency', 'حسابات الوكالة', 'spark'],
+    ['/admin', 'لوحة التحكم', 'grid'], ['/admin/radar', 'رادار المنتجات', 'spark'], ['/admin/health', 'صحة السيستيم', 'gear'], ['/admin/orders', 'الطلبيات', 'box'], ['/admin/products', 'المنتجات', 'tag'], ['/admin/dropship', 'الدروبشيبينغ', 'globe'], ['/admin/pages', 'صفحات الهبوط', 'page'], ['/admin/agency', 'حسابات الإعلانات', 'mega'], ['/admin/clients', 'وكالة التسويق', 'camera'],
     ['/agent', 'التأكيد', 'phone'], ['/warehouse', 'المخزن والتغليف', 'pack'],
-    ['/admin/users', 'الحسابات', 'users'], ['/admin/payouts', 'السحوبات', 'cash'], ['/admin/cities', 'المدن والتوصيل', 'truck'], ['/admin/talent', 'صور العارضات', 'camera'], ['/admin/lab', 'مختبر الترندات', 'spark'],
+    ['/admin/users', 'الحسابات', 'users'], ['/admin/payouts', 'السحوبات', 'cash'], ['/admin/cities', 'المدن والتوصيل', 'truck'], ['/admin/markets', 'الأسواق', 'globe'], ['/admin/transfer', 'نقل الكتالوغ', 'box'], ['/admin/talent', 'صور العارضات', 'camera'], ['/admin/lab', 'مختبر الترندات', 'spark'],
     ['/admin/settings', 'الإعدادات والربط', 'gear'],
   ],
   marketer: [
-    ['/m', 'الرئيسية', 'grid'], ['/m/catalog', 'المنتجات', 'tag'], ['/m/launches', 'إطلاقاتي', 'spark'], ['/m/assistant', 'Claude', 'bot'], ['/m/orders', 'طلبياتي', 'box'], ['/m/account', 'حسابي', 'cash'],
-    ['/m/own', 'منتجاتي الخاصة', 'pack'], ['/wallet', 'الأرباح والسحب', 'cash'], ['/m/setup', 'الإعدادات', 'gear'], ['/profile', 'الحساب والبنك', 'user'],
+    ['/m', 'الرئيسية', 'grid'], ['/m/catalog', 'المنتجات', 'tag'], ['/m/launches', 'إطلاقاتي', 'spark'], ['/m/test', 'اختبار 20$', 'pulse'], ['/m/assistant', 'Claude', 'bot'], ['/m/orders', 'طلبياتي', 'box'], ['/m/account', 'حسابي', 'cash'],
+    ['/mystore', 'متجري', 'globe'], ['/m/own', 'منتجاتي الخاصة', 'pack'], ['/wallet', 'الأرباح والسحب', 'cash'], ['/m/setup', 'الإعدادات', 'gear'], ['/profile', 'الحساب والبنك', 'user'],
   ],
   factory: [
-    ['/f', 'الرئيسية', 'grid'], ['/f/products', 'منتجاتي', 'tag'], ['/f/lab', 'المختبر', 'spark'], ['/f/orders', 'المبيعات', 'box'],
+    ['/f', 'الرئيسية', 'grid'], ['/f/products', 'منتجاتي', 'tag'], ['/mystore', 'متجري', 'globe'], ['/f/lab', 'المختبر', 'spark'], ['/f/orders', 'المبيعات', 'box'],
     ['/wallet', 'الأرباح والسحب', 'cash'], ['/profile', 'الحساب والبنك', 'user'],
   ],
   agent: [['/agent', 'طلبيات التأكيد', 'phone'], ['/profile', 'حسابي', 'user']],
+  client: [['/c', 'الرئيسية', 'grid'], ['/c/profile', 'معلومات المحل', 'page'], ['/c/services', 'الخدمات', 'spark'], ['/c/posts', 'المنشورات', 'camera'], ['/c/site', 'الموقع', 'globe'], ['/profile', 'حسابي', 'user']],
   warehouse: [['/warehouse', 'التغليف والإرسال', 'pack'], ['/warehouse/returns', 'المرتجعات', 'box'], ['/warehouse/stock', 'المخزون', 'tag'], ['/profile', 'حسابي', 'user']],
 };
 
@@ -173,4 +179,4 @@ function redirectMsg(res, to, msg, isErr = false) {
   res.redirect(`${to}${sep}${isErr ? 'err' : 'ok'}=${encodeURIComponent(msg)}`);
 }
 
-module.exports = { h, money, date, STATUS, PRODUCT_STATUS, ROLE, PAYOUT_STATUS, badge, statusBadge, layout, table, stat, pager, pageArgs, csrfInput, icon, logo, redirectMsg };
+module.exports = { omoney, h, money, date, STATUS, PRODUCT_STATUS, ROLE, PAYOUT_STATUS, badge, statusBadge, layout, table, stat, pager, pageArgs, csrfInput, icon, logo, redirectMsg };

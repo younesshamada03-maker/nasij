@@ -804,3 +804,9 @@ input:focus,select:focus,textarea:focus{border-color:#a3e635;box-shadow:0 0 0 4p
 .stats.small{grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}
 @media(max-width:640px){.stats.small{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:640px){.stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem}.stats .stat.brand{grid-column:1/-1}.stat strong{font-size:1.35rem}}
+/* القفل الأخضر، المتجر، الدروبشيبينغ */
+ul.checks{list-style:none;margin:.4rem 0 1rem;padding:0;display:flex;flex-direction:column;gap:.5rem}
+ul.checks li{display:flex;gap:.55rem;align-items:flex-start;line-height:1.6}ul.checks li span{flex:0 0 1.5rem;height:1.5rem;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:.8rem}
+ul.checks li.ok span{background:#dcfce7;color:#166534}ul.checks li.no span{background:#fee2e2;color:#991b1b}ul.checks a{margin-inline-start:.3rem}
+.thumbs-row{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:10px}.thumbs-row img{width:96px;height:96px;object-fit:cover;border-radius:10px;flex:0 0 auto}
+.form.compact{display:flex;flex-direction:column;gap:6px;min-width:150px}.form.compact input{padding:6px 8px}

@@ -65,6 +65,7 @@ function pageData(lp, product, req) {
     variants: sellable ? q.all('SELECT * FROM variants WHERE product_id = ? ORDER BY id', product.id) : [],
     cities: q.all('SELECT name FROM cities WHERE active = 1 ORDER BY name'),
     pixels: q.all('SELECT * FROM pixels WHERE marketer_id = ? AND active = 1', lp.marketer_id),
+    storeUrl: (() => { const u = q.get('SELECT store_slug, store_on FROM users WHERE id = ?', lp.marketer_id); return u && u.store_on && u.store_slug ? `/store/${u.store_slug}` : ''; })(),
   };
 }
 function sendPage(res, html) {
@@ -92,7 +93,7 @@ const thanksSig = ref => crypto.createHmac('sha256', setting('api_token')).updat
 
 // ───────── إرسال الحدث من الخادم (Meta Conversions API / TikTok Events API / Snapchat Conversions API) ─────────
 const sha = s => crypto.createHash('sha256').update(String(s).trim().toLowerCase()).digest('hex');
-function intlPhone(p) { const d = String(p).replace(/\D/g, ''); return d.startsWith('0') ? '212' + d.slice(1) : d; }
+function intlPhone(p, market = 'MA') { return require('../markets').intlPhone(p, market); }
 async function serverEvents({ pixels, order, lp, product, req }) {
   const url = `${S.publicBase(req)}${req.originalUrl.replace(/\/order$/, '')}`;
   const ua = req.get('user-agent') || '', ip = req.ip;
@@ -109,8 +110,8 @@ async function serverEvents({ pixels, order, lp, product, req }) {
           body: JSON.stringify({ data: [{
             event_name: p.event === 'lead' ? 'Lead' : 'Purchase', event_time: Math.floor(Date.now() / 1000), event_id: order.ref,
             action_source: 'website', event_source_url: url,
-            user_data: { ph: [sha(intlPhone(order.phone))], ct: [sha(order.city || '')], country: [sha('ma')], client_ip_address: ip, client_user_agent: ua, fbp: cookies._fbp, fbc },
-            custom_data: { value: order.total_price, currency: 'MAD', content_ids: [String(product.code || product.id)], content_type: 'product' },
+            user_data: { ph: [sha(intlPhone(order.phone, order.market))], ct: [sha(order.city || '')], country: [sha(String(order.market || 'MA').toLowerCase())], client_ip_address: ip, client_user_agent: ua, fbp: cookies._fbp, fbc },
+            custom_data: { value: order.total_price, currency: order.currency || 'MAD', content_ids: [String(product.code || product.id)], content_type: 'product' },
           }] }),
         });
       }
@@ -119,8 +120,8 @@ async function serverEvents({ pixels, order, lp, product, req }) {
           method: 'POST', headers: { 'Content-Type': 'application/json', 'Access-Token': p.capi_token },
           body: JSON.stringify({ event_source: 'web', event_source_id: p.pixel_id, data: [{
             event: p.event === 'lead' ? 'SubmitForm' : 'CompletePayment', event_time: Math.floor(Date.now() / 1000), event_id: order.ref,
-            user: { phone: sha('+' + intlPhone(order.phone)), ip, user_agent: ua, ttp: cookies._ttp, ...(qs.get('ttclid') ? { ttclid: qs.get('ttclid') } : {}) },
-            page: { url }, properties: { value: order.total_price, currency: 'MAD', contents: [{ content_id: String(product.code || product.id), content_type: 'product' }] },
+            user: { phone: sha('+' + intlPhone(order.phone, order.market)), ip, user_agent: ua, ttp: cookies._ttp, ...(qs.get('ttclid') ? { ttclid: qs.get('ttclid') } : {}) },
+            page: { url }, properties: { value: order.total_price, currency: order.currency || 'MAD', contents: [{ content_id: String(product.code || product.id), content_type: 'product' }] },
           }] }),
         });
       }
@@ -129,8 +130,8 @@ async function serverEvents({ pixels, order, lp, product, req }) {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ data: [{
             event_name: p.event === 'lead' ? 'SIGN_UP' : 'PURCHASE', action_source: 'WEB', event_time: Math.floor(Date.now() / 1000), event_id: order.ref, event_source_url: url,
-            user_data: { ph: [sha(intlPhone(order.phone))], client_ip_address: ip, client_user_agent: ua, ...(cookies._scid ? { sc_cookie1: cookies._scid } : {}), ...(qs.get('ScCid') ? { sc_click_id: qs.get('ScCid') } : {}) },
-            custom_data: { value: order.total_price, currency: 'MAD', order_id: order.ref, contents: [{ id: String(product.code || product.id), quantity: 1 }] },
+            user_data: { ph: [sha(intlPhone(order.phone, order.market))], client_ip_address: ip, client_user_agent: ua, ...(cookies._scid ? { sc_cookie1: cookies._scid } : {}), ...(qs.get('ScCid') ? { sc_click_id: qs.get('ScCid') } : {}) },
+            custom_data: { value: order.total_price, currency: order.currency || 'MAD', order_id: order.ref, contents: [{ id: String(product.code || product.id), quantity: 1 }] },
           }] }),
         });
       }
@@ -163,12 +164,13 @@ function handleOrder(found, req, res, base) {
   if (b.website) return res.redirect(303, base); // حقل الفخ: روبوت
   if (!rateOk(req.ip)) return again(lp.lang === 'fr' ? 'Trop de commandes, réessayez plus tard.' : 'عدد كبير من الطلبات من نفس الجهاز، حاول لاحقاً.');
   const name = String(b.name || '').trim().slice(0, 80);
-  const phone = L.normPhone(b.phone);
-  const city = String(b.city || '').trim() || detectCity(b.address);
+  const MKT = require('../markets'), mk = MKT.get(product.market), gulf = mk.code !== 'MA';
+  const phone = gulf ? MKT.localPhone(b.phone, mk.code) : L.normPhone(b.phone);
+  const city = String(b.city || '').trim() || (gulf ? '' : detectCity(b.address));
   const address = String(b.address || '').trim().slice(0, 200);
   const qty = b.qty === '2' && lp.offer2_price ? 2 : 1;
   const v = q.get('SELECT * FROM variants WHERE id = ? AND product_id = ?', Number(b.variant) || 0, product.id);
-  if (!name || address.length < 5 || !/^0[5-7]\d{8}$/.test(phone) || !v) return again(t.err);
+  if (!name || address.length < 5 || !(gulf ? MKT.phoneOk(phone, mk.code) && city : /^0[5-7]\d{8}$/.test(phone)) || !v) return again(t.err);
   if (v.stock < qty) return again(t.soldout);
   // نفس الرقم ونفس الصفحة خلال 30 دقيقة: نعتبرها نفس الطلبية
   const dup = q.get("SELECT ref FROM orders WHERE lp_id = ? AND phone = ? AND created_at > datetime('now','-30 minutes')", lp.id, phone);

@@ -40,7 +40,7 @@ r.get('/launch/:pid', (req, res) => {
   res.send(layout(req, 'إطلاق موديل', `
   <form method="post" action="/m/launch/${p.id}" class="wiz" data-quote data-img="${qt.image}" data-vid="${qt.video}" data-txt="${qt.text}" data-cur="${cur()}" data-free="${free ? 1 : 0}" data-lib="${media ? 0 : 1}">
     ${csrfInput(req)}
-    <div class="card wiz-head">${V.productCover(p)}<div><h2>${h(p.name)}</h2><small class="muted">${p.owner_type === 'factory' ? 'ثمن الجملة' : 'رسوم الخدمة'}: ${money(cost)} + التوصيل</small></div></div>
+    <div class="card wiz-head">${V.productCover(p)}<div><h2>${h(p.name)}</h2><small class="muted">${p.owner_type === 'factory' ? 'ثمن الجملة' : 'رسوم الخدمة'}: ${p.market && p.market !== 'MA' ? `${cost} ${h(require('../markets').get(p.market).symbol)}` : money(cost)} + التوصيل${p.market && p.market !== 'MA' ? ` · السوق: ${h(require('../markets').get(p.market).name)}` : ''}</small></div></div>
     <section class="card wstep"><div class="wnum">1</div><div class="wbody">
       <h3>الصور والفيديوهات</h3>
       <div class="src-pick">

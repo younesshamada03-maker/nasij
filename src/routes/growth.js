@@ -145,7 +145,7 @@ r.get('/lp/:id', (req, res) => {
       <div class="actions">
         <a class="btn ghost sm" href="/m/lp/${lp.id}/preview" target="_blank">معاينة</a>
         <form method="post" action="/m/lp/${lp.id}/status">${csrfInput(req)}
-          ${lp.status === 'published' ? '<button class="btn ghost sm" name="status" value="paused">إيقاف الصفحة</button>' : LPC.scoreLp(lp).ok ? '<button class="btn sm" name="status" value="published">نشر الصفحة</button>' : '<button class="btn sm" disabled title="كمّل جودة الصفحة أولاً">نشر الصفحة</button>'}</form>
+          ${lp.status === 'published' ? '<button class="btn ghost sm" name="status" value="paused">إيقاف الصفحة</button>' : LPC.scoreLp(lp).ok ? '<button class="btn sm" name="status" value="published">نشر الصفحة</button>' : '<button class="btn sm" disabled title="كمّل جودة الصفحة أولاً">نشر الصفحة</button>'}</form>${lp.status === 'published' ? `<a class="btn sm" href="/m/test/${lp.id}">اختبار 20$</a>` : ''}
       </div></div>
     <div class="stats small">${stat('الزيارات', lp.views)}${stat('الطلبيات', lp.orders_count)}${stat('نسبة التحويل', lp.views ? (Math.round(1000 * lp.orders_count / lp.views) / 10) + '%' : '—')}</div>
     ${lp.status === 'published' ? urls.map(u => `<div class="copyrow lnk"><input readonly value="${h(u)}" dir="ltr"><button type="button" class="btn ghost sm" data-copy="${h(u)}">نسخ</button><a class="btn ghost sm" href="${h(u)}" target="_blank">فتح</a></div>`).join('') : '<p class="muted">الرابط يعمل بعد النشر.</p>'}

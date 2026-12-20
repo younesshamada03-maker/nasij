@@ -23,7 +23,7 @@ const upload = multer({
   fileFilter: (req, f, cb) => cb(null, /^(image|video)\//.test(f.mimetype)),
 });
 
-const HOME = { admin: '/admin', marketer: '/m', factory: '/f', agent: '/agent', warehouse: '/warehouse' };
+const HOME = { admin: '/admin', marketer: '/m', factory: '/f', agent: '/agent', warehouse: '/warehouse', client: '/c' };
 
 r.get('/', (req, res) => {
   if (req.user) return res.redirect(HOME[req.user.role]);
@@ -65,46 +65,59 @@ r.post('/logout', (req, res) => { destroySession(req, res); res.redirect('/login
 
 r.get('/register', (req, res) => {
   if (setting('allow_registration') !== '1') return res.send(authPage(req, 'التسجيل', '<p>التسجيل مغلق حالياً. تواصل مع الإدارة.</p>'));
-  const role = req.query.role === 'factory' ? 'factory' : 'marketer';
-  res.send(LP.authShell(req, 'إنشاء حساب', 'أنشئ حسابك مجاناً', role === 'factory' ? 'سجّل مصنعك وأضف منتجاتك ليبيعها المسوّقون في كل المغرب.' : 'ابدأ البيع اليوم دون مخزون ولا توصيل.', `
-  <div class="seg"><a class="${role === 'marketer' ? 'on' : ''}" href="/register?role=marketer">مسوّق</a><a class="${role === 'factory' ? 'on' : ''}" href="/register?role=factory">مصنع</a></div>
+  const ROLES = { marketer: 'مسوّق', factory: 'مصنع', coop: 'تعاونية', client: 'مطعم أو محل' };
+  const role = ROLES[req.query.role] ? req.query.role : 'marketer';
+  const MK = require('../markets');
+  const gulf = MK.all(true).filter(m => m.code !== 'MA');
+  const sub = { marketer: 'ابدأ البيع اليوم دون مخزون ولا توصيل.', factory: 'سجّل مصنعك وأضف منتجاتك ليبيعها المسوّقون.', coop: 'متجر لمنتجات تعاونيتك: رابط واحد، صفحة لكل منتج، والتأكيد والتوصيل علينا.', client: 'موقع، صور وفيديوهات، إدارة إنستغرام وإعلانات لمطعمك أو مقهاك أو فندقك.' }[role];
+  const org = role === 'factory' ? 'اسم المصنع' : role === 'coop' ? 'اسم التعاونية' : role === 'client' ? 'اسم المحل' : '';
+  const needEmail = role === 'factory' || role === 'coop';
+  res.send(LP.authShell(req, 'إنشاء حساب', 'أنشئ حسابك مجاناً', sub, `
+  <div class="seg">${Object.entries(ROLES).map(([k, l]) => `<a class="${role === k ? 'on' : ''}" href="/register?role=${k}">${l}</a>`).join('')}</div>
   <form method="post" action="/register" class="form">
     <input type="hidden" name="role" value="${role}">
-    <label>${role === 'factory' ? 'اسم المسؤول' : 'الاسم الكامل'}<input name="name" required></label>
-    ${role === 'factory' ? '<label>اسم المصنع<input name="company" required></label>' : ''}
+    <label>${org ? 'اسم المسؤول' : 'الاسم الكامل'}<input name="name" required></label>
+    ${org ? `<label>${org}<input name="company" required></label>` : ''}
+    ${role === 'factory' && gulf.length ? `<label>البلد<select name="country"><option value="MA">المغرب</option>${gulf.map(m => `<option value="${m.code}">${h(m.name)}</option>`).join('')}</select></label>` : ''}
     <label>الهاتف<input name="phone" required dir="ltr" inputmode="tel" autocomplete="tel" placeholder="06 00 00 00 00"></label>
-    ${role === 'factory' ? '<label>البريد الإلكتروني<input type="email" name="email" required dir="ltr"></label><label>المدينة<input name="city"></label>' : ''}
+    ${needEmail ? '<label>البريد الإلكتروني<input type="email" name="email" required dir="ltr"></label>' : ''}
+    ${org ? '<label>المدينة<input name="city"></label>' : ''}
     <label>كلمة المرور <small>(8 أحرف على الأقل)</small><input type="password" name="password" minlength="8" required autocomplete="new-password"></label>
-    ${role === 'factory' ? '' : '<details class="more"><summary>البريد الإلكتروني (اختياري)</summary><label>البريد الإلكتروني<input type="email" name="email" dir="ltr"></label></details>'}
+    ${needEmail ? '' : '<details class="more"><summary>البريد الإلكتروني (اختياري)</summary><label>البريد الإلكتروني<input type="email" name="email" dir="ltr"></label></details>'}
     <button class="btn block">إنشاء الحساب</button></form>`, { gift: role === 'marketer', alt: '<p class="au-alt">لديك حساب؟ <a href="/login">تسجيل الدخول</a></p>' }));
 });
 r.post('/register', (req, res) => {
   if (setting('allow_registration') !== '1') return res.redirect('/register');
   const b = req.body;
-  const role = b.role === 'factory' ? 'factory' : 'marketer';
+  const pick = ['marketer', 'factory', 'coop', 'client'].includes(b.role) ? b.role : 'marketer';
+  const role = pick === 'coop' ? 'factory' : pick, kind = pick === 'coop' ? 'coop' : '';
+  const back = '/register?role=' + pick;
+  const MK = require('../markets');
+  const country = role === 'factory' ? MK.get(b.country || 'MA').code : 'MA';
   const email = String(b.email || '').trim().toLowerCase() || null;
-  if (!String(b.name || '').trim() || !b.phone || (role === 'factory' && !email) || String(b.password || '').length < 8) return redirectMsg(res, '/register?role=' + role, 'املأ جميع الخانات، وكلمة المرور 8 أحرف على الأقل', true);
-  if (!/^0[5-7]\d{8}$/.test(L.normPhone(b.phone).replace(/^\+?212/, '0'))) return redirectMsg(res, '/register?role=' + role, 'رقم الهاتف غير صحيح', true);
-  if (q.get('SELECT id FROM users WHERE (email IS NOT NULL AND email = ? COLLATE NOCASE) OR phone = ?', email || '', L.normPhone(b.phone)))
-    return redirectMsg(res, '/register?role=' + role, 'هذا البريد أو الهاتف مستعمل', true);
-  const status = setting('require_approval') === '1' ? 'pending' : 'active';
-  const ins = q.run('INSERT INTO users(role, name, company, phone, email, city, password_hash, status) VALUES (?,?,?,?,?,?,?,?)',
-    role, b.name.trim(), b.company || null, L.normPhone(b.phone), email, b.city || null, hashPassword(b.password), status);
-  L.notifyRole('admin', role === 'factory' ? 'مصنع جديد سجل' : 'مسوّق جديد سجل', b.name, '/admin/users');
+  if (!String(b.name || '').trim() || !b.phone || (role === 'factory' && !email) || ((role === 'factory' || role === 'client') && !String(b.company || '').trim()) || String(b.password || '').length < 8) return redirectMsg(res, back, 'املأ جميع الخانات، وكلمة المرور 8 أحرف على الأقل', true);
+  const phone = country === 'MA' ? L.normPhone(b.phone) : MK.localPhone(b.phone, country);
+  if (!(country === 'MA' ? /^0[5-7]\d{8}$/.test(phone.replace(/^\+?212/, '0')) : MK.phoneOk(phone, country))) return redirectMsg(res, back, 'رقم الهاتف غير صحيح', true);
+  if (q.get('SELECT id FROM users WHERE (email IS NOT NULL AND email = ? COLLATE NOCASE) OR phone = ?', email || '', phone))
+    return redirectMsg(res, back, 'هذا البريد أو الهاتف مستعمل', true);
+  const status = setting('require_approval') === '1' && role !== 'client' ? 'pending' : 'active';
+  const ins = q.run('INSERT INTO users(role, kind, country, name, company, phone, email, city, password_hash, status) VALUES (?,?,?,?,?,?,?,?,?,?)',
+    role, kind, country, b.name.trim(), b.company || null, phone, email, b.city || null, hashPassword(b.password), status);
+  L.notifyRole('admin', { factory: kind === 'coop' ? 'تعاونية جديدة سجلت' : 'مصنع جديد سجل', client: 'زبون جديد للوكالة', marketer: 'مسوّق جديد سجل' }[role], `${b.name}${b.company ? ' · ' + b.company : ''}`, role === 'client' ? '/admin/clients' : '/admin/users');
   if (status !== 'active') return redirectMsg(res, '/login', 'تم إنشاء الحساب، في انتظار تفعيله من الإدارة');
   createSession(res, Number(ins.lastInsertRowid), req.secure);
-  res.redirect(role === 'marketer' ? '/m/welcome' : HOME[role]);
+  res.redirect(role === 'marketer' ? '/m/welcome' : role === 'client' ? '/c/profile' : HOME[role]);
 });
 
 // ───── الإشعارات ─────
-r.get('/notifications', requireRole('admin', 'marketer', 'factory', 'agent', 'warehouse'), (req, res) => {
+r.get('/notifications', requireRole('admin', 'marketer', 'factory', 'agent', 'warehouse', 'client'), (req, res) => {
   const rows = q.all('SELECT * FROM notifications WHERE user_id = ? ORDER BY id DESC LIMIT 200', req.user.id);
   q.run('UPDATE notifications SET is_read = 1 WHERE user_id = ?', req.user.id);
   res.send(layout(req, 'الإشعارات', `<div class="card list">${rows.length ? rows.map(n => `<a class="notif${n.is_read ? '' : ' unread'}" href="${h(n.link || '#')}"><b>${h(n.title)}</b><span>${h(n.body)}</span><small>${date(n.created_at)}</small></a>`).join('') : '<div class="empty">لا توجد إشعارات.</div>'}</div>`));
 });
 
 // ───── الحساب والبنك ─────
-r.get('/profile', requireRole('admin', 'marketer', 'factory', 'agent', 'warehouse'), (req, res) => {
+r.get('/profile', requireRole('admin', 'marketer', 'factory', 'agent', 'warehouse', 'client'), (req, res) => {
   const u = req.user;
   const money_ = ['marketer', 'factory'].includes(u.role);
   res.send(layout(req, 'الحساب', `<form method="post" action="/profile" class="card form">${csrfInput(req)}
@@ -125,7 +138,7 @@ r.get('/profile', requireRole('admin', 'marketer', 'factory', 'agent', 'warehous
     <label>كلمة المرور الجديدة<input type="password" name="new_password" minlength="8" autocomplete="new-password"></label></div>
   <div class="actions"><button class="btn">حفظ</button></div></form>`));
 });
-r.post('/profile', requireRole('admin', 'marketer', 'factory', 'agent', 'warehouse'), (req, res) => {
+r.post('/profile', requireRole('admin', 'marketer', 'factory', 'agent', 'warehouse', 'client'), (req, res) => {
   const b = req.body, u = req.user;
   q.run('UPDATE users SET name = ?, company = COALESCE(?, company), phone = ?, whatsapp = ?, city = ? WHERE id = ?', b.name || u.name, b.company ?? null, L.normPhone(b.phone), b.whatsapp || null, b.city || null, u.id);
   if (['marketer', 'factory'].includes(u.role)) {
@@ -290,6 +303,14 @@ function saveProduct(req, existing, ownerType) {
   const b = req.body, role = req.user.role;
   const fields = { name: String(b.name || '').trim(), category: b.category || null, description: b.description || null };
   if (!fields.name) throw new Error('اسم المنتج مطلوب');
+  const MK = require('../markets');
+  if (b.market) fields.market = MK.get(b.market).code;
+  else if (!existing) fields.market = MK.get(req.user.country || 'MA').code;
+  if (b.vertical && MK.VERTICALS[b.vertical]) fields.vertical = b.vertical;
+  if (role === 'admin' && b.fulfillment) Object.assign(fields, {
+    fulfillment: b.fulfillment === 'dropship' ? 'dropship' : 'stock', supplier: b.supplier || null, supplier_url: b.supplier_url || null,
+    supplier_sku: b.supplier_sku || null, supplier_cost: Number(b.supplier_cost) || null, supplier_currency: String(b.supplier_currency || '').toUpperCase().slice(0, 3) || null,
+  });
   let code = String(b.code || '').trim().toUpperCase() || existing?.code || autoCode();
   const dup = q.get('SELECT id FROM products WHERE code = ? AND id != ?', code, existing?.id || 0);
   if (dup) throw new Error('كود المنتج مستعمل');

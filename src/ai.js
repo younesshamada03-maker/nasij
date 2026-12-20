@@ -43,14 +43,14 @@ function productBrief(p) {
   return `اسم الموديل: ${p.name}\nالصنف: ${p.category || '—'}\nالوصف من المصنع: ${p.description || '—'}\nالمقاسات: ${sizes || '—'}\nالألوان: ${colors || '—'}`;
 }
 
-async function askJson(prompt, maxTokens = 4000) {
+async function askJson(prompt, maxTokens = 4000, system = null) {
   const res = await client().beta.messages.create({
     model: setting('ai_text_model') || 'claude-opus-5-5',
     max_tokens: maxTokens,
     betas: ['server-side-fallback-2026-07-01'],
     fallbacks: 'default',
     output_config: { effort: 'low' },
-    system: 'أنت كاتب نصوص تسويقية لمتاجر الملابس في المغرب (الدفع عند الاستلام). تكتب نصاً صادقاً: لا تخترع آراء زبائن ولا أرقام مبيعات ولا عدّادات وهمية ولا ادعاءات لم ترد في وصف المنتج. أجب بكائن JSON واحد فقط بدون أي نص قبله أو بعده.',
+    system: system || 'أنت كاتب نصوص تسويقية لمتاجر الملابس في المغرب (الدفع عند الاستلام). تكتب نصاً صادقاً: لا تخترع آراء زبائن ولا أرقام مبيعات ولا عدّادات وهمية ولا ادعاءات لم ترد في وصف المنتج. أجب بكائن JSON واحد فقط بدون أي نص قبله أو بعده.',
     messages: [{ role: 'user', content: prompt }],
   });
   if (res.stop_reason === 'refusal') throw new Error('رفض النموذج هذا الطلب');
@@ -77,6 +77,14 @@ function fallbackContent(p, lang) {
 }
 function baseFallback(p, lang) {
   const fr = lang === 'fr';
+  if ((p.vertical || 'clothing') !== 'clothing') {
+    const gulf = p.market && p.market !== 'MA';
+    if (fr) return { headline: p.name, subheadline: 'Paiement à la livraison', bullets: ['Paiement à la réception', 'Livraison rapide', 'Service client sur WhatsApp'], description: p.description || '', faq: [{ q: 'Comment payer ?', a: 'Vous payez en espèces au livreur à la réception.' }], cta: 'Commander maintenant', urgency: '' };
+    return { headline: p.name, subheadline: gulf ? 'الدفع عند الاستلام والتوصيل السريع' : 'الدفع عند الاستلام والتوصيل إلى جميع المدن',
+      bullets: ['الدفع نقداً عند الاستلام', 'توصيل سريع إلى باب المنزل', 'خدمة الزبناء على واتساب'], description: p.description || '',
+      faq: [{ q: 'كيف أدفع؟', a: 'تدفع نقداً لعامل التوصيل عند استلام الطلبية.' }, { q: 'كم يستغرق التوصيل؟', a: gulf ? 'عادة من 2 إلى 5 أيام حسب المدينة.' : 'عادة من 24 إلى 72 ساعة حسب المدينة.' }],
+      cta: lang === 'darija' ? 'طلب دابا' : 'اطلب الآن', urgency: '' };
+  }
   if (fr) return {
     headline: p.name, subheadline: 'Paiement à la livraison partout au Maroc',
     bullets: ['Tissu agréable au quotidien', 'Plusieurs tailles et couleurs', 'Livraison dans toutes les villes', 'Vous payez à la réception'],
@@ -98,6 +106,11 @@ function baseFallback(p, lang) {
   };
 }
 
+function systemFor(p) {
+  const MK = require('./markets'), v = MK.VERTICALS[p.vertical || 'clothing'] || 'منتجات', m = MK.get(p.market).name;
+  const extra = p.vertical === 'cosmetics' ? ' منتجات التجميل: لا ادعاءات طبية، لا «علاج» ولا «شفاء» ولا نتائج مضمونة ولا «قبل وبعد»، لأن الإعلانات كترفض.' : p.vertical === 'food' ? ' المنتجات الغذائية: لا ادعاءات صحية أو علاجية.' : '';
+  return `أنت كاتب نصوص تسويقية لمتاجر ${v} في ${m} (الدفع عند الاستلام). تكتب نصاً صادقاً: لا تخترع آراء زبائن ولا أرقام مبيعات ولا عدّادات وهمية ولا ادعاءات لم ترد في وصف المنتج.${extra} أجب بكائن JSON واحد فقط بدون أي نص قبله أو بعده.`;
+}
 async function generateLpContent({ marketerId, product, style, lang, notes }) {
   if (!textEnabled()) return { content: fallbackContent(product, lang), ai: false };
   const cost = charge(marketerId, 'text', `نص صفحة هبوط: ${product.name}`);
@@ -107,7 +120,7 @@ ${productBrief(product)}
 الأسلوب: ${STYLE_NAME[style] || style}
 اللغة: ${LANG_NAME[lang] || lang}
 ${notes ? 'ملاحظات المسوّق: ' + String(notes).slice(0, 600) : ''}
-${require('./lpcontent').AI_SPEC}`, 7000);
+${require('./lpcontent').AI_SPEC}`, 7000, systemFor(product));
     return { content: normalizeContent(c, product, lang), ai: true, cost };
   } catch (e) { refund(marketerId, cost, 'استرجاع: فشل توليد النص'); throw e; }
 }
@@ -302,4 +315,4 @@ factory_price: ثمن المصنع للقطعة بالدرهم إلا تقال،
   };
 }
 
-module.exports = { fillProduct, textEnabled, mediaEnabled, priceFor, charge, refund, client, generateLpContent, generateAdCopy, fallbackContent, createMediaJob, startWorker, tick, findMediaUrl, findStatus, fillTemplate };
+module.exports = { askJson, fillProduct, textEnabled, mediaEnabled, priceFor, charge, refund, client, generateLpContent, generateAdCopy, fallbackContent, createMediaJob, startWorker, tick, findMediaUrl, findStatus, fillTemplate };

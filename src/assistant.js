@@ -1,5 +1,5 @@
 'use strict';
-// Claude داخل نسيج: شات لكل مسوّق، بنفس أدوات موصل Claude الخارجي.
+// Claude داخل Tajer AI BKlika: شات لكل مسوّق، بنفس أدوات موصل Claude الخارجي.
 // الخطوات التي تصرف أو تنشر لا تُنفَّذ من الشات مباشرة: تظهر للمسوّق كزر تأكيد، وتُنفَّذ فقط بعد ضغطه.
 const { q, setting, audit } = require('./db');
 const AI = require('./ai');

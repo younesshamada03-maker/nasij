@@ -24,7 +24,11 @@ r.get('/', (req, res) => {
   const pendingProducts = q.get("SELECT COUNT(*) c FROM products WHERE status = 'pending'").c;
   const done = (c.delivered || 0) + (c.returned || 0);
   const top = q.all(`SELECT u.name, COUNT(*) n, SUM(o.status='delivered') d FROM orders o JOIN users u ON u.id = o.marketer_id WHERE o.created_at >= datetime('now','-30 days') GROUP BY o.marketer_id ORDER BY n DESC LIMIT 5`);
+  const jb = require('../storage').publicBase(req);
+  const joins = [['المسوّقين', 'marketer'], ['المعامل والمورّدين', 'factory'], ['التعاونيات', 'coop'], ['المطاعم والمقاهي والفنادق', 'business']];
   res.send(layout(req, 'لوحة التحكم', `
+  <details class="card"><summary><b>روابط كل فئة</b> <small class="muted">صيفط لكل فئة الروابط ديالها فالإعلان ولا الرسالة: الصفحة كتشرح، والتسجيل كيدخّل مباشرة</small></summary>
+    ${joins.map(([l, k]) => `<div class="grid2"><label>${l} · الصفحة<div class="copyrow"><input readonly dir="ltr" value="${h(jb)}${k === 'marketer' ? '/' : '/for/' + k}"></div></label><label>${l} · التسجيل<div class="copyrow"><input readonly dir="ltr" value="${h(jb)}/join/${k}"></div></label></div>`).join('')}</details>
   ${noFee ? `<div class="flash err">${noFee} مدينة بدون ثمن توصيل. <a href="/admin/cities">حدد الأثمنة</a> لكي تكون الحسابات صحيحة.</div>` : ''}
   <div class="stats">${stat('طلبيات اليوم', c.today || 0, `${c.total || 0} في المجموع`)}${stat('للتأكيد', c.toconfirm || 0, '<a href="/agent">التأكيد</a>')}
     ${stat('للتغليف', c.topack || 0, '<a href="/warehouse">المخزن</a>')}${stat('قيد التوصيل', c.shipping || 0)}</div>

@@ -1,0 +1,7 @@
+factory: Phil Hearing, unsplash.com/photos/9m6eykr9_vU (Unsplash License)
+rack: Fujiphilm, unsplash.com/photos/ojZ4wJNUM5w (Unsplash License)
+rack2: Jana Belonina, unsplash.com/photos/1DYk9YughgM (Unsplash License)
+oil: Xavier von Erlach, unsplash.com/photos/dDWVq_XEhus (Unsplash License)
+riad: Annie Spratt, unsplash.com/photos/sO9GGosng3k (Unsplash License)
+parcel: Jernej Breznik, unsplash.com/photos/Yji-AlsZpHU (Unsplash License)
+shirts: Md Salman, unsplash.com/photos/tWOz2_EK5EQ (Unsplash License)

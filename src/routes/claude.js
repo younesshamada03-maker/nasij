@@ -1,5 +1,5 @@
 'use strict';
-// صفحة المسوّق: ربط Claude ديالو بنسيج (موصل MCP + المهارة) + ملخص واتساب كل ساعة
+// صفحة المسوّق: ربط Claude ديالو بـ Tajer AI BKlika (موصل MCP + المهارة) + ملخص واتساب كل ساعة
 const express = require('express');
 const path = require('node:path');
 const fs = require('node:fs');
@@ -34,11 +34,11 @@ function page(req, newUrl) {
   const waOk = L.whatsappReady();
   return layout(req, 'Claude ديالك', `
   <div class="card">
-    <h3>اربط Claude ديالك بنسيج</h3>
-    <p>عندما تربط حسابك في Claude بنسيج، يستطيع Claude أن يختار معك الموديلات، يجهّز الصور والفيديوهات، يبني صفحة الهبوط، يضيف البيكسل، يتابع الإعلانات، ويرسل لك ملخصاً كل ساعة. لا ينشر ولا يصرف ولا يطلق إعلاناً إلا بعد موافقتك في المحادثة.</p>
+    <h3>اربط Claude ديالك بـ Tajer AI BKlika</h3>
+    <p>عندما تربط حسابك في Claude بـ Tajer AI BKlika، يستطيع Claude أن يختار معك الموديلات، يجهّز الصور والفيديوهات، يبني صفحة الهبوط، يضيف البيكسل، يتابع الإعلانات، ويرسل لك ملخصاً كل ساعة. لا ينشر ولا يصرف ولا يطلق إعلاناً إلا بعد موافقتك في المحادثة.</p>
     <ol class="steps">
       <li>اضغط «إنشاء رابط جديد» تحت، وانسخ الرابط الذي يظهر (يظهر مرة واحدة فقط).</li>
-      <li>في Claude: الإعدادات ← Connectors ← Add custom connector، الصق الرابط وسمّه «نسيج».</li>
+      <li>في Claude: الإعدادات ← Connectors ← Add custom connector، الصق الرابط وسمّه «Tajer AI BKlika».</li>
       <li>حمّل ملف المهارة وأضفه في Claude: الإعدادات ← Capabilities ← Skills ← Upload skill.</li>
       <li>اربط في Claude نفسه حساباتك: Apify (للبحث عن الترندات)، Higgsfield (للصور والفيديو)، Meta أو TikTok للإعلانات.</li>
       <li>افتح محادثة جديدة واكتب: <b>دير خدمتك</b></li>

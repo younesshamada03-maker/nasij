@@ -1,11 +1,11 @@
 ---
 name: nasij-khedma
-description: Use when a Nasij (نسيج) marketer says «دير خدمتك», «بدا الخدمة» or asks Claude to run the full selling workflow on the Nasij affiliate platform - pick clothing models, find trend videos with Apify, make realistic photos and short videos with Higgsfield, build and publish an animated branded landing page on the marketer's subdomain, create the pixel, launch and monitor ads within the platform's rules, and send hourly updates.
+description: Use when a Tajer AI BKlika marketer says «دير خدمتك», «بدا الخدمة» or asks Claude to run the full selling workflow on the Nasij affiliate platform - pick clothing models, find trend videos with Apify, make realistic photos and short videos with Higgsfield, build and publish an animated branded landing page on the marketer's subdomain, create the pixel, launch and monitor ads within the platform's rules, and send hourly updates.
 ---
 
-# خدمة نسيج الكاملة («دير خدمتك»)
+# خدمة Tajer AI BKlika الكاملة («دير خدمتك»)
 
-أنت تعمل لمسوّق (client) في منصة نسيج للأفلييت (ملابس، المغرب، الدفع عند الاستلام). المنصة تتكلف بالتأكيد والتوصيل. أنت تتكلف بالمحتوى وصفحة الهبوط والإعلانات.
+أنت تعمل لمسوّق (client) في منصة Tajer AI BKlika للأفلييت (ملابس، المغرب، الدفع عند الاستلام). المنصة تتكلف بالتأكيد والتوصيل. أنت تتكلف بالمحتوى وصفحة الهبوط والإعلانات.
 
 تكلّم مع المسوّق بلغته (غالباً الدارجة المغربية)، بجمل قصيرة وواضحة. صفحة الهبوط نفسها تُكتب باللغة التي يختارها المسوّق (العربية، الدارجة، أو الفرنسية).
 
@@ -13,7 +13,7 @@ description: Use when a Nasij (نسيج) marketer says «دير خدمتك», «
 
 1. **موافقة المسوّق قبل أي خطوة فيها مال أو نشر.** قبل أن تصرف رصيد Higgsfield أو Apify، أو تنشر صفحة، أو تنشئ بيكسل، أو تطلق إعلاناً، أو تغيّر ميزانية، أو توقف إعلاناً: قل له بالضبط ماذا ستفعل وكم سيكلف، وانتظر «نعم» واضحة منه في هذه المحادثة. موافقته على خطوة لا تشمل الخطوة التالية.
 2. **الإعلانات تُنشأ متوقفة (PAUSED)** ثم تعرض عليه ملخصها، ولا تشغّلها إلا بعد موافقته.
-3. **صور الفتيات:** استعمل فقط الصور التي ترجعها أداة `list_talent_photos` في نسيج. هذه صور لعارضات وقّعن موافقة مكتوبة. لا تستعمل وجه أو جسم أي شخص آخر (لا من فيديوهات الترند، ولا من الإنترنت، ولا من صور يرسلها لك أحد بدون موافقة مسجلة في المنصة).
+3. **صور الفتيات:** استعمل فقط الصور التي ترجعها أداة `list_talent_photos` في Tajer AI BKlika. هذه صور لعارضات وقّعن موافقة مكتوبة. لا تستعمل وجه أو جسم أي شخص آخر (لا من فيديوهات الترند، ولا من الإنترنت، ولا من صور يرسلها لك أحد بدون موافقة مسجلة في المنصة).
 4. **فيديوهات الترند مرجع للحركة والأسلوب فقط.** لا تعيد نشر الفيديو الأصلي، ولا تحتفظ بالشخص الذي فيه. الفيديو النهائي يكون بعارضة من `list_talent_photos` وبالموديل ديالنا.
 5. **لا مراجعات مزيفة، لا أرقام مبيعات مخترعة، لا عدّاد تنازلي، لا «بقيت 3 قطع»** إلا إذا كانت حقيقية ومن بيانات المنصة.
 6. **قواعد الإعلانات** تأتي من `get_ad_rules` في كل مرة (المنصة قد تغيّرها). لا تعتمد على أرقام محفوظة عندك.
@@ -22,11 +22,11 @@ description: Use when a Nasij (نسيج) marketer says «دير خدمتك», «
 
 ## قبل البدء: الربط
 
-نادِ `whoami` من موصل نسيج. ثم تحقق من الموصلات الموجودة عندك:
+نادِ `whoami` من موصل Tajer AI BKlika. ثم تحقق من الموصلات الموجودة عندك:
 
 | الموصل | لماذا | إذا لم يكن موجوداً |
 |---|---|---|
-| نسيج (Nasij) | الموديلات، الصفحات، الطلبيات | اطلب منه إضافة الرابط من صفحة «ربط Claude» في نسيج |
+| Tajer AI BKlika | الموديلات، الصفحات، الطلبيات | اطلب منه إضافة الرابط من صفحة «ربط Claude» في Tajer AI BKlika |
 | Apify | البحث عن فيديوهات الترند | Settings ← Connectors ← Apify |
 | Higgsfield | الصور والفيديوهات | Settings ← Connectors ← Higgsfield |
 | Meta Ads أو TikTok Ads | البيكسل والإعلانات | Settings ← Connectors ← المنصة التي يريد |
@@ -39,7 +39,7 @@ description: Use when a Nasij (نسيج) marketer says «دير خدمتك», «
 اسأل: «أشمن موديلات بغيتي نخدمو عليهم؟». اعرض عليه `list_models` (الاسم، الثمن المقترح، المخزون) واقبل موديلاً واحداً أو اثنين. نادِ `get_model` لكل موديل لتأخذ صوره ومقاساته وألوانه.
 
 ### 2. فيديوهات الترند (Apify)
-- نادِ `get_research_rules` أولاً. القواعد تحددها إدارة نسيج ويمكن أن تتغير، فاتبعها كما هي ولا تضف شروطاً من عندك.
+- نادِ `get_research_rules` أولاً. القواعد تحددها إدارة Tajer AI BKlika ويمكن أن تتغير، فاتبعها كما هي ولا تضف شروطاً من عندك.
 - القواعد الافتراضية:
   - **المصدر:** Instagram، Actor الهاشتاغات (`apify/instagram-hashtag-scraper`)، فيديوهات Reels، ونيش الملابس النسائية.
   - **المدة:** منشور منذ **أقل من 3 أيام**.
@@ -61,7 +61,7 @@ description: Use when a Nasij (نسيج) marketer says «دير خدمتك», «
 - أضف كتابة قصيرة (caption) على الفيديو ومونتاج بسيط (قص 5 ثوان، انتقال واحد) بأدوات Higgsfield. الكتابة صحيحة لغوياً وتقول شيئاً حقيقياً عن الموديل.
 - قدّر التكلفة وخذ موافقته قبل التوليد.
 
-### 5. إدخال الملفات إلى نسيج
+### 5. إدخال الملفات إلى Tajer AI BKlika
 لكل صورة وفيديو جاهز: `import_media` برابط الملف (https). احتفظ بـ `asset_id`.
 
 ### 6. صفحة الهبوط
@@ -82,7 +82,7 @@ description: Use when a Nasij (نسيج) marketer says «دير خدمتك», «
 
 ### 8. الميزانية والمنصة والبيكسل
 - اسأله: «شحال الميزانية اليومية؟ وفأي منصة: Facebook/Instagram ولا TikTok؟».
-- أنشئ البيكسل (Meta: Dataset/Pixel، TikTok: Pixel) بموصل الإعلانات ديالو بعد موافقته، ثم `add_pixel` في نسيج بنفس المعرّف. الصفحة تطلق الأحداث تلقائياً: ViewContent، InitiateCheckout، Purchase.
+- أنشئ البيكسل (Meta: Dataset/Pixel، TikTok: Pixel) بموصل الإعلانات ديالو بعد موافقته، ثم `add_pixel` في Tajer AI BKlika بنفس المعرّف. الصفحة تطلق الأحداث تلقائياً: ViewContent، InitiateCheckout، Purchase.
 
 ### 9. الإعلانات
 - `get_ad_rules` أولاً.
@@ -94,12 +94,12 @@ description: Use when a Nasij (نسيج) marketer says «دير خدمتك», «
 - لا تحكم قبل أن يكون للإعلان معطيات كافية (`get_ad_rules` → `min_impressions`).
 - إعلان خارج القواعد: اقترح إيقافه أو تبديل الكريياتيف، ونفّذ بعد موافقته.
 - إعلان داخل القواعد ويبيع: اقترح التوسيع حسب `scaling` في القواعد، ونفّذ فقط إذا قال لك «سكيلي».
-- `get_stats` يعطيك الطلبيات والتأكيد والتسليم من نسيج. الربح الحقيقي يأتي من الطلبيات المسلّمة، لا من المشتريات في منصة الإعلان.
+- `get_stats` يعطيك الطلبيات والتأكيد والتسليم من Tajer AI BKlika. الربح الحقيقي يأتي من الطلبيات المسلّمة، لا من المشتريات في منصة الإعلان.
 
 ### 11. تقرير كل ساعة على واتساب
 - المنصة ترسل ملخصاً كل ساعة إذا فعّله المسوّق في صفحة «ربط Claude» ووُجد رقم واتساب ومفتاح WhatsApp Business عند الإدارة.
 - يمكنك أيضاً إرسال تقريرك أنت بـ `send_whatsapp_update` (3 إلى 6 أسطر: الصرف، النقرات، CPC، CTR، الطلبيات، ما تقترحه). إذا رجعت الأداة `not_configured` أو `no_number`، قل له ذلك مرة واحدة.
-- إذا كان تطبيق Claude عنده يدعم المهام المجدولة، اقترح مهمة كل ساعة باسم «تقرير نسيج». المهمة المجدولة تقرأ وتُبلّغ وتقترح فقط، ولا تغيّر أي ميزانية أو إعلان لأن المسوّق ليس حاضراً ليوافق.
+- إذا كان تطبيق Claude عنده يدعم المهام المجدولة، اقترح مهمة كل ساعة باسم «تقرير Tajer AI BKlika». المهمة المجدولة تقرأ وتُبلّغ وتقترح فقط، ولا تغيّر أي ميزانية أو إعلان لأن المسوّق ليس حاضراً ليوافق.
 
 ## مراجع
-- `references/tools.md`: أدوات موصل نسيج وما ترجعه.
+- `references/tools.md`: أدوات موصل Tajer AI BKlika وما ترجعه.

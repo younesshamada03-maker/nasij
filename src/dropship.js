@@ -41,7 +41,7 @@ async function cjProduct(pid) {
 // قراءة صفحة منتج من أي متجر: العنوان، الصور، الثمن (og:* وJSON-LD)
 async function readUrl(url) {
   if (!/^https:\/\//i.test(url)) throw new Error('الرابط خاصو يبدا بـ https://');
-  const r = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0 (compatible; NasijBot/1.0)' }, redirect: 'follow' });
+  const r = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0 (compatible; TajerBot/1.0)' }, redirect: 'follow' });
   if (!r.ok) throw new Error(`الصفحة ما تحلاتش (${r.status})`);
   const html = (await r.text()).slice(0, 2e6);
   const meta = k => { const m = html.match(new RegExp(`<meta[^>]+(?:property|name)=["']${k}["'][^>]+content=["']([^"']+)`, 'i')) || html.match(new RegExp(`<meta[^>]+content=["']([^"']+)["'][^>]+(?:property|name)=["']${k}["']`, 'i')); return m ? m[1] : ''; };

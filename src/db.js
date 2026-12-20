@@ -194,8 +194,8 @@ CREATE TABLE IF NOT EXISTS audit (
 `);
 
 const DEFAULT_SETTINGS = {
-  platform_name: 'نسيج',
-  platform_tagline: 'منصة الأفلييت للملابس في المغرب',
+  platform_name: 'Tajer AI BKlika',
+  platform_tagline: 'تجارتك الإلكترونية كاملة بنقرة واحدة وبالذكاء الاصطناعي',
   currency: 'درهم',
   payout_interval_days: '2',
   payout_min_amount: '0',
@@ -789,4 +789,11 @@ db.exec('CREATE UNIQUE INDEX IF NOT EXISTS idx_users_store ON users(store_slug)'
     'منتجات التجميل والعناية · تركيا', 'TR', ['cilt bakım serumu', 'saç bakım yağı', 'doğal sabun', 'kolajen krem', 'leke kremi', 'kirpik serumu'].join('\n'), 4, 3, 20,
     'serum, krem, yağ, bakım, sabun, maske, kolajen, cilt, saç, kirpik', 'erkek, çocuk, bebek, çekiliş, toptan, kiralık, mobilya');
 }
+// الاسم الجديد للمنصة: كنبدلو غير إلا كانت الإدارة باقة على الاسم القديم
+{
+  const up = db.prepare('UPDATE settings SET value = ? WHERE key = ? AND value = ?');
+  up.run('Tajer AI BKlika', 'platform_name', 'نسيج');
+  up.run('تجارتك الإلكترونية كاملة بنقرة واحدة وبالذكاء الاصطناعي', 'platform_tagline', 'منصة الأفلييت للملابس في المغرب');
+}
+
 module.exports = { db, q, tx, setting, setSetting, num, audit, DATA_DIR, DEFAULT_SETTINGS };

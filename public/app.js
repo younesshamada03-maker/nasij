@@ -127,6 +127,27 @@
       if (list) list.classList.toggle('with', b.getAttribute('data-v') === '1');
     }));
   });
+  // الصفحات العامة: ظهور الأقسام مع النزول، والقصة، والكتابة التلقائية
+  if ('IntersectionObserver' in window) {
+    const rv = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); rv.unobserve(e.target); } }), { threshold: .12 });
+    $$('.nx-rv').forEach(el => rv.observe(el));
+    $$('[data-story]').forEach(box => {
+      const st = $$('.nx-st', box), sm = $$('.nx-sm', box);
+      const io = new IntersectionObserver(es => es.forEach(e => {
+        if (!e.isIntersecting) return;
+        const i = Number(e.target.getAttribute('data-i'));
+        st.forEach((x, k) => x.classList.toggle('on', k === i)); sm.forEach((x, k) => x.classList.toggle('on', k === i));
+      }), { rootMargin: '-45% 0px -45% 0px' });
+      st.forEach(x => io.observe(x));
+    });
+    const ty = new IntersectionObserver(es => es.forEach(e => {
+      if (!e.isIntersecting || reduce) return;
+      const el = e.target, t = el.getAttribute('data-typeit'); let c = 0; el.textContent = '';
+      const tick = setInterval(() => { el.textContent = t.slice(0, ++c); if (c >= t.length) clearInterval(tick); }, 55);
+      ty.unobserve(el);
+    }), { threshold: .6 });
+    $$('[data-typeit]').forEach(el => ty.observe(el));
+  } else $$('.nx-rv').forEach(el => el.classList.add('in'));
   // حاسبة الأرباح
   $$('[data-lpcalc]').forEach(box => {
     const fee = Number(box.getAttribute('data-fee')) || 0;

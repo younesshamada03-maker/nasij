@@ -232,7 +232,7 @@ a.get('/', (req, res) => {
   const income = q.get('SELECT COALESCE(SUM(price),0) s FROM agency_projects WHERE paid = 1').s;
   res.send(layout(req, 'الوكالة', `
   <div class="stats">${stat('الزبناء', rows.length, '', 'brand')}${stat('مشاريع مفتوحة', projects.length)}${stat('المدخول المخلّص', money(income))}</div>
-  <div class="card hint">زبون جديد كيتسجل من <a href="/register?role=client">صفحة التسجيل (محل أو مطعم)</a>، ولا كتزيدو من «الحسابات» بدور «زبون الوكالة».</div>
+  <div class="card hint">زبون جديد كيتسجل من <a href="/join/business">رابط التسجيل للمحلات والمطاعم</a>، ولا كتزيدو من «الحسابات» بدور «زبون الوكالة».</div>
   <div class="card"><h3>المشاريع المفتوحة</h3>${table(['المشروع', 'الزبون', 'الثمن', 'الحالة', ''], projects.map(j => [h(j.title), `<a href="/admin/clients/${j.client_id}">${h(j.uname)}</a>`, money(j.price), badge(PSTAT, j.status), `<a href="/admin/clients/projects/${j.id}">فتح</a>`]), 'ما كاين حتى مشروع مفتوح.')}</div>
   <div class="card"><h3>الزبناء</h3>${table(['الزبون', 'المحل', 'الموقع', 'مفتوح'], rows.map(u => [`<a href="/admin/clients/${u.id}">${h(u.name)}</a><br><small dir="ltr">${h(u.phone || '')}</small>`, `${h(u.bname || '—')}<br><small>${h(KINDS[u.bkind] || '')}</small>`, u.slug ? `<a href="/w/${h(u.slug)}?preview=1" target="_blank" rel="noopener">${u.site_status === 'published' ? 'منشور' : 'معاينة'}</a>` : '—', u.open]), 'ما كاين حتى زبون باقي.')}</div>
   <form method="post" action="/admin/clients/packages" class="card">${csrfInput(req)}<h3>الخدمات والأثمنة</h3>

@@ -29,6 +29,12 @@ r.get('/', (req, res) => {
   if (req.user) return res.redirect(HOME[req.user.role]);
   res.send(LP.landing(req));
 });
+// صفحة عامة لكل فئة: كل واحد كيشوف غير الصفحة ديالو
+r.get('/for/:who', (req, res, next) => {
+  const who = LP.WHO[req.params.who]; if (!who) return next();
+  if (who === 'marketer') return res.redirect(301, '/');
+  res.send(LP.page(req, who));
+});
 
 // ───── الدخول والتسجيل ─────
 function authPage(req, title, inner) {
@@ -40,7 +46,7 @@ r.get('/login', (req, res) => {
     <input type="hidden" name="next" value="${h(req.query.next)}">
     <label>البريد الإلكتروني أو الهاتف<input name="login" required autocomplete="username" dir="ltr"></label>
     <label>كلمة المرور<input type="password" name="password" required autocomplete="current-password"></label>
-    <button class="btn block">تسجيل الدخول</button></form>`, { alt: '<p class="au-alt">ليس لديك حساب؟ <a href="/register">سجّل مجاناً</a></p>' }));
+    <button class="btn block">تسجيل الدخول</button></form>`, { alt: '<p class="au-alt">ليس لديك حساب؟ <a href="/join/marketer">سجّل مجاناً</a></p>' }));
 });
 const loginTries = new Map();
 r.post('/login', (req, res) => {
@@ -63,17 +69,20 @@ r.post('/login', (req, res) => {
 });
 r.post('/logout', (req, res) => { destroySession(req, res); res.redirect('/login'); });
 
-r.get('/register', (req, res) => {
+// رابط تسجيل خاص لكل فئة: كل واحد كيشوف غير الفورم ديالو، بلا اختيار
+const JOIN = { marketer: 'marketer', factory: 'factory', coop: 'coop', business: 'client', client: 'client' };
+r.get('/join/:who', (req, res, next) => { if (!JOIN[req.params.who]) return next(); return registerPage(req, res, JOIN[req.params.who]); });
+r.get('/register', (req, res) => registerPage(req, res, req.query.role));
+function registerPage(req, res, want) {
   if (setting('allow_registration') !== '1') return res.send(authPage(req, 'التسجيل', '<p>التسجيل مغلق حالياً. تواصل مع الإدارة.</p>'));
   const ROLES = { marketer: 'مسوّق', factory: 'مصنع', coop: 'تعاونية', client: 'مطعم أو محل' };
-  const role = ROLES[req.query.role] ? req.query.role : 'marketer';
+  const role = ROLES[want] ? want : 'marketer';
   const MK = require('../markets');
   const gulf = MK.all(true).filter(m => m.code !== 'MA');
   const sub = { marketer: 'ابدأ البيع اليوم دون مخزون ولا توصيل.', factory: 'سجّل مصنعك وأضف منتجاتك ليبيعها المسوّقون.', coop: 'متجر لمنتجات تعاونيتك: رابط واحد، صفحة لكل منتج، والتأكيد والتوصيل علينا.', client: 'موقع، صور وفيديوهات، إدارة إنستغرام وإعلانات لمطعمك أو مقهاك أو فندقك.' }[role];
   const org = role === 'factory' ? 'اسم المصنع' : role === 'coop' ? 'اسم التعاونية' : role === 'client' ? 'اسم المحل' : '';
   const needEmail = role === 'factory' || role === 'coop';
   res.send(LP.authShell(req, 'إنشاء حساب', 'أنشئ حسابك مجاناً', sub, `
-  <div class="seg">${Object.entries(ROLES).map(([k, l]) => `<a class="${role === k ? 'on' : ''}" href="/register?role=${k}">${l}</a>`).join('')}</div>
   <form method="post" action="/register" class="form">
     <input type="hidden" name="role" value="${role}">
     <label>${org ? 'اسم المسؤول' : 'الاسم الكامل'}<input name="name" required></label>
@@ -84,14 +93,14 @@ r.get('/register', (req, res) => {
     ${org ? '<label>المدينة<input name="city"></label>' : ''}
     <label>كلمة المرور <small>(8 أحرف على الأقل)</small><input type="password" name="password" minlength="8" required autocomplete="new-password"></label>
     ${needEmail ? '' : '<details class="more"><summary>البريد الإلكتروني (اختياري)</summary><label>البريد الإلكتروني<input type="email" name="email" dir="ltr"></label></details>'}
-    <button class="btn block">إنشاء الحساب</button></form>`, { gift: role === 'marketer', alt: '<p class="au-alt">لديك حساب؟ <a href="/login">تسجيل الدخول</a></p>' }));
-});
+    <button class="btn block">إنشاء الحساب</button></form>`, { who: role, home: { marketer: '/', factory: '/for/factory', coop: '/for/coop', client: '/for/business' }[role], alt: '<p class="au-alt">لديك حساب؟ <a href="/login">تسجيل الدخول</a></p>' }));
+}
 r.post('/register', (req, res) => {
   if (setting('allow_registration') !== '1') return res.redirect('/register');
   const b = req.body;
   const pick = ['marketer', 'factory', 'coop', 'client'].includes(b.role) ? b.role : 'marketer';
   const role = pick === 'coop' ? 'factory' : pick, kind = pick === 'coop' ? 'coop' : '';
-  const back = '/register?role=' + pick;
+  const back = '/join/' + (pick === 'client' ? 'business' : pick);
   const MK = require('../markets');
   const country = role === 'factory' ? MK.get(b.country || 'MA').code : 'MA';
   const email = String(b.email || '').trim().toLowerCase() || null;

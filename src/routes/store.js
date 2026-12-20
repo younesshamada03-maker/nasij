@@ -100,7 +100,7 @@ pub.get('/store/:slug', (req, res) => {
 <header class="top"><h1>${h(u.store_name || u.company || u.name)}</h1>${u.store_bio ? `<p>${h(u.store_bio)}</p>` : ''}
 <div class="trust"><span>الدفع عند الاستلام</span><span>التوصيل لجميع المدن</span>${u.whatsapp ? `<a href="https://wa.me/${h(String(u.whatsapp).replace(/\D/g, ''))}"><span>واتساب</span></a>` : ''}</div></header>
 ${items ? `<main class="grid">${items}</main>` : '<p class="empty">لا توجد منتجات متاحة حالياً.</p>'}
-<p class="ft">${h(setting('platform_name') || 'نسيج')}</p></body></html>`);
+<p class="ft">${h(setting('platform_name') || 'Tajer AI BKlika')}</p></body></html>`);
 });
 
 module.exports = { pub, me, ensureProductPages };

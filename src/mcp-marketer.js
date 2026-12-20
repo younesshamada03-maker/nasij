@@ -176,7 +176,7 @@ const lpProps = {
 };
 
 const TOOLS = [
-  { name: 'whoami', description: 'معلومات حسابك في نسيج: الاسم، الدومينات، عدد الصفحات، الرصيد، وحالة واتساب.', inputSchema: Sch({}),
+  { name: 'whoami', description: 'معلومات حسابك في Tajer AI BKlika: الاسم، الدومينات، عدد الصفحات، الرصيد، وحالة واتساب.', inputSchema: Sch({}),
     run: (a, u, req) => ({
       name: u.name, company: u.company, platform: setting('platform_name'), currency: setting('currency'), platform_url: S.publicBase(req),
       domains: q.all('SELECT id, host, kind, verified FROM domains WHERE marketer_id = ? ORDER BY id', u.id),
@@ -228,7 +228,7 @@ const TOOLS = [
     run: (a, u, req) => q.all('SELECT t.id AS talent_id, t.name AS talent_name, a.key, a.url FROM talent_photos t JOIN assets a ON a.id = t.asset_id WHERE t.active = 1 AND t.consent = 1 ORDER BY t.id')
       .map(t => ({ talent_id: t.talent_id, name: t.talent_name, url: S.assetUrl(t, req) })) },
 
-  { name: 'import_media', description: 'إدخال صورة أو فيديو إلى ملفاتك في نسيج من رابط https (مثلاً نتيجة Higgsfield)، أو من base64 للصور الصغيرة. إذا أعطيت lp_id يُضاف الملف إلى آخر الصفحة.', inputSchema: Sch({ url: str('رابط https للملف'), data_base64: str('أو محتوى الصورة base64 (حتى 15MB)'), mime: str('مع base64: image/jpeg أو image/png أو image/webp'), name: str('اسم للملف'), lp_id: int('إضافة إلى هذه الصفحة (اختياري)') }),
+  { name: 'import_media', description: 'إدخال صورة أو فيديو إلى ملفاتك في Tajer AI BKlika من رابط https (مثلاً نتيجة Higgsfield)، أو من base64 للصور الصغيرة. إذا أعطيت lp_id يُضاف الملف إلى آخر الصفحة.', inputSchema: Sch({ url: str('رابط https للملف'), data_base64: str('أو محتوى الصورة base64 (حتى 15MB)'), mime: str('مع base64: image/jpeg أو image/png أو image/webp'), name: str('اسم للملف'), lp_id: int('إضافة إلى هذه الصفحة (اختياري)') }),
     run: async (a, u, req) => {
       const lp = a.lp_id ? myLp(u, a.lp_id) : null;
       let file;
@@ -248,7 +248,7 @@ const TOOLS = [
       }
       return { ...assetOut(asset, req), added_to_lp: lp ? lp.id : null };
     } },
-  { name: 'list_media', description: 'ملفاتك المرفوعة أو المولّدة في نسيج.', inputSchema: Sch({ kind: str('image أو video'), limit: int('افتراضي 50') }),
+  { name: 'list_media', description: 'ملفاتك المرفوعة أو المولّدة في Tajer AI BKlika.', inputSchema: Sch({ kind: str('image أو video'), limit: int('افتراضي 50') }),
     run: (a, u, req) => q.all("SELECT * FROM assets WHERE owner_id = ? AND kind IN ('image','video') AND (? IS NULL OR kind = ?) ORDER BY id DESC LIMIT ?", u.id, a.kind || null, a.kind || null, Math.min(Number(a.limit) || 50, 200)).map(x => assetOut(x, req)) },
 
   { name: 'create_landing_page', description: 'إنشاء صفحة هبوط (مسودة) لموديل. ترجع preview_url لتعرضه على المسوّق قبل النشر.', inputSchema: Sch({ product_id: int('الموديل'), ...lpProps }, ['product_id', 'price', 'headline']),
@@ -384,7 +384,7 @@ const TOOLS = [
   { name: 'get_launch', description: 'تفاصيل إطلاق واحد مع ملفاته.', inputSchema: Sch({ id: int('') }, ['id']),
     run: (a, u, req) => { const l = q.get('SELECT * FROM launches WHERE id = ? AND marketer_id = ?', a.id, u.id); if (!l) throw new Error('الإطلاق غير موجود'); return require('./launch').summary(l, req); } },
 
-  { name: 'send_whatsapp_update', description: 'إرسال تقرير قصير على واتساب المسوّق (الرقم المسجل في نسيج). 3 إلى 6 أسطر.', inputSchema: Sch({ text: str('نص التقرير (حتى 1000 حرف)') }, ['text']),
+  { name: 'send_whatsapp_update', description: 'إرسال تقرير قصير على واتساب المسوّق (الرقم المسجل في Tajer AI BKlika). 3 إلى 6 أسطر.', inputSchema: Sch({ text: str('نص التقرير (حتى 1000 حرف)') }, ['text']),
     run: async (a, u) => {
       const text = clip(a.text, 1000); if (!text) throw new Error('النص فارغ');
       const out = await L.sendWhatsApp(u.id, text);
@@ -395,7 +395,7 @@ const TOOLS = [
 const TOOL_MAP = Object.fromEntries(TOOLS.map(t => [t.name, t]));
 const WRITES = /^(create|update|publish|pause|claim|add|remove|import|log|send|launch)/;
 
-const INSTRUCTIONS = `موصل منصة نسيج للمسوّق. إذا قال المسوّق «دير خدمتك» أو طلب الخدمة الكاملة، نادِ get_playbook أولاً واتبعه خطوة بخطوة.
+const INSTRUCTIONS = `موصل منصة Tajer AI BKlika للمسوّق. إذا قال المسوّق «دير خدمتك» أو طلب الخدمة الكاملة، نادِ get_playbook أولاً واتبعه خطوة بخطوة.
 قواعد: النشر والصرف وإطلاق الإعلانات وتغيير الميزانيات تحتاج موافقة المسوّق الصريحة في المحادثة. صور الفتيات فقط من list_talent_photos. قواعد الإعلانات من get_ad_rules.`;
 const PROMPTS = [{ name: 'dir_khedmtek', title: 'دير خدمتك', description: 'ابدأ الخدمة الكاملة: الموديلات، الترند، الصور والفيديوهات، صفحة الهبوط، الإعلانات، والمتابعة.', arguments: [] }];
 

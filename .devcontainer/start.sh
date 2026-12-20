@@ -7,7 +7,7 @@ if ! (echo > /dev/tcp/127.0.0.1/3000) 2>/dev/null; then
 fi
 echo ""
 echo "=============================================="
-echo " نسيج تعمل الآن على المنفذ 3000 (تبويب PORTS)"
+echo " Tajer AI BKlika تعمل الآن على المنفذ 3000 (تبويب PORTS)"
 echo " الإدارة:   admin@nasij.local  /  $(cat data/admin-password.txt 2>/dev/null)"
 echo " المسوّقة:  marketer@demo.ma   /  demo12345"
 echo " المصنع:    factory@demo.ma    /  demo12345"

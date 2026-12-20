@@ -1,5 +1,5 @@
 'use strict';
-// صفحة الشات مع Claude داخل نسيج
+// صفحة الشات مع Claude داخل Tajer AI BKlika
 const express = require('express');
 const { q, setting } = require('../db');
 const { requireRole } = require('../auth');

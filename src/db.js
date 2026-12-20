@@ -254,6 +254,8 @@ const DEFAULT_SETTINGS = {
   lab_buy_words: 'قیمت، چنده، چند، خرید، سفارش، لینک، fiyat، kaç، sipariş، link، ціна، скільки، замовити، цена، сколько, заказать، баға، қанша، тапсырыс، price، how much، order، الثمن، بشحال، بكم، سعر',
   lab_audience: 'نساء بين 24 و55 سنة (ماشي بنات صغار)، لباس محتشم ومستور، راقي (classe) ويبهر (wow)',
   lab_style_refs: 'بحال البونشوهات والمعاطف الطويلة الراقية اللي صيفطتي من Trendyol',
+  radar_actor: 'apify~facebook-ads-scraper',
+  radar_default_stock: '25',
   ai_chat_enabled: '1',
   ai_price_chat: '0.5',
   hf_api_base: 'https://api.higgsfield.ai',
@@ -552,6 +554,45 @@ CREATE TABLE IF NOT EXISTS agency_assignments (
   assigned_at TEXT NOT NULL DEFAULT (datetime('now')),
   PRIMARY KEY (marketer_id, platform)
 );
+CREATE TABLE IF NOT EXISTS niches (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  name TEXT NOT NULL,
+  source TEXT NOT NULL DEFAULT 'meta_ad_library',
+  country TEXT NOT NULL DEFAULT 'TR',
+  keywords TEXT NOT NULL DEFAULT '',
+  max_age_days INTEGER NOT NULL DEFAULT 7,
+  min_duplicates INTEGER NOT NULL DEFAULT 3,
+  pick INTEGER NOT NULL DEFAULT 5,
+  per_keyword INTEGER NOT NULL DEFAULT 30,
+  active INTEGER NOT NULL DEFAULT 1,
+  auto_daily INTEGER NOT NULL DEFAULT 0,
+  last_run TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE TABLE IF NOT EXISTS radar_items (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  niche_id INTEGER NOT NULL REFERENCES niches(id) ON DELETE CASCADE,
+  ad_id TEXT NOT NULL,
+  page_name TEXT,
+  title TEXT,
+  body TEXT,
+  store_url TEXT,
+  ad_url TEXT,
+  started_at TEXT,
+  age_days REAL,
+  duplicates INTEGER NOT NULL DEFAULT 0,
+  score INTEGER NOT NULL DEFAULT 0,
+  image_urls TEXT,
+  video_url TEXT,
+  image_assets TEXT,
+  video_asset INTEGER,
+  keyword TEXT,
+  status TEXT NOT NULL DEFAULT 'new',
+  product_id INTEGER,
+  run_date TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  UNIQUE(niche_id, ad_id)
+);
 CREATE TABLE IF NOT EXISTS ad_spend (
   marketer_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   day TEXT NOT NULL,
@@ -573,4 +614,5 @@ CREATE TABLE IF NOT EXISTS big_launches (
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 `);
+if (!db.prepare('SELECT COUNT(*) c FROM niches').get().c) db.prepare('INSERT INTO niches(name, country, keywords) VALUES (?,?,?)').run('ملابس نسائية · تركيا', 'TR', ['tesettür elbise', 'kadın kaban', 'panço', 'ferace', 'tesettür takım'].join('\n'));
 module.exports = { db, q, tx, setting, setSetting, num, audit, DATA_DIR, DEFAULT_SETTINGS };

@@ -65,6 +65,7 @@ function pageData(lp, product, req) {
     variants: sellable ? q.all('SELECT * FROM variants WHERE product_id = ? ORDER BY id', product.id) : [],
     cities: q.all('SELECT name FROM cities WHERE active = 1 ORDER BY name'),
     pixels: q.all('SELECT * FROM pixels WHERE marketer_id = ? AND active = 1', lp.marketer_id),
+    waLead: setting('wa_lead_capture') === '1' && setting('wa_agent_mode') !== 'off',
     storeUrl: (() => { const u = q.get('SELECT store_slug, store_on FROM users WHERE id = ?', lp.marketer_id); return u && u.store_on && u.store_slug ? `/store/${u.store_slug}` : ''; })(),
   };
 }
@@ -154,6 +155,16 @@ function detectCity(text) {
 }
 
 // ───────── استقبال الطلبية ─────────
+// بداية الفورم: كنسجلو الرقم غير إلا الزبون وافق يتوصل برسالة واتساب إلا ما كملش الطلب
+function handleLead(found, req, res) {
+  const { lp } = found, b = req.body || {};
+  if (lp.status !== 'published' || setting('wa_lead_capture') !== '1' || !rateOk(req.ip)) return res.status(204).end();
+  const phone = L.normPhone(b.phone);
+  if (!/^0[5-7]\d{8}$/.test(phone)) return res.status(204).end();
+  if (!q.get("SELECT id FROM wa_leads WHERE lp_id = ? AND phone = ? AND created_at > datetime('now','-1 day')", lp.id, phone))
+    q.run('INSERT INTO wa_leads(lp_id, name, phone, variant_id, consent) VALUES (?,?,?,?,1)', lp.id, String(b.name || '').slice(0, 80), phone, Number(b.variant) || null);
+  res.status(204).end();
+}
 function handleOrder(found, req, res, base) {
   const { lp, product } = found;
   const b = req.body || {};
@@ -223,6 +234,7 @@ r.use((req, res, next) => {
   const base = '/' + found.lp.slug;
   if (parts.length === 1 && req.method === 'GET') return handleView(found, req, res, base);
   if (parts[1] === 'order' && req.method === 'POST') return form(req, res, () => handleOrder(found, req, res, base));
+  if (parts[1] === 'lead' && req.method === 'POST') return form(req, res, () => handleLead(found, req, res));
   if (parts[1] === 'thanks' && parts[2] && req.method === 'GET') { req.params = { ref: parts[2] }; return handleThanks(found, req, res, base); }
   res.status(404).end();
 });
@@ -232,6 +244,11 @@ r.get('/p/:slug', (req, res) => {
   const found = loadLp('slug = ?', req.params.slug);
   if (!found) return res.status(404).send('<!doctype html><meta charset="utf-8"><p style="font-family:sans-serif;text-align:center;margin-top:20vh">الصفحة غير موجودة</p>');
   handleView(found, req, res, `/p/${found.lp.slug}`);
+});
+r.post('/p/:slug/lead', form, (req, res) => {
+  const found = loadLp('slug = ?', req.params.slug);
+  if (!found) return res.status(404).end();
+  handleLead(found, req, res);
 });
 r.post('/p/:slug/order', form, (req, res) => {
   const found = loadLp('slug = ?', req.params.slug);

@@ -52,19 +52,19 @@ const statusBadge = s => badge(STATUS, s);
 const NAV = {
   admin: [
     ['/admin', 'لوحة التحكم', 'grid'], ['/admin/radar', 'رادار المنتجات', 'spark'], ['/admin/health', 'صحة السيستيم', 'gear'], ['/admin/orders', 'الطلبيات', 'box'], ['/admin/products', 'المنتجات', 'tag'], ['/admin/dropship', 'الدروبشيبينغ', 'globe'], ['/admin/pages', 'صفحات الهبوط', 'page'], ['/admin/agency', 'حسابات الإعلانات', 'mega'], ['/admin/clients', 'وكالة التسويق', 'camera'],
-    ['/agent', 'التأكيد', 'phone'], ['/warehouse', 'المخزن والتغليف', 'pack'],
+    ['/agent', 'التأكيد', 'phone'], ['/wa', 'وكيل واتساب', 'bot'], ['/warehouse', 'المخزن والتغليف', 'pack'],
     ['/admin/users', 'الحسابات', 'users'], ['/admin/payouts', 'السحوبات', 'cash'], ['/admin/cities', 'المدن والتوصيل', 'truck'], ['/admin/markets', 'الأسواق', 'globe'], ['/admin/transfer', 'نقل الكتالوغ', 'box'], ['/admin/talent', 'صور العارضات', 'camera'], ['/admin/lab', 'مختبر الترندات', 'spark'],
     ['/admin/settings', 'الإعدادات والربط', 'gear'],
   ],
   marketer: [
-    ['/m', 'الرئيسية', 'grid'], ['/m/catalog', 'المنتجات', 'tag'], ['/m/launches', 'إطلاقاتي', 'spark'], ['/m/test', 'اختبار 20$', 'pulse'], ['/m/assistant', 'Claude', 'bot'], ['/m/orders', 'طلبياتي', 'box'], ['/m/account', 'حسابي', 'cash'],
+    ['/m', 'الرئيسية', 'grid'], ['/m/catalog', 'المنتجات', 'tag'], ['/m/launches', 'إطلاقاتي', 'spark'], ['/m/test', 'اختبار 20$', 'pulse'], ['/m/assistant', 'Claude', 'bot'], ['/m/agents', 'الوكلاء الأذكياء', 'pulse'], ['/m/orders', 'طلبياتي', 'box'], ['/m/account', 'حسابي', 'cash'],
     ['/mystore', 'متجري', 'globe'], ['/m/own', 'منتجاتي الخاصة', 'pack'], ['/wallet', 'الأرباح والسحب', 'cash'], ['/m/setup', 'الإعدادات', 'gear'], ['/profile', 'الحساب والبنك', 'user'],
   ],
   factory: [
     ['/f', 'الرئيسية', 'grid'], ['/f/products', 'منتجاتي', 'tag'], ['/mystore', 'متجري', 'globe'], ['/f/lab', 'المختبر', 'spark'], ['/f/orders', 'المبيعات', 'box'],
     ['/wallet', 'الأرباح والسحب', 'cash'], ['/profile', 'الحساب والبنك', 'user'],
   ],
-  agent: [['/agent', 'طلبيات التأكيد', 'phone'], ['/profile', 'حسابي', 'user']],
+  agent: [['/agent', 'طلبيات التأكيد', 'phone'], ['/wa', 'وكيل واتساب', 'bot'], ['/profile', 'حسابي', 'user']],
   client: [['/c', 'الرئيسية', 'grid'], ['/c/profile', 'معلومات المحل', 'page'], ['/c/services', 'الخدمات', 'spark'], ['/c/posts', 'المنشورات', 'camera'], ['/c/site', 'الموقع', 'globe'], ['/profile', 'حسابي', 'user']],
   warehouse: [['/warehouse', 'التغليف والإرسال', 'pack'], ['/warehouse/returns', 'المرتجعات', 'box'], ['/warehouse/stock', 'المخزون', 'tag'], ['/profile', 'حسابي', 'user']],
 };

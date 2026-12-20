@@ -24,12 +24,16 @@ function waNumber(p) {
 }
 function whatsappReady() { return setting('whatsapp_enabled') === '1' && !!setting('whatsapp_phone_id') && !!setting('whatsapp_api_token'); }
 async function sendWhatsApp(userId, text) {
-  if (!whatsappReady()) return { ok: false, status: 'not_configured' };
   const u = q.get('SELECT whatsapp, phone FROM users WHERE id = ?', userId);
-  const to = waNumber(u && (u.whatsapp || u.phone));
+  return sendWaTo(u && (u.whatsapp || u.phone), text);
+}
+// إرسال لأي رقم: داخل 24 ساعة من آخر رسالة من الزبون نص عادي، وإلا نموذج معتمد من Meta بمتغير واحد
+async function sendWaTo(phone, text, { template, freeText = false } = {}) {
+  if (!whatsappReady()) return { ok: false, status: 'not_configured' };
+  const to = waNumber(phone);
   if (!to) return { ok: false, status: 'no_number' };
   const base = setting('whatsapp_api_url') || 'https://graph.facebook.com/v21.0';
-  const tpl = setting('whatsapp_template');
+  const tpl = freeText ? '' : (template || setting('whatsapp_template'));
   const body = tpl
     ? { messaging_product: 'whatsapp', to, type: 'template', template: { name: tpl, language: { code: setting('whatsapp_template_lang') || 'ar' }, components: [{ type: 'body', parameters: [{ type: 'text', text: String(text).replace(/[\r\n\t]+/g, ' · ').replace(/ {4,}/g, ' ').slice(0, 1000) }] }] } }
     : { messaging_product: 'whatsapp', to, type: 'text', text: { body: String(text).slice(0, 4000) } };
@@ -38,7 +42,8 @@ async function sendWhatsApp(userId, text) {
       method: 'POST', headers: { Authorization: `Bearer ${setting('whatsapp_api_token')}`, 'Content-Type': 'application/json' }, body: JSON.stringify(body),
     });
     if (!res.ok) return { ok: false, status: 'failed', http: res.status, error: (await res.text()).slice(0, 300) };
-    return { ok: true, status: 'sent' };
+    const j = await res.json().catch(() => ({}));
+    return { ok: true, status: 'sent', id: (j.messages && j.messages[0] && j.messages[0].id) || null };
   } catch (e) { return { ok: false, status: 'failed', error: e.message }; }
 }
 
@@ -417,5 +422,5 @@ module.exports = {
   SPEND_PLATFORMS, logAdSpend, accountReport,
   round, notify, notifyRole, genRef, genToken, normPhone, cityFee, findVariant, createOrder, setStatus, setStatusInner, TRANSITIONS,
   orderItems, stockAvailable, receiveReturn, orderBreakdown, balance, pendingEarnings, nextPayoutDate, requestPayout, markPayout,
-  runDuePayouts, event, sourceLabel, checkStockAlerts, sendWhatsApp, waNumber, whatsappReady, hourlyDigestText, runHourlyDigests,
+  runDuePayouts, event, sourceLabel, checkStockAlerts, sendWhatsApp, sendWaTo, waNumber, whatsappReady, hourlyDigestText, runHourlyDigests,
 };

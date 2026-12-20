@@ -789,6 +789,83 @@ db.exec('CREATE UNIQUE INDEX IF NOT EXISTS idx_users_store ON users(store_slug)'
     'منتجات التجميل والعناية · تركيا', 'TR', ['cilt bakım serumu', 'saç bakım yağı', 'doğal sabun', 'kolajen krem', 'leke kremi', 'kirpik serumu'].join('\n'), 4, 3, 20,
     'serum, krem, yağ, bakım, sabun, maske, kolajen, cilt, saç, kirpik', 'erkek, çocuk, bebek, çekiliş, toptan, kiralık, mobilya');
 }
+// ───── وكيل واتساب والـ Autopilot ديال الإعلانات ─────
+db.exec(`
+CREATE TABLE IF NOT EXISTS wa_threads (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  order_id INTEGER REFERENCES orders(id) ON DELETE CASCADE,
+  lead_id INTEGER,
+  marketer_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
+  phone TEXT NOT NULL,
+  lang TEXT NOT NULL DEFAULT 'darija',
+  stage TEXT NOT NULL DEFAULT 'confirm',
+  opted_out INTEGER NOT NULL DEFAULT 0,
+  needs_human INTEGER NOT NULL DEFAULT 0,
+  reminded INTEGER NOT NULL DEFAULT 0,
+  followed_up INTEGER NOT NULL DEFAULT 0,
+  last_in_at TEXT,
+  last_out_at TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_wa_threads_phone ON wa_threads(phone);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_wa_threads_order ON wa_threads(order_id);
+CREATE TABLE IF NOT EXISTS wa_messages (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  thread_id INTEGER NOT NULL REFERENCES wa_threads(id) ON DELETE CASCADE,
+  dir TEXT NOT NULL,
+  kind TEXT NOT NULL DEFAULT 'text',
+  body TEXT NOT NULL,
+  action TEXT,
+  status TEXT NOT NULL DEFAULT 'draft',
+  error TEXT,
+  wa_id TEXT,
+  simulated INTEGER NOT NULL DEFAULT 0,
+  by_user INTEGER,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_wa_msg_thread ON wa_messages(thread_id, id);
+CREATE TABLE IF NOT EXISTS wa_leads (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  lp_id INTEGER REFERENCES landing_pages(id) ON DELETE CASCADE,
+  name TEXT, phone TEXT NOT NULL, city TEXT, variant_id INTEGER,
+  consent INTEGER NOT NULL DEFAULT 0,
+  recovered INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_wa_leads_phone ON wa_leads(phone);
+CREATE TABLE IF NOT EXISTS autopilot (
+  marketer_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+  enabled INTEGER NOT NULL DEFAULT 0,
+  every_min INTEGER NOT NULL DEFAULT 60,
+  auto_pause INTEGER NOT NULL DEFAULT 0,
+  raise_pct REAL NOT NULL DEFAULT 20,
+  max_budget REAL NOT NULL DEFAULT 0,
+  max_cpa REAL NOT NULL DEFAULT 0,
+  quiet_hours TEXT NOT NULL DEFAULT '',
+  last_run TEXT,
+  last_note TEXT
+);
+CREATE TABLE IF NOT EXISTS autopilot_actions (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  marketer_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  campaign_id INTEGER REFERENCES ad_campaigns(id) ON DELETE CASCADE,
+  kind TEXT NOT NULL,
+  target TEXT,
+  label TEXT,
+  before_val TEXT,
+  after_val TEXT,
+  reason TEXT NOT NULL,
+  data_json TEXT,
+  status TEXT NOT NULL DEFAULT 'proposed',
+  error TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  decided_at TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_ap_actions ON autopilot_actions(marketer_id, status, id);
+`);
+addCol('users', 'wa_upsell_pct', 'REAL NOT NULL DEFAULT 0');
+for (const [k, v] of Object.entries({ wa_agent_mode: 'off', wa_quiet_start: '22', wa_quiet_end: '9', wa_max_out: '6', wa_tpl_confirm: '', wa_tpl_followup: '', wa_tpl_recovery: '', wa_lead_capture: '0' })) insSetting.run(k, v);
+
 // الاسم الجديد للمنصة: كنبدلو غير إلا كانت الإدارة باقة على الاسم القديم
 {
   const up = db.prepare('UPDATE settings SET value = ? WHERE key = ? AND value = ?');

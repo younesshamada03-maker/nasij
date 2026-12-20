@@ -946,3 +946,14 @@ ul.checks li.ok span{background:#dcfce7;color:#166534}ul.checks li.no span{backg
 }
 @media (max-width:520px){.nx-cta.sm{display:none}.nx-checks{flex-direction:column}.nx-btns .nx-cta,.nx-btns .nx-ghost{flex:1;justify-content:center}}
 @media (prefers-reduced-motion:reduce){.nx-hero-img,.nx-hero-in>*{animation:none}.nx-rv{opacity:1;transform:none}.nx-sm{transition:none}}
+
+/* محادثة واتساب */
+.wa-chat{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.wa-msg{max-width:78%;padding:10px 12px;border-radius:14px;background:var(--soft,#f3f4f6);overflow-wrap:anywhere}
+.wa-msg.in{align-self:flex-end;background:#fff;border:1px solid var(--line,#e5e7eb)}
+.wa-msg.out{align-self:flex-start;background:#e7f7ee}
+.wa-msg p{margin:6px 0 0;white-space:pre-wrap}
+.wa-msg textarea{width:100%}
+.wa-meta{font-size:.82rem;color:var(--muted,#6b7280);display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.wa-head{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+@media (max-width:520px){.wa-msg{max-width:94%}}

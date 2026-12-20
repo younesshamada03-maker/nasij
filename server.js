@@ -23,6 +23,8 @@ app.get('/healthz', (req, res) => res.json({ ok: true }));
 app.use(require('./src/routes/landing').router);
 app.use(require('./src/routes/store').pub);
 app.use(require('./src/routes/agency').files);
+// Webhook واتساب من Meta (جسم خام للتحقق من التوقيع)
+app.use(require('./src/routes/wa').hook);
 
 // الطلبيات من السطورات وشركة التوصيل و Claude: JSON أو form، بدون جلسة
 const machineBody = [express.json({ limit: '5mb', type: ['application/json', 'application/*+json', 'text/plain'] }), express.urlencoded({ extended: true, limit: '5mb' })];
@@ -41,6 +43,8 @@ app.use(require('./src/routes/common').router);
 app.use(require('./src/routes/agency').pub);
 app.use('/mystore', require('./src/routes/store').me);
 app.use('/c', require('./src/routes/agency').client);
+app.use('/wa', require('./src/routes/wa').team);
+app.use('/m/agents', require('./src/routes/wa').mk);
 app.use('/m/test', require('./src/auth').requireRole('marketer'), require('./src/routes/testlab'));
 app.use('/m', require('./src/routes/launch'));
 app.use('/m', require('./src/routes/assistant'));
@@ -50,6 +54,7 @@ app.use('/m', require('./src/routes/marketer'));
 app.use('/f/lab', require('./src/routes/lab').factory);
 app.use('/f', require('./src/routes/factory'));
 app.use(require('./src/routes/ops'));
+app.use('/admin/wa', require('./src/routes/wa').admin);
 app.use('/admin/lab', require('./src/routes/lab').admin);
 app.use('/admin/radar', require('./src/routes/radar'));
 app.use('/admin/health', require('./src/routes/radar').health);
@@ -68,6 +73,9 @@ app.use((err, req, res, next) => {
 require('./src/ai').startWorker();
 require('./src/lab').startDaily();
 require('./src/radar').startDaily();
+// وكيل واتساب (لا يرسل إلا إذا فُعّل وربطت الإدارة WhatsApp Business API) و Autopilot الإعلانات
+require('./src/waagent').start();
+require('./src/autopilot').start();
 
 // ملخص واتساب كل ساعة للمسوّقين الذين فعّلوه (يعمل فقط إذا أُضيف WhatsApp Business API)
 setInterval(() => require('./src/logic').runHourlyDigests().catch(e => console.error('wa digest', e)), 10 * 60e3).unref();

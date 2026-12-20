@@ -108,6 +108,7 @@ details{background:var(--card);border:1px solid var(--ln);border-radius:12px;pad
 .err{background:#fee2e2;color:#991b1b;border-radius:10px;padding:.6rem .8rem;margin-bottom:.7rem;font-weight:600}
 .foot{text-align:center;color:var(--mu);font-size:.82rem;padding:28px 0 40px}
 .thx{max-width:520px;margin:12vh auto;text-align:center;padding:0 16px}.thx .ok{font-size:3rem}
+.walead{display:flex;gap:.45rem;align-items:flex-start;font-size:.82rem;color:#555;margin:.2rem 0 .4rem;line-height:1.4}.walead input{width:auto;min-height:0;margin-top:.15rem}
 .brand{display:flex;align-items:center;justify-content:center;padding:.8rem 16px .2rem;font-weight:800;letter-spacing:.06em;font-size:1.15rem;color:var(--pr)}
 .sticky{position:fixed;inset-inline:0;bottom:0;z-index:50;display:flex;align-items:center;gap:12px;justify-content:space-between;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--ln);box-shadow:0 -10px 30px -18px rgba(0,0,0,.45);transform:translateY(110%);transition:transform .35s ease}
 .sticky.on{transform:none}.sticky b{font-size:1.2rem;color:var(--pr);white-space:nowrap}
@@ -202,7 +203,7 @@ const STYLE_CSS = {
   sky: '.buy{background:var(--card);border-radius:var(--r);padding:18px;box-shadow:var(--sh)}.gal .main{box-shadow:var(--sh)}',
 };
 
-function renderLp({ lp, product, content, media, variants, cities, pixels, actionPath, error, form = {}, preview = false, storeUrl = '' }) {
+function renderLp({ lp, product, content, media, variants, cities, pixels, actionPath, error, form = {}, preview = false, storeUrl = '', waLead = false }) {
   const t = T[lp.lang] || T.ar;
   const F0 = FIXED[lp.lang] || FIXED.ar, H = F0.h;
   const pre = ['lab', 'validated', 'producing'].includes(product.stage);
@@ -255,6 +256,8 @@ function renderLp({ lp, product, content, media, variants, cities, pixels, actio
     <input name="phone" required inputmode="tel" autocomplete="tel" maxlength="20" placeholder="${h(gulf ? require('./markets').placeholder(MK.code) : t.phone)}" aria-label="${h(t.phone)}" dir="ltr" value="${h(form.phone || '')}"></div>
     ${gulf ? `<select name="city" required aria-label="${h(lp.lang === 'fr' ? 'Ville' : 'المدينة')}"><option value="">${h(lp.lang === 'fr' ? 'Ville' : 'المدينة')}…</option>${require('./markets').cities(MK.code).map(ci => `<option${form.city === ci.name ? ' selected' : ''}>${h(ci.name)}</option>`).join('')}</select>` : ''}
     <input name="address" required maxlength="200" autocomplete="street-address" placeholder="${h(gulf ? (lp.lang === 'fr' ? 'Quartier, rue, bâtiment' : 'المنطقة، الشارع، رقم المبنى') : t.addrPh)}" aria-label="${h(t.cityAddr)}" value="${h(form.address || '')}">
+    ${waLead && !gulf ? `<label class="walead"><input type="checkbox" name="wa_ok" value="1" id="waok"> ${h(lp.lang === 'fr' ? 'Recevoir un message WhatsApp si je ne termine pas ma commande' : lp.lang === 'darija' ? 'صيفطو ليا رسالة فواتساب إلا ما كملتش الطلب' : 'أرسلوا لي رسالة واتساب إن لم أكمل الطلب')}</label>
+    <script>(function(){var f=document.getElementById('order'),c=document.getElementById('waok'),sent=0;function go(){if(sent||!c.checked)return;var E=f.elements,p=E.phone.value.replace(/\D/g,'');if(p.length<10)return;sent=1;var d=new URLSearchParams({name:E.name.value,phone:E.phone.value,variant:(E.variant||{}).value||''});fetch(${JSON.stringify(String(actionPath).replace(/\/order$/, '/lead'))},{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:d,keepalive:true}).catch(function(){})}f.elements.phone.addEventListener('blur',go);c.addEventListener('change',go)})()</script>` : ''}
     <button class="btn" type="submit">${h(c.cta || t.order)} · <span id="tot">${pick2 ? lp.offer2_price : lp.price} ${h(cur)}</span></button>
     <p class="gnote"><span class="gi">✓</span>${h(F.trust[0][0])} · ${h(F.trust[2][0])}</p>
   </form>` : `<div class="form"><p>${h(t.soldout)}</p></div>`;

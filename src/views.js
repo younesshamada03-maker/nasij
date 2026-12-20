@@ -78,7 +78,7 @@ function variantsEditor(req, pid, action, { canStock = true } = {}) {
     <td data-l="SKU"><input name="sku_${v.id}" value="${h(v.sku)}" dir="ltr"></td>
     <td data-l="المخزون"><input type="number" min="0" name="stock_${v.id}" value="${v.stock}"${canStock ? '' : ' readonly'}>${v.stock <= 0 ? ' <span class="badge b-red">نفد</span>' : ''}</td>
     <td data-l="حذف"><input type="checkbox" name="del_${v.id}" value="1"></td></tr>`).join('')}
-  <tr><td data-l="مقاس جديد"><input name="new_size" placeholder="مقاس جديد"></td><td data-l="لون"><input name="new_color" placeholder="لون"></td><td data-l="SKU"><input name="new_sku" placeholder="تلقائي" dir="ltr"></td><td data-l="المخزون"><input type="number" min="0" name="new_stock" value="0"></td><td></td></tr>
+  <tr><td data-l="مقاس جديد"><input name="new_size" placeholder="مقاس جديد"></td><td data-l="لون"><input name="new_color" placeholder="لون"></td><td data-l="SKU"><input name="new_sku" placeholder="تلقائي" dir="ltr"></td><td data-l="المخزون"><input type="number" min="0" name="new_stock" placeholder="0" inputmode="numeric"></td><td></td></tr>
   </tbody></table></div>
   <div class="actions"><button class="btn">حفظ المخزون</button></div>
 </form>`;

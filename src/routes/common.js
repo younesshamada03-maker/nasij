@@ -28,13 +28,13 @@ const HOME = { admin: '/admin', marketer: '/m', factory: '/f', agent: '/agent', 
 
 r.get('/', (req, res) => {
   if (req.user) return res.redirect(HOME[req.user.role]);
-  res.send(LP.landing(req));
+  res.send(require('../home').landing(req));
 });
 // صفحة عامة لكل فئة: كل واحد كيشوف غير الصفحة ديالو
 r.get('/for/:who', (req, res, next) => {
   const who = LP.WHO[req.params.who]; if (!who) return next();
   if (who === 'marketer') return res.redirect(301, '/');
-  res.send(LP.page(req, who));
+  res.send(require('../home').page(req, who));
 });
 
 // ───── الدخول والتسجيل ─────

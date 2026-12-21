@@ -206,7 +206,7 @@ function page(req, who) {
   const stats = [
     [F.products, X('منتج جاهز للبيع الآن', 'منتج واجد للبيع دابا', 'products ready to sell')],
     [F.cities, X('مدينة للتوصيل', 'مدينة للتوصيل', 'delivery cities')],
-    [F.markets.length, X('أسواق: المغرب والخليج', 'أسواق: المغرب والخليج', 'markets: Morocco and the Gulf')],
+    [F.markets.length, F.markets.length > 1 ? X('أسواق: المغرب والخليج', 'أسواق: المغرب والخليج', 'markets: Morocco and the Gulf') : X('سوق: المغرب', 'سوق: المغرب', 'market: Morocco')],
     [F.days, X('أيام بين كل سحب', 'أيام بين كل سحب', 'days between payouts')],
   ].filter(s => s[0] > 0);
 

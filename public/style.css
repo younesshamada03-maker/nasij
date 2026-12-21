@@ -1206,3 +1206,17 @@ body.tx-page .tx-links>a{color:#C9CFE4}body.tx-page .tx-links>a:hover{color:#fff
 .ractions{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.8rem}
 .hint.bad{background:#fef2f2;border-color:#fecaca}
 @media (prefers-reduced-motion:reduce){.rbar i,.rpanel .rdot,.rs.running i,.ev.new{animation:none}}
+/* الوكالة ديال AI */
+.st-hero h2{margin:.2rem 0}
+.ag-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.7rem;margin-top:1rem}
+.ag{position:relative;display:flex;flex-direction:column;gap:.25rem;padding:.9rem;border:1px solid var(--line);border-radius:14px;background:#fafafa;opacity:.75}
+.ag.on{opacity:1;background:#fff;border-color:#c4b5fd;box-shadow:0 10px 30px -18px rgba(124,58,237,.6)}
+.ag-ic{font-size:1.5rem}.ag small{color:var(--muted)}
+.ag em{position:absolute;top:.7rem;inset-inline-end:.7rem;font-style:normal;font-size:.72rem;padding:.1rem .5rem;border-radius:20px;background:var(--line);color:var(--muted)}
+.ag.on em{background:#ede9fe;color:#6d28d9}
+.rs-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:.7rem}
+.rs-it{display:flex;gap:.6rem;align-items:center;padding:.5rem;border:1px solid var(--line);border-radius:12px;color:inherit;text-decoration:none;background:#fff}
+.rs-it:hover{border-color:#c4b5fd}
+.rs-th{width:64px;height:84px;border-radius:8px;overflow:hidden;background:#0B1020;flex:none;display:grid;place-items:center;color:#fff}
+.rs-th img{width:100%;height:100%;object-fit:cover}
+.rs-tx b{display:block;font-size:.88rem;line-height:1.35}.rs-tx small{color:var(--muted)}

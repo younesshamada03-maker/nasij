@@ -15,7 +15,7 @@ const mine = (req, id) => {
 const back = (req, run) => {
   const ref = String(req.headers.referer || '');
   try { const u = new URL(ref); if (u.host === req.headers.host) return u.pathname; } catch {}
-  return run.ref_type === 'launch' ? `/m/launches/${run.ref_id}` : '/';
+  return run.ref_type === 'launch' ? `/m/launches/${run.ref_id}` : run.ref_type === 'project' ? `/m/studio/run/${run.id}` : '/';
 };
 
 r.get('/runs/:id/json', (req, res) => {

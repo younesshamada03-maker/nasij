@@ -52,6 +52,7 @@ app.use('/wa', require('./src/routes/wa').team);
 app.use('/m/agents', require('./src/routes/wa').mk);
 app.use('/m/test', require('./src/auth').requireRole('marketer'), require('./src/routes/testlab'));
 app.use('/m', require('./src/routes/launch'));
+app.use('/m', require('./src/routes/studio'));
 app.use('/m', require('./src/routes/assistant'));
 app.use('/m', require('./src/routes/growth'));
 app.use('/m', require('./src/routes/claude'));
@@ -77,6 +78,7 @@ app.use((err, req, res, next) => {
 // متابعة مهام توليد الصور والفيديو
 require('./src/ai').startWorker();
 require('./src/launch');
+require('./src/research');
 require('./src/engine').startWorker();
 require('./src/lab').startDaily();
 require('./src/radar').startDaily();

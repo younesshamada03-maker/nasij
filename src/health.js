@@ -60,7 +60,7 @@ async function checkHiggsfield() {
 async function checkApify() {
   if (!env('APIFY_TOKEN')) return { ok: false, msg: 'ما كاينش APIFY_TOKEN فإعدادات Render.' };
   try {
-    const res = await fetch('https://api.apify.com/v2/users/me/limits', { headers: { Authorization: `Bearer ${env('APIFY_TOKEN')}` } });
+    const res = await fetch((env('APIFY_API_BASE') || 'https://api.apify.com/v2') + '/users/me/limits', { headers: { Authorization: `Bearer ${env('APIFY_TOKEN')}` } });
     const j = await res.json().catch(() => ({}));
     if (!res.ok) return { ok: false, msg: plain('apify', `(${res.status}) ${JSON.stringify(j).slice(0, 150)}`) };
     const d = j.data || {};

@@ -58,7 +58,7 @@ const NAV = {
     ['/admin/settings', 'الإعدادات والربط', 'gear'],
   ],
   marketer: [
-    ['/m', 'الرئيسية', 'grid'], ['/m/catalog', 'المنتجات', 'tag'], ['/m/launches', 'إطلاقاتي', 'spark'], ['/m/test', 'اختبار 20$', 'pulse'], ['/m/assistant', 'Claude', 'bot'], ['/m/agents', 'الوكلاء الأذكياء', 'pulse'], ['/m/orders', 'طلبياتي', 'box'], ['/m/account', 'حسابي', 'cash'],
+    ['/m', 'الرئيسية', 'grid'], ['/m/catalog', 'المنتجات', 'tag'], ['/m/launches', 'إطلاقاتي', 'spark'], ['/m/studio', 'الوكالة ديال AI', 'bot'], ['/m/test', 'اختبار 20$', 'pulse'], ['/m/assistant', 'Claude', 'bot'], ['/m/agents', 'الوكلاء الأذكياء', 'pulse'], ['/m/orders', 'طلبياتي', 'box'], ['/m/account', 'حسابي', 'cash'],
     ['/mystore', 'متجري', 'globe'], ['/m/own', 'منتجاتي الخاصة', 'pack'], ['/wallet', 'الأرباح والسحب', 'cash'], ['/m/setup', 'الإعدادات', 'gear'], ['/profile', 'الحساب والبنك', 'user'],
   ],
   factory: [

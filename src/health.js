@@ -47,9 +47,15 @@ async function checkClaude() {
 }
 async function checkHiggsfield() {
   if (!env('HIGGSFIELD_API_KEY')) return { ok: false, msg: 'ما كاينش HIGGSFIELD_API_KEY فإعدادات Render.' };
+  // طلب مجاني: حالة مهمة ما كايناش. 401/403 = المفتاح غالط، أي جواب آخر = المفتاح مقبول
+  try {
+    const AI = require('./ai');
+    const res = await fetch(setting('hf_api_base').replace(/\/$/, '') + setting('hf_status_path').replace('{id}', 'health-check-0'), { headers: AI.hfHeaders() });
+    if (res.status === 401 || res.status === 403) return { ok: false, msg: plain('higgsfield', `(${res.status})`) };
+  } catch (e) { return { ok: false, msg: plain('higgsfield', e.message) }; }
   const l = last.higgsfield;
   if (l && l.fatal && Date.now() - l.at < 30 * 60e3) return { ok: false, msg: l.msg, note: 'آخر تصويرة رجعات هاد الخطأ. إلا شحنتي، ضغط «عاود الفحص».' };
-  return { ok: true, msg: 'المفتاح كاين. الرصيد كيبان غير من أول تصويرة.' };
+  return { ok: true, msg: 'المفتاح مقبول. الرصيد كيبان غير من أول تصويرة (Higgsfield ما عندوش طلب مجاني للرصيد).' };
 }
 async function checkApify() {
   if (!env('APIFY_TOKEN')) return { ok: false, msg: 'ما كاينش APIFY_TOKEN فإعدادات Render.' };
@@ -75,4 +81,18 @@ async function check(provider, { fresh = false } = {}) {
 }
 const checkAll = opts => Promise.all(Object.keys(PROVIDERS).map(p => check(p, opts)));
 
-module.exports = { PROVIDERS, plain, fatal, report, clear, check, checkAll, last };
+// تجربة حقيقية صغيرة لـ Claude (كلمة وحدة، أقل من 0.001 دولار) باش نعرفو واش كاين الرصيد والتحقق
+async function testClaude() {
+  if (!env('ANTHROPIC_API_KEY')) return { ok: false, msg: 'ما كاينش ANTHROPIC_API_KEY فإعدادات Render.' };
+  try {
+    await require('./ai').client().messages.create({ model: setting('ai_text_model') || 'claude-opus-5-5', max_tokens: 16, messages: [{ role: 'user', content: 'Reply with: ok' }] });
+    clear('claude');
+    return { ok: true, msg: 'Claude جاوب. المفتاح والرصيد والتحقق كلشي مزيان.' };
+  } catch (e) {
+    const raw = `${e.status ? `(${e.status}) ` : ''}${e.message}`;
+    report('claude', raw);
+    return { ok: false, msg: plain('claude', raw) };
+  }
+}
+
+module.exports = { testClaude, PROVIDERS, plain, fatal, report, clear, check, checkAll, last };

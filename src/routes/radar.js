@@ -138,13 +138,18 @@ health.post('/recheck', async (req, res) => {
   await H.checkAll({ fresh: true });
   res.redirect(303, '/admin/health');
 });
+health.post('/test-claude', async (req, res) => {
+  const r = await require('../health').testClaude();
+  res.redirect(303, '/admin/health?' + (r.ok ? 'ok=' : 'err=') + encodeURIComponent(r.msg));
+});
 health.get('/', async (req, res) => {
   const H = require('../health');
   const live = await H.checkAll();
   const runs = q.all("SELECT r.*, u.name uname FROM runs r JOIN users u ON u.id = r.owner_id WHERE r.status IN ('failed','waiting_input','running','queued') ORDER BY r.id DESC LIMIT 15");
   const { csrfInput: ci } = require('../ui');
   const liveHtml = `<div class="card"><div class="card-h"><h3>الأدوات دابا (فحص حقيقي)</h3>
-    <form method="post" action="/admin/health/recheck" class="inline">${ci(req)}<button class="btn ghost sm">عاود الفحص</button></form></div>
+    <div class="actions"><form method="post" action="/admin/health/recheck" class="inline">${ci(req)}<button class="btn ghost sm">عاود الفحص (فابور)</button></form>
+    <form method="post" action="/admin/health/test-claude" class="inline">${ci(req)}<button class="btn sm">جرب Claude بصح (أقل من 0.001 دولار)</button></form></div></div>
     ${live.map(x => `<div class="sub-card"><div class="card-h"><b>${x.ok ? '✅' : '⛔'} ${h(x.name)}</b></div><small class="muted">${h(x.msg)}${x.note ? ' · ' + h(x.note) : ''}</small></div>`).join('')}</div>
   <div class="card"><h3>الخدمات اللي وقفات ولا خدامة دابا</h3>
     ${runs.length ? runs.map(r => `<div class="sub-card"><div class="card-h"><b>#${r.id} ${h(r.title || r.kind)}</b><small class="muted">${h(r.uname)} · ${h({ failed: 'وقفات', waiting_input: 'كتسنى الجواب', running: 'خدامة', queued: 'فالطابور' }[r.status] || r.status)}</small></div>

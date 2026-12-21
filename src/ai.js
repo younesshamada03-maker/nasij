@@ -331,4 +331,4 @@ factory_price: ثمن المصنع للقطعة بالدرهم إلا تقال،
   };
 }
 
-module.exports = { askJson, fillProduct, textEnabled, mediaEnabled, priceFor, charge, refund, client, generateLpContent, generateAdCopy, fallbackContent, createMediaJob, startWorker, tick, findMediaUrl, findStatus, fillTemplate };
+module.exports = { hfHeaders, askJson, fillProduct, textEnabled, mediaEnabled, priceFor, charge, refund, client, generateLpContent, generateAdCopy, fallbackContent, createMediaJob, startWorker, tick, findMediaUrl, findStatus, fillTemplate };

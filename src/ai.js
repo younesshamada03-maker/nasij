@@ -206,8 +206,8 @@ async function submitJob(job) {
   const inp = JSON.parse(job.input_json || '{}');
   const body = fillTemplate(setting(tplKey), { model: setting(modelKey), prompt: job.prompt, image_url: inp.image_url, video_url: inp.video_url, talent_url: inp.talent_url });
   // صورة العارضة كمرجع ثانٍ حتى لو كان القالب القديم لا يذكرها
-  if (inp.talent_url && Array.isArray(body.input_images) && !body.input_images.includes(inp.talent_url)) body.input_images.push(inp.talent_url);
-  const res = await fetch(hfUrl(setting('hf_submit_path')), { method: 'POST', headers: hfHeaders(), body: JSON.stringify(body) });
+  for (const k of ['input_images', 'image_urls']) if (inp.talent_url && Array.isArray(body[k]) && !body[k].includes(inp.talent_url)) body[k].push(inp.talent_url);
+  const res = await fetch(hfUrl(setting('hf_submit_path').replace('{model}', setting(modelKey).split('/').map(encodeURIComponent).join('/'))), { method: 'POST', headers: hfHeaders(), body: JSON.stringify(body) });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(`Higgsfield رفض الطلب (${res.status}): ${JSON.stringify(data).slice(0, 300)}`);
   const id = data.id || data.job_id || data.request_id || (data.data && data.data.id) || (data.job_set && data.job_set.id);

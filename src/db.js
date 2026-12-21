@@ -258,15 +258,15 @@ const DEFAULT_SETTINGS = {
   radar_default_stock: '25',
   ai_chat_enabled: '1',
   ai_price_chat: '0.5',
-  hf_api_base: 'https://api.higgsfield.ai',
-  hf_submit_path: '/v1/generations',
-  hf_status_path: '/v1/generations/{id}',
-  hf_image_model: '',
-  hf_video_model: '',
+  hf_api_base: 'https://platform.higgsfield.ai',
+  hf_submit_path: '/{model}',
+  hf_status_path: '/requests/{id}/status',
+  hf_image_model: 'bytedance/seedream/v4/edit',
+  hf_video_model: 'kling-video/v2.1/pro/image-to-video',
   hf_swap_model: '',
-  hf_image_template: '{"model":"{{model}}","prompt":"{{prompt}}","input_images":["{{image_url}}","{{talent_url}}"]}',
-  hf_video_template: '{"model":"{{model}}","prompt":"{{prompt}}","input_images":["{{image_url}}"]}',
-  hf_swap_template: '{"model":"{{model}}","prompt":"{{prompt}}","input_images":["{{image_url}}"],"input_videos":["{{video_url}}"]}',
+  hf_image_template: '{"prompt":"{{prompt}}","image_urls":["{{image_url}}","{{talent_url}}"]}',
+  hf_video_template: '{"prompt":"{{prompt}}","image_url":"{{image_url}}","duration":5}',
+  hf_swap_template: '{"prompt":"{{prompt}}","image_url":"{{image_url}}","video_url":"{{video_url}}"}',
   ads_meta_api_version: 'v21.0',
   // قواعد الإعلانات التي يتبعها Claude ديال المسوّق (تتبدل من الإعدادات)
   ad_cpc_max: '0.25',
@@ -516,6 +516,15 @@ function setSetting(key, value) {
   db.prepare('INSERT INTO settings(key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value').run(key, String(value ?? ''));
 }
 function num(key) { return Number(setting(key)) || 0; }
+
+// Higgsfield: المسارات والنماذج حسب الوثائق الحالية (platform.higgsfield.ai/{model})، غير إلا كانو باقين على القيم القديمة
+{
+  const OLD = { hf_api_base: 'https://api.higgsfield.ai', hf_submit_path: '/v1/generations', hf_status_path: '/v1/generations/{id}', hf_image_model: '', hf_video_model: '',
+    hf_image_template: '{"model":"{{model}}","prompt":"{{prompt}}","input_images":["{{image_url}}","{{talent_url}}"]}',
+    hf_video_template: '{"model":"{{model}}","prompt":"{{prompt}}","input_images":["{{image_url}}"]}',
+    hf_swap_template: '{"model":"{{model}}","prompt":"{{prompt}}","input_images":["{{image_url}}"],"input_videos":["{{video_url}}"]}' };
+  for (const [k, v] of Object.entries(OLD)) { const row = getSetting.get(k); if (!row || row.value === v) setSetting(k, DEFAULT_SETTINGS[k]); }
+}
 
 const q = {
   get: (sql, ...p) => db.prepare(sql).get(...p),

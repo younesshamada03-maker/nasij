@@ -79,7 +79,7 @@ function registerPage(req, res, want) {
   const role = ROLES[want] ? want : 'marketer';
   const MK = require('../markets');
   const gulf = MK.all(true).filter(m => m.code !== 'MA');
-  const sub = { marketer: 'ابدأ البيع اليوم دون مخزون ولا توصيل.', factory: 'سجّل مصنعك وأضف منتجاتك ليبيعها المسوّقون.', coop: 'متجر لمنتجات تعاونيتك: رابط واحد، صفحة لكل منتج، والتأكيد والتوصيل علينا.', client: 'موقع، صور وفيديوهات، إدارة إنستغرام وإعلانات لمطعمك أو مقهاك أو فندقك.' }[role];
+  const sub = { marketer: 'أطلق منتجاتك بنقرة: الصور والفيديو وصفحة الهبوط، والتأكيد والتوصيل علينا.', factory: 'سجّل مصنعك وأضف منتجاتك ليبيعها المسوّقون.', coop: 'متجر لمنتجات تعاونيتك: رابط واحد، صفحة لكل منتج، والتأكيد والتوصيل علينا.', client: 'موقع، صور وفيديوهات، إدارة إنستغرام وإعلانات لمطعمك أو مقهاك أو فندقك.' }[role];
   const org = role === 'factory' ? 'اسم المصنع' : role === 'coop' ? 'اسم التعاونية' : role === 'client' ? 'اسم المحل' : '';
   const needEmail = role === 'factory' || role === 'coop';
   res.send(LP.authShell(req, 'إنشاء حساب', 'أنشئ حسابك مجاناً', sub, `

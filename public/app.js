@@ -271,3 +271,12 @@
     requestAnimationFrame(step);
   });
 })();
+
+// الواجهة الجديدة: مراحل الهاتف فالصفحة الرئيسية كيتبدلو وحدهم
+(function () {
+  document.querySelectorAll('[data-cycle]').forEach(function (box) {
+    var st = box.querySelectorAll('.tx-stage'), i = 0;
+    if (st.length < 2 || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    setInterval(function () { st[i].classList.remove('on'); i = (i + 1) % st.length; st[i].classList.add('on'); }, 2800);
+  });
+})();

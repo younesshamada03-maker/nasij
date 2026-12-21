@@ -15,6 +15,9 @@ app.use((req, res, next) => {
   if (!req.path.startsWith('/files/')) res.setHeader('X-Frame-Options', 'SAMEORIGIN');
   next();
 });
+// اللغة (العربية، الدارجة، الإنجليزية)
+app.use(require('./src/i18n').middleware);
+require('./src/i18n').route(app);
 app.use('/static', express.static(path.join(__dirname, 'public'), { maxAge: '1d' }));
 app.get('/favicon.ico', (req, res) => res.redirect('/static/favicon.svg'));
 app.get('/healthz', (req, res) => res.json({ ok: true }));
@@ -39,6 +42,7 @@ app.use(express.urlencoded({ extended: true, limit: '2mb' }));
 app.use(express.json({ limit: '2mb' }));
 app.use(sessionMiddleware);
 app.use(csrfCheck);
+app.use(require('./src/routes/hub').router);
 app.use(require('./src/routes/common').router);
 app.use(require('./src/routes/agency').pub);
 app.use('/mystore', require('./src/routes/store').me);

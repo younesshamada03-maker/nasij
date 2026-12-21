@@ -12,7 +12,7 @@ const { saveProduct, saveVariants } = require('./common');
 const r = express.Router();
 r.use(requireRole('admin'));
 
-r.get('/', (req, res) => {
+r.get('/stats', (req, res) => {
   const c = q.get(`SELECT COUNT(*) total, SUM(date(created_at)=date('now')) today, SUM(status IN ('new','no_answer','postponed')) toconfirm,
     SUM(status='confirmed') topack, SUM(status='shipped') shipping, SUM(status='delivered') delivered, SUM(status='returned') returned,
     SUM(status IN ('needs_mapping','out_of_stock')) blocked FROM orders`);
@@ -26,7 +26,7 @@ r.get('/', (req, res) => {
   const top = q.all(`SELECT u.name, COUNT(*) n, SUM(o.status='delivered') d FROM orders o JOIN users u ON u.id = o.marketer_id WHERE o.created_at >= datetime('now','-30 days') GROUP BY o.marketer_id ORDER BY n DESC LIMIT 5`);
   const jb = require('../storage').publicBase(req);
   const joins = [['المسوّقين', 'marketer'], ['المعامل والمورّدين', 'factory'], ['التعاونيات', 'coop'], ['المطاعم والمقاهي والفنادق', 'business']];
-  res.send(layout(req, 'لوحة التحكم', `
+  res.send(layout(req, 'الأرقام والإحصائيات', `
   <details class="card"><summary><b>روابط كل فئة</b> <small class="muted">صيفط لكل فئة الروابط ديالها فالإعلان ولا الرسالة: الصفحة كتشرح، والتسجيل كيدخّل مباشرة</small></summary>
     ${joins.map(([l, k]) => `<div class="grid2"><label>${l} · الصفحة<div class="copyrow"><input readonly dir="ltr" value="${h(jb)}${k === 'marketer' ? '/' : '/for/' + k}"></div></label><label>${l} · التسجيل<div class="copyrow"><input readonly dir="ltr" value="${h(jb)}/join/${k}"></div></label></div>`).join('')}</details>
   ${noFee ? `<div class="flash err">${noFee} مدينة بدون ثمن توصيل. <a href="/admin/cities">حدد الأثمنة</a> لكي تكون الحسابات صحيحة.</div>` : ''}
@@ -279,7 +279,7 @@ r.get('/users', (req, res) => {
     <label>الهاتف<input name="phone" dir="ltr"></label><label>البريد<input type="email" name="email" required dir="ltr"></label>
     <label>كلمة المرور<input name="password" minlength="8" required></label></div><button class="btn">إضافة</button></form></details>
   <div class="card">${table(['الاسم', 'الدور', 'الهاتف', 'الرصيد', 'الحالة', 'التسجيل'], rows.map(u => [`<a href="/admin/users/${u.id}">${h(u.company || u.name)}</a>${u.company ? `<br><small>${h(u.name)}</small>` : ''}`, ROLE[u.role], `<span dir="ltr">${h(u.phone)}</span>`, ['marketer', 'factory'].includes(u.role) ? money(u.bal) : '—',
-    u.status === 'active' ? '<span class="badge b-green">مفعل</span>' : `<span class="badge b-red">${u.status === 'pending' ? 'في الانتظار' : 'موقوف'}</span>`, date(u.created_at, false)]))}</div>`));
+    u.status === 'active' ? '<span class="badge b-green">مفعل</span>' : `<span class="badge b-red">${u.status === 'pending' ? 'في الانتظار' : 'موقوف'}</span>`, date(u.created_at, false) + (u.role !== 'admin' && u.status === 'active' ? ` <form method="post" action="/admin/as/${u.id}" style="display:inline">${csrfInput(req)}<button class="btn ghost sm">👀 ادخل كـ</button></form>` : '')]))}</div>`));
 });
 r.post('/users', (req, res) => {
   const b = req.body;

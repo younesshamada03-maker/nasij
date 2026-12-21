@@ -23,7 +23,16 @@ r.get('/', (req, res) => {
     SUM(status IN ('out_of_stock','needs_mapping')) blocked FROM orders WHERE marketer_id = ?`, id);
   const doneTotal = (c.delivered || 0) + (c.returned || 0);
   const recent = q.all('SELECT * FROM orders WHERE marketer_id = ? ORDER BY id DESC LIMIT 8', id);
+  const I = require('../i18n'); const X = (a, d, e) => I.x(req, a, d, e);
+  const picks = q.all(`SELECT p.id, p.name, p.wholesale_price, (SELECT id FROM creatives c WHERE c.product_id = p.id AND c.kind = 'image' ORDER BY id LIMIT 1) img
+    FROM products p WHERE p.status = 'active' ORDER BY p.id DESC LIMIT 8`);
+  const CS = require('../storage').creativeSrc;
   res.send(layout(req, 'الرئيسية', `
+  <div class="card lhero"><div class="lh-t"><span class="lh-b">✨ ${X('بنقرة واحدة', 'بكليكة وحدة', 'One click')}</span>
+    <h2>${X('أطلق منتجاً الآن', 'طلق منتوج دابا', 'Launch a product now')}</h2>
+    <p>${X('اختر منتجاً: نجهّز لك الصور والفيديو وصفحة الهبوط بنموذج الطلب، والتأكيد والتوصيل علينا.', 'ختار منتوج: كنوجدو ليك التصاور والفيديو واللاندينغ بيج بفورم الطلب، والتأكيد والتوصيل علينا.', 'Pick a product: we prepare photos, video and a landing page with an order form. Confirmation and delivery are on us.')}</p></div>
+    ${picks.length ? `<div class="hb-prods">${picks.map(p => `<a class="hb-prod" href="/m/launch/${p.id}">${p.img ? `<img src="${CS(p.img)}" alt="" loading="lazy">` : '<span>🛍️</span>'}<b>${h(p.name)}</b><small>${money(p.wholesale_price)} · ${X('أطلق', 'طلق', 'Launch')} ✨</small></a>`).join('')}</div>` : ''}
+    <div class="actions"><a class="btn" href="/m/catalog">${X('كل المنتجات', 'كاع المنتوجات', 'All products')}</a><a class="btn ghost" href="/m/assistant">${X('اكتب لـ Claude', 'كتب لـ Claude', 'Ask Claude')}</a></div></div>
   <div class="stats">
     ${stat('الرصيد', money(L.balance(id)), `<a href="/wallet">السحب</a>`, 'brand')}
     ${stat('أرباح متوقعة', money(L.pendingEarnings(id, 'marketer')), 'طلبيات قيد التوصيل')}

@@ -1,5 +1,6 @@
 'use strict';
 const { setting, q } = require('./db');
+const I = require('./i18n');
 
 function h(v) {
   if (v === null || v === undefined) return '';
@@ -93,7 +94,7 @@ const ICONS = {
 const icon = (n, cls = '') => `<svg class="ic ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n] || ''}</svg>`;
 
 function logo() {
-  return `<svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="lg-r" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d9ff7a"/><stop offset="1" stop-color="#84cc16"/></linearGradient></defs><rect width="40" height="40" rx="12" fill="url(#lg-r)"/><path d="M9 27.5l7.5-7.5 5 5L31 15.5" fill="none" stroke="#0b0f0c" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M24.5 14.5H32v7.5" fill="none" stroke="#0b0f0c" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  return `<svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="lg-r" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFD98A"/><stop offset="1" stop-color="#F59E0B"/></linearGradient></defs><rect width="40" height="40" rx="12" fill="url(#lg-r)"/><path d="M9 27.5l7.5-7.5 5 5L31 15.5" fill="none" stroke="#0B1020" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M24.5 14.5H32v7.5" fill="none" stroke="#0B1020" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 }
 
 function csrfInput(req) { return req && req.csrf ? `<input type="hidden" name="_csrf" value="${h(req.csrf)}">` : ''; }
@@ -112,20 +113,21 @@ function layout(req, title, body, opts = {}) {
     const path = req.path;
     nav = (NAV[user.role] || []).map(([href, label, ic]) => {
       const active = path === href || (href.length > 3 && path.startsWith(href + '/')) ? ' active' : '';
-      return `<a class="nav-a${active}" href="${href}">${icon(ic)}<span>${label}</span></a>`;
+      return `<a class="nav-a${active}" href="${href}">${icon(ic)}<span>${I.tr(req, label)}</span></a>`;
     }).join('');
     top = `
       <a class="bell" href="/notifications" title="الإشعارات">${icon('bell')}${unread ? `<b>${unread > 99 ? '99+' : unread}</b>` : ''}</a>
-      <div class="who"><span>${h(user.name)}</span><small>${ROLE[user.role]}</small></div>
-      <form method="post" action="/logout">${csrfInput(req)}<button class="btn ghost sm">تسجيل الخروج</button></form>`;
+      ${I.switcher(req, 'sm')}
+      <div class="who"><span>${h(user.name)}</span><small>${I.tr(req, ROLE[user.role])}</small></div>
+      <form method="post" action="/logout">${csrfInput(req)}<button class="btn ghost sm">${I.tr(req, 'تسجيل الخروج')}</button></form>`;
   }
   return `<!doctype html>
-<html lang="ar" dir="rtl">
+<html lang="${I.LANGS[I.langOf(req)].html}" dir="${I.LANGS[I.langOf(req)].dir}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0b0f0c">
-<title>${h(title)} · ${name}</title>
+<meta name="theme-color" content="#0B1020">
+<title>${h(I.tr(req, title))} · ${name}</title>
 <link rel="icon" href="/static/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
@@ -143,9 +145,10 @@ ${user ? `
 <div class="main">
   <header class="top">
     <label for="navtoggle" class="burger" aria-label="القائمة"><span></span><span></span><span></span></label>
-    <h1>${h(title)}</h1>
+    <h1>${h(I.tr(req, title))}</h1>
     <div class="top-r">${top}</div>
   </header>
+  ${(() => { const a = user.role !== 'admin' && require('./routes/hub').backAdmin(req); return a ? `<div class="asbar"><span>👀 ${I.x(req, 'أنت ترى المنصة كـ', 'كتشوف المنصة كـ', 'You are viewing as')} <b>${h(user.name)}</b> · ${I.tr(req, ROLE[user.role])}</span><form method="post" action="/admin/back">${csrfInput(req)}<button class="btn sm">${I.x(req, 'رجوع للإدارة', 'رجع للإدارة', 'Back to admin')}</button></form></div>` : ''; })()}
   <main class="content">${flash(req)}${body}</main>
 </div>` : `<main class="public-main">${flash(req)}${body}</main>`}
 <script src="/static/app.js" defer></script>

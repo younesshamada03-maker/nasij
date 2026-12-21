@@ -142,6 +142,7 @@ r.get('/launches/:id', (req, res) => {
     ${progress(s)}
     ${s.lp ? `<p class="muted">جودة الصفحة: <b>${s.lp.quality}/100</b> ${s.lp.quality >= (Number(setting('lp_min_score')) || 70) ? '· جاهزة للنشر' : `· خاصها ${Number(setting('lp_min_score')) || 70} باش تنشر، <a href="/m/lp/${s.lp.id}">كمّل الناقص</a>`}</p>` : ''}
     ${s.note ? `<div class="hint">${h(s.note)}</div>` : ''}
+    ${s.status === 'failed' && LN.libraryMedia(ln.product_id, (q.get('SELECT lang FROM landing_pages WHERE id = ?', ln.lp_id) || {}).lang).length ? `<form method="post" action="/m/launches/${s.id}/library" class="inline">${csrfInput(req)}<button class="btn">كمّل بتصاور الموديل الموجودة</button></form> <a class="btn ghost" href="/m/launch/${ln.product_id}">عاود جرب التوليد</a>` : ''}
     ${s.status === 'generating' ? '<p class="muted">التوليد يأخذ بضع دقائق. يمكنك إغلاق هذه الصفحة، وستصلك إشعارات.</p>' : ''}
     ${s.lp && s.lp.status === 'published' ? linkRow(s.lp.url) : ''}
     <div class="lnums big"><span><b>${s.lp ? s.lp.views : 0}</b> زيارة</span><span><b>${s.lp ? s.lp.orders : 0}</b> طلبية</span><span><b>${s.lp && s.lp.views ? (Math.round(1000 * s.lp.orders / s.lp.views) / 10) + '%' : '—'}</b> تحويل</span></div>
@@ -167,6 +168,10 @@ r.get('/launches/:id', (req, res) => {
         <button class="btn">خبّر الإدارة والمصنع</button></form></div>`;
   })()}
   <div class="card"><p class="muted">تريد تعديلاً؟ <a href="/m/assistant">اطلب من Claude</a> مثلاً: «بدّل العنوان» أو «زد 3 صور في الشارع».</p></div>`));
+});
+r.post('/launches/:id/library', async (req, res) => {
+  try { await LN.useLibrary(req.user, Number(req.params.id)); redirectMsg(res, `/m/launches/${req.params.id}`, 'الصفحة واجدة بتصاور الموديل.'); }
+  catch (e) { redirectMsg(res, `/m/launches/${req.params.id}`, e.message, true); }
 });
 r.post('/launches/:id/big', (req, res) => {
   const ln = q.get('SELECT * FROM launches WHERE id = ? AND marketer_id = ?', req.params.id, req.user.id);

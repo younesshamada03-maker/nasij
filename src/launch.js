@@ -169,6 +169,36 @@ async function createLibraryLaunch(user, v, a, req) {
   return q.get('SELECT * FROM launches WHERE id = ?', id);
 }
 
+// سبب الفشل بكلام واضح (الرد الأصلي ديال Higgsfield كيبقى فـ ai_jobs.error للإدارة)
+function plainMediaError(e) {
+  const t = String(e || '');
+  if (!t) return '';
+  if (/\((401|403)\)|unauthori|invalid.{0,12}key|forbidden/i.test(t)) return 'السبب: مفتاح Higgsfield فإعدادات Render ما مقبولش.';
+  if (/\(402\)|credit|balance|insufficient|payment|top.?up|quota/i.test(t)) return 'السبب: رصيد Higgsfield API خاوي. الرصيد ديال API منفصل على الاشتراك ديال الموقع.';
+  if (/https|يقرأ Higgsfield/.test(t)) return 'السبب: Higgsfield ما قدرش يقرا صور المنتج من الموقع.';
+  if (/\((404|422|400)\)/.test(t)) return 'السبب: Higgsfield رفض اسم النموذج ولا شكل الطلب.';
+  if (/انتهت المهلة/.test(t)) return 'السبب: Higgsfield طوّل بزاف وما رجعش الصورة.';
+  return `السبب: ${t.slice(0, 160)}`;
+}
+
+// كمّل الإطلاق اللي فشل بتصاور الموديل الموجودة
+async function useLibrary(user, id) {
+  const ln = q.get("SELECT * FROM launches WHERE id = ? AND marketer_id = ?", id, user.id);
+  if (!ln) throw new Error('الإطلاق ما كاينش');
+  if (ln.status !== 'failed') throw new Error('هاد الإطلاق ما فشلش');
+  const lp = q.get('SELECT * FROM landing_pages WHERE id = ?', ln.lp_id);
+  const media = libraryMedia(ln.product_id, lp && lp.lang);
+  if (!media.length) throw new Error('هاد الموديل ما عندو حتى تصويرة فالمكتبة');
+  q.run("UPDATE landing_pages SET media_json = ?, updated_at = datetime('now') WHERE id = ?", JSON.stringify(media), ln.lp_id);
+  let status = 'ready', note = null;
+  const sc = require('./lpcontent').scoreLp(q.get('SELECT * FROM landing_pages WHERE id = ?', ln.lp_id));
+  if (ln.auto_publish && sc.ok) { q.run("UPDATE landing_pages SET status = 'published', updated_at = datetime('now') WHERE id = ?", ln.lp_id); status = 'published'; }
+  else if (ln.auto_publish) note = `ما نشرناش الصفحة: الجودة ${sc.score}/100 والحد ${sc.min}. كمّل الناقص من «تعديل النص والثمن».`;
+  q.run("UPDATE launches SET status = ?, note = ?, media_source = 'library', photos = ?, videos = ?, updated_at = datetime('now') WHERE id = ?", status, note, media.filter(m => m.t === 'image').length, media.filter(m => m.t !== 'image').length, id);
+  audit(user.id, 'launch_library_fallback', { id });
+  return q.get('SELECT * FROM launches WHERE id = ?', id);
+}
+
 // كل صورة تجهز: تُضاف للصفحة (في ai.js)، ونطلق منها فيديو إذا بقي عدد
 async function onJobDone(job, asset) {
   const ln = q.get('SELECT * FROM launches WHERE lp_id = ?', job.lp_id);
@@ -198,7 +228,8 @@ async function maybeFinish(id) {
   const waitingVideo = ln.videos_created < Math.min(ln.videos, imgs);
   if (open || waitingVideo) return;
   if (!imgs) {
-    q.run("UPDATE launches SET status = 'failed', note = 'لم تنجح أي صورة. المبلغ رجع لرصيدك إذا كان مخصوماً.', updated_at = datetime('now') WHERE id = ?", id);
+    const err = q.get("SELECT error FROM ai_jobs WHERE lp_id = ? AND status = 'failed' AND error IS NOT NULL ORDER BY id LIMIT 1", ln.lp_id);
+    q.run("UPDATE launches SET status = 'failed', note = ?, updated_at = datetime('now') WHERE id = ?", `لم تنجح أي صورة. ${plainMediaError(err && err.error)} المبلغ رجع لرصيدك إذا كان مخصوماً.`, id);
     L.notify(ln.marketer_id, 'لم يكتمل الإطلاق', 'لم تنجح أي صورة', `/m/launches/${id}`);
     return;
   }
@@ -264,4 +295,4 @@ function summary(ln, req) {
   };
 }
 
-module.exports = { libraryMedia, STATUS, PHOTO_CHOICES, VIDEO_CHOICES, talents, refImages, quote, createLaunch, onJobDone, onJobFailed, maybeFinish, publish, summary, subOk };
+module.exports = { libraryMedia, STATUS, PHOTO_CHOICES, VIDEO_CHOICES, talents, refImages, quote, createLaunch, onJobDone, onJobFailed, maybeFinish, useLibrary, plainMediaError, publish, summary, subOk };

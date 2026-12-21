@@ -18,7 +18,7 @@ const ck = (req, name, val, maxAge) => `${name}=${val}; Path=/; HttpOnly; SameSi
 
 function newSession(userId) {
   const token = crypto.randomBytes(32).toString('hex');
-  q.run('INSERT INTO sessions(token, user_id, csrf, expires_at) VALUES (?,?,?,?)', token, userId, crypto.randomBytes(16).toString('hex'), new Date(Date.now() + 864e5).toISOString());
+  q.run('INSERT INTO sessions(token, user_id, csrf, expires_at) VALUES (?,?,?,?)', token, userId, require('../auth').userCsrf(userId), new Date(Date.now() + 864e5).toISOString());
   return token;
 }
 // الإدارة اللي كتشوف المنصة كمستعمل آخر (للشريط فوق الصفحة)

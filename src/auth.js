@@ -27,9 +27,14 @@ function parseCookies(header) {
   return out;
 }
 
+// نفس رمز الحماية لكل جلسات نفس المستعمل، باش الصفحات المفتوحة من قبل ما تقولش «انتهت صلاحية الصفحة»
+function userCsrf(userId) {
+  const r = q.get("SELECT csrf FROM sessions WHERE user_id = ? AND expires_at > ? ORDER BY rowid DESC LIMIT 1", userId, new Date().toISOString());
+  return (r && r.csrf) || crypto.randomBytes(16).toString('hex');
+}
 function createSession(res, userId, secure) {
   const token = crypto.randomBytes(32).toString('hex');
-  const csrf = crypto.randomBytes(16).toString('hex');
+  const csrf = userCsrf(userId);
   const expires = new Date(Date.now() + SESSION_DAYS * 864e5);
   q.run('INSERT INTO sessions(token, user_id, csrf, expires_at) VALUES (?,?,?,?)', token, userId, csrf, expires.toISOString());
   res.setHeader('Set-Cookie', `${COOKIE}=${token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${SESSION_DAYS * 86400}${secure ? '; Secure' : ''}`);
@@ -60,6 +65,17 @@ function csrfCheck(req, res, next) {
   if (!req.user) return next();
   const sent = (req.body && req.body._csrf) || req.query._csrf || req.headers['x-csrf-token'];
   if (sent && sent === req.csrf) return next();
+  console.warn('csrf mismatch', req.method, req.path, sent ? 'stale token' : 'no token', 'user', req.user.id);
+  // نرجعو المستعمل للصفحة اللي كان فيها، بالرمز الجديد، عوض صفحة بيضاء
+  const ref = String(req.headers.referer || '');
+  const host = String(req.headers.host || '');
+  let back = '';
+  try { const u = new URL(ref); if (u.host === host) back = u.pathname + u.search; } catch {}
+  if (back && !String(req.headers.accept || '').includes('application/json')) {
+    back = back.replace(/([?&])(ok|err)=[^&]*&?/g, '$1').replace(/[?&]$/, '');
+    const msg = encodeURIComponent('الصفحة تجددات. عاود اضغط مرة أخرى.');
+    return res.redirect(303, back + (back.includes('?') ? '&' : '?') + 'err=' + msg);
+  }
   res.status(403).send('انتهت صلاحية الصفحة، أعد تحميلها وحاول مرة أخرى.');
 }
 
@@ -71,4 +87,4 @@ function requireRole(...roles) {
   };
 }
 
-module.exports = { hashPassword, verifyPassword, createSession, destroySession, sessionMiddleware, csrfCheck, requireRole };
+module.exports = { userCsrf, hashPassword, verifyPassword, createSession, destroySession, sessionMiddleware, csrfCheck, requireRole };

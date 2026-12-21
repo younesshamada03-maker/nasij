@@ -9,6 +9,14 @@ const LANGS = {
 
 // [الفصحى، الدارجة، الإنجليزية]
 const PHRASES = [
+  ['تسجيل الدخول', 'دخول', 'Log in'], ['مرحباً بعودتك', 'مرحبا بيك من جديد', 'Welcome back'], ['ادخل إلى حسابك لمتابعة طلبياتك وأرباحك.', 'دخل للحساب ديالك باش تتبع الطلبيات والأرباح ديالك.', 'Log in to follow your orders and earnings.'],
+  ['البريد الإلكتروني أو الهاتف', 'الإيميل ولا التيليفون', 'Email or phone'], ['كلمة المرور', 'كلمة السر', 'Password'], ['ليس لديك حساب؟', 'ما عندكش حساب؟', 'No account?'], ['سجّل مجاناً', 'تسجل فابور', 'Sign up free'],
+  ['إنشاء حساب', 'فتح حساب', 'Sign up'], ['أنشئ حسابك مجاناً', 'حل الحساب ديالك فابور', 'Create your free account'], ['اسم المسؤول', 'سمية المسؤول', 'Contact name'], ['الاسم الكامل', 'السمية الكاملة', 'Full name'],
+  ['اسم المصنع', 'سمية المعمل', 'Factory name'], ['اسم التعاونية', 'سمية التعاونية', 'Cooperative name'], ['اسم المحل', 'سمية المحل', 'Business name'], ['البلد', 'البلاد', 'Country'], ['المغرب', 'المغرب', 'Morocco'],
+  ['الهاتف', 'التيليفون', 'Phone'], ['البريد الإلكتروني', 'الإيميل', 'Email'], ['المدينة', 'المدينة', 'City'], ['(8 أحرف على الأقل)', '(8 حروف على الأقل)', '(at least 8 characters)'], ['البريد الإلكتروني (اختياري)', 'الإيميل (إلا بغيتي)', 'Email (optional)'],
+  ['إنشاء الحساب', 'حل الحساب', 'Create account'], ['لديك حساب؟', 'عندك حساب؟', 'Have an account?'],
+  ['أطلق منتجاتك بنقرة: الصور والفيديو وصفحة الهبوط، والتأكيد والتوصيل علينا.', 'طلق المنتوجات ديالك بكليكة: التصاور والفيديو واللاندينغ بيج، والتأكيد والتوصيل علينا.', 'Launch products in one click: photos, video and landing page. Confirmation and delivery are on us.'],
+  ['سجّل مصنعك وأضف منتجاتك ليبيعها المسوّقون.', 'سجل المعمل ديالك وزيد المنتوجات باش يبيعوهم المسوّقين.', 'Register your factory and add products for marketers to sell.'],
   // القائمة
   ['لوحة التحكم', 'لوحة التحكم', 'Dashboard'], ['رادار المنتجات', 'رادار المنتجات', 'Product radar'], ['صحة السيستيم', 'صحة السيستيم', 'System health'],
   ['الطلبيات', 'الطلبيات', 'Orders'], ['المنتجات', 'المنتجات', 'Products'], ['الدروبشيبينغ', 'الدروبشيبينغ', 'Dropshipping'], ['صفحات الهبوط', 'صفحات الهبوط', 'Landing pages'],
@@ -68,4 +76,9 @@ function route(app) {
   });
 }
 
-module.exports = { LANGS, middleware, langOf, tr, x, switcher, route, PHRASES };
+// ترجمة النصوص داخل HTML (بين الوسوم) حسب القاموس
+function trHtml(req, html) {
+  if (langOf(req) === 'ar') return html;
+  return html.replace(/>([^<>]+)</g, (m, t) => { const k = t.trim(); if (!k) return m; const v = tr(req, k); return v === k ? m : '>' + t.replace(k, v) + '<'; });
+}
+module.exports = { LANGS, middleware, langOf, tr, x, trHtml, switcher, route, PHRASES };

@@ -1,5 +1,6 @@
 'use strict';
 const express = require('express');
+const I = require('../i18n');
 const path = require('node:path');
 const fs = require('node:fs');
 const multer = require('multer');
@@ -41,12 +42,12 @@ function authPage(req, title, inner) {
   return LP.authShell(req, title, h(title), '', inner);
 }
 r.get('/login', (req, res) => {
-  res.send(LP.authShell(req, 'تسجيل الدخول', 'مرحباً بعودتك', 'ادخل إلى حسابك لمتابعة طلبياتك وأرباحك.', `
+  res.send(LP.authShell(req, 'تسجيل الدخول', I.tr(req, 'مرحباً بعودتك'), I.tr(req, 'ادخل إلى حسابك لمتابعة طلبياتك وأرباحك.'), I.trHtml(req, `
   <form method="post" action="/login" class="form">
     <input type="hidden" name="next" value="${h(req.query.next)}">
     <label>البريد الإلكتروني أو الهاتف<input name="login" required autocomplete="username" dir="ltr"></label>
     <label>كلمة المرور<input type="password" name="password" required autocomplete="current-password"></label>
-    <button class="btn block">تسجيل الدخول</button></form>`, { alt: '<p class="au-alt">ليس لديك حساب؟ <a href="/join/marketer">سجّل مجاناً</a></p>' }));
+    <button class="btn block">تسجيل الدخول</button></form>`), { alt: `<p class="au-alt">${I.tr(req, 'ليس لديك حساب؟')} <a href="/join/marketer">${I.tr(req, 'سجّل مجاناً')}</a></p>` }));
 });
 const loginTries = new Map();
 r.post('/login', (req, res) => {
@@ -82,7 +83,7 @@ function registerPage(req, res, want) {
   const sub = { marketer: 'أطلق منتجاتك بنقرة: الصور والفيديو وصفحة الهبوط، والتأكيد والتوصيل علينا.', factory: 'سجّل مصنعك وأضف منتجاتك ليبيعها المسوّقون.', coop: 'متجر لمنتجات تعاونيتك: رابط واحد، صفحة لكل منتج، والتأكيد والتوصيل علينا.', client: 'موقع، صور وفيديوهات، إدارة إنستغرام وإعلانات لمطعمك أو مقهاك أو فندقك.' }[role];
   const org = role === 'factory' ? 'اسم المصنع' : role === 'coop' ? 'اسم التعاونية' : role === 'client' ? 'اسم المحل' : '';
   const needEmail = role === 'factory' || role === 'coop';
-  res.send(LP.authShell(req, 'إنشاء حساب', 'أنشئ حسابك مجاناً', sub, `
+  res.send(LP.authShell(req, 'إنشاء حساب', I.tr(req, 'أنشئ حسابك مجاناً'), I.tr(req, sub), I.trHtml(req, `
   <form method="post" action="/register" class="form">
     <input type="hidden" name="role" value="${role}">
     <label>${org ? 'اسم المسؤول' : 'الاسم الكامل'}<input name="name" required></label>
@@ -93,7 +94,7 @@ function registerPage(req, res, want) {
     ${org ? '<label>المدينة<input name="city"></label>' : ''}
     <label>كلمة المرور <small>(8 أحرف على الأقل)</small><input type="password" name="password" minlength="8" required autocomplete="new-password"></label>
     ${needEmail ? '' : '<details class="more"><summary>البريد الإلكتروني (اختياري)</summary><label>البريد الإلكتروني<input type="email" name="email" dir="ltr"></label></details>'}
-    <button class="btn block">إنشاء الحساب</button></form>`, { who: role, home: { marketer: '/', factory: '/for/factory', coop: '/for/coop', client: '/for/business' }[role], alt: '<p class="au-alt">لديك حساب؟ <a href="/login">تسجيل الدخول</a></p>' }));
+    <button class="btn block">إنشاء الحساب</button></form>`), { who: role, home: { marketer: '/', factory: '/for/factory', coop: '/for/coop', client: '/for/business' }[role], alt: I.trHtml(req, '<p class="au-alt">لديك حساب؟ <a href="/login">تسجيل الدخول</a></p>') }));
 }
 r.post('/register', (req, res) => {
   if (setting('allow_registration') !== '1') return res.redirect('/register');

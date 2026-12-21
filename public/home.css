@@ -288,3 +288,7 @@ body.ai-page .public-main{min-height:0}
 [dir=rtl] .ai-shade{background:linear-gradient(180deg,rgba(5,5,7,.55),rgba(5,5,7,.35) 35%,rgba(5,5,7,.94)),linear-gradient(270deg,rgba(5,5,7,.78),rgba(5,5,7,.15) 70%)}
 .ai-ghost{background:rgba(255,255,255,.1);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 .ai-sv .ai-slot.has-m,.ai-step-m .ai-slot.has-m{border-radius:22px;box-shadow:0 30px 70px -35px rgba(0,0,0,.5)}
+/* Arabic: no negative tracking, it squeezes the words together */
+[dir=rtl] .ai-h1,[dir=rtl] .ai-h2,[dir=rtl] .ai-step h3,[dir=rtl] .ai-stats b,[dir=rtl] .ai-clock,[dir=rtl] .mk-big,[dir=rtl] .ai-card h3,[dir=rtl] .ai-calc-out strong{letter-spacing:0}
+[dir=rtl] .ai-h1{line-height:1.12}
+.ai-rot{padding-inline:.06em .14em;margin-inline-start:.08em}

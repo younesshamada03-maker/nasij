@@ -284,3 +284,7 @@ body.ai-page .public-main{min-height:0}
   .ai-legal{flex-direction:column;gap:.4rem}
 }
 .ai-card.w3{grid-column:1/-1}.ai-card.w3 .ai-card-m{height:170px}@media(max-width:980px){.ai-card.w3{grid-column:1/-1}}
+.ai-shade{background:linear-gradient(180deg,rgba(5,5,7,.55),rgba(5,5,7,.35) 35%,rgba(5,5,7,.94)),linear-gradient(90deg,rgba(5,5,7,.78),rgba(5,5,7,.15) 70%)}
+[dir=rtl] .ai-shade{background:linear-gradient(180deg,rgba(5,5,7,.55),rgba(5,5,7,.35) 35%,rgba(5,5,7,.94)),linear-gradient(270deg,rgba(5,5,7,.78),rgba(5,5,7,.15) 70%)}
+.ai-ghost{background:rgba(255,255,255,.1);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.ai-sv .ai-slot.has-m,.ai-step-m .ai-slot.has-m{border-radius:22px;box-shadow:0 30px 70px -35px rgba(0,0,0,.5)}

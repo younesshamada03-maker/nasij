@@ -129,7 +129,7 @@ function labelsPage(ids) {
       ${o.notes ? `<div class="lnote">${h(o.notes)}</div>` : ''}
       <div class="lfoot" dir="ltr">${h(o.ref)} · ${date(o.created_at, false)}</div></div>`;
   }).join('');
-  return `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ملصق</title><link rel="stylesheet" href="/static/style.css"></head>
+  return `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ملصق</title><link rel="stylesheet" href="/static/style.css?v=${require('../assetver')}"></head>
   <body class="labels-page"><div class="noprint actions"><button class="btn" onclick="print()">طباعة</button></div><div class="labels">${labels}</div><script>setTimeout(()=>print(),400)</script></body></html>`;
 }
 

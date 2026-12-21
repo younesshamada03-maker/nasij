@@ -131,7 +131,7 @@ function layout(req, title, body, opts = {}) {
 <link rel="icon" href="/static/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="/static/style.css">
+<link rel="stylesheet" href="/static/style.css?v=${require('./assetver')}">
 ${opts.head || ''}
 </head>
 <body class="${user ? 'app' : 'public'}${opts.bodyClass ? ' ' + opts.bodyClass : ''}">
@@ -151,7 +151,7 @@ ${user ? `
   ${(() => { const a = user.role !== 'admin' && require('./routes/hub').backAdmin(req); return a ? `<div class="asbar"><span>👀 ${I.x(req, 'أنت ترى المنصة كـ', 'كتشوف المنصة كـ', 'You are viewing as')} <b>${h(user.name)}</b> · ${I.tr(req, ROLE[user.role])}</span><form method="post" action="/admin/back">${csrfInput(req)}<button class="btn sm">${I.x(req, 'رجوع للإدارة', 'رجع للإدارة', 'Back to admin')}</button></form></div>` : ''; })()}
   <main class="content">${flash(req)}${body}</main>
 </div>` : `<main class="public-main">${flash(req)}${body}</main>`}
-<script src="/static/app.js" defer></script>
+<script src="/static/app.js?v=${require('./assetver')}" defer></script>
 </body></html>`;
 }
 

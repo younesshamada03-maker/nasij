@@ -161,7 +161,7 @@ function fillTemplate(tpl, vars) {
 }
 function hfHeaders() {
   const key = env('HIGGSFIELD_API_KEY');
-  const scheme = env('HIGGSFIELD_AUTH_SCHEME') || 'Bearer';
+  const scheme = env('HIGGSFIELD_AUTH_SCHEME') || 'Key';
   return { Authorization: scheme ? `${scheme} ${key}` : key, 'Content-Type': 'application/json', Accept: 'application/json' };
 }
 const hfUrl = p => setting('hf_api_base').replace(/\/$/, '') + p;

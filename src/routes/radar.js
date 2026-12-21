@@ -132,7 +132,24 @@ module.exports = r;
 // ═════════ «صحة السيستيم»: كل مفتاح وربط فلائحة وحدة، باش يبان شنو ناقص قبل ما يحبس شي حاجة ═════════
 const health = express.Router();
 health.use(requireRole('admin'));
-health.get('/', (req, res) => {
+health.post('/recheck', async (req, res) => {
+  const H = require('../health');
+  for (const p of Object.keys(H.PROVIDERS)) H.clear(p);
+  await H.checkAll({ fresh: true });
+  res.redirect(303, '/admin/health');
+});
+health.get('/', async (req, res) => {
+  const H = require('../health');
+  const live = await H.checkAll();
+  const runs = q.all("SELECT r.*, u.name uname FROM runs r JOIN users u ON u.id = r.owner_id WHERE r.status IN ('failed','waiting_input','running','queued') ORDER BY r.id DESC LIMIT 15");
+  const { csrfInput: ci } = require('../ui');
+  const liveHtml = `<div class="card"><div class="card-h"><h3>الأدوات دابا (فحص حقيقي)</h3>
+    <form method="post" action="/admin/health/recheck" class="inline">${ci(req)}<button class="btn ghost sm">عاود الفحص</button></form></div>
+    ${live.map(x => `<div class="sub-card"><div class="card-h"><b>${x.ok ? '✅' : '⛔'} ${h(x.name)}</b></div><small class="muted">${h(x.msg)}${x.note ? ' · ' + h(x.note) : ''}</small></div>`).join('')}</div>
+  <div class="card"><h3>الخدمات اللي وقفات ولا خدامة دابا</h3>
+    ${runs.length ? runs.map(r => `<div class="sub-card"><div class="card-h"><b>#${r.id} ${h(r.title || r.kind)}</b><small class="muted">${h(r.uname)} · ${h({ failed: 'وقفات', waiting_input: 'كتسنى الجواب', running: 'خدامة', queued: 'فالطابور' }[r.status] || r.status)}</small></div>
+      ${r.error ? `<small class="muted">${h(r.error)}</small>` : ''}
+      ${r.status === 'failed' ? `<form method="post" action="/runs/${r.id}/retry" class="inline">${ci(req)}<button class="btn sm">عاود بيدك</button></form>` : ''}</div>`).join('') : '<p class="muted">ما كاين حتى خدمة واقفة.</p>'}</div>`;
   const AI = require('../ai'), Lg = require('../logic');
   const e = k => !!(process.env[k] || '').trim();
   const base = S.publicBase(req);
@@ -152,6 +169,7 @@ health.get('/', (req, res) => {
   ];
   const okN = rows.filter(r => r[1]).length;
   res.send(layout(req, 'صحة السيستيم', `
+  ${liveHtml}
   <div class="stats">${`<div class="stat brand"><span>جاهز</span><strong>${okN}/${rows.length}</strong><small>الباقي يوقف ميزة واحدة، لا المنصة</small></div>`}</div>
   <div class="card"><h3>المفاتيح والربط</h3>
   ${rows.map(([t, ok, where, what]) => `<div class="sub-card"><div class="card-h"><b>${ok ? '✅' : '⛔'} ${h(t)}</b><small class="muted">${ok ? 'يعمل' : 'غير مضاف'}</small></div>

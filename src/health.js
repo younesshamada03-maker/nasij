@@ -1,0 +1,78 @@
+'use strict';
+// صحة الأدوات بصح (ماشي غير واش المفتاح مكتوب):
+// - Claude: كنجربو المفتاح بعد التوكنز (مجاني). الرصيد كيبان غير من أول طلب حقيقي، داكشي علاش كنحفظو آخر خطأ.
+// - Higgsfield: ما عندوش طلب مجاني ديال الرصيد، كنحفظو آخر رد (402 = الرصيد خاوي).
+// - Apify: كنقراو الاستهلاك والحد ديال الشهر (مجاني).
+// النتيجة كتبقى 5 دقايق، والأخطاء الحقيقية كتبدلها فالحين.
+const { setting } = require('./db');
+
+const env = k => (process.env[k] || '').trim();
+const cache = {};
+const last = {}; // آخر مشكل حقيقي تسجل من الخدمة: { provider: { msg, at } }
+
+const PROVIDERS = {
+  claude: { name: 'Claude (النص والسكريبت)', key: 'ANTHROPIC_API_KEY' },
+  higgsfield: { name: 'Higgsfield (التصاور والفيديو)', key: 'HIGGSFIELD_API_KEY' },
+  apify: { name: 'Apify (البحث والسكرابينغ)', key: 'APIFY_TOKEN' },
+};
+
+// كنفهمو الخطأ ونقولوه بكلام واضح
+function plain(provider, raw) {
+  const t = String(raw || '');
+  const n = PROVIDERS[provider] ? PROVIDERS[provider].name.split(' ')[0] : provider;
+  if (/credit balance is too low|insufficient|not enough credits|\(402\)|\b402\b|balance|top.?up|payment required|quota/i.test(t)) return `الرصيد ديال ${n} API خاوي. خاصو يتشحن باش تخدم هاد الخطوة.`;
+  if (/\(401\)|\b401\b|\(403\)|\b403\b|invalid.{0,15}(key|x-api-key|token)|authentication|unauthori|forbidden/i.test(t)) return `المفتاح ديال ${n} فإعدادات Render ما مقبولش. خاصو يتبدل.`;
+  if (/verif/i.test(t)) return `حساب ${n} كيطلب التحقق من الهوية قبل ما يخدم.`;
+  if (/\(429\)|\b429\b|rate.?limit|overloaded|\(529\)/i.test(t)) return `${n} عامر دابا. غادي نعاودو بوحدنا.`;
+  if (/ETIMEDOUT|ECONNRESET|fetch failed|ENOTFOUND|socket/i.test(t)) return `ما قدرناش نوصلو لـ ${n} دابا. غادي نعاودو بوحدنا.`;
+  return `${n}: ${t.slice(0, 200)}`;
+}
+// واش هاد الخطأ ما غاديش يتصلح بالإعادة (رصيد، مفتاح، تحقق)
+const fatal = raw => /credit balance|insufficient|not enough credits|\b402\b|\b401\b|\b403\b|invalid.{0,15}(key|token)|authentication|unauthori|forbidden|verif|payment required/i.test(String(raw || ''));
+
+function report(provider, raw) {
+  last[provider] = { msg: plain(provider, raw), raw: String(raw || '').slice(0, 300), at: Date.now(), fatal: fatal(raw) };
+  delete cache[provider];
+}
+function clear(provider) { delete last[provider]; delete cache[provider]; }
+
+async function checkClaude() {
+  if (!env('ANTHROPIC_API_KEY')) return { ok: false, msg: 'ما كاينش ANTHROPIC_API_KEY فإعدادات Render.' };
+  try {
+    await require('./ai').client().messages.countTokens({ model: setting('ai_text_model') || 'claude-opus-5-5', messages: [{ role: 'user', content: 'ping' }] });
+  } catch (e) { return { ok: false, msg: plain('claude', `${e.status ? `(${e.status}) ` : ''}${e.message}`) }; }
+  const l = last.claude;
+  if (l && l.fatal && Date.now() - l.at < 30 * 60e3) return { ok: false, msg: l.msg, note: 'المفتاح صحيح، ولكن آخر طلب حقيقي رجع هاد الخطأ.' };
+  return { ok: true, msg: 'المفتاح صحيح.' };
+}
+async function checkHiggsfield() {
+  if (!env('HIGGSFIELD_API_KEY')) return { ok: false, msg: 'ما كاينش HIGGSFIELD_API_KEY فإعدادات Render.' };
+  const l = last.higgsfield;
+  if (l && l.fatal && Date.now() - l.at < 30 * 60e3) return { ok: false, msg: l.msg, note: 'آخر تصويرة رجعات هاد الخطأ. إلا شحنتي، ضغط «عاود الفحص».' };
+  return { ok: true, msg: 'المفتاح كاين. الرصيد كيبان غير من أول تصويرة.' };
+}
+async function checkApify() {
+  if (!env('APIFY_TOKEN')) return { ok: false, msg: 'ما كاينش APIFY_TOKEN فإعدادات Render.' };
+  try {
+    const res = await fetch('https://api.apify.com/v2/users/me/limits', { headers: { Authorization: `Bearer ${env('APIFY_TOKEN')}` } });
+    const j = await res.json().catch(() => ({}));
+    if (!res.ok) return { ok: false, msg: plain('apify', `(${res.status}) ${JSON.stringify(j).slice(0, 150)}`) };
+    const d = j.data || {};
+    const used = Number(d.current && d.current.monthlyUsageUsd) || 0;
+    const max = Number(d.limits && d.limits.maxMonthlyUsageUsd) || 0;
+    if (max && used >= max) return { ok: false, msg: `Apify: سالا الحد ديال هاد الشهر (${used.toFixed(2)} من ${max} دولار).` };
+    return { ok: true, msg: max ? `المستعمل هاد الشهر ${used.toFixed(2)} من ${max} دولار.` : 'المفتاح صحيح.' };
+  } catch (e) { return { ok: false, msg: plain('apify', e.message) }; }
+}
+const CHECK = { claude: checkClaude, higgsfield: checkHiggsfield, apify: checkApify };
+
+async function check(provider, { fresh = false } = {}) {
+  const c = cache[provider];
+  if (!fresh && c && Date.now() - c.at < 5 * 60e3) return c.res;
+  const res = { provider, name: PROVIDERS[provider].name, ...(await CHECK[provider]()) };
+  cache[provider] = { at: Date.now(), res };
+  return res;
+}
+const checkAll = opts => Promise.all(Object.keys(PROVIDERS).map(p => check(p, opts)));
+
+module.exports = { PROVIDERS, plain, fatal, report, clear, check, checkAll, last };

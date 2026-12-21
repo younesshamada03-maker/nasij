@@ -102,44 +102,141 @@ async function createLaunch(user, a, req) {
   const v = validate(user, a);
   const lib = a.media_source === 'library' || !AI.mediaEnabled();
   if (lib) return createLibraryLaunch(user, v, a, req);
-  if (!AI.mediaEnabled()) throw new Error('توليد الصور والفيديو متوقف حتى تضيف الإدارة مفتاح Higgsfield');
   const refs = refImages(v.p.id);
-  if (!refs.length) throw new Error('هذا الموديل ليس له صورة مرجعية بعد');
+  if (!refs.length) throw new Error('هاد الموديل ما عندو حتى تصويرة مرجعية');
   const qt = quote(v.photos, v.videos);
-  if (qt.billing === 'marketer' && L.balance(user.id) < qt.total) throw new Error(`رصيدك لا يكفي. تكلفة هذا الإطلاق ${qt.total} ${qt.currency}`);
-  const domainId = pickDomain(user.id, { domainId: a.domain_id, sub: a.sub });
+  if (qt.billing === 'marketer' && L.balance(user.id) < qt.total) throw new Error(`الرصيد ديالك ما كافيش. هاد الإطلاق كيكلف ${qt.total} ${qt.currency}`);
   const base = S.publicBase(req);
-
-  let gen;
-  try { gen = await AI.generateLpContent({ marketerId: user.id, product: v.p, style: v.style, lang: v.lang }); }
-  catch (e) { gen = { content: AI.fallbackContent(v.p, v.lang), ai: false }; }
-  gen.content.brand = v.storeName;
-  gen.content.sticky = true;
-  gen.content.animate = true;
-
+  if (!base.startsWith('https://') && !process.env.ALLOW_HTTP_MEDIA) throw new Error('خاص الموقع يكون برابط https باش Higgsfield يقرا صور المنتج');
+  // ضغطة وحدة = إطلاق واحد: نفس المفتاح فـ 10 دقايق كيرجع نفس الإطلاق
+  const idem = String(a.idem || '').slice(0, 64) || null;
+  if (idem) {
+    const ex = q.get("SELECT l.* FROM launches l JOIN runs r ON r.id = l.engine_run_id WHERE r.owner_id = ? AND r.idem_key = ? AND r.created_at > datetime('now','-10 minutes')", user.id, idem);
+    if (ex) return ex;
+  }
+  // الفحص قبل أي خصم: المفتاح والرصيد المعروف
+  const H = require('./health');
+  const hf = await H.check('higgsfield');
+  if (!hf.ok) throw new Error(hf.msg);
+  const domainId = pickDomain(user.id, { domainId: a.domain_id, sub: a.sub });
   const lpId = Number(q.run(`INSERT INTO landing_pages(marketer_id, product_id, slug, style, lang, title, content_json, media_json, price, offer2_price, domain_id)
-    VALUES (?,?,?,?,?,?,?,?,?,?,?)`, user.id, v.p.id, slugFor(v.p), v.style, v.lang, gen.content.headline || v.p.name, JSON.stringify(gen.content), '[]', v.price, v.offer2, domainId).lastInsertRowid);
+    VALUES (?,?,?,?,?,?,?,?,?,?,?)`, user.id, v.p.id, slugFor(v.p), v.style, v.lang, v.p.name, JSON.stringify(AI.fallbackContent(v.p, v.lang)), '[]', v.price, v.offer2, domainId).lastInsertRowid);
   const id = Number(q.run(`INSERT INTO launches(marketer_id, product_id, lp_id, store_name, talent_ids, photos, videos, auto_publish, ad_platform, ad_budget, base)
     VALUES (?,?,?,?,?,?,?,?,?,?,?)`, user.id, v.p.id, lpId, v.storeName, JSON.stringify(v.tl.map(t => t.id)), v.photos, v.videos, v.autoPublish ? 1 : 0, v.adPlatform, v.adBudget, base).lastInsertRowid);
-
-  const fr = req || fakeReq(base);
-  const who = v.tl.length ? 'the same woman as in the second reference photo (same face and body)' : 'a young Moroccan woman (an AI-generated person, not a real individual)';
-  try {
-    for (let i = 0; i < v.photos; i++) {
-      const t = v.tl.length ? v.tl[i % v.tl.length] : null;
-      AI.createMediaJob({
-        marketerId: user.id, productId: v.p.id, lpId, kind: 'image', req: fr,
-        imageUrl: S.creativeUrl(refs[i % refs.length].id, fr), talentUrl: t ? S.assetUrl(t, fr) : '',
-        prompt: `Photorealistic smartphone photo of ${who} wearing exactly the garment from the first reference image (same fabric, color, cut and details), ${SCENES[i % SCENES.length]}, natural light, no text, no watermark, no logo`,
-      });
-    }
-  } catch (e) {
-    q.run("UPDATE launches SET status = 'failed', note = ? WHERE id = ?", String(e.message).slice(0, 300), id);
-    throw e;
-  }
-  audit(user.id, 'launch_created', { id, product: v.p.id, photos: v.photos, videos: v.videos });
-  setImmediate(() => AI.tick().catch(() => {}));
+  const E = require('./engine');
+  const run = await E.start({ ownerId: user.id, kind: 'launch', idemKey: idem, title: `${v.storeName} · ${v.p.name}`, ref: { type: 'launch', id }, costEstimate: qt.total,
+    input: { launch_id: id } });
+  q.run('UPDATE launches SET engine_run_id = ? WHERE id = ?', run.id, id);
+  audit(user.id, 'launch_created', { id, run: run.id, product: v.p.id, photos: v.photos, videos: v.videos });
   return q.get('SELECT * FROM launches WHERE id = ?', id);
+}
+
+// ─── خطوات الإطلاق فالمحرك ───
+const lnOf = ctx => q.get('SELECT * FROM launches WHERE id = ?', ctx.input.launch_id);
+function jobCounts(ids) {
+  if (!ids || !ids.length) return { done: 0, failed: 0, open: 0, total: 0, err: null };
+  const rows = q.all(`SELECT id, status, error, asset_id FROM ai_jobs WHERE id IN (${ids.map(() => '?').join(',')})`, ...ids);
+  return { done: rows.filter(r => r.status === 'done').length, failed: rows.filter(r => r.status === 'failed').length,
+    open: rows.filter(r => r.status === 'queued' || r.status === 'running').length, total: ids.length,
+    err: (rows.find(r => r.status === 'failed' && r.error) || {}).error || null, assets: rows.filter(r => r.asset_id).map(r => r.asset_id) };
+}
+function launchSteps() {
+  return [
+    { key: 'copy', label: 'كنكتب نص صفحة البيع بالذكاء الاصطناعي', attempts: 3, run: async ctx => {
+      const ln = lnOf(ctx), lp = q.get('SELECT * FROM landing_pages WHERE id = ?', ln.lp_id), p = q.get('SELECT * FROM products WHERE id = ?', ln.product_id);
+      const use = c => {
+        c.brand = ln.store_name; c.sticky = true; c.animate = true;
+        q.run("UPDATE landing_pages SET content_json = ?, title = ?, updated_at = datetime('now') WHERE id = ?", JSON.stringify(c), c.headline || p.name, lp.id);
+      };
+      const ans = ctx.answer('copy_fallback');
+      if (ans === 'yes') { use(AI.fallbackContent(p, lp.lang)); return { say: 'خدمنا بالنص الجاهز ديال الموديل.' }; }
+      if (ans === 'no') { const e = new Error('وقفتي الإطلاق حيت Claude ما خدمش'); e.final = true; throw e; }
+      if (!AI.textEnabled()) return { ask: { id: 'copy_fallback', question: 'Claude ما مفعلش فإعدادات Render. نكملو بالنص الجاهز ديال الموديل؟', options: [['yes', 'إيه، كمل بالنص الجاهز'], ['no', 'لا، وقف الإطلاق']] } };
+      try { const g = await AI.generateLpContent({ marketerId: ln.marketer_id, product: p, style: lp.style, lang: lp.lang }); use(g.content); }
+      catch (e) {
+        if (!e.final && ctx.attempt < 3) throw e;
+        return { ask: { id: 'copy_fallback', question: `${e.message} نكملو بالنص الجاهز ديال الموديل؟`, options: [['yes', 'إيه، كمل بالنص الجاهز'], ['no', 'لا، وقف الإطلاق']] } };
+      }
+      return { say: 'النص واجد.' };
+    } },
+    { key: 'images', label: 'كنصاوب التصاور الجداد الخاصين بيك', attempts: 1, resetKeys: ['image_jobs'], run: async ctx => {
+      const ln = lnOf(ctx);
+      let ids = ctx.data.image_jobs;
+      if (!ids) {
+        const refs = refImages(ln.product_id), tl = talents(JSON.parse(ln.talent_ids || '[]'));
+        const fr = fakeReq(ln.base);
+        const who = tl.length ? 'the same woman as in the second reference photo (same face and body)' : 'a young Moroccan woman (an AI-generated person, not a real individual)';
+        ids = [];
+        for (let i = 0; i < ln.photos; i++) {
+          const t = tl.length ? tl[i % tl.length] : null;
+          ids.push(AI.createMediaJob({ marketerId: ln.marketer_id, productId: ln.product_id, lpId: ln.lp_id, kind: 'image', req: fr,
+            imageUrl: S.creativeUrl(refs[i % refs.length].id, fr), talentUrl: t ? S.assetUrl(t, fr) : '',
+            prompt: `Photorealistic smartphone photo of ${who} wearing exactly the garment from the first reference image (same fabric, color, cut and details), ${SCENES[i % SCENES.length]}, natural light, no text, no watermark, no logo` }));
+        }
+        ctx.save({ image_jobs: ids });
+        ctx.log(`صيفطنا ${ids.length} تصاور لـ Higgsfield.`);
+        setImmediate(() => AI.tick().catch(() => {}));
+      }
+      const c = jobCounts(ids);
+      if (c.open) return { wait: 10, detail: `${c.done}/${c.total} واجدين` };
+      if (!c.done) { const e = new Error(require('./health').plain('higgsfield', c.err) + ' الفلوس رجعات لرصيدك إلا تخصمات.'); e.final = true; throw e; }
+      return { detail: `${c.done}/${c.total} واجدين`, say: c.failed ? `واجدين ${c.done} تصاور، و${c.failed} ما نجحوش (الفلوس ديالهم رجعات).` : `واجدين ${c.done} تصاور.` };
+    } },
+    { key: 'videos', label: 'كنصاوب الفيديو من التصاور', attempts: 1, resetKeys: ['video_jobs'], run: async ctx => {
+      const ln = lnOf(ctx);
+      if (!ln.videos) return { skip: true };
+      let ids = ctx.data.video_jobs;
+      if (!ids) {
+        const imgs = jobCounts(ctx.data.image_jobs).assets.slice(0, ln.videos);
+        const fr = fakeReq(ln.base);
+        ids = imgs.map((aid, i) => AI.createMediaJob({ marketerId: ln.marketer_id, productId: ln.product_id, lpId: ln.lp_id, kind: 'video', req: fr,
+          imageUrl: S.assetUrl(q.get('SELECT * FROM assets WHERE id = ?', aid), fr), prompt: MOVES[i % MOVES.length] }));
+        ctx.save({ video_jobs: ids });
+        q.run("UPDATE launches SET videos_created = ? WHERE id = ?", ids.length, ln.id);
+        ctx.log(`صيفطنا ${ids.length} فيديو لـ Higgsfield. هادي كتاخد شي دقايق.`);
+        setImmediate(() => AI.tick().catch(() => {}));
+      }
+      const c = jobCounts(ids);
+      if (c.open) return { wait: 15, detail: `${c.done}/${c.total} واجدين` };
+      if (!c.done) return { detail: '0 فيديو', say: `الفيديو ما نجحش: ${require('./health').plain('higgsfield', c.err)} الصفحة غادي تكمل بالتصاور.` };
+      return { detail: `${c.done}/${c.total} واجدين`, say: `الفيديو واجد (${c.done}).` };
+    } },
+    { key: 'publish', label: 'كنجمعو صفحة البيع ونشوفو الجودة ديالها', attempts: 2, run: async ctx => {
+      const ln = lnOf(ctx);
+      const sc = require('./lpcontent').scoreLp(q.get('SELECT * FROM landing_pages WHERE id = ?', ln.lp_id));
+      const p = q.get('SELECT status FROM products WHERE id = ?', ln.product_id);
+      if (ln.auto_publish && sc.ok && p && p.status === 'active') {
+        q.run("UPDATE landing_pages SET status = 'published', updated_at = datetime('now') WHERE id = ?", ln.lp_id);
+        q.run("UPDATE launches SET status = 'published', note = NULL, updated_at = datetime('now') WHERE id = ?", ln.id);
+        return { say: `الصفحة منشورة. الجودة ${sc.score}/100.` };
+      }
+      q.run("UPDATE launches SET status = 'ready', note = ?, updated_at = datetime('now') WHERE id = ?", sc.ok ? null : `ما نشرناش الصفحة: الجودة ${sc.score}/100 والحد ${sc.min}. كمّل الناقص من «تعديل النص والثمن».`, ln.id);
+      return { say: sc.ok ? 'الصفحة واجدة. ضغط «نشر الصفحة» ملي تكون موافق.' : `الصفحة واجدة ولكن الجودة ${sc.score}/100، والحد باش تنشر ${sc.min}.` };
+    } },
+    { key: 'ad', label: 'كنوجدو الإعلان (متوقف حتى توافق)', attempts: 2, run: async ctx => {
+      const ln = lnOf(ctx);
+      if (ln.ad_platform !== 'meta' || ln.status !== 'published' || ln.ad_campaign_id) return { skip: true };
+      await prepareAd(ln);
+      return { say: 'الإعلان تصاوب متوقف. ما كيتصرف حتى درهم حتى تشعلو نتا.' };
+    } },
+  ];
+}
+function defineLaunchKind() {
+  const E = require('./engine');
+  E.define('launch', {
+    title: 'إطلاق موديل',
+    steps: launchSteps(),
+    onDone: run => {
+      const ln = q.get('SELECT * FROM launches WHERE engine_run_id = ?', run.id);
+      if (ln) L.notify(ln.marketer_id, ln.status === 'published' ? 'الإطلاق واجد والصفحة منشورة' : 'التصاور واجدين، شوف الصفحة ونشرها', ln.store_name, `/m/launches/${ln.id}`);
+    },
+    onFail: (run, step, msg) => {
+      const ln = q.get('SELECT * FROM launches WHERE engine_run_id = ?', run.id);
+      if (!ln) return;
+      q.run("UPDATE launches SET status = 'failed', note = ?, updated_at = datetime('now') WHERE id = ?", `${step.label}: ${msg}`, ln.id);
+      L.notify(ln.marketer_id, 'الإطلاق وقف', msg.slice(0, 120), `/m/launches/${ln.id}`);
+    },
+  });
 }
 
 // الإطلاق بصور الموديل الموجودة: الصفحة تُصنع فوراً وتُنشر إذا كانت الجودة كافية
@@ -202,7 +299,7 @@ async function useLibrary(user, id) {
 // كل صورة تجهز: تُضاف للصفحة (في ai.js)، ونطلق منها فيديو إذا بقي عدد
 async function onJobDone(job, asset) {
   const ln = q.get('SELECT * FROM launches WHERE lp_id = ?', job.lp_id);
-  if (!ln) return;
+  if (!ln || ln.engine_run_id) return;
   if (job.kind === 'image' && ln.videos_created < ln.videos) {
     const fr = fakeReq(ln.base);
     q.run("UPDATE launches SET videos_created = videos_created + 1, updated_at = datetime('now') WHERE id = ?", ln.id);
@@ -216,7 +313,7 @@ async function onJobDone(job, asset) {
 }
 async function onJobFailed(job) {
   const ln = q.get('SELECT * FROM launches WHERE lp_id = ?', job.lp_id);
-  if (ln) await maybeFinish(ln.id);
+  if (ln && !ln.engine_run_id) await maybeFinish(ln.id);
 }
 
 // عندما تنتهي كل المهام: النشر التلقائي ثم تحضير الإعلان
@@ -295,4 +392,5 @@ function summary(ln, req) {
   };
 }
 
+defineLaunchKind();
 module.exports = { libraryMedia, STATUS, PHOTO_CHOICES, VIDEO_CHOICES, talents, refImages, quote, createLaunch, onJobDone, onJobFailed, maybeFinish, useLibrary, plainMediaError, publish, summary, subOk };

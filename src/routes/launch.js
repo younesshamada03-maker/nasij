@@ -38,8 +38,8 @@ r.get('/launch/:pid', (req, res) => {
   const media = AI.mediaEnabled();
   const lib = LN.libraryMedia(p.id);
   res.send(layout(req, 'إطلاق موديل', `
-  <form method="post" action="/m/launch/${p.id}" class="wiz" data-quote data-img="${qt.image}" data-vid="${qt.video}" data-txt="${qt.text}" data-cur="${cur()}" data-free="${free ? 1 : 0}" data-lib="${media ? 0 : 1}">
-    ${csrfInput(req)}
+  <form method="post" action="/m/launch/${p.id}" class="wiz" data-once data-quote data-img="${qt.image}" data-vid="${qt.video}" data-txt="${qt.text}" data-cur="${cur()}" data-free="${free ? 1 : 0}" data-lib="${media ? 0 : 1}">
+    ${csrfInput(req)}<input type="hidden" name="idem" value="${require('node:crypto').randomBytes(12).toString('hex')}">
     <div class="card wiz-head">${V.productCover(p)}<div><h2>${h(p.name)}</h2><small class="muted">${p.owner_type === 'factory' ? 'ثمن الجملة' : 'رسوم الخدمة'}: ${p.market && p.market !== 'MA' ? `${cost} ${h(require('../markets').get(p.market).symbol)}` : money(cost)} + التوصيل${p.market && p.market !== 'MA' ? ` · السوق: ${h(require('../markets').get(p.market).name)}` : ''}</small></div></div>
     <section class="card wstep"><div class="wnum">1</div><div class="wbody">
       <h3>الصور والفيديوهات</h3>
@@ -99,7 +99,7 @@ r.post('/launch/:pid', async (req, res) => {
   try {
     const b = req.body;
     const ln = await LN.createLaunch(req.user, { ...b, product_id: req.params.pid, auto_publish: b.auto_publish === '1' }, req);
-    redirectMsg(res, `/m/launches/${ln.id}`, ln.media_source === 'library' ? (ln.status === 'published' ? 'أُنشئت الصفحة ونُشرت' : 'أُنشئت الصفحة') : 'بدأ الإطلاق. ستصلك إشعارات عندما تجهز الصور والصفحة.');
+    redirectMsg(res, `/m/launches/${ln.id}`, ln.media_source === 'library' ? (ln.status === 'published' ? 'الصفحة تصاوبات وتنشرات' : 'الصفحة تصاوبات') : 'بدينا. تقدر تتبع كل خطوة هنا، ولا تسد الصفحة وتوصلك إشعارات.');
   } catch (e) { redirectMsg(res, `/m/launch/${req.params.pid}`, e.message, true); }
 });
 
@@ -134,16 +134,18 @@ r.get('/launches/:id', (req, res) => {
   if (!ln) return res.status(404).send(layout(req, 'غير موجود', '<div class="card empty">الإطلاق غير موجود.</div>'));
   const s = LN.summary(ln, req);
   const camp = s.ad && s.ad.id;
+  const run = ln.engine_run_id && require('../engine').get(ln.engine_run_id);
   res.send(layout(req, s.store_name, `
+  ${run ? require('../runview').panel(req, run) : ''}
   <div class="card">
     <div class="card-h"><h3>${h(s.model.name)} ${badge(LN.STATUS, s.status)}</h3>
       <div class="actions">${s.lp ? `<a class="btn ghost sm" href="/m/lp/${s.lp.id}/preview" target="_blank">معاينة</a><a class="btn ghost sm" href="/m/lp/${s.lp.id}">تعديل النص والثمن</a>` : ''}
         ${s.status === 'ready' ? `<form method="post" action="/m/launches/${s.id}/publish">${csrfInput(req)}<button class="btn sm">نشر الصفحة</button></form>` : ''}</div></div>
-    ${progress(s)}
+    ${run ? '' : progress(s)}
     ${s.lp ? `<p class="muted">جودة الصفحة: <b>${s.lp.quality}/100</b> ${s.lp.quality >= (Number(setting('lp_min_score')) || 70) ? '· جاهزة للنشر' : `· خاصها ${Number(setting('lp_min_score')) || 70} باش تنشر، <a href="/m/lp/${s.lp.id}">كمّل الناقص</a>`}</p>` : ''}
     ${s.note ? `<div class="hint">${h(s.note)}</div>` : ''}
     ${s.status === 'failed' && LN.libraryMedia(ln.product_id, (q.get('SELECT lang FROM landing_pages WHERE id = ?', ln.lp_id) || {}).lang).length ? `<form method="post" action="/m/launches/${s.id}/library" class="inline">${csrfInput(req)}<button class="btn">كمّل بتصاور الموديل الموجودة</button></form> <a class="btn ghost" href="/m/launch/${ln.product_id}">عاود جرب التوليد</a>` : ''}
-    ${s.status === 'generating' ? '<p class="muted">التوليد يأخذ بضع دقائق. يمكنك إغلاق هذه الصفحة، وستصلك إشعارات.</p>' : ''}
+    ${s.status === 'generating' && !run ? '<p class="muted">التوليد يأخذ بضع دقائق. يمكنك إغلاق هذه الصفحة، وستصلك إشعارات.</p>' : ''}
     ${s.lp && s.lp.status === 'published' ? linkRow(s.lp.url) : ''}
     <div class="lnums big"><span><b>${s.lp ? s.lp.views : 0}</b> زيارة</span><span><b>${s.lp ? s.lp.orders : 0}</b> طلبية</span><span><b>${s.lp && s.lp.views ? (Math.round(1000 * s.lp.orders / s.lp.views) / 10) + '%' : '—'}</b> تحويل</span></div>
   </div>

@@ -280,3 +280,41 @@
     setInterval(function () { st[i].classList.remove('on'); i = (i + 1) % st.length; st[i].classList.add('on'); }, 2800);
   });
 })();
+
+// التقدم الحي ديال الوكيل (بث مباشر من السيرفر)
+(function () {
+  document.querySelectorAll('[data-run]').forEach(function (box) {
+    if (!window.EventSource) return;
+    var id = box.getAttribute('data-run'), feed = box.querySelector('.rfeed'), list = box.querySelector('.rsteps');
+    var bar = box.querySelector('.rbar i'), cnt = box.querySelector('.rcount');
+    var after = box.getAttribute('data-after') || 0, startStatus = null, startAsk = null;
+    var ICON = { done: '✓', skipped: '–', waiting: '?', failed: '!', cancelled: '–' };
+    var ST = { done: 'سالات', skipped: 'ما محتاجينهاش', running: 'جاري…', pending: 'كتسنى دورها', waiting: 'كتسنى الجواب ديالك', failed: 'وقفات', cancelled: 'توقفات' };
+    var esc = function (s) { var d = document.createElement('div'); d.textContent = s == null ? '' : String(s); return d.innerHTML; };
+    var es = new EventSource('/runs/' + id + '/stream?after=' + after);
+    es.addEventListener('ev', function (m) {
+      var e = JSON.parse(m.data), li = document.createElement('li');
+      li.className = 'ev ' + e.kind + ' new';
+      li.innerHTML = '<time>' + esc(String(e.at).slice(11, 16)) + '</time><span>' + esc(e.text) + '</span>';
+      feed.appendChild(li); feed.scrollTop = feed.scrollHeight;
+      while (feed.children.length > 30) feed.removeChild(feed.firstChild);
+    });
+    es.addEventListener('state', function (m) {
+      var v = JSON.parse(m.data);
+      if (startStatus === null) { startStatus = v.status; startAsk = !!v.ask; }
+      box.className = box.className.replace(/\b(queued|running|waiting_input|done|failed|cancelled)\b/g, '').trim() + ' ' + v.status;
+      list.innerHTML = v.steps.map(function (s) {
+        return '<li class="rs ' + s.status + '"><i>' + (ICON[s.status] || '') + '</i><div><b>' + esc(s.label) + '</b><small>' + esc(s.status === 'failed' && s.error ? s.error : (s.detail || ST[s.status] || '')) + '</small></div></li>';
+      }).join('');
+      var pct = v.total ? Math.round(100 * v.done / v.total) : 0;
+      if (bar) bar.style.width = pct + '%'; if (cnt) cnt.textContent = v.done + '/' + v.total;
+      // سؤال جديد ولا سالات الخدمة: نجددو الصفحة باش يبانو الأزرار والنتيجة
+      if (v.status !== startStatus && (['done', 'failed', 'cancelled', 'waiting_input'].indexOf(v.status) >= 0)) { es.close(); setTimeout(function () { location.reload(); }, 900); }
+      else if (['done', 'failed', 'cancelled'].indexOf(v.status) >= 0) es.close();
+    });
+  });
+  // ضغطة وحدة: الزر كيتسد حتى يرجع الجواب، باش ما يتخلصش جوج مرات
+  document.querySelectorAll('form[data-once]').forEach(function (f) {
+    f.addEventListener('submit', function () { var b = f.querySelector('button[type=submit],button:not([type])'); if (b) { b.disabled = true; b.dataset.label = b.textContent; b.textContent = 'جاري البدا…'; } });
+  });
+})();

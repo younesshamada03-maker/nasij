@@ -43,6 +43,7 @@ app.use(express.json({ limit: '2mb' }));
 app.use(sessionMiddleware);
 app.use(csrfCheck);
 app.use(require('./src/routes/hub').router);
+app.use(require('./src/routes/runs'));
 app.use(require('./src/routes/common').router);
 app.use(require('./src/routes/agency').pub);
 app.use('/mystore', require('./src/routes/store').me);
@@ -75,6 +76,8 @@ app.use((err, req, res, next) => {
 
 // متابعة مهام توليد الصور والفيديو
 require('./src/ai').startWorker();
+require('./src/launch');
+require('./src/engine').startWorker();
 require('./src/lab').startDaily();
 require('./src/radar').startDaily();
 // وكيل واتساب (لا يرسل إلا إذا فُعّل وربطت الإدارة WhatsApp Business API) و Autopilot الإعلانات

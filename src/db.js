@@ -542,6 +542,8 @@ function audit(actor, action, detail) {
   q.run('INSERT INTO audit(actor, action, detail) VALUES (?,?,?)', String(actor), action, typeof detail === 'string' ? detail : JSON.stringify(detail));
 }
 
+addCol('ai_jobs', 'tries', 'INTEGER NOT NULL DEFAULT 0');
+addCol('launches', 'engine_run_id', 'INTEGER');
 addCol('launches', 'media_source', "TEXT NOT NULL DEFAULT 'ai'");
 addCol('orders', 'return_reason', 'TEXT');
 db.exec(`

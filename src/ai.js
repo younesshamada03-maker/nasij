@@ -44,7 +44,9 @@ function productBrief(p) {
 }
 
 async function askJson(prompt, maxTokens = 4000, system = null) {
-  const res = await client().beta.messages.create({
+  const H = require('./health');
+  let res;
+  try { res = await client().beta.messages.create({
     model: setting('ai_text_model') || 'claude-opus-5-5',
     max_tokens: maxTokens,
     betas: ['server-side-fallback-2026-07-01'],
@@ -52,7 +54,12 @@ async function askJson(prompt, maxTokens = 4000, system = null) {
     output_config: { effort: 'low' },
     system: system || 'أنت كاتب نصوص تسويقية لمتاجر الملابس في المغرب (الدفع عند الاستلام). تكتب نصاً صادقاً: لا تخترع آراء زبائن ولا أرقام مبيعات ولا عدّادات وهمية ولا ادعاءات لم ترد في وصف المنتج. أجب بكائن JSON واحد فقط بدون أي نص قبله أو بعده.',
     messages: [{ role: 'user', content: prompt }],
-  });
+  }); } catch (e) {
+    const raw = `${e.status ? `(${e.status}) ` : ''}${e.message}`;
+    H.report('claude', raw);
+    const err = new Error(H.plain('claude', raw)); err.final = H.fatal(raw); throw err;
+  }
+  H.clear('claude');
   if (res.stop_reason === 'refusal') throw new Error('رفض النموذج هذا الطلب');
   const text = res.content.filter(b => b.type === 'text').map(b => b.text).join('');
   const m = text.match(/\{[\s\S]*\}/);
@@ -229,6 +236,7 @@ async function pollJob(job) {
 }
 
 async function finishJob(job, url) {
+  require('./health').clear('higgsfield');
   const asset = await S.saveFromUrl({ ownerId: job.marketer_id, kind: JOB_KIND[job.kind][2], source: 'ai', url });
   q.run("UPDATE ai_jobs SET status = 'done', asset_id = ?, updated_at = datetime('now') WHERE id = ?", asset.id, job.id);
   if (job.lp_id) {
@@ -246,6 +254,7 @@ async function finishJob(job, url) {
 }
 
 function failJob(job, err) {
+  if (/Higgsfield|higgsfield/.test(String(err && err.message))) require('./health').report('higgsfield', err.message);
   q.run("UPDATE ai_jobs SET status = 'failed', error = ?, updated_at = datetime('now') WHERE id = ?", String(err.message || err).slice(0, 500), job.id);
   refund(job.marketer_id, job.cost, `استرجاع: فشل مهمة #${job.id}`);
   if (job.lab_idea_id) return;
@@ -268,7 +277,14 @@ async function tick() {
           const cur = q.get('SELECT status FROM ai_jobs WHERE id = ?', job.id);
           if (cur.status !== 'done') failJob(job, new Error('انتهت المهلة'));
         }
-      } catch (e) { failJob(job, e); }
+      } catch (e) {
+        // ضغط مؤقت (429، انقطاع): نعاودو حتى 3 مرات قبل ما نحسبوها فاشلة
+        const H = require('./health');
+        const n = (job.tries || 0) + 1;
+        if (!H.fatal(e.message) && /429|rate|overload|ETIMEDOUT|ECONNRESET|fetch failed|ENOTFOUND|socket|\(5\d\d\)/i.test(String(e.message)) && n < 3) {
+          q.run("UPDATE ai_jobs SET tries = ?, updated_at = datetime('now') WHERE id = ?", n, job.id);
+        } else failJob(job, e);
+      }
     }
   } finally { busy = false; }
 }

@@ -39,7 +39,7 @@ function clear(provider) { delete last[provider]; delete cache[provider]; }
 async function checkClaude() {
   if (!env('ANTHROPIC_API_KEY')) return { ok: false, msg: 'ما كاينش ANTHROPIC_API_KEY فإعدادات Render.' };
   try {
-    await require('./ai').client().messages.countTokens({ model: setting('ai_text_model') || 'claude-opus-5-5', messages: [{ role: 'user', content: 'ping' }] });
+    await require('./ai').client().messages.countTokens({ model: setting('ai_text_model') || 'claude-opus-5-5', messages: [{ role: 'user', content: 'ping' }] }, { timeout: 10000, maxRetries: 0 });
   } catch (e) { return { ok: false, msg: plain('claude', `${e.status ? `(${e.status}) ` : ''}${e.message}`) }; }
   const l = last.claude;
   if (l && l.fatal && Date.now() - l.at < 30 * 60e3) return { ok: false, msg: l.msg, note: 'المفتاح صحيح، ولكن آخر طلب حقيقي رجع هاد الخطأ.' };
@@ -50,7 +50,7 @@ async function checkHiggsfield() {
   // طلب مجاني: حالة مهمة ما كايناش. 401/403 = المفتاح غالط، أي جواب آخر = المفتاح مقبول
   try {
     const AI = require('./ai');
-    const res = await fetch(setting('hf_api_base').replace(/\/$/, '') + setting('hf_status_path').replace('{id}', 'health-check-0'), { headers: AI.hfHeaders() });
+    const res = await fetch(setting('hf_api_base').replace(/\/$/, '') + setting('hf_status_path').replace('{id}', 'health-check-0'), { headers: AI.hfHeaders(), signal: AbortSignal.timeout(10000) });
     if (res.status === 401 || res.status === 403) return { ok: false, msg: plain('higgsfield', `(${res.status})`) };
   } catch (e) { return { ok: false, msg: plain('higgsfield', e.message) }; }
   const l = last.higgsfield;
@@ -60,7 +60,7 @@ async function checkHiggsfield() {
 async function checkApify() {
   if (!env('APIFY_TOKEN')) return { ok: false, msg: 'ما كاينش APIFY_TOKEN فإعدادات Render.' };
   try {
-    const res = await fetch((env('APIFY_API_BASE') || 'https://api.apify.com/v2') + '/users/me/limits', { headers: { Authorization: `Bearer ${env('APIFY_TOKEN')}` } });
+    const res = await fetch((env('APIFY_API_BASE') || 'https://api.apify.com/v2') + '/users/me/limits', { headers: { Authorization: `Bearer ${env('APIFY_TOKEN')}` }, signal: AbortSignal.timeout(10000) });
     const j = await res.json().catch(() => ({}));
     if (!res.ok) return { ok: false, msg: plain('apify', `(${res.status}) ${JSON.stringify(j).slice(0, 150)}`) };
     const d = j.data || {};

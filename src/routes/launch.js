@@ -56,6 +56,7 @@ r.get('/launch/:pid', (req, res) => {
       <ol><li>${ai ? '4 تصاور جداد ديال الموديل، خاصين بيك' : 'التصاور ديال الموديل من المكتبة'}</li><li>صفحة البيع بالدارجة</li><li>${ai ? 'فيديو إعلان عمودي ونص الإعلان' : 'نص الإعلان'}</li><li>النشر مع البيكسل ديالك</li></ol>
       ${ai ? '' : `<p class="hint">${media ? 'هاد الموديل ما عندو حتى تصويرة مرجعية، غادي نخدمو بتصاور المكتبة.' : 'التصاور الجداد متوقفين حتى تزيد الإدارة مفتاح Higgsfield. غادي نخدمو بتصاور المكتبة.'}</p>`}
     </div>
+    ${req.query.err ? `<div class="lf-err" role="alert" id="lf-err">${h(req.query.err)}</div>` : ''}
     <div class="lf-bar"><div><small>التكلفة</small><b>${!ai ? 'بلا تكلفة' : free ? 'على المنصة' : `${qt.total} ${cur()}`}</b></div>
       <button class="btn lg" ${can ? '' : 'disabled'}>طلق الموديل</button></div>
   </form>`));

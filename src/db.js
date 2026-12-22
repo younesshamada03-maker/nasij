@@ -258,14 +258,14 @@ const DEFAULT_SETTINGS = {
   radar_default_stock: '25',
   ai_chat_enabled: '1',
   ai_price_chat: '0.5',
-  hf_api_base: 'https://platform.higgsfield.ai',
+  hf_api_base: 'https://api.higgsfield.ai',
   hf_submit_path: '/{model}',
   hf_status_path: '/requests/{id}/status',
-  hf_image_model: 'bytedance/seedream/v4/edit',
-  hf_video_model: 'kling-video/v2.1/pro/image-to-video',
+  hf_image_model: 'alibaba/qwen-image-3/edit',
+  hf_video_model: 'kling-video/v2.6/pro/image-to-video',
   hf_swap_model: '',
-  hf_image_template: '{"prompt":"{{prompt}}","image_urls":["{{image_url}}","{{talent_url}}"]}',
-  hf_video_template: '{"prompt":"{{prompt}}","image_url":"{{image_url}}","duration":5}',
+  hf_image_template: '{"prompt":"{{prompt}}","image_urls":["{{image_url}}","{{talent_url}}"],"aspect_ratio":"3:4"}',
+  hf_video_template: '{"prompt":"{{prompt}}","image_url":"{{image_url}}","duration":5,"aspect_ratio":"9:16","sound":"off"}',
   hf_swap_template: '{"prompt":"{{prompt}}","image_url":"{{image_url}}","video_url":"{{video_url}}"}',
   ads_meta_api_version: 'v21.0',
   // قواعد الإعلانات التي يتبعها Claude ديال المسوّق (تتبدل من الإعدادات)
@@ -524,6 +524,14 @@ function num(key) { return Number(setting(key)) || 0; }
     hf_video_template: '{"model":"{{model}}","prompt":"{{prompt}}","input_images":["{{image_url}}"]}',
     hf_swap_template: '{"model":"{{model}}","prompt":"{{prompt}}","input_images":["{{image_url}}"],"input_videos":["{{video_url}}"]}' };
   for (const [k, v] of Object.entries(OLD)) { const row = getSetting.get(k); if (!row || row.value === v) setSetting(k, DEFAULT_SETTINGS[k]); }
+}
+
+// Higgsfield 2026-12: seedream v4 edit و kling 2.1 ما بقاوش (model_not_found). نبدلو غير إلا كانو باقين على القيم القديمة
+{
+  const PREV = { hf_api_base: 'https://platform.higgsfield.ai', hf_image_model: 'bytedance/seedream/v4/edit', hf_video_model: 'kling-video/v2.1/pro/image-to-video',
+    hf_image_template: '{"prompt":"{{prompt}}","image_urls":["{{image_url}}","{{talent_url}}"]}',
+    hf_video_template: '{"prompt":"{{prompt}}","image_url":"{{image_url}}","duration":5}' };
+  for (const [k, v] of Object.entries(PREV)) { const row = getSetting.get(k); if (!row || row.value === v) setSetting(k, DEFAULT_SETTINGS[k]); }
 }
 
 const q = {

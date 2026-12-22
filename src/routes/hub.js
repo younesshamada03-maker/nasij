@@ -75,7 +75,8 @@ r.post('/admin/back', (req, res) => {
   if (cur) q.run('DELETE FROM sessions WHERE token = ?', cur);
   res.append('Set-Cookie', ck(req, COOKIE, cookies(req)[BACK], 30 * 86400));
   res.append('Set-Cookie', ck(req, BACK, '', 0));
-  res.redirect('/admin');
+  const next = String(req.query.next || '');
+  res.redirect(/^\/admin(\/[\w\-\/]*)?$/.test(next) ? next : '/admin');
 });
 
 // الأزرار اليدوية لكل حاجة أوتوماتيكية

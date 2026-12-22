@@ -82,7 +82,17 @@ function csrfCheck(req, res, next) {
 function requireRole(...roles) {
   return (req, res, next) => {
     if (!req.user) return res.redirect('/login?next=' + encodeURIComponent(req.originalUrl));
-    if (!roles.includes(req.user.role)) return res.status(403).send('لا تملك صلاحية الدخول إلى هذه الصفحة.');
+    if (!roles.includes(req.user.role)) {
+      // الإدارة اللي كتشوف المنصة كبائع: زر كيرجعها للإدارة ويديها لنفس الصفحة
+      const { layout, csrfInput, h } = require('./ui');
+      const back = roles.includes('admin') && require('./routes/hub').backAdmin(req);
+      const next = /^\/admin(\/|$)/.test(req.originalUrl) ? req.originalUrl : '/admin';
+      return res.status(403).send(layout(req, 'ماشي هاد الحساب', `<div class="card empty" style="max-width:520px;margin:8vh auto;text-align:center">
+        <h3>هاد الصفحة ديال ${back ? 'الإدارة' : 'حساب آخر'}</h3>
+        <p class="muted">${back ? 'دابا كتشوف المنصة كبائع. رجع للإدارة باش تحلها.' : 'دخلتي بحساب ما عندوش الحق يشوف هاد الصفحة. خرج ودخل بالحساب الصحيح.'}</p>
+        ${back ? `<form method="post" action="/admin/back?next=${encodeURIComponent(next)}">${csrfInput(req)}<button class="btn lg">رجع للإدارة</button></form>`
+          : `<form method="post" action="/logout">${csrfInput(req)}<button class="btn lg">خرج ودخل من جديد</button></form>`}</div>`));
+    }
     next();
   };
 }

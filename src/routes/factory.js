@@ -30,9 +30,9 @@ r.get('/products', (req, res) => {
   <p class="muted">كل موديل جديد كيتسنى موافقة الإدارة قبل ما يبان للبائعين.</p></div>`));
 });
 r.get('/products/new', (req, res) => res.send(layout(req, 'زيد موديل', V.productForm(req, {}, { action: '/f/products/new', role: 'factory' }))));
-r.post('/products/new', (req, res) => {
-  try { const id = saveProduct(req, null, 'factory'); redirectMsg(res, `/f/products/${id}`, 'تزاد الموديل. زيد التصاور، والإدارة غادي تراجعو.'); }
-  catch (e) { redirectMsg(res, '/f/products/new', e.message, true); }
+r.post('/products/new', require('./common').newPhotos, (req, res) => {
+  try { const id = saveProduct(req, null, 'factory'); redirectMsg(res, `/f/products/${id}`, (req.files || []).length ? `تزاد الموديل مع ${req.files.length} تصاور. الإدارة غادي تراجعو وتقبلو.` : 'تزاد الموديل. زيد التصاور لتحت، والإدارة غادي تراجعو.'); }
+  catch (e) { require('./common').dropFiles(req); redirectMsg(res, '/f/products/new', e.message, true); }
 });
 r.get('/products/:id', (req, res) => {
   const p = mine(req, req.params.id);

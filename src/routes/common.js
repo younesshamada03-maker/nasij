@@ -364,6 +364,8 @@ function saveProduct(req, existing, ownerType) {
         if (q.get('SELECT id FROM variants WHERE product_id = ? AND size = ? AND color = ?', id, sz || '', col)) return;
         q.run('INSERT INTO variants(product_id, size, color, sku, stock) VALUES (?,?,?,?,?)', id, sz || '', col, skuFor(code, sz, col), Math.max(0, parseInt(stocks[i]) || 0));
       });
+      // التصاور اللي تختارو فخانة الـ AI كيتسجلو مع الموديل
+      for (const f of req.files || []) q.run('INSERT INTO creatives(product_id, kind, file, original_name, size, uploaded_by) VALUES (?,?,?,?,?,?)', id, f.mimetype.startsWith('video') ? 'video' : 'image', f.filename, f.originalname, f.size, req.user.id);
       if (role !== 'admin') L.notifyRole('admin', ownerType === 'marketer_own' ? 'مسوّق أرسل منتجاً خاصاً' : 'منتج جديد للمراجعة', fields.name, `/admin/products/${id}`);
     }
     return id;
@@ -447,4 +449,7 @@ r.post('/orders/:id/carrier', requireRole('admin'), (req, res) => {
   redirectMsg(res, backTo(req, o), rs.ok ? (rs.changed ? 'تم تحديث الحالة' : 'حالة الشركة غير معروفة في جدول الربط، تم حفظها فقط') : rs.error, !rs.ok);
 });
 
-module.exports = { router: r, saveProduct, saveVariants, canSeeOrder, canSeeProduct, canManageProduct, invoiceHtml };
+// رفع التصاور مع الموديل الجديد، ومسحهم إلا ما تسجلش
+const newPhotos = upload.array('photos', 10);
+const dropFiles = req => { for (const f of req.files || []) { try { fs.unlinkSync(f.path); } catch {} } };
+module.exports = { router: r, newPhotos, dropFiles, saveProduct, saveVariants, canSeeOrder, canSeeProduct, canManageProduct, invoiceHtml };

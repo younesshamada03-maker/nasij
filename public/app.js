@@ -194,11 +194,11 @@
       if (rec) { rec.stop(); return; }
       rec = new SR(); rec.lang = 'ar-MA'; rec.continuous = true; rec.interimResults = false;
       rec.onresult = e => { for (let i = e.resultIndex; i < e.results.length; i++) if (e.results[i].isFinal) ta.value = (ta.value ? ta.value.trim() + ' ' : '') + e.results[i][0].transcript.trim(); };
-      rec.onend = () => { rec = null; mic.classList.remove('on'); };
+      rec.onend = () => { rec = null; mic.classList.remove('on'); if (/كنسمع/.test(msg.textContent)) msg.textContent = ta.value.trim() ? 'تكتب الكلام ديالك. برك على «عمّر الخانات».' : ''; };
       rec.onerror = e => { msg.textContent = e.error === 'not-allowed' ? 'ما عطيتيش الإذن للميكرو، كتب الكلام.' : 'الميكرو ما خدمش، كتب الكلام.'; };
-      try { rec.start(); mic.classList.add('on'); } catch { rec = null; }
+      try { rec.start(); mic.classList.add('on'); msg.textContent = '🎤 كنسمع ليك… هضر، ومن بعد برك على الميكرو باش توقف.'; } catch { rec = null; }
     });
-  }
+  } else if (ta && msg && !msg.textContent) msg.textContent = '🎤 باش تهضر: برك على الميكرو اللي فالكلافيي ديال التيليفون وهضر، وغادي يتكتب هنا.';
   const set = (sel, v) => { const e = form.querySelector(sel); if (e && v !== null && v !== undefined && v !== '') { e.value = v; return true; } return false; };
   go && go.addEventListener('click', async () => {
     const fd = new FormData();
@@ -222,7 +222,12 @@
         if ((v.sizes || []).length) vs.value = v.sizes.join(', ');
         if ((v.colors || []).length) vc.value = v.colors.join('، ');
         gen.click(); done.push('المقاسات والألوان');
-        if (v.stock) { form.querySelectorAll('#vgrid input[name="v_stock"]').forEach(i => { i.value = v.stock; }); done.push('الكمية'); }
+        const cells = [...form.querySelectorAll('#vgrid input[name="v_stock"]')];
+        if (v.stock_total && cells.length) {
+          const per = Math.floor(v.stock_total / cells.length), rest = v.stock_total - per * cells.length;
+          cells.forEach((i, k) => { i.value = per + (k < rest ? 1 : 0); });
+          done.push('الكمية: ' + v.stock_total + ' حبة مقسومين بالتساوي (' + per + (rest ? '-' + (per + 1) : '') + ' فكل مقاس ولون)');
+        } else if (v.stock) { cells.forEach(i => { i.value = v.stock; }); done.push('الكمية'); }
       } else if (!vs && ((v.sizes || []).length || (v.colors || []).length)) {
         done.push('(المقاسات: ' + (v.sizes || []).join('، ') + ' · الألوان: ' + (v.colors || []).join('، ') + '، زيدهم فجدول المقاسات لتحت)');
       }

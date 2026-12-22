@@ -339,7 +339,8 @@ description: من 2 حتى 4 جمل بالعربية الفصحى البسيطة
 features: من 3 حتى 5 مميزات قصيرة، غير على حوايج باينة ولا متقالة.
 sizes: لائحة المقاسات اللي تقالو (مثلاً «من S حتى XL» = S, M, L, XL)، ولا لائحة فارغة.
 colors: الألوان اللي باينين فالتصاور ولا اللي تقالو، بالعربية.
-stock: عدد الحبات لكل مقاس ولون إلا تقال، ولا null.
+stock: عدد الحبات لكل مقاس ولون إلا تقال هكا (مثلاً «10 فكل مقاس»)، ولا null.
+stock_total: المجموع ديال الحبات إلا تقال المجموع (مثلاً «فيه 100 حبة»)، ولا null. إلا تقال المجموع، خلي stock null.
 factory_price: ثمن المصنع للقطعة بالدرهم إلا تقال، ولا null.
 ما تخترعش الثمن ولا الكمية ولا المقاسات. إلا شي حاجة ما معروفاش، خليها فارغة.` });
   const res = await client().beta.messages.create({
@@ -361,7 +362,7 @@ factory_price: ثمن المصنع للقطعة بالدرهم إلا تقال،
     name: v.name ? String(v.name).slice(0, 120) : null, category: v.category ? String(v.category).slice(0, 60) : null,
     description: v.description ? String(v.description).slice(0, 1500) : null, features: arr(v.features).slice(0, 6),
     sizes: arr(v.sizes), colors: arr(v.colors),
-    stock: Number(v.stock) > 0 ? Math.round(Number(v.stock)) : null, factory_price: Number(v.factory_price) > 0 ? Number(v.factory_price) : null,
+    stock: Number(v.stock) > 0 ? Math.round(Number(v.stock)) : null, stock_total: Number(v.stock_total) > 0 ? Math.round(Number(v.stock_total)) : null, factory_price: Number(v.factory_price) > 0 ? Number(v.factory_price) : null,
   };
 }
 

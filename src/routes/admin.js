@@ -189,9 +189,9 @@ function ownerSelect(sel) {
 r.get('/products/new', (req, res) => {
   res.send(layout(req, 'إضافة منتج', V.productForm(req, {}, { action: '/admin/products/new', role: 'admin' }).replace('<div class="grid2">', `<div class="grid2">${ownerSelect()}<label>النوع<select name="owner_type"><option value="factory">منتج مصنع</option><option value="marketer_own">منتج خاص بمسوّق</option></select></label>`)));
 });
-r.post('/products/new', (req, res) => {
+r.post('/products/new', require('./common').newPhotos, (req, res) => {
   try { const id = saveProduct(req, null, req.body.owner_type === 'marketer_own' ? 'marketer_own' : 'factory'); redirectMsg(res, `/admin/products/${id}`, 'تمت الإضافة'); }
-  catch (e) { redirectMsg(res, '/admin/products/new', e.message, true); }
+  catch (e) { require('./common').dropFiles(req); redirectMsg(res, '/admin/products/new', e.message, true); }
 });
 r.get('/products/:id', (req, res) => {
   const p = q.get('SELECT p.*, u.name owner, u.company FROM products p JOIN users u ON u.id = p.owner_id WHERE p.id = ?', req.params.id);

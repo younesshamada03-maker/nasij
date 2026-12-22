@@ -1554,3 +1554,7 @@ body.app .side .side-lsw a.on{background:var(--ink);border-color:var(--ink)}
 .aiw .upload{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
 .aiw .hint{background:rgba(124,58,237,.12);border-color:rgba(124,58,237,.35);color:#ddd6fe}
 .aiw .tbl tr{background:rgba(255,255,255,.04)!important;border-color:rgba(255,255,255,.1)!important;box-shadow:none!important}
+
+.fpick.lt span{background:#fff;color:#0B1020;box-shadow:inset 0 0 0 1.5px #0B1020}
+.fpick.lt:hover span{background:#0B1020;color:#fff}
+.aiph b{font-size:.92rem}

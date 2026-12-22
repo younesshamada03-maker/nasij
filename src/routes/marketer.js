@@ -326,9 +326,9 @@ r.get('/own', (req, res) => {
   <div class="card">${table(['المنتج', 'الحالة', 'في المخزن', 'المباع', 'رسوم الخدمة/قطعة'], rows.map(p => [`<a href="/m/own/${p.id}">${h(p.name)}</a><br><small dir="ltr">${h(p.code)}</small>`, badge(PRODUCT_STATUS, p.status), p.stock, p.sold, p.service_fee ? money(p.service_fee) : '<span class="muted">تحدده الإدارة</span>']), 'لم تُضف أي منتج خاص بعد.')}</div>`));
 });
 r.get('/own/new', (req, res) => res.send(layout(req, 'إضافة منتج خاص', V.productForm(req, {}, { action: '/m/own/new', role: 'marketer' }) + '<p class="muted">الكميات هنا هي التي سترسلها إلينا. يُحتسب المخزون الفعلي عند وصول السلعة إلى المخزن.</p>')));
-r.post('/own/new', (req, res) => {
+r.post('/own/new', require('./common').newPhotos, (req, res) => {
   try { const id = saveProduct(req, null, 'marketer_own'); redirectMsg(res, `/m/own/${id}`, 'تم إرسال المنتج. أرسل السلعة إلى المخزن وسنفعّله عند وصولها.'); }
-  catch (e) { redirectMsg(res, '/m/own/new', e.message, true); }
+  catch (e) { require('./common').dropFiles(req); redirectMsg(res, '/m/own/new', e.message, true); }
 });
 r.get('/own/:id', (req, res) => {
   const p = q.get("SELECT * FROM products WHERE id = ? AND owner_id = ? AND owner_type = 'marketer_own'", req.params.id, req.user.id);

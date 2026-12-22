@@ -42,13 +42,13 @@ function marketFields(p, role, req) {
 function productForm(req, p = {}, { action, role }) {
   const own = role === 'marketer';
   const aiOn = require('./ai').textEnabled();
-  return `<form method="post" action="${action}" class="card form">
+  return `<form method="post" action="${action}${p.id ? '' : `?_csrf=${encodeURIComponent(req.csrf || '')}`}" class="card form"${p.id ? '' : ' enctype="multipart/form-data"'}>
   ${csrfInput(req)}
   <div class="aifill" data-aifill${p.id ? ` data-product="${p.id}"` : ''}>
     <b>خلّي الذكاء الاصطناعي يعمّر الخانات</b>
-    <small class="muted">${p.id ? 'كيقرا التصاور ديال الموديل' : 'زيد التصاور'}، وقول ولا كتب على الموديل: السمية، القماش، المقاسات، الكمية، الثمن.</small>
-    <div class="aitalk"><textarea data-ai-text rows="3" placeholder="مثلاً: فستان طويل بالكتان، المقاسات من S حتى XL، 10 حبات فكل مقاس، الثمن 120 درهم"></textarea><button type="button" class="aimic" data-ai-mic hidden aria-label="سجّل بالصوت"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></div>
-    ${p.id ? '' : '<label class="aiph">التصاور (للقراءة فقط، رفعهم من بعد فصفحة الموديل)<input type="file" accept="image/*" multiple data-ai-photos></label>'}
+    <small class="muted">${p.id ? 'كيقرا التصاور ديال الموديل' : 'زيد التصاور'}، وهضر ولا كتب على الموديل فميساج واحد: القماش، الألوان، المقاسات، شحال من حبة، الثمن. الـ AI كيعمّر الخانات بوحدو.</small>
+    <div class="aitalk"><textarea data-ai-text rows="3" placeholder="مثلاً: هاد الموديل واجد، فيه 100 حبة بالأسود والبيج، 5 المقاسات من S حتى XXL بالتساوي، الثمن ديالي 120 درهم"></textarea><button type="button" class="aimic" data-ai-mic hidden aria-label="سجّل بالصوت"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></div>
+    ${p.id ? '' : '<div class="aiph"><b>🖼️ تصاور الموديل</b> <small class="muted">(الـ AI كيقراهم، وكيتسجلو مع الموديل)</small><br><label class="fpick lt"><input type="file" name="photos" accept="image/*" multiple data-ai-photos onchange="this.parentNode.querySelector(\'span\').textContent=this.files.length?\'✓ \'+this.files.length+\' تصاور مختارين\':\'🖼️ ختار التصاور\'"><span>🖼️ ختار التصاور</span></label></div>'}
     <div class="row-btns"><button type="button" class="btn sm" data-ai data-ai-go${aiOn ? '' : ' disabled'}>عمّر الخانات</button><small class="muted" data-ai-msg>${aiOn ? '' : 'متوقف حتى تضيف الإدارة مفتاح Anthropic.'}</small></div>
   </div>
   <div class="grid2">
@@ -112,7 +112,7 @@ function creativesBlock(req, pid, { canUpload, uploadAction, canDelete }) {
       ${canDelete ? `<form method="post" action="/creatives/${c.id}/delete">${csrfInput(req)}<button class="btn ghost sm danger" data-confirm="حذف الملف؟">حذف</button></form>` : ''}</div></div>`).join('')}</div>
     <a class="btn ghost sm" href="/products/${pid}/creatives.zip">تحميل الكل (ZIP)</a>` : '<div class="empty">لا توجد ملفات بعد.</div>'}
   ${canUpload ? `<form method="post" action="${uploadAction}?_csrf=${h(req.csrf)}" enctype="multipart/form-data" class="upload">
-    <input type="file" name="files" multiple accept="image/*,video/*" required>
+    <label class="fpick lt"><input type="file" name="files" multiple accept="image/*,video/*" required onchange="this.parentNode.querySelector('span').textContent=this.files.length?'✓ '+this.files.length+' ملفات مختارين':'🖼️ ختار التصاور ولا الفيديوهات'"><span>🖼️ ختار التصاور ولا الفيديوهات</span></label>
     <select name="lang" aria-label="لغة الكتابة داخل الملفات"><option value="">بدون كتابة (لكل اللغات)</option><option value="darija">فيها كتابة بالدارجة</option><option value="ar">فيها كتابة بالعربية</option><option value="fr">فيها كتابة بالفرنسية</option></select>
     <button class="btn sm">رفع</button><small class="muted">صور أو فيديوهات، حتى 200 ميغا للملف. إذا كان في الفيديو كتابة، اختر لغتها: يظهر فقط في الصفحات بنفس اللغة.</small></form>` : ''}
 </div>`;

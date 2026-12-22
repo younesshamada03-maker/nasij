@@ -64,6 +64,7 @@ r.post('/login', (req, res) => {
   }
   if (u.status !== 'active') return redirectMsg(res, '/login', 'الحساب موقوف أو في انتظار التفعيل، تواصل مع الإدارة', true);
   loginTries.delete(ip);
+  if (req.user) destroySession(req, res);
   createSession(res, u.id, req.secure);
   const next = String(req.body.next || '');
   res.redirect(next.startsWith('/') && !next.startsWith('//') ? next : HOME[u.role]);
@@ -120,6 +121,7 @@ r.post('/register', (req, res) => {
     role, kind, country, b.name.trim(), b.company || null, phone, email, b.city || null, hashPassword(b.password), status);
   L.notifyRole('admin', { factory: kind === 'coop' ? 'تعاونية جديدة سجلت' : 'مصنع جديد سجل', client: 'زبون جديد للوكالة', marketer: 'مسوّق جديد سجل' }[role], `${b.name}${b.company ? ' · ' + b.company : ''}`, role === 'client' ? '/admin/clients' : '/admin/users');
   if (status !== 'active') return redirectMsg(res, '/login', 'تم إنشاء الحساب، في انتظار تفعيله من الإدارة');
+  if (req.user) destroySession(req, res);
   createSession(res, Number(ins.lastInsertRowid), req.secure);
   res.redirect(role === 'marketer' ? '/m/welcome' : role === 'client' ? '/c/profile' : HOME[role]);
 });

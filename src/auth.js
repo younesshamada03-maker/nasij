@@ -63,6 +63,8 @@ function sessionMiddleware(req, res, next) {
 function csrfCheck(req, res, next) {
   if (req.method !== 'POST') return next();
   if (!req.user) return next();
+  // الدخول وفتح حساب جديد كيبداو جلسة جديدة: ما كنحبسوهمش إلا كان التيليفون داخل بحساب آخر
+  if (req.path === '/login' || req.path === '/register') return next();
   const sent = (req.body && req.body._csrf) || req.query._csrf || req.headers['x-csrf-token'];
   if (sent && sent === req.csrf) return next();
   console.warn('csrf mismatch', req.method, req.path, sent ? 'stale token' : 'no token', 'user', req.user.id);

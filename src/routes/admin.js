@@ -271,7 +271,7 @@ r.post('/products/:id/variants', (req, res) => {
 r.get('/users', (req, res) => {
   const role = req.query.role || '', st = req.query.status || '';
   const ROLES = ['marketer', 'factory', 'agent', 'warehouse', 'admin'];
-  const where = ["role IN ('marketer','factory','agent','warehouse','admin')", "email NOT LIKE 'house-%@tajer.local'"], args = [];
+  const where = ["role IN ('marketer','factory','agent','warehouse','admin')", "COALESCE(email, '') NOT LIKE 'house-%@tajer.local'"], args = [];
   if (role) { where.push('role = ?'); args.push(role); }
   if (st) { where.push('status = ?'); args.push(st); }
   const rows = q.all(`SELECT u.*, (SELECT COALESCE(SUM(amount),0) FROM ledger WHERE user_id = u.id) bal FROM users u WHERE ${where.join(' AND ')} ORDER BY (status='pending') DESC, id DESC`, ...args);

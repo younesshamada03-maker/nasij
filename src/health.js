@@ -22,7 +22,7 @@ function plain(provider, raw) {
   const n = PROVIDERS[provider] ? PROVIDERS[provider].name.split(' ')[0] : provider;
   if (/credit balance is too low|insufficient|not enough credits|\(402\)|\b402\b|balance|top.?up|payment required|quota/i.test(t)) return `الرصيد ديال ${n} API خاوي. خاصو يتشحن باش تخدم هاد الخطوة.`;
   if (/\(401\)|\b401\b|\(403\)|\b403\b|invalid.{0,15}(key|x-api-key|token|credentials)|authentication|unauthori|forbidden/i.test(t)) {
-    if (provider === 'higgsfield') { const c = require('./ai').hfCreds(); if (!c.secret) return 'المفتاح ديال Higgsfield ناقص: خاصو Key ID و Secret بجوج. فـ Render حط فـ HIGGSFIELD_API_KEY هاكا: KeyID:Secret (بالنقطتين بيناتهم).'; }
+    if (provider === 'higgsfield') { const c = require('./ai').hfCreds(); if (!c.secret) return 'المفتاح ديال Higgsfield ناقص: خاصو Key ID و Secret بجوج. فـ Render حط HF_CREDENTIALS هاكا: KeyID:Secret (بالنقطتين بيناتهم).'; }
     const d = (t.match(/"detail"\s*:\s*"([^"]{1,80})"/) || [])[1];
     return `المفتاح ديال ${n} فإعدادات Render ما مقبولش${d ? ` (${n} قال: ${d})` : ''}. خاصو يتبدل.`;
   }
@@ -50,7 +50,7 @@ async function checkClaude() {
   return { ok: true, msg: 'المفتاح صحيح.' };
 }
 async function checkHiggsfield() {
-  if (!env('HIGGSFIELD_API_KEY')) return { ok: false, msg: 'ما كاينش HIGGSFIELD_API_KEY فإعدادات Render.' };
+  if (!env('HF_CREDENTIALS') && !env('HIGGSFIELD_API_KEY')) return { ok: false, msg: 'ما كاينش HF_CREDENTIALS فإعدادات Render.' };
   // طلب مجاني: حالة مهمة ما كايناش. 401/403 = المفتاح غالط، أي جواب آخر = المفتاح مقبول
   try {
     const AI = require('./ai');

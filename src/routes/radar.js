@@ -142,6 +142,17 @@ health.post('/test-claude', async (req, res) => {
   const r = await require('../health').testClaude();
   res.redirect(303, '/admin/health?' + (r.ok ? 'ok=' : 'err=') + encodeURIComponent(r.msg));
 });
+// تجربة حقيقية ديال Higgsfield بالـ SDK (Seedance 2.5، 5 ثواني 720p). كتخلص من رصيد Higgsfield API، والإدارة هي اللي كتبرك.
+health.post('/test-seedance', (req, res) => {
+  const SDK = require('../hfsdk'), { setSetting, setting } = require('../db');
+  const cur = JSON.parse(setting('hf_test_result') || '{}');
+  if (cur.status === 'running' && Date.now() - (cur.at || 0) < 25 * 60e3) return res.redirect(303, '/admin/health?err=' + encodeURIComponent('التجربة مازال خدامة، تسنى النتيجة.'));
+  if (!SDK.ready()) return res.redirect(303, '/admin/health?err=' + encodeURIComponent('ما كاينش HF_CREDENTIALS فـ Render بصيغة KeyID:Secret.'));
+  setSetting('hf_test_result', JSON.stringify({ status: 'running', at: Date.now() }));
+  SDK.seedanceTest().then(r => setSetting('hf_test_result', JSON.stringify({ ...r, at: Date.now() })))
+    .catch(e => setSetting('hf_test_result', JSON.stringify({ ok: false, status: 'error', msg: String(e.message).slice(0, 200), at: Date.now() })));
+  res.redirect(303, '/admin/health?ok=' + encodeURIComponent('بدات التجربة. Higgsfield كياخد شي دقايق، عاود حل هاد الصفحة.'));
+});
 health.get('/', async (req, res) => {
   const H = require('../health');
   const live = await H.checkAll();
@@ -151,6 +162,12 @@ health.get('/', async (req, res) => {
     <div class="actions"><form method="post" action="/admin/health/recheck" class="inline">${ci(req)}<button class="btn ghost sm">عاود الفحص (فابور)</button></form>
     <form method="post" action="/admin/health/test-claude" class="inline">${ci(req)}<button class="btn sm">جرب Claude بصح (أقل من 0.001 دولار)</button></form></div></div>
     ${live.map(x => `<div class="sub-card"><div class="card-h"><b>${x.ok ? '✅' : '⛔'} ${h(x.name)}</b></div><small class="muted">${h(x.msg)}${x.note ? ' · ' + h(x.note) : ''}</small></div>`).join('')}</div>
+  ${(() => { const t = JSON.parse(require('../db').setting('hf_test_result') || '{}'), when = t.at ? new Date(t.at).toISOString().slice(0, 16).replace('T', ' ') : '';
+    return `<div class="card" id="hf-test"><div class="card-h"><h3>تجربة Higgsfield بالـ SDK (Seedance 2.5)</h3></div>
+    <p class="muted">فيديو 5 ثواني 720p 16:9 بالتعليمة «A cinematic scene at sunset». كتخلص من رصيد Higgsfield API ديالك. Higgsfield ما كيعطيش ثمن 720p بالضبط فالوثائق: 480p كيجي تقريبا 0.59 دولار و1080p تقريبا 3.26 دولار لـ 5 ثواني، و720p بيناتهم.</p>
+    ${t.status ? `<div class="sub-card"><b>${t.status === 'running' ? '⏳ خدامة…' : t.ok ? '✅ واجد' : '⛔ ما نجحاتش'}</b> <small class="muted">${h(when)} UTC${t.request_id ? ' · ' + h(t.request_id) : ''}</small>
+      ${t.ok ? `<p><a href="${h(t.url)}" target="_blank" rel="noopener">رابط الفيديو</a></p><video src="${h(t.url)}" controls playsinline style="max-width:420px;width:100%;border-radius:14px"></video>` : t.msg && t.status !== 'running' ? `<p>${h(t.msg)}</p>` : ''}</div>` : ''}
+    <form method="post" action="/admin/health/test-seedance">${ci(req)}<button class="btn" data-confirm="غادي تخلص من رصيد Higgsfield API (بين 0.6 و 3.3 دولار تقريبا). نبداو؟">جرب Seedance 2.5 بصح</button></form></div>`; })()}
   <div class="card"><h3>الخدمات اللي وقفات ولا خدامة دابا</h3>
     ${runs.length ? runs.map(r => `<div class="sub-card"><div class="card-h"><b>#${r.id} ${h(r.title || r.kind)}</b><small class="muted">${h(r.uname)} · ${h({ failed: 'وقفات', waiting_input: 'كتسنى الجواب', running: 'خدامة', queued: 'فالطابور' }[r.status] || r.status)}</small></div>
       ${r.error ? `<small class="muted">${h(r.error)}</small>` : ''}
@@ -161,7 +178,7 @@ health.get('/', async (req, res) => {
   const rows = [
     ['الرابط العام https', base.startsWith('https://'), 'PUBLIC_URL', 'روابط الصور والبيكسلات وصفحات البيع'],
     ['Claude (Anthropic)', AI.textEnabled(), 'ANTHROPIC_API_KEY', 'المحادثة، ملء الخانات بالصوت والصور، نصوص الصفحات'],
-    ['الصور والفيديوهات (Higgsfield)', AI.mediaEnabled(), 'HIGGSFIELD_API_KEY', 'صور العارضات وفيديوهات الإطلاق'],
+    ['الصور والفيديوهات (Higgsfield)', AI.mediaEnabled(), 'HF_CREDENTIALS (KeyID:Secret)', 'صور العارضات وفيديوهات الإطلاق'],
     ['البحث (Apify)', R.apifyEnabled(), 'APIFY_TOKEN', 'رادار المنتجات ومختبر الترندات'],
     ['Meta (إعلانات)', e('META_APP_ID') && e('META_APP_SECRET'), 'META_APP_ID + META_APP_SECRET', 'ربط حسابات Meta وإطلاق الإعلانات'],
     ['TikTok (إعلانات)', e('TIKTOK_APP_ID') && e('TIKTOK_APP_SECRET'), 'TIKTOK_APP_ID + TIKTOK_APP_SECRET', 'ربط حسابات TikTok'],

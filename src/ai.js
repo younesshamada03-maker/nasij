@@ -8,7 +8,7 @@ const S = require('./storage');
 
 const env = k => (process.env[k] || '').trim();
 const textEnabled = () => !!env('ANTHROPIC_API_KEY');
-const mediaEnabled = () => !!env('HIGGSFIELD_API_KEY');
+const mediaEnabled = () => !!(env('HF_CREDENTIALS') || env('HIGGSFIELD_API_KEY'));
 
 // ───────────── الفوترة ─────────────
 // ai_billing = platform (المنصة تتحمل التكلفة) أو marketer (تُخصم من رصيد المسوّق)
@@ -170,7 +170,7 @@ function fillTemplate(tpl, vars) {
 }
 // Higgsfield كيطلب Key ID و Secret: إما HIGGSFIELD_API_KEY = "id:secret"، ولا HIGGSFIELD_API_KEY = id و HIGGSFIELD_API_SECRET = secret
 function hfCreds() {
-  let key = String(env('HIGGSFIELD_API_KEY') || '').trim().replace(/^(Key|Bearer)\s+/i, '');
+  let key = String(env('HF_CREDENTIALS') || env('HIGGSFIELD_API_KEY') || '').trim().replace(/^(Key|Bearer)\s+/i, '');
   const sec = String(env('HIGGSFIELD_API_SECRET') || '').trim();
   if (sec && !key.includes(':')) key = `${key}:${sec}`;
   const [id, secret] = key.includes(':') ? [key.slice(0, key.indexOf(':')), key.slice(key.indexOf(':') + 1)] : [key, ''];

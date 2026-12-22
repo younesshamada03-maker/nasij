@@ -26,6 +26,18 @@ const upload = multer({
 });
 const csrfQuery = (req, res, next) => (req.query._csrf === req.csrf ? next() : res.status(403).send('انتهت صلاحية الصفحة'));
 
+// خانة فين المسوّق كيقول للـ AI شنو يبدل فالصفحة، وClaude كيعاود يكتبها
+function aiRewriteBox(req, lp, next = '') {
+  const on = AI.textEnabled();
+  return `<form method="post" action="/m/lp/${lp.id}/regen" class="card airw" data-once data-busy="Claude كيكتب الصفحة… (تقريبا دقيقة)">${csrfInput(req)}${next ? `<input type="hidden" name="next" value="${h(next)}">` : ''}
+    <h3>✦ قول لـ Claude شنو يبدل فالصفحة</h3>
+    <p class="muted">كتب شنو ما عجبكش وشنو بغيتي: الطريقة، الإحساس، شي تفصيل خاصو يبان، ولا خليها خاوية وClaude يكتب نسخة أحسن.</p>
+    <textarea name="ai_notes" rows="3" maxlength="800" placeholder="مثلا: الكتابة باردة، بغيتها كتهضر مع البنت نيشان، ركز على الدفا والقماش التقيل، وزيد زاوية ديال الخدمة الصباح بكري"></textarea>
+    <button class="btn" data-ai ${on ? '' : 'disabled title="يحتاج مفتاح Claude"'}>عاود كتب الصفحة</button>
+    <small class="muted" style="display:block;margin-top:.5rem">كتكلف تقريبا 0.15 دولار من رصيد Claude. التصاور والثمن ما كيتبدلوش.</small>
+  </form>`;
+}
+
 const LP_STATUS = { draft: ['مسودة', 'gray'], published: ['منشورة', 'green'], paused: ['متوقفة', 'amber'] };
 const JOB_STATUS = { queued: ['في الانتظار', 'gray'], running: ['قيد التوليد', 'blue'], done: ['جاهز', 'green'], failed: ['فشل', 'red'] };
 const JOB_KIND = { image: 'صورة بالموديل', video: 'فيديو من صورة', swap: 'تبديل اللباس في فيديو مرجعي' };
@@ -155,10 +167,10 @@ r.get('/lp/:id', (req, res) => {
   ${(() => { const sc = LPC.scoreLp(lp); return `<div class="card qscore ${sc.ok ? 'ok' : 'low'}"><div class="qs-n"><b>${sc.score}</b><small>/100</small></div>
     <div><h3>جودة الصفحة</h3><p class="muted">${sc.ok ? 'الصفحة جاهزة للنشر.' : `الصفحة ما تنشرش حتى توصل ${sc.min} نقطة.`}</p>
     ${sc.missing.length ? `<ul class="qs-l">${sc.missing.map(m => `<li><span>+${m.points}</span>${h(m.tip)}</li>`).join('')}</ul>` : ''}</div></div>`; })()}
+  ${aiRewriteBox(req, lp)}
   <form method="post" action="/m/lp/${lp.id}" class="card">
     ${csrfInput(req)}
-    <div class="card-h"><h3>المحتوى والثمن</h3>
-      <button class="btn ghost sm" formaction="/m/lp/${lp.id}/regen" formnovalidate ${AI.textEnabled() ? '' : 'disabled title="يحتاج مفتاح الذكاء الاصطناعي"'}>إعادة كتابة النص بالذكاء الاصطناعي</button></div>
+    <div class="card-h"><h3>المحتوى والثمن</h3></div>
     <div class="style-pick">${Object.entries(LP.STYLES).map(([k, s]) => `<label class="style-card st-${k}"><input type="radio" name="style" value="${k}" ${lp.style === k ? 'checked' : ''}><span class="sw"></span><b>${h(s.name)}</b><small>${h(s.desc)}</small></label>`).join('')}</div>
     <div class="grid2">
       <label>لغة الصفحة<select name="lang">${Object.entries(LP.LANGS).map(([k, v]) => `<option value="${k}" ${lp.lang === k ? 'selected' : ''}>${h(v)}</option>`).join('')}</select></label>
@@ -169,14 +181,18 @@ r.get('/lp/:id', (req, res) => {
       <label>نص زر الطلب<input name="cta" maxlength="40" value="${h(c.cta || '')}"></label>
     </div>
     <label>العنوان<input name="headline" maxlength="120" value="${h(c.headline || '')}"></label>
+    <label>تكملة العنوان بلون آخر (اختياري)<input name="headline_em" maxlength="80" value="${h(c.headline_em || '')}"></label>
+    <label>الكلمة فوق الصورة الأولى (اختياري)<input name="hero_badge" maxlength="40" value="${h(c.hero_badge || '')}"></label>
     <label>السطر تحت العنوان<input name="subheadline" maxlength="200" value="${h(c.subheadline || '')}"></label>
-    <label>المميزات (سطر لكل ميزة)<textarea name="bullets" rows="5">${h(F.bullets)}</textarea></label>
+    <label>المميزات مع الإيموجي (سطر لكل ميزة: الفايدة | الشرح | الإيموجي)<textarea name="benefits" rows="5">${h(F.benefits)}</textarea></label>
+    <label>المميزات القصيرة (سطر لكل ميزة)<textarea name="bullets" rows="5">${h(F.bullets)}</textarea></label>
     <label>الوصف<textarea name="description" rows="5">${h(c.description || '')}</textarea></label>
     <label>أسئلة متكررة (سطر لكل سؤال: السؤال | الجواب)<textarea name="faq" rows="4">${h(F.faq)}</textarea></label>
     <details class="more"><summary>أقسام الصفحة الكاملة (الزوايا، المواقف، التفاصيل، المخاوف…)</summary>
       <label>الشريط المتحرك (سطر لكل جملة قصيرة)<textarea name="marquee" rows="3">${h(F.marquee)}</textarea></label>
       <label>عنوان قسم المواقف<input name="pains_title" maxlength="120" value="${h(c.pains_title || '')}"></label>
-      <label>المواقف (سطر لكل موقف: العنوان | الشرح)<textarea name="pains" rows="4">${h(F.pains)}</textarea></label>
+      <label>السؤال فوق قسم المواقف<input name="pains_eyebrow" maxlength="60" value="${h(c.pains_eyebrow || '')}"></label>
+      <label>المواقف (سطر لكل موقف: العنوان | الشرح | الإيموجي)<textarea name="pains" rows="4">${h(F.pains)}</textarea></label>
       <label>زوايا البيع (سطر لكل زاوية: العنوان | المشكل | فائدة؛ فائدة؛ فائدة | جملة الختام)<textarea name="angles" rows="4">${h(F.angles)}</textarea></label>
       <label>التفاصيل (سطر لكل تفصيل: الخاصية | القيمة)<textarea name="details" rows="4">${h(F.details)}</textarea></label>
       <label>نصيحة المقاس<input name="size_note" maxlength="200" value="${h(c.size_note || '')}"></label>
@@ -246,7 +262,19 @@ r.get('/lp/:id/preview', (req, res) => {
   if (!lp) return res.status(404).end();
   const p = q.get('SELECT * FROM products WHERE id = ?', lp.product_id);
   res.setHeader('Cache-Control', 'no-store');
-  res.send(LP.renderLp({ ...pageData(lp, p, req), actionPath: '#', preview: true }));
+  res.send(LP.renderLp({ ...pageData(lp, p, req), actionPath: `/m/lp/${lp.id}/preview/thanks`, preview: true, livePath: lp.status === 'published' ? lpUrls(lp, req)[0] : '' }));
+});
+// فالمعاينة الطلبية ما كتسجلش: كنوريو صفحة الشكر كيف غادي يشوفها الزبون
+r.get('/lp/:id/preview/thanks', (req, res) => {
+  const lp = myLp(req, req.params.id);
+  if (!lp) return res.status(404).end();
+  const p = q.get('SELECT * FROM products WHERE id = ?', lp.product_id);
+  const v = q.get('SELECT * FROM variants WHERE id = ? AND product_id = ?', Number(req.query.variant) || 0, p.id)
+    || q.all('SELECT * FROM variants WHERE product_id = ?', p.id).find(x => (!req.query.vsize || String(x.size || '') === String(req.query.vsize)) && (!req.query.vcolor || String(x.color || '') === String(req.query.vcolor)));
+  const qty = req.query.qty === '2' && lp.offer2_price ? 2 : 1;
+  const order = { id: 0, ref: 'معاينة', customer_name: String(req.query.name || '').slice(0, 80), phone: L.normPhone(req.query.phone), total_price: qty === 2 ? lp.offer2_price : lp.price, currency: null };
+  res.setHeader('Cache-Control', 'no-store');
+  res.send(LP.renderThanks({ lp, product: p, order, pixels: [], backPath: `/m/lp/${lp.id}/preview`, preview: true, items: [{ qty, size: v && v.size, color: v && v.color }], livePath: lp.status === 'published' ? lpUrls(lp, req)[0] : '' }));
 });
 
 r.post('/lp/:id', (req, res) => {
@@ -271,12 +299,16 @@ r.post('/lp/:id/regen', async (req, res, next) => {
     if (!lp) return res.status(404).end();
     const p = q.get('SELECT * FROM products WHERE id = ?', lp.product_id);
     const style = LP.STYLES[req.body.style] ? req.body.style : lp.style, lang = LP.LANGS[req.body.lang] ? req.body.lang : lp.lang;
-    const gen = await AI.generateLpContent({ marketerId: req.user.id, product: p, style, lang });
     let old = {}; try { old = JSON.parse(lp.content_json || '{}'); } catch {}
+    const ask = String(req.body.ai_notes || '').trim().slice(0, 800);
+    const notes = ask ? `${ask}
+النص اللي كاين دابا فالصفحة (المسوّق ما عجبوش، كتب أحسن منو بزاف وما تعاودوش): العنوان: ${old.headline || ''} ${old.headline_em || ''} — السطر: ${old.subheadline || ''} — المميزات: ${(old.bullets || []).join('، ')}` : '';
+    const gen = await AI.generateLpContent({ marketerId: req.user.id, product: p, style, lang, notes });
     for (const k of ['brand', 'sticky', 'animate']) if (k in old) gen.content[k] = old[k];
     q.run("UPDATE landing_pages SET style = ?, lang = ?, title = ?, content_json = ?, updated_at = datetime('now') WHERE id = ?", style, lang, gen.content.headline || lp.title, JSON.stringify(gen.content), lp.id);
-    redirectMsg(res, `/m/lp/${lp.id}`, gen.ai ? 'تمت إعادة كتابة النص' : 'الذكاء الاصطناعي غير مفعّل، وُضع النص الجاهز');
-  } catch (e) { redirectMsg(res, `/m/lp/${req.params.id}`, e.message, true); }
+    const back = /^\/m\/launches\/\d+$/.test(String(req.body.next || '')) ? req.body.next : `/m/lp/${lp.id}`;
+    redirectMsg(res, back, gen.ai ? 'Claude عاود كتب الصفحة. شوفها دابا.' : 'الذكاء الاصطناعي ما خدامش، وتحط النص الجاهز');
+  } catch (e) { redirectMsg(res, /^\/m\/launches\/\d+$/.test(String(req.body.next || '')) ? req.body.next : `/m/lp/${req.params.id}`, e.message, true); }
 });
 
 r.post('/lp/:id/status', (req, res) => {
@@ -470,3 +502,4 @@ r.post('/domains/:id', async (req, res) => {
 r.use('/ads', ADS.router);
 
 module.exports = r;
+module.exports.aiRewriteBox = aiRewriteBox;

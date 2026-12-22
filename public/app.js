@@ -315,7 +315,7 @@
   });
   // ضغطة وحدة: الزر كيتسد حتى يرجع الجواب، باش ما يتخلصش جوج مرات
   document.querySelectorAll('form[data-once]').forEach(function (f) {
-    f.addEventListener('submit', function () { var b = f.querySelector('button[type=submit],button:not([type])'); if (b) { b.disabled = true; b.dataset.label = b.textContent; b.textContent = 'جاري البدا…'; } setTimeout(function () { if (!b) return; var n = f.querySelector('.lf-wait') || document.createElement('p'); n.className = 'lf-wait'; n.textContent = 'مازال كنتسناو الجواب ديال السيرفر… ما تسدش الصفحة.'; if (!n.parentNode) b.parentNode.insertBefore(n, b); }, 12000); });
+    f.addEventListener('submit', function () { var b = f.querySelector('button[type=submit],button:not([type])'); if (b) { b.disabled = true; b.dataset.label = b.textContent; b.textContent = f.dataset.busy || 'جاري البدا…'; } setTimeout(function () { if (!b) return; var n = f.querySelector('.lf-wait') || document.createElement('p'); n.className = 'lf-wait'; n.textContent = 'مازال كنتسناو الجواب ديال السيرفر… ما تسدش الصفحة.'; if (!n.parentNode) b.parentNode.insertBefore(n, b); }, 12000); });
     var le = document.getElementById('lf-err'); if (le) le.scrollIntoView({ block: 'center' });
   });
 })();

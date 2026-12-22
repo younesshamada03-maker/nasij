@@ -77,6 +77,7 @@ function panel(req, ln) {
         <p class="muted" data-px>${d.pixels.length ? `البيكسل خدام فالصفحة: ${h(d.pixels.join('، '))}` : 'ما زال ما زدتيش البيكسل. زيدو من <a href="/m/setup">الحساب</a> قبل ما تطلق الإعلان.'}</p>
       </div></section>
   </div>
+  ${d.lp && d.status === 'done' ? require('./routes/growth').aiRewriteBox(req, { id: d.lp.id }, `/m/launches/${d.id}`) : ''}
   <div class="lv-feedw"><small class="muted">شنو كيوقع دابا</small><ul class="lv-feed" data-feed>${d.feed.map(e => `<li><time>${h(e.at)}</time><span>${h(e.text)}</span></li>`).join('')}</ul>
     <small class="muted">تقدر تسد التلفون. الخدمة كتكمل بوحدها، وملي ترجع تلقاها هنا.</small></div>
 </div>`;

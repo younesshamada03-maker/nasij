@@ -77,10 +77,12 @@ function genRef() {
 }
 function genToken(n = 20) { return crypto.randomBytes(n).toString('hex'); }
 function normPhone(p) {
-  let s = String(p || '').replace(/[^\d+]/g, '');
+  // الأرقام العربية (٠-٩ و۰-۹) كتولي عادية، والرقم بلا 0 فاللول كنزيدوه
+  let s = String(p || '').replace(/[٠-٩]/g, d => d.charCodeAt(0) - 0x660).replace(/[۰-۹]/g, d => d.charCodeAt(0) - 0x6f0).replace(/[^\d+]/g, '');
   if (s.startsWith('+212')) s = '0' + s.slice(4);
   else if (s.startsWith('00212')) s = '0' + s.slice(5);
   else if (s.startsWith('212') && s.length === 12) s = '0' + s.slice(3);
+  else if (/^[5-7]\d{8}$/.test(s)) s = '0' + s;
   return s;
 }
 function cityFee(city) {

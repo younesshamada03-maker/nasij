@@ -25,6 +25,13 @@ const FR_WORDS = { 'أسود': 'Noir', 'أبيض': 'Blanc', 'أحمر': 'Rouge',
 const frWord = s => FR_WORDS[String(s).trim()] || s;
 const LANGS = { ar: 'العربية الفصحى', darija: 'الدارجة المغربية', fr: 'Français' };
 
+// عناوين صغار فوق الأقسام، وكلام الفورم (الأخطاء، العروض) بحال صفحات xPage
+const EB = {
+  darija: { offer: '🎁 ختاري العرض اللي بغيتي', avail: 'متوفر دابا', swipe: 'سحبي ←', vids: '🎬 شوفيه ملبوس', pains: 'كتعرفي هاد الإحساس؟', details: '🧵 التفاصيل', steps: '📝 ساهلة بزاف', fears: '💬 قبل ما تطلبي', compare: '⚖️ الفرق', faq: '❓ عندك سؤال؟', fin: '🛍️ الخلاص ملّي توصلك', gal: '📸 التصاور', nameE: 'كتبي السمية ديالك', phE: 'كتبي رقم صحيح، بحال 0612345678', adE: 'كتبي المدينة والحي', vE: 'ختاري المقاس واللون', cityE: 'ختاري المدينة', fixE: 'صلحي الخانات اللي باينين بالحمر', prevNote: 'هادي معاينة: الطلب ما كيتسجلش، غادي تشوف غير صفحة الشكر.' },
+  ar: { offer: '🎁 اختاري العرض المناسب', avail: 'متوفر الآن', swipe: 'اسحبي ←', vids: '🎬 شاهديه ملبوساً', pains: 'تعرفين هذا الإحساس؟', details: '🧵 التفاصيل', steps: '📝 سهلة جداً', fears: '💬 قبل أن تطلبي', compare: '⚖️ الفرق', faq: '❓ عندك سؤال؟', fin: '🛍️ الدفع عند الاستلام', gal: '📸 الصور', nameE: 'اكتبي اسمك', phE: 'اكتبي رقماً صحيحاً مثل 0612345678', adE: 'اكتبي المدينة والحي', vE: 'اختاري المقاس واللون', cityE: 'اختاري المدينة', fixE: 'صحّحي الخانات الظاهرة بالأحمر', prevNote: 'هذه معاينة: الطلب لا يُسجَّل، سترين صفحة الشكر فقط.' },
+  fr: { offer: '🎁 Choisissez votre offre', avail: 'En stock', swipe: '← Glissez', vids: '🎬 Porté, en vrai', pains: 'Ça vous parle ?', details: '🧵 Détails', steps: '📝 Très simple', fears: '💬 Avant de commander', compare: '⚖️ La différence', faq: '❓ Une question ?', fin: '🛍️ Paiement à la livraison', gal: '📸 Photos', nameE: 'Écrivez votre nom', phE: 'Numéro valide, ex. 0612345678', adE: 'Écrivez la ville et le quartier', vE: 'Choisissez la taille et la couleur', cityE: 'Choisissez la ville', fixE: 'Corrigez les champs en rouge', prevNote: 'Aperçu : la commande n’est pas enregistrée, vous verrez la page de remerciement.' },
+};
+
 const T = {
   ar: { cod: 'الدفع عند الاستلام', ship: 'توصيل إلى جميع المدن', name: 'الاسم الكامل', phone: 'رقم الهاتف', city: 'المدينة', address: 'العنوان', variant: 'المقاس واللون', qty: 'الكمية', one: 'قطعة واحدة', two: 'قطعتان', order: 'اطلب الآن', faq: 'أسئلة متكررة', total: 'المجموع', choose: 'اختر', soldout: 'هذا الموديل غير متوفر حالياً', thanks: 'شكراً، تم تسجيل طلبك', thanksSub: 'سنتصل بك قريباً لتأكيد الطلب قبل الإرسال.', ref: 'رقم الطلب', back: 'الرجوع إلى الصفحة', formTitle: 'املأ معلوماتك للطلب', err: 'تحقق من المعلومات', videos: 'شاهد الموديل', cityAddr: 'المدينة والعنوان', addrPh: 'المدينة، الحي، الزنقة', sizeQ: 'لا تعرفين مقاسك؟', height: 'الطول (سم)', weight: 'الوزن (كلغ)', calc: 'احسبي مقاسي', sizeRes: 'المقاس المقترح لك:', sizeNote: 'اقتراح تقريبي، ونؤكده معك عند الاتصال.', sizeOne: 'هذا الموديل بمقاس واحد ويناسبك.', sizeOut: 'قد لا يناسبك هذا الموديل، وسنؤكد معك عند الاتصال.', sizeAsk: 'سنساعدك على اختيار المقاس عند الاتصال.', sizeBad: 'اكتبي الطول والوزن' },
   darija: { cod: 'الخلاص ملّي توصلك', ship: 'التوصيل لكاع المدن', name: 'الإسم الكامل', phone: 'رقم التيليفون', city: 'المدينة', address: 'العنوان', variant: 'المقاس واللون', qty: 'الكمية', one: 'حبة وحدة', two: 'جوج حبات', order: 'طلب دابا', faq: 'أسئلة كتطرح بزاف', total: 'المجموع', choose: 'ختار', soldout: 'هاد الموديل ما كاينش دابا', thanks: 'شكراً، الطلب ديالك تسجل', thanksSub: 'غادي نعيطو ليك قريب باش نأكدو الطلب قبل ما نصيفطوه.', ref: 'رقم الطلب', back: 'رجع للصفحة', formTitle: 'عمّر المعلومات ديالك باش تطلب', err: 'شوف المعلومات', videos: 'شوف الموديل', cityAddr: 'المدينة والعنوان', addrPh: 'المدينة، الحي، الزنقة', sizeQ: 'ما عرفتيش المقاس ديالك؟', height: 'الطول (سم)', weight: 'الوزن (كلغ)', calc: 'حسبي المقاس ديالي', sizeRes: 'المقاس اللي كيناسبك:', sizeNote: 'اقتراح تقريبي، وكنأكدوه معاك فالمكالمة.', sizeOne: 'هاد الموديل مقاس واحد وكيناسبك.', sizeOut: 'يمكن هاد الموديل ما يناسبكش، غادي نأكدو معاك فالمكالمة.', sizeAsk: 'غادي نعاونوك تختاري المقاس فالمكالمة.', sizeBad: 'كتبي الطول والوزن' },
@@ -183,6 +190,75 @@ h2.ctr{text-align:center;font-size:clamp(1.3rem,3vw,1.75rem);margin-bottom:1rem}
 .hero h1{letter-spacing:-.015em}
 @media(min-width:821px){.sec{padding:52px 0}.sec h2{font-size:2rem}.hero{gap:44px;padding-top:30px}.pics{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}}
 `;
+const CSS3 = `
+.gal .main{position:relative;border-radius:calc(var(--r) + 8px)}
+.hbadge{position:absolute;top:12px;inset-inline-start:12px;background:rgba(255,255,255,.94);color:#111;border-radius:999px;padding:.4rem .85rem;font-weight:800;font-size:.86rem;box-shadow:0 6px 18px -8px rgba(0,0,0,.45);max-width:80%}
+.hero h1{font-weight:800;line-height:1.3}.hero h1 em{font-style:normal;color:var(--pr);display:block}
+.vsh{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:.92rem;margin:.6rem 0 .4rem;color:var(--tx2)}
+.vstrip{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;margin:0 0 .6rem;-webkit-overflow-scrolling:touch}
+.vstrip video{flex:0 0 46%;max-width:220px;aspect-ratio:9/16;object-fit:cover;border-radius:18px;background:#000;scroll-snap-align:start}
+.vstrip.n1 video{flex-basis:70%;max-width:300px}
+ul.ben{list-style:none;padding:0;margin:.2rem 0 1rem;display:flex;flex-direction:column;gap:.55rem}
+ul.ben li{display:flex;gap:.65rem;align-items:flex-start;line-height:1.55}ul.ben i{font-style:normal;flex:none;width:34px;height:34px;border-radius:10px;background:var(--chip);display:grid;place-items:center;font-size:1.05rem}
+ul.ben b{color:var(--tx)}ul.ben span{color:var(--tx2)}
+ul.bul.ok li:before{content:"✓";color:#16a34a}
+.form{border:2px solid var(--ac);border-radius:calc(var(--r) + 4px);padding:16px 14px;position:relative;box-shadow:var(--sh),0 18px 40px -28px var(--ac)}
+.form h3{text-align:center;font-weight:800}
+.pvnote{background:#fef9c3;color:#713f12;border-radius:10px;padding:.5rem .7rem;font-size:.85rem;font-weight:700;margin:0 0 .6rem}
+.opill{display:table;margin:0 auto .7rem;background:var(--btn);color:var(--btnTx);border-radius:999px;padding:.35rem 1rem;font-weight:800;font-size:.88rem}
+.offers2{display:flex;flex-direction:column;gap:12px;margin:0 0 .9rem}
+.of2{position:relative;display:flex!important;align-items:center;gap:.7rem;margin:0!important;border:2px solid var(--ln);border-radius:16px;padding:.85rem .9rem;cursor:pointer;background:var(--inBg);transition:border-color .2s,box-shadow .2s,transform .2s}
+.of2 input{position:absolute;opacity:0;pointer-events:none}
+.of2 .rd{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid var(--mu);position:relative}
+.of2 .on{flex:1;display:flex;flex-direction:column;line-height:1.35}.of2 .on b{font-size:1.05rem}.of2 .on small{color:var(--mu);font-size:.8rem}
+.of2 .op{display:flex;flex-direction:column;align-items:flex-end;line-height:1.25}.of2 .op b{font-size:1.2rem;color:var(--pr);white-space:nowrap}.of2 .op s{color:var(--mu);font-size:.82rem}
+.of2:has(input:checked){border-color:var(--ac);background:color-mix(in srgb,var(--ac) 7%,var(--inBg));box-shadow:0 10px 24px -16px var(--ac);transform:translateY(-1px)}
+.of2:has(input:checked) .rd{border-color:var(--ac)}.of2:has(input:checked) .rd:after{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--ac);animation:pop .25s ease}
+.otag{position:absolute;top:-11px;inset-inline-start:14px;background:var(--pr);color:#fff;border-radius:999px;padding:.12rem .65rem;font-size:.74rem;font-weight:800;box-shadow:0 6px 14px -8px rgba(0,0,0,.5)}
+@keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}
+.vpick.bad .vbtns{animation:shake .35s}.vpick.bad .vl{color:#dc2626}
+.fi{position:relative;display:block!important;margin:0 0 .15rem!important}
+.fi .fic{position:absolute;top:50%;transform:translateY(-50%);inset-inline-start:.75rem;font-size:1rem;pointer-events:none;opacity:.85}
+.fi input,.fi select{display:block;width:100%;min-width:0;font:inherit;font-size:16px;padding:.85rem .9rem;padding-inline-start:2.5rem;border:1.5px solid var(--ln);border-radius:14px;background:var(--inBg);color:var(--tx);margin:0;transition:border-color .2s,box-shadow .2s}
+.fi input:focus,.fi select:focus{outline:0;border-color:var(--ac);box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 22%,transparent)}
+.fi input.bad,.fi select.bad{border-color:#dc2626;box-shadow:0 0 0 3px rgba(220,38,38,.15);animation:shake .35s}
+.fe{display:block;min-height:.4rem;color:#dc2626;font-size:.8rem;font-weight:700;margin:.15rem .3rem .45rem}.fe:empty{min-height:.45rem;margin:0}
+.fall{margin:.4rem 0 0;text-align:center;color:#dc2626;font-weight:700;font-size:.86rem}.fall:empty{display:none}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.gbox2{display:flex;gap:.6rem;align-items:flex-start;margin:.5rem 0 .55rem;background:rgba(22,163,74,.09);border:1px solid rgba(22,163,74,.32);border-radius:14px;padding:.7rem .8rem}
+.gbox2>span{font-size:1.4rem;line-height:1}.gbox2 p{margin:0;font-size:.86rem;color:var(--tx2);line-height:1.5}.gbox2 b{display:block;color:#15803d;font-size:.95rem}
+.avail{display:flex;align-items:center;gap:.45rem;margin:0 0 .7rem;font-weight:700;font-size:.88rem;color:var(--tx2)}
+.avail i{width:10px;height:10px;border-radius:50%;background:#16a34a;box-shadow:0 0 0 0 rgba(22,163,74,.6);animation:dot 1.6s infinite}
+@keyframes dot{70%{box-shadow:0 0 0 9px rgba(22,163,74,0)}100%{box-shadow:0 0 0 0 rgba(22,163,74,0)}}
+.btn.go{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:.6rem;flex-wrap:wrap;text-decoration:none;font-weight:800;font-size:1.15rem;padding:1.05rem 1rem;border-radius:16px;box-shadow:0 5px 0 rgba(0,0,0,.18),var(--bsh);animation:pulse2 2.2s ease-in-out infinite}
+.btn.go:after{content:"";position:absolute;top:0;bottom:0;width:38%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.5),transparent);transform:skewX(-20deg);animation:shine 2.8s ease-in-out infinite;pointer-events:none}
+.btn.go:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.18),var(--bsh)}
+.btn.go .bt{background:rgba(255,255,255,.22);border-radius:999px;padding:.1rem .7rem;font-size:1rem}
+.btn.go.wait{animation:none;opacity:.75}.btn.go.wait:after{animation:shine .9s linear infinite}
+@keyframes shine{0%{left:-60%}55%,100%{left:130%}}
+@keyframes pulse2{0%,100%{transform:scale(1)}50%{transform:scale(1.03)}}
+.trust{gap:8px}.trust div{border-radius:14px;padding:.7rem .4rem;background:var(--card)}.trust .ti{font-size:1.25rem;line-height:1.2}
+.mq{background:var(--tx);color:var(--bg);padding:.85rem 0}.mq span:before{content:"•";margin-inline-end:1.4rem;opacity:.5}
+.eb{text-align:center;color:var(--ac);font-weight:800;font-size:.92rem;margin:0 0 .35rem}
+.ang .eb{text-align:start}.ang .ang-t h2{text-align:start}
+.sec.alt{background:var(--chip);border-radius:calc(var(--r) + 8px);padding-inline:16px;margin:14px 0}
+.pain{border-radius:calc(var(--r) + 2px);box-shadow:var(--sh)}.pi{font-size:1.7rem;line-height:1.2}
+.pbox{border-radius:14px}.aline{background:var(--chip);border-inline-start:4px solid var(--ac);border-radius:10px;padding:.6rem .8rem}
+.steps>div{position:relative;border-radius:calc(var(--r) + 2px)}
+.fears>div{border-radius:calc(var(--r) + 2px)}.fears b{font-size:1.02rem}
+.cmp{border-radius:calc(var(--r) + 4px)}.cmp-h b{font-weight:800}
+.faq details{border-radius:14px;padding:.9rem 1rem}.faq summary{list-style:none;display:flex;justify-content:space-between;gap:1rem}.faq summary::-webkit-details-marker{display:none}
+.faq summary:after{content:"+";font-weight:800;color:var(--ac);font-size:1.2rem;line-height:1}.faq details[open] summary:after{content:"−"}
+.fin2{display:grid;grid-template-columns:.8fr 1.2fr;gap:22px;align-items:center;background:var(--tx);color:var(--bg);border-radius:calc(var(--r) + 10px);padding:22px;margin:26px 0;text-align:center}
+.fin2 img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:var(--r)}.fin2 h2{font-size:clamp(1.5rem,4vw,2.1rem);margin:.2rem 0 .5rem;color:var(--bg)}
+.fin2 p{opacity:.85;margin:0 0 1rem}.fin2 .eb{color:var(--ac)}
+.fin-t{display:flex;flex-wrap:wrap;justify-content:center;gap:.4rem 1rem;margin-top:.9rem;font-size:.84rem;opacity:.9}
+.sticky{gap:10px}.sticky .sk-t{display:flex;flex-direction:column;min-width:0;line-height:1.3}.sticky .sk-n{font-size:.92rem;color:var(--tx);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sticky small{color:var(--mu);font-size:.78rem}.sticky small b{font-size:.9rem;color:var(--pr)}
+.sticky .btn.go{flex:none;width:auto;padding:.75rem 1.2rem;font-size:1rem}
+.pvbar{background:#111!important;color:#a3e635!important}.pvbar a{color:#fff;font-weight:800}
+@media (max-width:820px){.fin2{grid-template-columns:1fr}.fin2 img{aspect-ratio:16/10}.hero h1{font-size:1.65rem}}
+@media (prefers-reduced-motion:reduce){.btn.go,.btn.go:after,.avail i,.of2 .rd:after{animation:none}}
+`;
 const THEME = {
   luxury: '--bg:#0f0d0b;--card:#1a1613;--tx:#f5efe6;--tx2:#d9cfc0;--mu:#a89b88;--ln:#3a322a;--ac:#c9a45c;--acTx:#1a1613;--pr:#e3c27d;--chip:#2a231d;--bar:#c9a45c;--barTx:#1a1613;--btn:linear-gradient(135deg,#e3c27d,#b48a3f);--btnTx:#1a1613;--inBg:#120f0d;--r:16px;--sh:0 10px 40px -20px #000;--bsh:0 10px 30px -12px rgba(201,164,92,.6);--f:"Noto Kufi Arabic","IBM Plex Sans Arabic",system-ui,sans-serif',
   minimal: '--bg:#ffffff;--card:#fafafa;--tx:#111;--tx2:#333;--mu:#777;--ln:#e8e8e8;--ac:#111;--acTx:#fff;--pr:#111;--chip:#f2f2f2;--bar:#111;--barTx:#fff;--btn:#111;--btnTx:#fff;--inBg:#fff;--r:10px;--sh:none;--bsh:none;--f:"IBM Plex Sans Arabic",system-ui,sans-serif',
@@ -214,8 +290,10 @@ const STYLE_CSS = {
   sky: '.buy{background:var(--card);border-radius:var(--r);padding:18px;box-shadow:var(--sh)}.gal .main{box-shadow:var(--sh)}',
 };
 
-function renderLp({ lp, product, content, media, variants, cities, pixels, actionPath, error, form = {}, preview = false, storeUrl = '', waLead = false }) {
+function renderLp({ lp, product, content, media, variants, cities, pixels, actionPath, error, form = {}, preview = false, storeUrl = '', waLead = false, livePath = '' }) {
   const t = T[lp.lang] || T.ar;
+  const E = EB[lp.lang] || EB.ar;
+  const eb = x => x ? `<div class="eb">${h(x)}</div>` : '';
   const F0 = FIXED[lp.lang] || FIXED.ar, H = F0.h;
   const pre = ['lab', 'validated', 'producing'].includes(product.stage);
   const dl = setting('lab_delivery') || '';
@@ -243,6 +321,8 @@ function renderLp({ lp, product, content, media, variants, cities, pixels, actio
   const arr = v => (Array.isArray(v) ? v : []);
   const img = i => images.length ? images[i % images.length] : null;
   const bullets = arr(c.bullets).map(b => `<li>${h(b)}</li>`).join('');
+  const benefits = arr(c.benefits).length ? `<ul class="ben">${arr(c.benefits).map(b => `<li><i>${h(b.i || '✓')}</i><span><b>${h(b.t)}</b>${b.d ? ` · ${h(b.d)}` : ''}</span></li>`).join('')}</ul>` : bullets ? `<ul class="bul">${bullets}</ul>` : '';
+  const pname = c.name || product.name;
   const faq = (pre ? [{ q: lp.lang === 'fr' ? 'Quand vais-je recevoir ma commande ?' : lp.lang === 'darija' ? 'إيمتا توصلني الطلبية؟' : 'متى تصلني الطلبية؟', a: PRE_A() }] : []).concat(arr(c.faq)).map(f => `<details><summary>${h(f.q)}</summary><p>${h(f.a)}</p></details>`).join('');
   const save2 = lp.offer2_price ? Math.round(2 * lp.price - lp.offer2_price) : 0;
   const pick2 = !!lp.offer2_price && form.qty !== '1';
@@ -263,50 +343,57 @@ function renderLp({ lp, product, content, media, variants, cities, pixels, actio
     return `<div class="vpick" id="vpick" data-map='${h(JSON.stringify(map))}' data-out="${h(L[2])}">${row('s', 'vsize', L[0], sizesAll)}${row('c', 'vcolor', L[1], colorsAll)}<input type="hidden" name="variant" id="vid" value="${sel ? sel.id : ''}"></div>
     <script>(function(){var b=document.getElementById('vpick'),m=JSON.parse(b.getAttribute('data-map')),o=document.getElementById('vid');function pick(){var s=(b.querySelector('[name=vsize]:checked')||{}).value||'',c=(b.querySelector('[name=vcolor]:checked')||{}).value||'';var hs=!!b.querySelector('[name=vsize]'),hc=!!b.querySelector('[name=vcolor]');b.querySelectorAll('[name=vcolor]').forEach(function(i){var ok=m.some(function(x){return x.c===i.value&&x.ok&&(!s||!hs||x.s===s)});i.disabled=!ok;i.parentNode.classList.toggle('off',!ok);if(!ok&&i.checked){i.checked=false;c=''}});b.querySelectorAll('[name=vsize]').forEach(function(i){var ok=m.some(function(x){return x.s===i.value&&x.ok});i.disabled=!ok;i.parentNode.classList.toggle('off',!ok)});var en=[].filter.call(b.querySelectorAll('[name=vcolor]'),function(i){return !i.disabled});if(!c&&en.length===1&&(s||!hs)){en[0].checked=true;c=en[0].value}var v=m.find(function(x){return x.ok&&(!hs||x.s===s)&&(!hc||x.c===c)});o.value=v&&(!hs||s)&&(!hc||c)?v.id:''}b.addEventListener('change',pick);pick()})()</script>`;
   }
+  const ico = n => `<span class="fic" aria-hidden="true">${n}</span>`;
+  const fe = n => `<small class="fe" data-e="${n}"></small>`;
   const formHtml = inStock.length ? `
-  <form class="form" id="order" method="post" action="${h(actionPath)}" novalidate>
+  <form class="form" id="order" method="${preview ? 'get' : 'post'}" action="${h(actionPath)}" novalidate>
+    ${preview ? `<div class="pvnote">${h(E.prevNote)}</div>` : ''}
     <h3>${h(t.formTitle)}</h3>
     ${error ? `<div class="err">${h(error)}</div>` : ''}
     <div class="hp" aria-hidden="true" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);opacity:0"><input name="website" tabindex="-1" autocomplete="off" aria-label="-"></div>
     <input type="hidden" name="utm" id="utm" value="${h(form.utm || '')}">
-    ${lp.offer2_price ? `<div class="offers">
-      <label class="ofr"><input type="radio" name="qty" value="1" ${pick2 ? '' : 'checked'}><span class="o-n">${h(t.one)}</span><span class="o-p"><b>${lp.price} ${h(cur)}</b></span></label>
-      <label class="ofr"><input type="radio" name="qty" value="2" ${pick2 ? 'checked' : ''}><span class="o-n">${h(t.two)}${save2 > 0 ? `<em>${h(H.save)} ${save2} ${h(cur)}</em>` : ''}</span><span class="o-p"><b>${lp.offer2_price} ${h(cur)}</b>${save2 > 0 ? `<s>${2 * lp.price} ${h(cur)}</s>` : ''}</span></label>
+    ${lp.offer2_price ? `<div class="opill">${h(E.offer)}</div><div class="offers2">
+      <label class="of2"><input type="radio" name="qty" value="1" ${pick2 ? '' : 'checked'}><i class="rd"></i><span class="on"><b>${h(t.one)}</b><small>${h(pname)}</small></span><span class="op"><b>${lp.price} ${h(cur)}</b>${off ? `<s>${lp.compare_price} ${h(cur)}</s>` : ''}</span></label>
+      <label class="of2 hot"><input type="radio" name="qty" value="2" ${pick2 ? 'checked' : ''}>${save2 > 0 ? `<span class="otag">🔥 ${h(H.save)} ${save2} ${h(cur)}</span>` : ''}<i class="rd"></i><span class="on"><b>${h(t.two)}</b><small>${h(pname)} × 2</small></span><span class="op"><b>${lp.offer2_price} ${h(cur)}</b>${save2 > 0 ? `<s>${2 * lp.price} ${h(cur)}</s>` : ''}</span></label>
     </div>` : '<input type="hidden" name="qty" value="1">'}
-    ${pickerHtml()}
+    ${pickerHtml()}${fe('variant')}
     ${sizes.length && (product.vertical || 'clothing') === 'clothing' ? `<button type="button" class="szq" id="szq">${h(t.sizeQ)}</button>
     <div class="szp" id="szp" hidden><div class="row2"><input type="number" inputmode="numeric" id="szh" min="120" max="210" placeholder="${h(t.height)}" aria-label="${h(t.height)}"><input type="number" inputmode="numeric" id="szw" min="30" max="200" placeholder="${h(t.weight)}" aria-label="${h(t.weight)}"></div>
       <button type="button" class="btn ghost" id="szc">${h(t.calc)}</button><p class="szr" id="szr" aria-live="polite"></p></div>` : ''}
-    <div class="one"><input name="name" required maxlength="80" autocomplete="name" placeholder="${h(t.name)}" aria-label="${h(t.name)}" value="${h(form.name || '')}">
-    <input name="phone" required inputmode="tel" autocomplete="tel" maxlength="20" placeholder="${h(gulf ? require('./markets').placeholder(MK.code) : t.phone)}" aria-label="${h(t.phone)}" dir="ltr" value="${h(form.phone || '')}"></div>
-    ${gulf ? `<select name="city" required aria-label="${h(lp.lang === 'fr' ? 'Ville' : 'المدينة')}"><option value="">${h(lp.lang === 'fr' ? 'Ville' : 'المدينة')}…</option>${require('./markets').cities(MK.code).map(ci => `<option${form.city === ci.name ? ' selected' : ''}>${h(ci.name)}</option>`).join('')}</select>` : ''}
-    <input name="address" required maxlength="200" autocomplete="street-address" placeholder="${h(gulf ? (lp.lang === 'fr' ? 'Quartier, rue, bâtiment' : 'المنطقة، الشارع، رقم المبنى') : t.addrPh)}" aria-label="${h(t.cityAddr)}" value="${h(form.address || '')}">
+    <label class="fi">${ico('👤')}<input name="name" required maxlength="80" autocomplete="name" placeholder="${h(t.name)}" aria-label="${h(t.name)}" value="${h(form.name || '')}"></label>${fe('name')}
+    <label class="fi">${ico('📞')}<input name="phone" required inputmode="tel" autocomplete="tel" maxlength="20" placeholder="${h(gulf ? require('./markets').placeholder(MK.code) : t.phone)}" aria-label="${h(t.phone)}" dir="ltr" value="${h(form.phone || '')}"></label>${fe('phone')}
+    ${gulf ? `<label class="fi">${ico('🏙️')}<select name="city" required aria-label="${h(lp.lang === 'fr' ? 'Ville' : 'المدينة')}"><option value="">${h(lp.lang === 'fr' ? 'Ville' : 'المدينة')}…</option>${require('./markets').cities(MK.code).map(ci => `<option${form.city === ci.name ? ' selected' : ''}>${h(ci.name)}</option>`).join('')}</select></label>${fe('city')}` : ''}
+    <label class="fi">${ico('📍')}<input name="address" required maxlength="200" autocomplete="street-address" placeholder="${h(gulf ? (lp.lang === 'fr' ? 'Quartier, rue, bâtiment' : 'المنطقة، الشارع، رقم المبنى') : t.addrPh)}" aria-label="${h(t.cityAddr)}" value="${h(form.address || '')}"></label>${fe('address')}
     ${waLead && !gulf ? `<label class="walead"><input type="checkbox" name="wa_ok" value="1" id="waok"> ${h(lp.lang === 'fr' ? 'Recevoir un message WhatsApp si je ne termine pas ma commande' : lp.lang === 'darija' ? 'صيفطو ليا رسالة فواتساب إلا ما كملتش الطلب' : 'أرسلوا لي رسالة واتساب إن لم أكمل الطلب')}</label>
-    <script>(function(){var f=document.getElementById('order'),c=document.getElementById('waok'),sent=0;function go(){if(sent||!c.checked)return;var E=f.elements,p=E.phone.value.replace(/\D/g,'');if(p.length<10)return;sent=1;var d=new URLSearchParams({name:E.name.value,phone:E.phone.value,variant:(E.variant||{}).value||''});fetch(${JSON.stringify(String(actionPath).replace(/\/order$/, '/lead'))},{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:d,keepalive:true}).catch(function(){})}f.elements.phone.addEventListener('blur',go);c.addEventListener('change',go)})()</script>` : ''}
-    <button class="btn" type="submit">${h(c.cta || t.order)} · <span id="tot">${pick2 ? lp.offer2_price : lp.price} ${h(cur)}</span></button>
-    <p class="gnote"><span class="gi">✓</span>${h(F.trust[0][0])} · ${h(F.trust[2][0])}</p>
+    <script>(function(){var f=document.getElementById('order'),c=document.getElementById('waok'),sent=0;function go(){if(sent||!c.checked)return;var E=f.elements,p=E.phone.value.replace(/\\D/g,'');if(p.length<10)return;sent=1;var d=new URLSearchParams({name:E.name.value,phone:E.phone.value,variant:(E.variant||{}).value||''});fetch(${JSON.stringify(String(actionPath).replace(/\/order$/, '/lead'))},{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:d,keepalive:true}).catch(function(){})}f.elements.phone.addEventListener('blur',go);c.addEventListener('change',go)})()</script>` : ''}
+    <div class="gbox2"><span aria-hidden="true">🛡️</span><p><b>${h(t.cod)}</b>${h(F.guarantee)}</p></div>
+    <p class="avail"><i aria-hidden="true"></i>${h(E.avail)} · ${h(t.ship)}</p>
+    <button class="btn go" type="submit"><span>${h(c.cta || t.order)} ←</span><span class="bt" id="tot">${pick2 ? lp.offer2_price : lp.price} ${h(cur)}</span></button>
+    <p class="fall" data-e="all"></p>
   </form>` : `<div class="form"><p>${h(t.soldout)}</p></div>`;
-  const trust = `<div class="trust">${F.trust.map(([a, b]) => `<div><b>${h(a)}</b><small>${h(b)}</small></div>`).join('')}</div>`;
+  const TI = ['💵', pre ? '🧵' : '🚚', '📞'];
+  const trust = `<div class="trust">${F.trust.map(([a, b], i) => `<div><span class="ti">${TI[i] || '✓'}</span><b>${h(a)}</b><small>${h(b)}</small></div>`).join('')}</div>`;
 
   const marquee = arr(c.marquee).length ? `<div class="mq" aria-hidden="true"><div class="mq-t">${[0, 1].map(() => arr(c.marquee).map(x => `<span>${h(x)}</span>`).join('')).join('')}</div></div>` : '';
-  const pains = arr(c.pains).length ? `<section class="sec${rv}"><h2 class="ctr">${h(c.pains_title || H.pains)}</h2><div class="pains">${arr(c.pains).map((p, i) => `<div class="pain"><span class="pn">${i + 1}</span><b>${h(p.t)}</b><p>${h(p.d)}</p></div>`).join('')}</div></section>` : '';
+  const pains = arr(c.pains).length ? `<section class="sec alt${rv}">${eb(c.pains_eyebrow || E.pains)}<h2 class="ctr">${h(c.pains_title || H.pains)}</h2><div class="pains">${arr(c.pains).map((p, i) => `<div class="pain">${p.i ? `<span class="pi">${h(p.i)}</span>` : `<span class="pn">${i + 1}</span>`}<b>${h(p.t)}</b><p>${h(p.d)}</p></div>`).join('')}</div></section>` : '';
   const angleList = arr(c.angles).map((a, i) => {
     const im = img(i + 1);
     return `<section class="sec ang${i % 2 ? ' rev' : ''}${rv}">${im ? `<div class="ang-m"><img src="${h(im.src)}" alt="" loading="lazy"></div>` : ''}<div class="ang-t">
-      <h2>${h(a.title)}</h2>${a.pain ? `<div class="pbox"><span>✕</span><p>${h(a.pain)}</p></div>` : ''}
-      <h4>${h(H.gets)}</h4><ul class="bul">${a.gets.map(g => `<li>${h(g)}</li>`).join('')}</ul>${a.line ? `<p class="aline">${h(a.line)}</p>` : ''}</div></section>`;
+      ${a.eyebrow ? `<div class="eb">${h(a.eyebrow)}</div>` : ''}<h2>${h(a.title)}</h2>${a.pain ? `<div class="pbox"><span>✕</span><p>${h(a.pain)}</p></div>` : ''}
+      <h4>${h(H.gets)}</h4><ul class="bul ok">${a.gets.map(g => `<li>${h(g)}</li>`).join('')}</ul>${a.line ? `<p class="aline">${h(a.line)}</p>` : ''}</div></section>`;
   });
   const angles = angleList.slice(0, 1).join(''), anglesRest = angleList.slice(1).join('');
-  const details = arr(c.details).length || sizes.length || colors.length ? `<section class="sec${rv}"><h2 class="ctr">${h(H.details)}</h2>
+  const details = arr(c.details).length || sizes.length || colors.length ? `<section class="sec${rv}">${eb(E.details)}<h2 class="ctr">${h(H.details)}</h2>
     ${arr(c.details).length ? `<div class="tiles">${arr(c.details).map(d => `<div><small>${h(d.k)}</small><b>${h(d.v)}</b></div>`).join('')}</div>` : ''}
     ${sizes.length || colors.length ? `<div class="sizes"><h4>${h(H.sizes)}</h4>${sizes.length ? `<div class="chips">${sizes.map(s => `<span>${h(s)}</span>`).join('')}</div>` : ''}${colors.length ? `<div class="chips">${colors.map(s => `<span>${h(s)}</span>`).join('')}</div>` : ''}${c.size_note ? `<p class="note">${h(c.size_note)}</p>` : ''}</div>` : ''}
   </section>` : '';
-  const steps = `<section class="sec${rv}"><h2 class="ctr">${h(H.steps)}</h2><div class="steps">${F.steps.map(([a, b], i) => `<div><span class="pn">${i + 1}</span><b>${h(a)}</b><p>${h(b)}</p></div>`).join('')}</div></section>`;
-  const fears = arr(c.fears).length ? `<section class="sec${rv}"><h2 class="ctr">${h(H.fears)}</h2><div class="fears">${arr(c.fears).map(f => `<div><b>${h(f.q)}</b><p>${h(f.a)}</p></div>`).join('')}</div></section>` : '';
-  const compare = arr(c.compare).length ? `<section class="sec${rv}"><h2 class="ctr">${h(H.compare)}</h2><div class="cmp"><div class="cmp-r cmp-h"><span></span><b>${h(H.us)}</b><b>${h(H.them)}</b></div>${arr(c.compare).map(r => `<div class="cmp-r"><span>${h(r.k)}</span><b class="y">✓ ${h(r.us)}</b><b class="n">${h(r.them || '—')}</b></div>`).join('')}</div></section>` : '';
+  const steps = `<section class="sec alt${rv}">${eb(E.steps)}<h2 class="ctr">${h(H.steps)}</h2><div class="steps">${F.steps.map(([a, b], i) => `<div><span class="pn">${i + 1}</span><b>${h(a)}</b><p>${h(b)}</p></div>`).join('')}</div></section>`;
+  const fears = arr(c.fears).length ? `<section class="sec${rv}">${eb(E.fears)}<h2 class="ctr">${h(H.fears)}</h2><div class="fears">${arr(c.fears).map(f => `<div><b>${h(f.q)}</b><p>${h(f.a)}</p></div>`).join('')}</div></section>` : '';
+  const compare = arr(c.compare).length ? `<section class="sec${rv}">${eb(E.compare)}<h2 class="ctr">${h(H.compare)}</h2><div class="cmp"><div class="cmp-r cmp-h"><span></span><b>${h(H.us)}</b><b>${h(H.them)}</b></div>${arr(c.compare).map(r => `<div class="cmp-r"><span>${h(r.k)}</span><b class="y">✅ ${h(r.us)}</b><b class="n">❌ ${h(r.them || '—')}</b></div>`).join('')}</div></section>` : '';
   // Short clips go in the middle of the page, large enough to see how the model looks worn.
   const vid = m => `<video src="${h(m.src)}"${m.poster ? ` poster="${h(m.poster)}"` : ''} muted playsinline loop ${anim ? 'data-auto' : 'controls'} preload="metadata"></video>`;
-  const vids = videos.length ? `<section class="sec${rv}"><h2 class="ctr">${h(c.videos_title || H.videos || '')}</h2><div class="clips n${Math.min(videos.length, 4)}">${videos.slice(0, 4).map(vid).join('')}</div></section>` : '';
+  const vstrip = videos.length ? `<div class="vsh"><span>${h(E.vids)}</span>${videos.length > 1 ? `<span>${h(E.swipe)}</span>` : ''}</div><div class="vstrip n${Math.min(videos.length, 3)}">${videos.slice(0, 6).map(vid).join('')}</div>` : '';
+  const vids = '';
   const fin = img(images.length > 2 ? 2 : 0);
   const sticky = !!c.sticky && inStock.length;
 
@@ -318,24 +405,25 @@ function renderLp({ lp, product, content, media, variants, cities, pixels, actio
 ${preview ? '<meta name="robots" content="noindex">' : ''}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=${FONT[style]}&display=swap">
-<style>:root{${THEME[style]}}${CSS}${CSS2}${STYLE_CSS[style] || ''}</style>
+<style>:root{${THEME[style]}}${CSS}${CSS2}${CSS3}${STYLE_CSS[style] || ''}</style>
 ${anim ? '<script>document.documentElement.classList.add("js")</script>' : ''}
 ${preview ? '' : pixelHead(pixels)}
 </head><body class="st-${style}${sticky ? ' has-sticky' : ''}">
-${preview ? '<div class="bar" style="background:#111;color:#a3e635">معاينة — البيكسلات لا تعمل هنا ولا تُسجَّل الطلبيات</div>' : ''}
+${preview ? `<div class="bar pvbar">معاينة: البيكسل ما خدامش هنا والطلبيات ما كتسجلش.${livePath ? ` <a href="${h(livePath)}" target="_blank" rel="noopener">حل الصفحة الحقيقية باش تجرب طلب حقيقي</a>` : ''}</div>` : ''}
 <div class="bar">${pre ? `${h(PRE[0])} · ${h(PRE[1])} · ${h(t.cod)}` : `${h(t.cod)} · ${h(t.ship)}`}${c.urgency ? ' · ' + h(c.urgency) : ''}</div>
 ${c.brand ? (storeUrl ? `<a class="brand" href="${h(storeUrl)}" style="text-decoration:none;color:inherit;display:block">${h(c.brand)}</a>` : `<div class="brand">${h(c.brand)}</div>`) : ''}
 <div class="wrap">
   <section class="hero">
     <div class="gal">
-      <div class="main">${mainHtml}</div>
+      <div class="main">${mainHtml}${c.hero_badge ? `<span class="hbadge">${h(c.hero_badge)}</span>` : ''}</div>
       ${images.length > 1 ? `<div class="thumbs">${images.slice(0, 10).map((m, i) => `<button type="button" class="${i ? '' : 'on'}" data-src="${h(m.src)}"><img src="${h(m.src)}" alt="" loading="lazy"></button>`).join('')}</div>` : ''}
     </div>
     <div class="buy">
-      <h1>${h(c.headline || product.name)}</h1>
+      <h1>${h(c.headline || product.name)}${c.headline_em ? ` <em>${h(c.headline_em)}</em>` : ''}</h1>
       ${c.subheadline ? `<p class="sub">${h(c.subheadline)}</p>` : ''}
+      ${vstrip}
       <div class="price"><b>${lp.price} ${h(cur)}</b>${off ? `<s>${lp.compare_price} ${h(cur)}</s><span class="off">-${off}%</span>` : ''}</div>
-      ${bullets ? `<ul class="bul">${bullets}</ul>` : ''}
+      ${benefits}
       ${formHtml}
       ${trust}
     </div>
@@ -349,16 +437,16 @@ ${marquee}
   ${vids}
   ${anglesRest}
   ${details}
-  ${images.length > 3 ? `<section class="sec${rv}"><h2 class="ctr">${h(H.gallery)}</h2><div class="pics">${images.slice(1, 13).map(m => `<img src="${h(m.src)}" alt="" loading="lazy">`).join('')}</div></section>` : ''}
+  ${images.length > 3 ? `<section class="sec${rv}">${eb(E.gal)}<h2 class="ctr">${h(H.gallery)}</h2><div class="pics">${images.slice(1, 13).map(m => `<img src="${h(m.src)}" alt="" loading="lazy">`).join('')}</div></section>` : ''}
   ${steps}
   ${fears}
   ${compare}
   ${style !== 'story' && c.description ? `<section class="sec${rv}"><p class="desc">${h(c.description)}</p></section>` : ''}
-  ${faq ? `<section class="sec${rv}"><h2 class="ctr">${h(t.faq)}</h2>${faq}</section>` : ''}
-  ${inStock.length ? `<section class="sec fin${rv}">${fin ? `<img src="${h(fin.src)}" alt="" loading="lazy">` : ''}<div><h2>${h(c.final_title || H.final)}</h2><p class="sub">${h(c.guarantee || F.guarantee)}</p><a class="btn" href="#order" data-go>${h(c.cta || t.order)}</a></div></section>` : ''}
+  ${faq ? `<section class="sec${rv}">${eb(E.faq)}<h2 class="ctr">${h(t.faq)}</h2><div class="faq">${faq}</div></section>` : ''}
+  ${inStock.length ? `<section class="fin2${rv}">${fin ? `<img src="${h(fin.src)}" alt="" loading="lazy">` : ''}<div>${eb(E.fin)}<h2>${h(c.final_title || H.final)}</h2><p>${h(c.guarantee || F.guarantee)}</p><a class="btn go" href="#order" data-go><span>${h(c.cta || t.order)} ←</span></a><div class="fin-t">${F.trust.map(([a], i) => `<span>${TI[i] || '✓'} ${h(a)}</span>`).join('')}</div></div></section>` : ''}
   <div class="foot">${h(t.cod)} · ${h(t.ship)}</div>
 </div>
-${sticky ? `<div class="sticky" id="stk" aria-hidden="true"><b>${lp.price} ${h(cur)}</b><a class="btn" href="#order" data-go>${h(c.cta || t.order)}</a></div>` : ''}
+${sticky ? `<div class="sticky" id="stk" aria-hidden="true"><div class="sk-t"><b class="sk-n">${h(pname)}</b><small><b>${lp.price} ${h(cur)}</b> · ${h(t.cod)}</small></div><a class="btn go" href="#order" data-go><span>${h(c.cta || t.order)}</span></a></div>` : ''}
 <script>
 (function(){
   var io=('IntersectionObserver' in window);
@@ -395,7 +483,23 @@ ${sticky ? `<div class="sticky" id="stk" aria-hidden="true"><b>${lp.price} ${h(c
       if(pick){var cur=sel&&VS.filter(function(v){return String(v.id)===sel.value})[0],col=cur?cur.c:'',m2=VS.filter(function(v){return v.s===pick&&(!col||v.c===col)})[0]||VS.filter(function(v){return v.s===pick})[0];if(sel&&m2){sel.value=m2.id;sel.dispatchEvent(new Event('change',{bubbles:true}))}
         r.textContent=labels.length===1?TX.one:TX.res+' '+pick+'. '+TX.note}else r.textContent=state==='one'?TX.one:state==='out'?TX.out:TX.ask}}
   var started=false;f.addEventListener('focusin',function(){if(started)return;started=true;${preview ? '' : pixelEvent(pixels, 'checkout', { value: lp.price, currency: MK.currency, contentId: product.code || product.id })}});
-  f.addEventListener('submit',function(e){var ok=true;f.querySelectorAll('[required]').forEach(function(i){if(!String(i.value).trim()){ok=false;i.style.borderColor='#dc2626'}else i.style.borderColor=''});var ph=f.querySelector('[name=phone]');if(ph&&!/^(\\+?212|0)[5-7][0-9 ]{8,11}$/.test(ph.value.replace(/[\\s.-]/g,''))){ok=false;ph.style.borderColor='#dc2626'}if(!ok){e.preventDefault();alert(${JSON.stringify(t.err)});return}f.querySelector('button[type=submit]').disabled=true});
+  var TE=${JSON.stringify({ name: E.nameE, ph: E.phE, ad: E.adE, v: E.vE, city: E.cityE, all: E.fixE })},GULF=${gulf ? 1 : 0},PV=${preview && actionPath === '#' ? 1 : 0};
+  function setE(n,msg){var i=f.querySelector('[name='+n+']'),s=f.querySelector('[data-e='+n+']');if(i)i.classList.toggle('bad',!!msg);if(s)s.textContent=msg||''}
+  f.addEventListener('input',function(ev){if(ev.target.name)setE(ev.target.name,'')});
+  f.addEventListener('change',function(ev){if(/^v/.test(ev.target.name||'')){var vs=f.querySelector('[data-e=variant]');if(vs)vs.textContent='';var vp=document.getElementById('vpick');if(vp)vp.classList.remove('bad')}});
+  function nph(v){v=String(v).replace(/[\u0660-\u0669]/g,function(d){return d.charCodeAt(0)-1632}).replace(/[\u06f0-\u06f9]/g,function(d){return d.charCodeAt(0)-1776}).replace(/[^0-9+]/g,'');if(/^\\+212/.test(v))v='0'+v.slice(4);else if(/^00212/.test(v))v='0'+v.slice(5);else if(/^212[0-9]{9}$/.test(v))v='0'+v.slice(3);else if(/^[5-7][0-9]{8}$/.test(v))v='0'+v;return v}
+  f.addEventListener('submit',function(e){var El=f.elements,bad=[];
+    function chk(n,ok,msg){setE(n,ok?'':msg);if(!ok)bad.push(f.querySelector('[name='+n+']'))}
+    chk('name',String(El.name.value).trim().length>=2,TE.name);
+    var pv=nph(El.phone.value),okp=GULF?pv.replace(/[^0-9]/g,'').length>=7:/^0[5-7][0-9]{8}$/.test(pv);if(okp&&!GULF)El.phone.value=pv;chk('phone',okp,TE.ph);
+    if(El.city&&El.city.tagName==='SELECT')chk('city',!!El.city.value,TE.city);
+    chk('address',String(El.address.value).trim().length>=5,TE.ad);
+    var vp=document.getElementById('vpick'),vid=document.getElementById('vid');if(vp&&vid&&!vid.value){var vs=f.querySelector('[data-e=variant]');if(vs)vs.textContent=TE.v;vp.classList.add('bad');bad.unshift(vp)}
+    var fa=f.querySelector('[data-e=all]');if(fa)fa.textContent=bad.length?TE.all:'';
+    if(bad.length){e.preventDefault();if(bad[0]&&bad[0].scrollIntoView)bad[0].scrollIntoView({behavior:'smooth',block:'center'});return}
+    if(PV){e.preventDefault();if(fa)fa.textContent=${JSON.stringify(E.prevNote)};return}
+    var sb=f.querySelector('button[type=submit]');sb.disabled=true;sb.classList.add('wait')});
+  window.addEventListener('pageshow',function(){var sb=f.querySelector('button[type=submit]');if(sb){sb.disabled=false;sb.classList.remove('wait')}});
 })();
 ${preview ? '' : pixelEvent(pixels, 'view', { value: lp.price, currency: MK.currency, contentId: product.code || product.id })}
 </script>
@@ -420,13 +524,13 @@ const THX_CSS = `.thx2{max-width:560px;margin:0 auto;padding:28px 16px 48px}
 .thx2 .row:last-of-type{border:0}.thx2 .row span{color:var(--tx2)}.thx2 .tot b{font-size:1.15rem;color:var(--pr)}
 .thx2 .pay{margin:.6rem 0 0;font-weight:600}.thx2 .love{text-align:center;color:var(--tx2);margin:18px 0 10px}
 .thx2 .ref{text-align:center;color:var(--mu);font-size:.86rem}.thx2 .back{text-align:center;margin-top:10px}`;
-function renderThanks({ lp, product, order, pixels, backPath }) {
+function renderThanks({ lp, product, order, pixels, backPath, preview = false, items: given = null, livePath = '' }) {
   const t = T[lp.lang] || T.ar, x = THX[lp.lang] || THX.darija;
   const style = THEME[lp.style] ? lp.style : 'luxury';
   let c = {}; try { c = JSON.parse(lp.content_json || '{}'); } catch {}
   const pname = c.name || product.name;
   const cur = order.currency && order.currency !== 'MAD' ? require('./markets').symbol(order.market, lp.lang) : lp.lang === 'fr' && setting('currency') === 'درهم' ? 'DH' : setting('currency');
-  const items = q.all('SELECT i.qty, v.size, v.color FROM order_items i LEFT JOIN variants v ON v.id = i.variant_id WHERE i.order_id = ?', order.id);
+  const items = given || q.all('SELECT i.qty, v.size, v.color FROM order_items i LEFT JOIN variants v ON v.id = i.variant_id WHERE i.order_id = ?', order.id);
   const qty = items.reduce((a, i) => a + (i.qty || 1), 0) || 1;
   const vs = [...new Set(items.map(i => [i.size, i.color].filter(Boolean).join(' · ')).filter(Boolean))].join('، ');
   const first = String(order.customer_name || '').trim().split(/\s+/)[0];
@@ -434,7 +538,8 @@ function renderThanks({ lp, product, order, pixels, backPath }) {
   return `<!doctype html><html lang="${lp.lang === 'fr' ? 'fr' : 'ar'}" dir="${lp.lang === 'fr' ? 'ltr' : 'rtl'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex"><title>${h(t.thanks)}</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=${FONT[style]}&display=swap">
-<style>:root{${THEME[style]}}${CSS}${THX_CSS}</style>${pixelHead(pixels)}</head><body>
+<style>:root{${THEME[style]}}${CSS}${THX_CSS}</style>${preview ? '' : pixelHead(pixels)}</head><body>
+${preview ? `<div class="bar" style="background:#111;color:#a3e635">معاينة: هادي صفحة الشكر كيف غادي يشوفها الزبون. ما تسجلات حتى طلبية والبيكسل ما خدامش هنا.${livePath ? ` <a href="${h(livePath)}" target="_blank" rel="noopener" style="color:#fff;font-weight:800">جرب طلب حقيقي من الصفحة المنشورة</a>` : ''}</div>` : ''}
 ${c.brand ? `<div class="brand">${h(c.brand)}</div>` : ''}
 <main class="thx2">
   <div class="ok">✓</div>
@@ -451,8 +556,8 @@ ${c.brand ? `<div class="brand">${h(c.brand)}</div>` : ''}
   <p class="ref">${h(x.ref)}: <b dir="ltr">${h(order.ref)}</b></p>
   <p class="back"><a href="${h(backPath)}">${h(x.back)}</a></p>
 </main>
-<script>${pixelEvent(pixels, 'purchase', { value: order.total_price, currency: order.currency || 'MAD', eventId: order.ref, contentId: product.code || product.id })}</script>
+<script>${preview ? '' : pixelEvent(pixels, 'purchase', { value: order.total_price, currency: order.currency || 'MAD', eventId: order.ref, contentId: product.code || product.id })}</script>
 </body></html>`;
 }
 
-module.exports = { STYLES, LANGS, T, renderLp, renderThanks, pixelHead, pixelEvent, safeId };
+module.exports = { STYLES, LANGS, T, EB, renderLp, renderThanks, pixelHead, pixelEvent, safeId };

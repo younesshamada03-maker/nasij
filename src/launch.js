@@ -115,7 +115,7 @@ function validate(user, a) {
   if (price <= 0) throw new Error('اكتب ثمن البيع');
   const photos = PHOTO_CHOICES.includes(Number(a.photos)) ? Number(a.photos) : 4;
   const videos = VIDEO_CHOICES.includes(Number(a.videos)) ? Number(a.videos) : 1;
-  const style = LP.STYLES[a.style] ? a.style : 'minimal';
+  const style = LP.STYLES[a.style] ? a.style : 'rose';
   const lang = LP.LANGS[a.lang] ? a.lang : 'darija';
   const videoType = VIDEO_TYPES[a.video_type] ? a.video_type : 'sales';
   const tl = talents([].concat(a.talent_ids || []));

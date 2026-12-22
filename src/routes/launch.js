@@ -25,73 +25,39 @@ function usable(req, id) {
 // ═════════════ الإطلاق بزر واحد ═════════════
 r.get('/launch/:pid', (req, res) => {
   const p = usable(req, req.params.pid);
-  if (!p) return redirectMsg(res, '/m/catalog', 'الموديل غير متاح', true);
-  const tl = LN.talents();
+  if (!p) return redirectMsg(res, '/m/catalog', 'هاد الموديل ما متاحش', true);
   const refs = LN.refImages(p.id);
-  const qt = LN.quote(5, 1);
-  const base = setting('lp_base_domain');
-  const doms = q.all('SELECT * FROM domains WHERE marketer_id = ? AND verified = 1 ORDER BY id', req.user.id);
-  const px = q.all('SELECT platform FROM pixels WHERE marketer_id = ? AND active = 1', req.user.id);
-  const metaOk = !!ADS.metaReady(req.user.id);
-  const cost = p.owner_type === 'factory' ? p.wholesale_price : p.service_fee;
-  const free = qt.billing !== 'marketer';
   const media = AI.mediaEnabled();
   const lib = LN.libraryMedia(p.id);
-  res.send(layout(req, 'إطلاق موديل', `
-  <form method="post" action="/m/launch/${p.id}" class="wiz" data-once data-quote data-img="${qt.image}" data-vid="${qt.video}" data-txt="${qt.text}" data-cur="${cur()}" data-free="${free ? 1 : 0}" data-lib="${media ? 0 : 1}">
+  const qt = LN.quote(4, 1);
+  const free = qt.billing !== 'marketer';
+  const cost = p.owner_type === 'factory' ? p.wholesale_price : p.service_fee;
+  const fee = Number(setting('default_delivery_fee')) || Math.round((q.get("SELECT AVG(delivery_fee) f FROM cities WHERE active = 1 AND delivery_fee > 0 AND market = 'MA'") || {}).f || 35);
+  const price = p.suggested_price || Math.round((cost + fee) * 1.6);
+  const ai = media && refs.length;
+  const can = ai || lib.length;
+  const types = Object.entries(LN.VIDEO_TYPES);
+  res.send(layout(req, 'طلق الموديل', `
+  <form method="post" action="/m/launch/${p.id}" class="lf" data-once data-profit data-cost="${h(cost)}" data-fee="${h(fee)}">
     ${csrfInput(req)}<input type="hidden" name="idem" value="${require('node:crypto').randomBytes(12).toString('hex')}">
-    <div class="card wiz-head">${V.productCover(p)}<div><h2>${h(p.name)}</h2><small class="muted">${p.owner_type === 'factory' ? 'ثمن الجملة' : 'رسوم الخدمة'}: ${p.market && p.market !== 'MA' ? `${cost} ${h(require('../markets').get(p.market).symbol)}` : money(cost)} + التوصيل${p.market && p.market !== 'MA' ? ` · السوق: ${h(require('../markets').get(p.market).name)}` : ''}</small></div></div>
-    <section class="card wstep"><div class="wnum">1</div><div class="wbody">
-      <h3>الصور والفيديوهات</h3>
-      <div class="src-pick">
-        <label class="src-card"><input type="radio" name="media_source" value="library" ${media ? '' : 'checked'}><b>صور وفيديوهات الموديل الجاهزة</b>
-          <span>${lib.filter(m => m.t === 'image').length} صور و${lib.filter(m => m.t === 'video').length} فيديو من مكتبة الموديل. تُنشأ الصفحة فوراً.</span>
-          <div class="src-th">${lib.slice(0, 6).map(m => m.t === 'image' ? `<img src="${h(S.creativeSrc(m.c))}" alt="" loading="lazy">` : `<video src="${h(S.creativeSrc(m.c))}" muted playsinline preload="metadata"></video>`).join('')}</div></label>
-        <label class="src-card${media ? '' : ' off'}"><input type="radio" name="media_source" value="ai" ${media ? 'checked' : 'disabled'}><b>صور وفيديوهات جديدة خاصة بك</b>
-          <span>${media ? 'نولّد صوراً وفيديوهات جديدة لحسابك وحدك. صور المكتبة كمرجع فقط.' : 'متوقف حتى تضيف الإدارة مفتاح Higgsfield.'}</span></label>
-      </div>
-      <div class="ai-only">
-      ${refs.length ? '' : '<div class="hint">هذا الموديل ليس له صورة مرجعية بعد، فلا يمكن التوليد.</div>'}
-      <h4>العارضة</h4>
-      <div class="talent-pick">
-        ${tl.map(t => `<label class="tp"><input type="checkbox" name="talent_ids" value="${t.id}"><img src="${h(S.assetSrc(t))}" alt="" loading="lazy"><span>${h(t.name)}</span></label>`).join('')}
-        <div class="tp none"><b>بدون اختيار</b><span>عارضة مولّدة بالذكاء الاصطناعي (ليست شخصاً حقيقياً)</span></div>
-      </div>
-      <small class="muted">صور العارضات هنا فقط لمن وقّعن موافقة مكتوبة.</small>
-      <div class="grid2">
-        <div><h4>عدد الصور</h4><div class="seg">${LN.PHOTO_CHOICES.map(n => `<label><input type="radio" name="photos" value="${n}" ${n === 5 ? 'checked' : ''}><span>${n}</span></label>`).join('')}</div></div>
-        <div><h4>عدد الفيديوهات القصيرة</h4><div class="seg">${LN.VIDEO_CHOICES.map(n => `<label><input type="radio" name="videos" value="${n}" ${n === 1 ? 'checked' : ''}><span>${n || 'بدون'}</span></label>`).join('')}</div></div>
-      </div>
-      </div>
-    </div></section>
-
-    <section class="card wstep"><div class="wnum">2</div><div class="wbody">
-      <h3>الصفحة</h3>
-      <div class="grid2">
-        <label>اسم المتجر<input name="store_name" required maxlength="40" placeholder="مثلاً: دار سارة"></label>
-        <label>ثمن البيع (${cur()})<input type="number" name="price" min="1" step="1" required value="${h(p.suggested_price || '')}"></label>
-        <label>ثمن قطعتين (اختياري)<input type="number" name="offer2_price" min="0" step="1"></label>
-        <label>لغة الصفحة<select name="lang">${Object.entries(LP.LANGS).map(([k, v]) => `<option value="${k}">${h(v)}</option>`).join('')}</select></label>
-      </div>
-      ${V.profitCalc(p, p.owner_type === 'factory' ? p.wholesale_price : p.service_fee, { price: p.suggested_price })}
-      <p class="muted">${AI.textEnabled() ? 'النص يُكتب تلقائياً بالذكاء الاصطناعي، ويمكنك تعديله بعد ذلك.' : 'النص يُوضع جاهزاً، ويمكنك تعديله بعد ذلك.'}</p>
-      <h4>شكل الصفحة</h4>
-      <div class="style-pick">${Object.entries(LP.STYLES).map(([k, s], i) => `<label class="style-card st-${k}"><input type="radio" name="style" value="${k}" ${i ? '' : 'checked'}>${mini}<b>${h(s.name)}</b></label>`).join('')}</div>
-    </div></section>
-
-    <section class="card wstep"><div class="wnum">3</div><div class="wbody">
-      <h3>النشر</h3>
-      ${doms.length ? `<label>الرابط<select name="domain_id">${doms.map(d => `<option value="${d.id}">${h(d.host)}</option>`).join('')}</select></label>`
-        : base ? `<label>اسم الرابط<span class="sub-in"><input name="sub" pattern="[a-z0-9-]{3,30}" maxlength="30" dir="ltr" placeholder="mystore"><span dir="ltr">.${h(base)}</span></span></label><small class="muted">حروف لاتينية صغيرة وأرقام و - فقط. إذا تركته فارغاً تُنشر الصفحة على رابط المنصة.</small>`
-        : '<p class="muted">تُنشر الصفحة على رابط المنصة.</p>'}
-      <div class="chk-line">${px.length ? `✓ البيكسلات تُضاف تلقائياً: ${[...new Set(px.map(x => PLATFORM[x.platform] || x.platform))].map(h).join('، ')}` : 'لا توجد بيكسلات بعد. يمكنك إضافتها من <a href="/m/setup">الإعدادات</a> في أي وقت.'}</div>
-      <label class="check"><input type="checkbox" name="auto_publish" value="1" checked> انشر الصفحة تلقائياً عندما تكون جاهزة</label>
-      <label class="check"><input type="checkbox" name="ad_platform" value="meta" ${metaOk ? '' : 'disabled'}> حضّر إعلان Meta متوقفاً (لا يُصرف شيء حتى تشغّله بنفسك)</label>
-      ${metaOk ? `<label>الميزانية اليومية (بعملة الحساب الإعلاني)<input type="number" name="ad_budget" min="1" step="1" value="10"></label>` : '<small class="muted">لتفعيل هذا، اربط حساب Meta وأضف بيكسل Meta من <a href="/m/setup">الإعدادات</a>.</small>'}
-    </div></section>
-
-    <div class="wbar"><div><small>التكلفة</small><b data-quote-out>${free ? 'على المنصة' : `${qt.total} ${cur()}`}</b></div>
-      <button class="btn lg" ${lib.length || (media && refs.length) ? '' : 'disabled'}>أنشئ الصفحة</button></div>
+    <input type="hidden" name="media_source" value="${ai ? 'ai' : 'library'}"><input type="hidden" name="photos" value="4"><input type="hidden" name="videos" value="1">
+    <input type="hidden" name="lang" value="darija"><input type="hidden" name="auto_publish" value="1">
+    <div class="lf-head">${V.productCover(p)}<div><h2>${h(p.name)}</h2><small class="muted">ثمن الجملة: ${money(cost)}</small></div></div>
+    <div class="card lf-body">
+      <label>سمية المتجر<input name="store_name" required maxlength="40" placeholder="مثلا: دار سارة" autocomplete="off"></label>
+      <label>ثمن البيع (${cur()})<input type="number" name="price" min="1" step="1" required value="${h(price)}" inputmode="numeric" data-price></label>
+      <p class="lf-profit" data-profit-out>الربح ديالك فكل قطعة توصلات: <b>${money(price - cost - fee)}</b></p>
+      <small class="muted">ثمن البيع ناقص ثمن الجملة (${h(cost)}) وناقص التوصيل (${h(fee)}).</small>
+      <fieldset class="lf-type"><legend>نوع الفيديو</legend>
+        ${types.map(([k, t], i) => `<label class="lf-opt"><input type="radio" name="video_type" value="${k}" ${i ? '' : 'checked'}><b>${h(t.label)}</b><small>${h(t.hint)}</small></label>`).join('')}
+      </fieldset>
+    </div>
+    <div class="card lf-what"><b>شنو غادي يتصاوب</b>
+      <ol><li>${ai ? '4 تصاور جداد ديال الموديل، خاصين بيك' : 'التصاور ديال الموديل من المكتبة'}</li><li>صفحة البيع بالدارجة</li><li>${ai ? 'فيديو إعلان عمودي ونص الإعلان' : 'نص الإعلان'}</li><li>النشر مع البيكسل ديالك</li></ol>
+      ${ai ? '' : `<p class="hint">${media ? 'هاد الموديل ما عندو حتى تصويرة مرجعية، غادي نخدمو بتصاور المكتبة.' : 'التصاور الجداد متوقفين حتى تزيد الإدارة مفتاح Higgsfield. غادي نخدمو بتصاور المكتبة.'}</p>`}
+    </div>
+    <div class="lf-bar"><div><small>التكلفة</small><b>${!ai ? 'بلا تكلفة' : free ? 'على المنصة' : `${qt.total} ${cur()}`}</b></div>
+      <button class="btn lg" ${can ? '' : 'disabled'}>طلق الموديل</button></div>
   </form>`));
 });
 
@@ -120,13 +86,13 @@ function linkRow(u) {
 r.get('/launches', (req, res) => {
   const ls = q.all('SELECT * FROM launches WHERE marketer_id = ? ORDER BY id DESC LIMIT 60', req.user.id).map(l => LN.summary(l, req));
   res.send(layout(req, 'إطلاقاتي', `
-  <div class="actions"><a class="btn" href="/m/catalog">أطلق موديلاً جديداً</a><a class="btn ghost" href="/m/assistant">اطلب من Claude</a></div>
+  <div class="actions"><a class="btn" href="/m/catalog">طلق موديل جديد</a></div>
   ${ls.length ? `<div class="lgrid">${ls.map(s => `<a class="lcard" href="/m/launches/${s.id}">
     <div class="lcov">${s.media[0] ? (s.media[0].kind === 'image' ? `<img src="${h(s.media[0].src)}" alt="" loading="lazy">` : `<video src="${h(s.media[0].src)}" muted playsinline preload="metadata"></video>`) : '<span class="gen">قيد التوليد…</span>'}${badge(LN.STATUS, s.status)}</div>
     <div class="lbody"><b>${h(s.store_name)}</b><small class="muted">${h(s.model.name)}</small>
       ${progress(s)}
       <div class="lnums"><span><b>${s.lp ? s.lp.views : 0}</b> زيارة</span><span><b>${s.lp ? s.lp.orders : 0}</b> طلبية</span><span><b>${s.lp && s.lp.views ? (Math.round(1000 * s.lp.orders / s.lp.views) / 10) + '%' : '—'}</b> تحويل</span></div>
-    </div></a>`).join('')}</div>` : '<div class="card empty">لم تطلق أي موديل بعد. اختر موديلاً من <a href="/m/catalog">المنتجات</a> واضغط «أطلق هذا الموديل».</div>'}`));
+    </div></a>`).join('')}</div>` : '<div class="card empty">ما زال ما طلقتي حتى موديل. ختار موديل من <a href="/m/catalog">الموديلات</a> وضغط «طلق».</div>'}`));
 });
 
 r.get('/launches/:id', (req, res) => {
@@ -135,8 +101,11 @@ r.get('/launches/:id', (req, res) => {
   const s = LN.summary(ln, req);
   const camp = s.ad && s.ad.id;
   const run = ln.engine_run_id && require('../engine').get(ln.engine_run_id);
+  if (run) return res.send(layout(req, s.store_name, `
+  ${require('../liveview').panel(req, ln)}
+  ${run.status === 'done' ? `<div class="card"><div class="lnums big"><span><b>${s.lp ? s.lp.views : 0}</b> زيارة</span><span><b>${s.lp ? s.lp.orders : 0}</b> طلبية</span></div>
+    ${s.lp && s.status === 'published' ? `<div class="actions"><a class="btn ghost sm" href="/m/lp/${s.lp.id}">بدّل النص والثمن</a></div>` : ''}</div>` : ''}`));
   res.send(layout(req, s.store_name, `
-  ${run ? require('../runview').panel(req, run) : ''}
   <div class="card">
     <div class="card-h"><h3>${h(s.model.name)} ${badge(LN.STATUS, s.status)}</h3>
       <div class="actions">${s.lp ? `<a class="btn ghost sm" href="/m/lp/${s.lp.id}/preview" target="_blank">معاينة</a><a class="btn ghost sm" href="/m/lp/${s.lp.id}">تعديل النص والثمن</a>` : ''}
@@ -169,7 +138,12 @@ r.get('/launches/:id', (req, res) => {
         <label>ملاحظة <small>(اختياري)</small><input name="note" maxlength="300" placeholder="مثلاً: ستوري فـ إنستغرام، 300 ألف متابع"></label>
         <button class="btn">خبّر الإدارة والمصنع</button></form></div>`;
   })()}
-  <div class="card"><p class="muted">تريد تعديلاً؟ <a href="/m/assistant">اطلب من Claude</a> مثلاً: «بدّل العنوان» أو «زد 3 صور في الشارع».</p></div>`));
+`));
+});
+r.get('/launches/:id/live.json', (req, res) => {
+  const ln = q.get('SELECT * FROM launches WHERE id = ? AND marketer_id = ?', req.params.id, req.user.id);
+  if (!ln) return res.status(404).json({ error: 'ما كاينش' });
+  res.set('Cache-Control', 'no-store').json(require('../liveview').liveData(req, ln));
 });
 r.post('/launches/:id/library', async (req, res) => {
   try { await LN.useLibrary(req.user, Number(req.params.id)); redirectMsg(res, `/m/launches/${req.params.id}`, 'الصفحة واجدة بتصاور الموديل.'); }
@@ -191,7 +165,7 @@ r.post('/launches/:id/big', (req, res) => {
 });
 
 r.post('/launches/:id/publish', (req, res) => {
-  try { LN.publish(req.user.id, req.params.id); redirectMsg(res, `/m/launches/${req.params.id}`, 'الصفحة منشورة الآن'); }
+  try { LN.publish(req.user.id, req.params.id); redirectMsg(res, `/m/launches/${req.params.id}`, 'الصفحة تنشرات'); }
   catch (e) { redirectMsg(res, `/m/launches/${req.params.id}`, e.message, true); }
 });
 

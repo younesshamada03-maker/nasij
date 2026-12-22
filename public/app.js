@@ -318,3 +318,69 @@
     f.addEventListener('submit', function () { var b = f.querySelector('button[type=submit],button:not([type])'); if (b) { b.disabled = true; b.dataset.label = b.textContent; b.textContent = 'جاري البدا…'; } });
   });
 })();
+
+// شاشة الإطلاق: الربح تحت الثمن + نسخ نص من خانة
+(function () {
+  document.querySelectorAll('[data-profit]').forEach(function (f) {
+    var inp = f.querySelector('[data-price]'), out = f.querySelector('[data-profit-out] b');
+    var cost = Number(f.getAttribute('data-cost')) || 0, fee = Number(f.getAttribute('data-fee')) || 0;
+    if (!inp || !out) return;
+    var cur = out.textContent.replace(/[\d\s.,\-−]+/, '').trim();
+    inp.addEventListener('input', function () { var v = Math.round((Number(inp.value) || 0) - cost - fee); out.textContent = v + ' ' + cur; out.classList.toggle('neg', v <= 0); });
+  });
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-copy-from]'); if (!b) return;
+    var el = document.querySelector(b.getAttribute('data-copy-from')); if (!el) return;
+    var t = el.value || el.textContent;
+    (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).catch(function () { el.select && el.select(); document.execCommand('copy'); });
+    var o = b.textContent; b.textContent = 'تنسخ ✓'; setTimeout(function () { b.textContent = o; }, 1500);
+  });
+})();
+
+// شاشة الانتظار ديال الإطلاق: كنقراو live.json كل 2 ثواني
+(function () {
+  var box = document.querySelector('[data-live]'); if (!box) return;
+  var url = box.getAttribute('data-live'), start = box.getAttribute('data-status');
+  var END = ['done', 'failed', 'cancelled', 'waiting_input'];
+  if (END.indexOf(start) >= 0) return;
+  var NOW = { images: ['الصور', 'كنصاوبو تصاور جداد ديال الموديل'], copy: ['صفحة البيع', 'كنكتبو النص وكنبنيو الصفحة'], videos: ['فيديو الإعلان', 'كنحركو التصويرة لفيديو عمودي'], publish: ['النشر والبيكسل', 'كننشرو الصفحة وكنربطو البيكسل'] };
+  var WAIT = { pending: 'كتسنى دورها', running: 'خدامين عليها', waiting: 'كتسنى الجواب ديالك', done: 'سالات', skipped: 'ما محتاجينهاش', failed: 'وقفات', cancelled: 'توقفات' };
+  function esc(s) { var d = document.createElement('div'); d.textContent = s == null ? '' : String(s); return d.innerHTML; }
+  function apply(d) {
+    d.steps.forEach(function (s) {
+      var cls = s.status + (d.current === s.key ? ' now' : '');
+      var li = box.querySelector('.lv-bar [data-k="' + s.key + '"]'); if (li) li.className = cls;
+      var card = box.querySelector('[data-card="' + s.key + '"]');
+      if (card) { card.className = 'lv-card ' + cls; var det = card.querySelector('[data-det]'); if (det && !(s.key === 'videos' && !d.videos_total)) det.textContent = s.detail || WAIT[s.status] || ''; }
+    });
+    var n = NOW[d.current];
+    if (n) { box.querySelector('[data-now-t]').textContent = n[0]; box.querySelector('[data-now-d]').textContent = n[1]; }
+    // التصاور: كل وحدة كتبان فالإطار ديالها ملي توجد
+    var fr = box.querySelectorAll('[data-frames] .lv-fr');
+    d.images.forEach(function (src, i) {
+      var f = fr[i];
+      if (!f) { f = document.createElement('div'); f.className = 'lv-fr'; box.querySelector('[data-frames]').appendChild(f); }
+      if (f.classList.contains('in')) return;
+      var img = new Image(); img.alt = ''; img.onload = function () { f.innerHTML = ''; f.appendChild(img); requestAnimationFrame(function () { f.classList.add('in'); }); }; img.src = src;
+    });
+    // الصفحة: ملي يسالي النص كنبينوها فالتلفون، وكنحدثوها ملي تزاد تصويرة
+    if (d.lp && d.lp.ready) {
+      var ifr = box.querySelector('.lv-scr iframe'), sk = box.querySelector('.lv-sk');
+      if (ifr && ifr.getAttribute('data-v') !== d.lp.v) { ifr.setAttribute('data-v', d.lp.v); ifr.src = d.lp.preview + '?v=' + encodeURIComponent(d.lp.v); ifr.hidden = false; if (sk) sk.hidden = true; }
+    }
+    if (d.video) { var vb = box.querySelector('[data-vid]'); if (vb && !vb.classList.contains('in')) { vb.innerHTML = '<video src="' + esc(d.video) + '#t=0.1" controls muted playsinline loop autoplay preload="metadata"></video>'; vb.classList.add('in'); } }
+    var feed = box.querySelector('[data-feed]');
+    if (feed) feed.innerHTML = d.feed.map(function (e) { return '<li><time>' + esc(e.at) + '</time><span>' + esc(e.text) + '</span></li>'; }).join('');
+    if (d.status !== start && END.indexOf(d.status) >= 0) { stop = true; setTimeout(function () { location.reload(); }, 1200); }
+  }
+  var stop = false, fails = 0, timer = null, busy = false;
+  function poll() {
+    if (stop || busy) return;
+    clearTimeout(timer); busy = true;
+    fetch(url, { credentials: 'same-origin', cache: 'no-store' }).then(function (r) { return r.json(); })
+      .then(function (d) { fails = 0; apply(d); }).catch(function () { fails++; })
+      .then(function () { busy = false; if (!stop) timer = setTimeout(poll, document.hidden ? 6000 : (fails > 3 ? 8000 : 2000)); });
+  }
+  timer = setTimeout(poll, 1500);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && !stop) poll(); });
+})();

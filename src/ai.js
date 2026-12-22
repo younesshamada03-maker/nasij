@@ -141,13 +141,15 @@ function normalizeContent(c, p, lang) {
   return o;
 }
 
-async function generateAdCopy({ marketerId, product, lang, platform }) {
+async function generateAdCopy({ marketerId, product, lang, platform, kind }) {
   if (!textEnabled()) return { primary_text: `${product.name} — الدفع عند الاستلام والتوصيل إلى جميع المدن. اطلب الآن.`, headline: product.name, ai: false };
   const cost = charge(marketerId, 'text', `نص إعلان: ${product.name}`);
   try {
     const c = await askJson(`اكتب نص إعلان ${platform === 'tiktok' ? 'تيك توك' : 'فيسبوك وإنستغرام'} لهذا الموديل.
 ${productBrief(product)}
 اللغة: ${LANG_NAME[lang] || lang}
+${kind ? `نوع الإعلان: ${kind}
+` : ''}ممنوع: أرقام زبناء، عداد تنازلي، «الكمية محدودة» أو أي ضغط بالوقت، وعود مضمونة، «الأرخص» أو «رقم 1».
 أرجع JSON: primary_text (نص الإعلان، 2 إلى 4 أسطر قصيرة)، headline (عنوان قصير لا يتجاوز 40 حرفاً).`, 1500);
     return { primary_text: String(c.primary_text || '').slice(0, 1000), headline: String(c.headline || product.name).slice(0, 60), ai: true };
   } catch (e) { refund(marketerId, cost, 'استرجاع: فشل توليد نص الإعلان'); throw e; }
@@ -288,7 +290,7 @@ async function tick() {
     }
   } finally { busy = false; }
 }
-function startWorker() { setInterval(() => tick().catch(e => console.error('ai worker', e)), 15e3).unref(); }
+function startWorker() { setInterval(() => tick().catch(e => console.error('ai worker', e)), 5e3).unref(); }
 
 // يعمّر خانات موديل من كلام صاحبه (مكتوب أو بالصوت) ومن التصاور. images: [{media_type, data}] بـ base64.
 async function fillProduct({ text, images = [], current = {} }) {

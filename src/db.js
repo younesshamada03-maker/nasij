@@ -545,6 +545,9 @@ function audit(actor, action, detail) {
 addCol('ai_jobs', 'tries', 'INTEGER NOT NULL DEFAULT 0');
 addCol('launches', 'engine_run_id', 'INTEGER');
 addCol('launches', 'media_source', "TEXT NOT NULL DEFAULT 'ai'");
+addCol('launches', 'video_type', "TEXT NOT NULL DEFAULT 'sales'");
+addCol('launches', 'ad_caption', 'TEXT');
+addCol('launches', 'ad_headline', 'TEXT');
 addCol('orders', 'return_reason', 'TEXT');
 db.exec(`
 CREATE TABLE IF NOT EXISTS agency_accounts (

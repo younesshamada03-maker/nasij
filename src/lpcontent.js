@@ -80,7 +80,7 @@ function scoreLp(lp) {
 }
 function assertPublishable(lp) {
   const s = scoreLp(lp);
-  if (!s.ok) throw new Error(`جودة الصفحة ${s.score}/100، والحد الأدنى للنشر ${s.min}. ناقص: ${s.missing.slice(0, 3).map(m => m.tip).join('، ')}`);
+  if (!s.ok) throw new Error(`الصفحة ما وصلاتش للجودة: ${s.score}/100 والحد ${s.min}. ناقص: ${s.missing.slice(0, 3).map(m => m.tip).join('، ')}`);
   return s;
 }
 

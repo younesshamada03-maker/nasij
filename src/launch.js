@@ -9,9 +9,9 @@ const AI = require('./ai');
 const LP = require('./lp');
 
 const STATUS = {
-  generating: ['قيد التوليد', 'blue'], ready: ['جاهز للنشر', 'amber'], published: ['منشور', 'green'], failed: ['لم يكتمل', 'red'],
+  generating: ['كيتصاوب', 'blue'], ready: ['واجد للنشر', 'amber'], published: ['منشور', 'green'], failed: ['ما كملش', 'red'],
 };
-const PHOTO_CHOICES = [3, 5, 8];
+const PHOTO_CHOICES = [3, 4, 5, 8];
 const VIDEO_CHOICES = [0, 1, 2];
 const RESERVED = ['www', 'app', 'api', 'admin', 'mail', 'static'];
 
@@ -29,6 +29,18 @@ const MOVES = [
   'The woman walks slowly toward the camera and turns to show the outfit, natural handheld phone video',
   'The woman turns slowly 360 degrees to show the outfit from every side, steady phone video',
 ];
+// نوع فيديو الإعلان: كيتصاوب بالضبط النوع اللي اختار البائع، بلا زيادة
+const VIDEO_TYPES = {
+  sales: { label: 'فيديو بيع', hint: 'كيبين الموديل مزيان وكيدفع للطلب',
+    move: 'The woman walks toward the camera, stops and turns to show the outfit details, fabric and fit clearly, vertical 9:16 phone video, natural light',
+    copy: 'إعلان بيع مباشر: كيبين الموديل والثمن والتوصيل والخلاص عند الاستلام، وكيدعو للطلب بلا مبالغة' },
+  awareness: { label: 'فيديو تعريف', hint: 'كيعرّف بالموديل والستيل ديالو',
+    move: 'Slow cinematic shot, the woman stands calmly and the camera moves gently around her to present the outfit, vertical 9:16 video, soft light',
+    copy: 'إعلان تعريف بالموديل: كيوصف الستيل والإحساس ديالو، بلا ضغط على الشراء' },
+  viral: { label: 'فيديو فيرال', hint: 'حركة خفيفة بحال فيديوهات التيك توك',
+    move: 'Casual trendy phone video, the woman does a quick playful turn and a small step toward the camera showing the outfit, vertical 9:16, natural handheld feel',
+    copy: 'نص قصير بحال بوست عادي فالتيك توك ولا الريلز، خفيف وطبيعي، ماشي إعلان مباشر' },
+};
 
 function fakeReq(base) {
   try { const u = new URL(base); return { protocol: u.protocol.replace(':', ''), get: () => u.host }; } catch { return null; }
@@ -45,7 +57,8 @@ function refImages(productId) {
 }
 function quote(photos, videos) {
   const text = AI.priceFor('text'), image = AI.priceFor('image'), video = AI.priceFor('video');
-  return { text, image, video, total: text + photos * image + videos * video, currency: setting('currency'), billing: setting('ai_billing') };
+  // جوج نصوص: صفحة البيع + نص الإعلان
+  return { text, image, video, total: 2 * text + photos * image + videos * video, currency: setting('currency'), billing: setting('ai_billing') };
 }
 const subOk = s => /^[a-z0-9](?:[a-z0-9-]{1,28})[a-z0-9]$/.test(s) && !RESERVED.includes(s);
 function slugFor(p) {
@@ -81,14 +94,15 @@ function validate(user, a) {
   if (!storeName) throw new Error('اكتب اسم المتجر');
   const price = Math.round(Number(a.price) || 0);
   if (price <= 0) throw new Error('اكتب ثمن البيع');
-  const photos = PHOTO_CHOICES.includes(Number(a.photos)) ? Number(a.photos) : 5;
+  const photos = PHOTO_CHOICES.includes(Number(a.photos)) ? Number(a.photos) : 4;
   const videos = VIDEO_CHOICES.includes(Number(a.videos)) ? Number(a.videos) : 1;
-  const style = LP.STYLES[a.style] ? a.style : 'luxury';
-  const lang = LP.LANGS[a.lang] ? a.lang : 'ar';
+  const style = LP.STYLES[a.style] ? a.style : 'minimal';
+  const lang = LP.LANGS[a.lang] ? a.lang : 'darija';
+  const videoType = VIDEO_TYPES[a.video_type] ? a.video_type : 'sales';
   const tl = talents([].concat(a.talent_ids || []));
   const adPlatform = a.ad_platform === 'meta' ? 'meta' : null;
   const adBudget = adPlatform ? Math.max(1, Math.round(Number(a.ad_budget) || 10)) : null;
-  return { p, storeName, price, offer2: Number(a.offer2_price) || null, photos, videos, style, lang, tl, adPlatform, adBudget, autoPublish: a.auto_publish !== false && a.auto_publish !== '0' };
+  return { p, storeName, price, offer2: Number(a.offer2_price) || null, photos, videos, videoType, style, lang, tl, adPlatform, adBudget, autoPublish: a.auto_publish !== false && a.auto_publish !== '0' };
 }
 
 // صور وفيديوهات مكتبة الموديل كما هي (بدون توليد)، مرتبة: الصور ثم الفيديوهات
@@ -121,8 +135,8 @@ async function createLaunch(user, a, req) {
   const domainId = pickDomain(user.id, { domainId: a.domain_id, sub: a.sub });
   const lpId = Number(q.run(`INSERT INTO landing_pages(marketer_id, product_id, slug, style, lang, title, content_json, media_json, price, offer2_price, domain_id)
     VALUES (?,?,?,?,?,?,?,?,?,?,?)`, user.id, v.p.id, slugFor(v.p), v.style, v.lang, v.p.name, JSON.stringify(AI.fallbackContent(v.p, v.lang)), '[]', v.price, v.offer2, domainId).lastInsertRowid);
-  const id = Number(q.run(`INSERT INTO launches(marketer_id, product_id, lp_id, store_name, talent_ids, photos, videos, auto_publish, ad_platform, ad_budget, base)
-    VALUES (?,?,?,?,?,?,?,?,?,?,?)`, user.id, v.p.id, lpId, v.storeName, JSON.stringify(v.tl.map(t => t.id)), v.photos, v.videos, v.autoPublish ? 1 : 0, v.adPlatform, v.adBudget, base).lastInsertRowid);
+  const id = Number(q.run(`INSERT INTO launches(marketer_id, product_id, lp_id, store_name, talent_ids, photos, videos, auto_publish, ad_platform, ad_budget, base, video_type)
+    VALUES (?,?,?,?,?,?,?,?,?,?,?,?)`, user.id, v.p.id, lpId, v.storeName, JSON.stringify(v.tl.map(t => t.id)), v.photos, v.videos, v.autoPublish ? 1 : 0, v.adPlatform, v.adBudget, base, v.videoType).lastInsertRowid);
   const E = require('./engine');
   const run = await E.start({ ownerId: user.id, kind: 'launch', idemKey: idem, title: `${v.storeName} · ${v.p.name}`, ref: { type: 'launch', id }, costEstimate: qt.total,
     input: { launch_id: id } });
@@ -140,26 +154,10 @@ function jobCounts(ids) {
     open: rows.filter(r => r.status === 'queued' || r.status === 'running').length, total: ids.length,
     err: (rows.find(r => r.status === 'failed' && r.error) || {}).error || null, assets: rows.filter(r => r.asset_id).map(r => r.asset_id) };
 }
+// الترتيب: الصور ← صفحة البيع ← فيديو الإعلان ← النشر والبيكسل
 function launchSteps() {
   return [
-    { key: 'copy', label: 'كنكتب نص صفحة البيع بالذكاء الاصطناعي', attempts: 3, run: async ctx => {
-      const ln = lnOf(ctx), lp = q.get('SELECT * FROM landing_pages WHERE id = ?', ln.lp_id), p = q.get('SELECT * FROM products WHERE id = ?', ln.product_id);
-      const use = c => {
-        c.brand = ln.store_name; c.sticky = true; c.animate = true;
-        q.run("UPDATE landing_pages SET content_json = ?, title = ?, updated_at = datetime('now') WHERE id = ?", JSON.stringify(c), c.headline || p.name, lp.id);
-      };
-      const ans = ctx.answer('copy_fallback');
-      if (ans === 'yes') { use(AI.fallbackContent(p, lp.lang)); return { say: 'خدمنا بالنص الجاهز ديال الموديل.' }; }
-      if (ans === 'no') { const e = new Error('وقفتي الإطلاق حيت Claude ما خدمش'); e.final = true; throw e; }
-      if (!AI.textEnabled()) return { ask: { id: 'copy_fallback', question: 'Claude ما مفعلش فإعدادات Render. نكملو بالنص الجاهز ديال الموديل؟', options: [['yes', 'إيه، كمل بالنص الجاهز'], ['no', 'لا، وقف الإطلاق']] } };
-      try { const g = await AI.generateLpContent({ marketerId: ln.marketer_id, product: p, style: lp.style, lang: lp.lang }); use(g.content); }
-      catch (e) {
-        if (!e.final && ctx.attempt < 3) throw e;
-        return { ask: { id: 'copy_fallback', question: `${e.message} نكملو بالنص الجاهز ديال الموديل؟`, options: [['yes', 'إيه، كمل بالنص الجاهز'], ['no', 'لا، وقف الإطلاق']] } };
-      }
-      return { say: 'النص واجد.' };
-    } },
-    { key: 'images', label: 'كنصاوب التصاور الجداد الخاصين بيك', attempts: 1, resetKeys: ['image_jobs'], run: async ctx => {
+    { key: 'images', label: 'الصور', attempts: 1, resetKeys: ['image_jobs'], run: async ctx => {
       const ln = lnOf(ctx);
       let ids = ctx.data.image_jobs;
       if (!ids) {
@@ -171,53 +169,80 @@ function launchSteps() {
           const t = tl.length ? tl[i % tl.length] : null;
           ids.push(AI.createMediaJob({ marketerId: ln.marketer_id, productId: ln.product_id, lpId: ln.lp_id, kind: 'image', req: fr,
             imageUrl: S.creativeUrl(refs[i % refs.length].id, fr), talentUrl: t ? S.assetUrl(t, fr) : '',
-            prompt: `Photorealistic smartphone photo of ${who} wearing exactly the garment from the first reference image (same fabric, color, cut and details), ${SCENES[i % SCENES.length]}, natural light, no text, no watermark, no logo` }));
+            prompt: `Photorealistic vertical smartphone photo of ${who} wearing exactly the garment from the first reference image (same fabric, color, cut and details), ${SCENES[i % SCENES.length]}, natural light, no text, no watermark, no logo` }));
         }
         ctx.save({ image_jobs: ids });
-        ctx.log(`صيفطنا ${ids.length} تصاور لـ Higgsfield.`);
+        ctx.log(`بدينا ${ids.length} تصاور جداد ديال الموديل.`);
         setImmediate(() => AI.tick().catch(() => {}));
       }
       const c = jobCounts(ids);
-      if (c.open) return { wait: 10, detail: `${c.done}/${c.total} واجدين` };
+      if (c.open) return { wait: 6, detail: `${c.done} من ${c.total} واجدين` };
       if (!c.done) { const e = new Error(require('./health').plain('higgsfield', c.err) + ' الفلوس رجعات لرصيدك إلا تخصمات.'); e.final = true; throw e; }
-      return { detail: `${c.done}/${c.total} واجدين`, say: c.failed ? `واجدين ${c.done} تصاور، و${c.failed} ما نجحوش (الفلوس ديالهم رجعات).` : `واجدين ${c.done} تصاور.` };
+      return { detail: `${c.done} من ${c.total} واجدين`, say: c.failed ? `واجدين ${c.done} تصاور، و${c.failed} ما نجحوش (الفلوس ديالهم رجعات).` : `واجدين ${c.done} تصاور.` };
     } },
-    { key: 'videos', label: 'كنصاوب الفيديو من التصاور', attempts: 1, resetKeys: ['video_jobs'], run: async ctx => {
-      const ln = lnOf(ctx);
-      if (!ln.videos) return { skip: true };
-      let ids = ctx.data.video_jobs;
-      if (!ids) {
+    { key: 'copy', label: 'صفحة البيع', attempts: 3, run: async ctx => {
+      const ln = lnOf(ctx), lp = q.get('SELECT * FROM landing_pages WHERE id = ?', ln.lp_id), p = q.get('SELECT * FROM products WHERE id = ?', ln.product_id);
+      const use = c => {
+        const { out, removed } = require('./safewords').clean(c);
+        out.brand = ln.store_name; out.sticky = true; out.animate = true;
+        q.run("UPDATE landing_pages SET content_json = ?, title = ?, updated_at = datetime('now') WHERE id = ?", JSON.stringify(out), out.headline || p.name, lp.id);
+        if (removed.length) ctx.log(`حيدنا من النص كلمات كتخلي الإعلان يترفض: ${removed.join('، ')}.`);
+      };
+      const ans = ctx.answer('copy_fallback');
+      if (ans === 'yes') { use(AI.fallbackContent(p, lp.lang)); return { say: 'كملنا بالنص الجاهز ديال الموديل.' }; }
+      if (ans === 'no') { const e = new Error('وقفتي الإطلاق حيت Claude ما خدمش'); e.final = true; throw e; }
+      if (!AI.textEnabled()) { use(AI.fallbackContent(p, lp.lang)); return { say: 'كتبنا الصفحة بالنص الجاهز ديال الموديل (Claude ما مربوطش).' }; }
+      ctx.log('كنكتبو النص ديال الصفحة بالدارجة.');
+      try { const g = await AI.generateLpContent({ marketerId: ln.marketer_id, product: p, style: lp.style, lang: lp.lang }); use(g.content); }
+      catch (e) {
+        if (!e.final && ctx.attempt < 3) throw e;
+        return { ask: { id: 'copy_fallback', question: `${e.message} نكملو بالنص الجاهز ديال الموديل؟`, options: [['yes', 'إيه، كمل بالنص الجاهز'], ['no', 'لا، وقف الإطلاق']] } };
+      }
+      return { say: 'صفحة البيع واجدة.' };
+    } },
+    { key: 'videos', label: 'فيديو الإعلان', attempts: 1, resetKeys: ['video_jobs'], run: async ctx => {
+      const ln = lnOf(ctx), vt = VIDEO_TYPES[ln.video_type] || VIDEO_TYPES.sales;
+      let ids = ctx.data.video_jobs || [];
+      if (ln.videos && !ctx.data.video_jobs) {
         const imgs = jobCounts(ctx.data.image_jobs).assets.slice(0, ln.videos);
         const fr = fakeReq(ln.base);
-        ids = imgs.map((aid, i) => AI.createMediaJob({ marketerId: ln.marketer_id, productId: ln.product_id, lpId: ln.lp_id, kind: 'video', req: fr,
-          imageUrl: S.assetUrl(q.get('SELECT * FROM assets WHERE id = ?', aid), fr), prompt: MOVES[i % MOVES.length] }));
+        ids = imgs.map(aid => AI.createMediaJob({ marketerId: ln.marketer_id, productId: ln.product_id, lpId: ln.lp_id, kind: 'video', req: fr,
+          imageUrl: S.assetUrl(q.get('SELECT * FROM assets WHERE id = ?', aid), fr), prompt: vt.move }));
         ctx.save({ video_jobs: ids });
         q.run("UPDATE launches SET videos_created = ? WHERE id = ?", ids.length, ln.id);
-        ctx.log(`صيفطنا ${ids.length} فيديو لـ Higgsfield. هادي كتاخد شي دقايق.`);
+        ctx.log(`بدينا ${vt.label} من التصاور. هادي كتاخد شي دقايق.`);
         setImmediate(() => AI.tick().catch(() => {}));
       }
       const c = jobCounts(ids);
-      if (c.open) return { wait: 15, detail: `${c.done}/${c.total} واجدين` };
-      if (!c.done) return { detail: '0 فيديو', say: `الفيديو ما نجحش: ${require('./health').plain('higgsfield', c.err)} الصفحة غادي تكمل بالتصاور.` };
-      return { detail: `${c.done}/${c.total} واجدين`, say: `الفيديو واجد (${c.done}).` };
+      if (c.open) return { wait: 8, detail: 'كيتصاوب…' };
+      // نص الإعلان (كابشن) حسب نوع الفيديو
+      if (!ln.ad_caption) {
+        const p = q.get('SELECT * FROM products WHERE id = ?', ln.product_id), lp = q.get('SELECT lang FROM landing_pages WHERE id = ?', ln.lp_id);
+        let cp;
+        try { cp = await AI.generateAdCopy({ marketerId: ln.marketer_id, product: p, lang: lp.lang, platform: 'meta', kind: vt.copy }); }
+        catch { cp = { primary_text: `${p.name}\nالتوصيل لكاع المدن، والخلاص ملّي توصلك.`, headline: p.name }; }
+        const { out, removed } = require('./safewords').clean(cp);
+        q.run('UPDATE launches SET ad_caption = ?, ad_headline = ? WHERE id = ?', out.primary_text || p.name, out.headline || p.name, ln.id);
+        if (removed.length) ctx.log(`حيدنا من نص الإعلان: ${removed.join('، ')}.`);
+      }
+      if (!ln.videos) return { skip: true };
+      if (!c.done) return { detail: 'ما نجحش', say: `الفيديو ما نجحش: ${require('./health').plain('higgsfield', c.err)} الصفحة كملات بالتصاور.` };
+      return { detail: 'واجد', say: `${vt.label} واجد.` };
     } },
-    { key: 'publish', label: 'كنجمعو صفحة البيع ونشوفو الجودة ديالها', attempts: 2, run: async ctx => {
+    { key: 'publish', label: 'النشر والبيكسل', attempts: 2, run: async ctx => {
       const ln = lnOf(ctx);
-      const sc = require('./lpcontent').scoreLp(q.get('SELECT * FROM landing_pages WHERE id = ?', ln.lp_id));
+      const lpRow = q.get('SELECT * FROM landing_pages WHERE id = ?', ln.lp_id);
+      const sc = require('./lpcontent').scoreLp(lpRow);
       const p = q.get('SELECT status FROM products WHERE id = ?', ln.product_id);
+      const px = q.all('SELECT DISTINCT platform FROM pixels WHERE marketer_id = ? AND active = 1', ln.marketer_id).map(x => x.platform);
+      const pxSay = px.length ? `البيكسل خدام فالصفحة (${px.join('، ')}).` : 'ما زال ما زدتيش البيكسل: زيدو من «الحساب» قبل ما تطلق الإعلان.';
       if (ln.auto_publish && sc.ok && p && p.status === 'active') {
         q.run("UPDATE landing_pages SET status = 'published', updated_at = datetime('now') WHERE id = ?", ln.lp_id);
         q.run("UPDATE launches SET status = 'published', note = NULL, updated_at = datetime('now') WHERE id = ?", ln.id);
-        return { say: `الصفحة منشورة. الجودة ${sc.score}/100.` };
+        return { say: `الصفحة منشورة. ${pxSay}` };
       }
-      q.run("UPDATE launches SET status = 'ready', note = ?, updated_at = datetime('now') WHERE id = ?", sc.ok ? null : `ما نشرناش الصفحة: الجودة ${sc.score}/100 والحد ${sc.min}. كمّل الناقص من «تعديل النص والثمن».`, ln.id);
-      return { say: sc.ok ? 'الصفحة واجدة. ضغط «نشر الصفحة» ملي تكون موافق.' : `الصفحة واجدة ولكن الجودة ${sc.score}/100، والحد باش تنشر ${sc.min}.` };
-    } },
-    { key: 'ad', label: 'كنوجدو الإعلان (متوقف حتى توافق)', attempts: 2, run: async ctx => {
-      const ln = lnOf(ctx);
-      if (ln.ad_platform !== 'meta' || ln.status !== 'published' || ln.ad_campaign_id) return { skip: true };
-      await prepareAd(ln);
-      return { say: 'الإعلان تصاوب متوقف. ما كيتصرف حتى درهم حتى تشعلو نتا.' };
+      q.run("UPDATE launches SET status = 'ready', note = ?, updated_at = datetime('now') WHERE id = ?", sc.ok ? null : `ما نشرناش الصفحة: الجودة ${sc.score}/100 والحد ${sc.min}. كمّل الناقص من «بدّل النص والثمن».`, ln.id);
+      return { say: sc.ok ? `الصفحة واجدة. ضغط «نشر الصفحة» ملي تكون موافق. ${pxSay}` : `الصفحة واجدة ولكن الجودة ${sc.score}/100، والحد باش تنشر ${sc.min}.` };
     } },
   ];
 }
@@ -359,9 +384,9 @@ async function prepareAd(ln) {
 
 function publish(userId, id) {
   const ln = q.get('SELECT * FROM launches WHERE id = ? AND marketer_id = ?', id, userId);
-  if (!ln || !ln.lp_id) throw new Error('الإطلاق غير موجود');
+  if (!ln || !ln.lp_id) throw new Error('الإطلاق ما كاينش');
   const lp = q.get('SELECT media_json FROM landing_pages WHERE id = ?', ln.lp_id);
-  if (!JSON.parse(lp.media_json || '[]').length) throw new Error('لا توجد صور جاهزة بعد');
+  if (!JSON.parse(lp.media_json || '[]').length) throw new Error('ما كاينين حتى تصاور واجدين');
   require('./lpcontent').assertPublishable(q.get('SELECT * FROM landing_pages WHERE id = ?', ln.lp_id));
   q.run("UPDATE landing_pages SET status = 'published', updated_at = datetime('now') WHERE id = ?", ln.lp_id);
   q.run("UPDATE launches SET status = 'published', updated_at = datetime('now') WHERE id = ?", ln.id);
@@ -393,4 +418,4 @@ function summary(ln, req) {
 }
 
 defineLaunchKind();
-module.exports = { libraryMedia, STATUS, PHOTO_CHOICES, VIDEO_CHOICES, talents, refImages, quote, createLaunch, onJobDone, onJobFailed, maybeFinish, useLibrary, plainMediaError, publish, summary, subOk };
+module.exports = { libraryMedia, STATUS, PHOTO_CHOICES, VIDEO_CHOICES, VIDEO_TYPES, talents, refImages, quote, createLaunch, onJobDone, onJobFailed, maybeFinish, useLibrary, plainMediaError, publish, summary, subOk };

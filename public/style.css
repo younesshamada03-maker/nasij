@@ -1414,3 +1414,26 @@ body.app .td-card.hot{border-color:#0b0f19;background:#fff;box-shadow:inset 0 0 
 .side .side-lsw{margin:1rem .8rem 0;display:flex;gap:4px;flex-wrap:wrap}
 .side .side-lsw a{font-size:.8rem;padding:.3rem .6rem;border-radius:999px;border:1px solid #e5e7eb;text-decoration:none;color:#444}
 .side .side-lsw a.on{background:#111;color:#fff;border-color:#111}
+.chip.live{background:#dcfce7;color:#166534;border-color:#bbf7d0}
+.chip.stop{background:#fee2e2;color:#991b1b;border-color:#fecaca}
+
+/* ══ الداخل بنفس الستايل ديال الواجهة: خط Readex Pro، البرتقالي، والأزرار المدورة ══ */
+body.app{--or:#FF9F0A;--or2:#F07800;--ink:#0b0f19}
+body.app h1,body.app h2,body.app h3{font-weight:800;letter-spacing:-.01em;color:var(--ink)}
+body.app .btn{background:linear-gradient(135deg,var(--or),var(--or2));color:#111;border:0;border-radius:999px;font-weight:700}
+body.app .btn:hover{background:linear-gradient(135deg,#ffb23a,var(--or));box-shadow:0 10px 24px -12px rgba(240,120,0,.7)}
+body.app .btn.ghost{background:#fff;color:var(--ink);border:1px solid #e5e7eb}
+body.app .btn.ghost:hover{background:#fff7ec;border-color:var(--or)}
+body.app .btn.danger{background:#dc2626;color:#fff}
+body.app .btn[disabled]{opacity:.5;box-shadow:none}
+body.app .nav-a.active{background:var(--ink);color:#fff}
+body.app .nav-a.active svg{color:var(--or)}
+body.app .brand svg,body.app .brand .logo{color:var(--or2)}
+body.app input:focus,body.app select:focus,body.app textarea:focus{outline:2px solid var(--or);border-color:var(--or)}
+body.app .seg a.on{background:var(--ink);color:#fff}
+body.app .lf-opt:has(input:checked){border-color:var(--or2);background:#fff7ec;box-shadow:0 0 0 3px rgba(255,159,10,.18)}
+body.app .td-card.hot{border-color:var(--or2);box-shadow:inset 0 0 0 1px var(--or2)}
+body.app .side .side-lsw a.on{background:var(--ink);border-color:var(--ink)}
+/* رمز AI على كل زر كيخدم بالذكاء الاصطناعي */
+[data-ai]::before{content:"✦ AI";display:inline-flex;align-items:center;font-size:.68em;font-weight:800;letter-spacing:.02em;background:var(--ink,#0b0f19);color:var(--or,#FF9F0A);border-radius:999px;padding:.12em .55em;margin-inline-end:.45em;vertical-align:middle;line-height:1.5}
+.btn.ghost[data-ai]::before{background:#fff1dc;color:#b45309}

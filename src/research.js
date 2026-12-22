@@ -2,7 +2,7 @@
 // ملف المشروع + وكيل البحث.
 // ملف المشروع كيتعمر مرة وحدة، وكل وكيل كيخدم منو.
 // وكيل البحث (Apify): كيلقى الإعلانات اللي خدامة دابا فـ Meta Ad Library (مكررة وجداد)،
-// والفيديوهات اللي طلعات فـ TikTok هاد الأيام، و3 سيتات ديال المنافسين من روابط الإعلانات.
+// و3 سيتات ديال المنافسين من روابط الإعلانات.
 // كنحفظو غير الروابط والأرقام كمرجع للوكلاء، وما كنعاودوش ننشرو حتى حاجة ديال ناس آخرين.
 const { db, q, setting, audit } = require('./db');
 const E = require('./engine');
@@ -60,7 +60,7 @@ const PER_KW = 20, MAX_KW = 4;
 
 function estimate({ keywords = MAX_KW, metaPer = PER_KW, tiktokPer = PER_KW } = {}) {
   // TikTok: 0.0037 للنتيجة + 0.0013 لفلتر التاريخ (الخطة المجانية ديال Apify)، و0.001 لكل تشغيل
-  const usd = keywords * metaPer * COST.meta() + keywords * tiktokPer * COST.tiktok() + 0.002;
+  const usd = keywords * metaPer * COST.meta() + 0.002;
   return Math.round(usd * 100) / 100;
 }
 const projectsOf = uid => q.all('SELECT * FROM projects WHERE owner_id = ? ORDER BY id DESC', uid);
@@ -146,14 +146,7 @@ function steps() {
         ctx.run.id, ctx.input.project_id, 'ad', 'meta', a.page || a.title, a.body, `https://www.facebook.com/ads/library/?id=${encodeURIComponent(a.id)}`, a.images[0] || null, a.video || null, siteOf(a.store), a.dups, a.age, a.score);
       return { detail: `${ads.length} إعلان`, say: ads.length ? `لقينا ${ads.length} إعلان خدام، أحسنهم مكرر ${ads[0].dups} مرات.` : 'ما لقينا حتى إعلان جديد بهاد الكلمات فهاد الأيام.' };
     } },
-    { key: 'tiktok', label: 'كنقلب على الفيديوهات اللي طلعات فـ TikTok هاد الأيام', attempts: 2, run: async ctx => {
-      const k = ctx.data.keywords, days = ctx.input.days;
-      const items = await apify(setting('tiktok_actor') || 'clockworks~tiktok-scraper', { searchQueries: k, resultsPerPage: PER_KW, searchSection: '/video', videoSearchDateFilter: days <= 7 ? 'PAST_WEEK' : 'PAST_MONTH', shouldDownloadVideos: false, shouldDownloadCovers: false });
-      const vids = items.map(normTikTok).filter(v => v.url && v.age != null && v.age <= days).sort((x, y) => y.views - x.views).slice(0, 15);
-      for (const v of vids) q.run(`INSERT INTO research_items(run_id, project_id, kind, source, title, url, thumb, views, likes, age_days, score) VALUES (?,?,?,?,?,?,?,?,?,?,?)`,
-        ctx.run.id, ctx.input.project_id, 'video', 'tiktok', v.title, v.url, v.thumb, v.views, v.likes, Math.round(v.age * 10) / 10, null);
-      return { detail: `${vids.length} فيديو`, say: vids.length ? `لقينا ${vids.length} فيديو فآخر ${days} أيام، الأول فيه ${vids[0].views.toLocaleString('en')} مشاهدة.` : `ما لقينا حتى فيديو طلع فآخر ${days} أيام بهاد الكلمات.` };
-    } },
+    // البحث فـ TikTok تحيد (طلب المستعمل 2026-12-22): الريسيرش غير فـ Meta Ad Library
     { key: 'sites', label: 'كنختارو 3 ديال السيتات ديال المنافسين', attempts: 1, run: async ctx => {
       const rows = q.all("SELECT site, MAX(score) s, SUM(dups) d FROM research_items WHERE run_id = ? AND site IS NOT NULL GROUP BY site ORDER BY s DESC, d DESC LIMIT 3", ctx.run.id);
       for (const r of rows) q.run('INSERT INTO research_items(run_id, project_id, kind, source, title, url, site, score) VALUES (?,?,?,?,?,?,?,?)', ctx.run.id, ctx.input.project_id, 'site', 'meta', r.site, `https://${r.site}`, r.site, r.s);

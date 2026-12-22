@@ -45,7 +45,7 @@ app.use(csrfCheck);
 // الأفيلييت بوحدو دابا: الأجنحة الأخرى مخبيين (ماشي ممسوحين). WINGS=all كيرجعهم.
 if (process.env.WINGS !== 'all') {
   const HIDE = [/^\/m\/(studio|test|assistant|agents|claude|own|stores|import|welcome|ai)(\/|$)/, /^\/mystore(\/|$)/, /^\/c(\/|$)/, /^\/wa(\/|$)/,
-    /^\/admin\/(radar|lab|dropship|clients|agency|markets|transfer|wa)(\/|$)/, /^\/f\/lab(\/|$)/, /^\/(for|join)\/(coop|business)(\/|$)/];
+    /^\/admin\/(lab|dropship|clients|agency|markets|transfer|wa)(\/|$)/, /^\/f\/lab(\/|$)/, /^\/(for|join)\/(coop|business)(\/|$)/];
   const HOMES = { admin: '/admin', marketer: '/m/catalog', factory: '/f/products', agent: '/agent', warehouse: '/warehouse' };
   app.use((req, res, next) => {
     if (req.method !== 'GET') return next();

@@ -640,6 +640,8 @@ CREATE TABLE IF NOT EXISTS big_launches (
 addCol('niches', 'include_words', "TEXT NOT NULL DEFAULT ''");
 addCol('niches', 'exclude_words', "TEXT NOT NULL DEFAULT ''");
 addCol('niches', 'require_store', 'INTEGER NOT NULL DEFAULT 1');
+addCol('radar_items', 'is_active', 'INTEGER');
+addCol('radar_items', 'ended_at', 'TEXT');
 const NICHE_DEFAULT = {
   name: 'بانشو وكاب ومعاطف نسائية · تركيا',
   keywords: ['panço', 'kapüşonlu panço', 'triko panço', 'kürk yakalı panço', 'şal panço', 'panço takım', 'pelerin kaban', 'kaşe kaban kadın', 'uzun kaban kadın', 'tesettür kaban'].join('\n'),

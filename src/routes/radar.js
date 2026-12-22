@@ -26,7 +26,7 @@ r.get('/', (req, res) => {
     const vid = asset(i.video_asset);
     return `<form method="post" action="/admin/radar/items/${i.id}" class="sub-card idea">${csrfInput(req)}
       <div class="card-h"><h4>${h(i.title || i.page_name || 'منتج')}</h4><span class="badge b-${scoreTone(i.score)}">${i.score}/100</span></div>
-      <div class="chips"><span class="chip">${h(i.niche)}</span><span class="chip">عمر الإعلان ${i.age_days} يوم</span><span class="chip">مكرر ${i.duplicates} مرات</span>${i.page_name ? `<span class="chip">${h(i.page_name)}</span>` : ''}</div>
+      <div class="chips"><span class="chip">${h(i.niche)}</span><span class="chip">بدا: ${i.started_at ? h(String(i.started_at).slice(0, 10)) : '—'} (${i.age_days} يوم)</span><span class="chip ${i.is_active === 0 ? 'stop' : 'live'}">${i.is_active === 0 ? `وقف${i.ended_at ? ' ' + h(String(i.ended_at).slice(0, 10)) : ''}` : 'مازال خدام'}</span><span class="chip">مكرر ${i.duplicates} مرات</span>${i.page_name ? `<span class="chip">${h(i.page_name)}</span>` : ''}</div>
       <div class="idea-g">
         ${imgs.map(a => `<figure><img src="${h(S.assetSrc(a))}" alt="" loading="lazy"></figure>`).join('')}
         ${vid ? `<figure><video src="${h(S.assetSrc(vid))}" controls playsinline preload="metadata"></video><figcaption><a href="${h(S.assetSrc(vid))}" download>تحميل الفيديو</a></figcaption></figure>` : ''}
@@ -61,7 +61,7 @@ r.get('/', (req, res) => {
 
   <div class="card"><h3>النيشات</h3>
   ${niches.map(n => `<div class="sub-card"><div class="card-h"><b>${h(n.name)}</b><small class="muted">${h(n.country)} · ${n.last_run ? 'آخر بحث ' + h(date(n.last_run)) : 'لم يُشغَّل بعد'}</small></div>
-    <form method="post" action="/admin/radar/niches/${n.id}/run">${csrfInput(req)}<button class="btn sm" ${ok && n.active ? '' : 'disabled'} data-confirm="تشغيل البحث الآن؟ التكلفة التقريبية ${R.estimate(n)}$ من حساب Apify.">ابحث الآن · حوالي ${R.estimate(n)}$</button></form>
+    <form method="post" action="/admin/radar/niches/${n.id}/run">${csrfInput(req)}<button class="btn sm" data-ai ${ok && n.active ? '' : 'disabled'} data-confirm="تشغيل البحث الآن؟ التكلفة التقريبية ${R.estimate(n)}$ من حساب Apify.">ابحث الآن · حوالي ${R.estimate(n)}$</button></form>
     <details><summary>إعدادات النيش</summary>
     <form method="post" action="/admin/radar/niches/${n.id}" class="form">${csrfInput(req)}
       <div class="grid3">
@@ -160,14 +160,14 @@ health.get('/', async (req, res) => {
   const { csrfInput: ci } = require('../ui');
   const liveHtml = `<div class="card"><div class="card-h"><h3>الأدوات دابا (فحص حقيقي)</h3>
     <div class="actions"><form method="post" action="/admin/health/recheck" class="inline">${ci(req)}<button class="btn ghost sm">عاود الفحص (فابور)</button></form>
-    <form method="post" action="/admin/health/test-claude" class="inline">${ci(req)}<button class="btn sm">جرب Claude بصح (أقل من 0.001 دولار)</button></form></div></div>
+    <form method="post" action="/admin/health/test-claude" class="inline">${ci(req)}<button class="btn sm" data-ai>جرب Claude بصح (أقل من 0.001 دولار)</button></form></div></div>
     ${live.map(x => `<div class="sub-card"><div class="card-h"><b>${x.ok ? '✅' : '⛔'} ${h(x.name)}</b></div><small class="muted">${h(x.msg)}${x.note ? ' · ' + h(x.note) : ''}</small></div>`).join('')}</div>
   ${(() => { const t = JSON.parse(require('../db').setting('hf_test_result') || '{}'), when = t.at ? new Date(t.at).toISOString().slice(0, 16).replace('T', ' ') : '';
     return `<div class="card" id="hf-test"><div class="card-h"><h3>تجربة Higgsfield بالـ SDK (Seedance 2.5)</h3></div>
     <p class="muted">فيديو 5 ثواني 720p 16:9 بالتعليمة «A cinematic scene at sunset». كتخلص من رصيد Higgsfield API ديالك. Higgsfield ما كيعطيش ثمن 720p بالضبط فالوثائق: 480p كيجي تقريبا 0.59 دولار و1080p تقريبا 3.26 دولار لـ 5 ثواني، و720p بيناتهم.</p>
     ${t.status ? `<div class="sub-card"><b>${t.status === 'running' ? '⏳ خدامة…' : t.ok ? '✅ واجد' : '⛔ ما نجحاتش'}</b> <small class="muted">${h(when)} UTC${t.request_id ? ' · ' + h(t.request_id) : ''}</small>
       ${t.ok ? `<p><a href="${h(t.url)}" target="_blank" rel="noopener">رابط الفيديو</a></p><video src="${h(t.url)}" controls playsinline style="max-width:420px;width:100%;border-radius:14px"></video>` : t.msg && t.status !== 'running' ? `<p>${h(t.msg)}</p>` : ''}</div>` : ''}
-    <form method="post" action="/admin/health/test-seedance">${ci(req)}<button class="btn" data-confirm="غادي تخلص من رصيد Higgsfield API (بين 0.6 و 3.3 دولار تقريبا). نبداو؟">جرب Seedance 2.5 بصح</button></form></div>`; })()}
+    <form method="post" action="/admin/health/test-seedance">${ci(req)}<button class="btn" data-ai data-confirm="غادي تخلص من رصيد Higgsfield API (بين 0.6 و 3.3 دولار تقريبا). نبداو؟">جرب Seedance 2.5 بصح</button></form></div>`; })()}
   <div class="card"><h3>الخدمات اللي وقفات ولا خدامة دابا</h3>
     ${runs.length ? runs.map(r => `<div class="sub-card"><div class="card-h"><b>#${r.id} ${h(r.title || r.kind)}</b><small class="muted">${h(r.uname)} · ${h({ failed: 'وقفات', waiting_input: 'كتسنى الجواب', running: 'خدامة', queued: 'فالطابور' }[r.status] || r.status)}</small></div>
       ${r.error ? `<small class="muted">${h(r.error)}</small>` : ''}

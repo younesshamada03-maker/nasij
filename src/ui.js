@@ -53,7 +53,7 @@ const statusBadge = s => badge(STATUS, s);
 // القوائم: الأفيلييت بوحدو. كل حساب كيشوف غير الخدمة ديالو.
 const NAV = {
   admin: [
-    ['/admin', 'اليوم', 'grid'], ['/admin/products', 'الموديلات', 'tag'], ['/admin/orders', 'الطلبيات', 'box'],
+    ['/admin', 'اليوم', 'grid'], ['/admin/radar', 'رادار المنتجات', 'pulse'], ['/admin/products', 'الموديلات', 'tag'], ['/admin/orders', 'الطلبيات', 'box'],
     ['/admin/users', 'الحسابات', 'users'], ['/admin/payouts', 'الخلاص', 'cash'], ['/admin/health', 'المفاتيح والتجربة', 'spark'], ['/admin/settings', 'الإعدادات', 'gear'],
   ],
   marketer: [
@@ -134,7 +134,7 @@ function layout(req, title, body, opts = {}) {
 <title>${h(I.tr(req, title))} · ${name}</title>
 <link rel="icon" href="/static/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Readex+Pro:wght@400;600;700;800&display=swap">
 <link rel="stylesheet" href="/static/style.css?v=${require('./assetver')}">
 ${opts.head || ''}
 </head>

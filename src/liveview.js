@@ -54,7 +54,7 @@ function panel(req, ln) {
   <div class="lv-now${d.status === 'done' ? ' fin' : ''}" data-now><span class="lv-pulse"></span><div><b data-now-t>${h(d.status === 'done' ? 'الإطلاق واجد' : curT ? curT[1] : '')}</b><small data-now-d>${h(d.status === 'done' ? 'الصفحة والفيديو والنص واجدين تحت.' : curT ? curT[2] : '')}</small></div></div>
   <div class="lv-ask" data-ask>${d.ask ? askHtml(req, d) : ''}</div>
   <div class="lv-err" data-err ${d.status === 'failed' ? '' : 'hidden'}><p data-err-t>${h(d.error)}</p>
-    ${d.run ? `<form method="post" action="/runs/${d.run}/retry">${csrfInput(req)}<button class="btn">عاود هاد الخطوة</button></form>` : ''}</div>
+    ${d.run ? `<form method="post" action="/runs/${d.run}/retry">${csrfInput(req)}<button class="btn" data-ai>عاود هاد الخطوة</button></form>` : ''}</div>
   <div class="lv-stage">
     <section class="lv-card ${cls('images')}" data-card="images"><header><i>1</i><h3>الصور</h3><small data-det>${h(st('images').detail || WAIT[st('images').status])}</small></header>
       <div class="lv-frames" data-frames>${Array.from({ length: Math.max(d.photos_total, d.images.length) }, (_, i) => frame(d.images[i], i)).join('')}</div></section>

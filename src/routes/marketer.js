@@ -81,7 +81,7 @@ r.get('/catalog', (req, res) => {
       ${p.suggested_price ? `<div class="prow"><span>البيع المقترح</span><b>${pm({ market: p.market, v: p.suggested_price })}</b></div>` : ''}
       ${lab ? (() => { const st = LAB.stats(p); return `<div class="lprog"><div class="lbar"><i style="width:${Math.min(100, Math.round(100 * st.confirmed / (st.threshold || 1)))}%"></i></div><small><b>${st.confirmed}/${st.threshold}</b> طلبية · ${st.left} يوم باقي</small></div>`; })() : ''}
       <div class="tags">${p.market && p.market !== 'MA' ? `<span class="badge b-amber">${h(MK.get(p.market).name)}</span>` : ''}${p.fulfillment === 'dropship' ? '<span class="badge b-blue">دروبشيبينغ</span>' : ''}${lab ? '<span class="badge b-blue">طلب مسبق</span>' : ''}${p.tested ? '<span class="badge b-green">مُجرّب</span>' : ''}${p.owner_type === 'marketer_own' ? '<span class="badge b-purple">منتجك الخاص</span>' : ''}${lab ? '' : p.stock <= 0 ? '<span class="badge b-red">نفد</span>' : p.fulfillment === 'dropship' ? '<span class="badge b-gray">متوفر عند المورّد</span>' : `<span class="badge b-gray">${p.stock} قطعة</span>`}</div>
-    </div></a>${p.stock > 0 ? `<a class="btn sm plaunch" href="/m/launch/${p.id}">أطلق هذا الموديل</a>` : ''}</div>`).join('')}</div>` : '<div class="empty card">لا توجد منتجات معروضة حالياً.</div>'}`));
+    </div></a>${p.stock > 0 ? `<a class="btn sm plaunch" data-ai href="/m/launch/${p.id}">أطلق هذا الموديل</a>` : ''}</div>`).join('')}</div>` : '<div class="empty card">لا توجد منتجات معروضة حالياً.</div>'}`));
 });
 
 // «حسابي»: نسب المسوّق، تكلفة الإعلان اليومية، الربح المحقق والمتوقع
@@ -128,7 +128,7 @@ r.get('/welcome', (req, res) => {
     ${p ? `<p>نقترحو عليك تبداي بهاد الموديل${p.tested ? '، حيت تجرّب وباع' : ''}:</p>
     <div class="welcome-p">${V.productCover(p)}<div><h3>${h(p.name)}</h3>${p.tested && p.test_notes ? `<p class="muted">${h(p.test_notes)}</p>` : ''}
       <p>ثمن الجملة: <b>${money(p.wholesale_price)}</b> + التوصيل${p.suggested_price ? ` · ثمن البيع المقترح: <b>${money(p.suggested_price)}</b>` : ''}</p>
-      <div class="actions"><a class="btn" href="/m/launch/${p.id}">أطلق هذا الموديل</a><a class="btn ghost" href="/m/catalog">شوف موديلات أخرى</a></div></div></div>
+      <div class="actions"><a class="btn" data-ai href="/m/launch/${p.id}">أطلق هذا الموديل</a><a class="btn ghost" href="/m/catalog">شوف موديلات أخرى</a></div></div></div>
     ${V.profitCalc(p, p.wholesale_price)}` : '<div class="empty">ما كاين حتى موديل متوفر دابا. <a href="/m/catalog">شوف المنتجات</a></div>'}
   </div>`));
 });
@@ -146,7 +146,7 @@ r.get('/catalog/:id', (req, res) => {
       <div class="phead">${V.productCover(p)}<div><h2>${h(p.name)}</h2><small dir="ltr" class="muted">${h(p.code)}</small>
         ${lab ? (() => { const st = LAB.stats(p); return `<div class="lprog"><div class="lbar"><i style="width:${Math.min(100, Math.round(100 * st.confirmed / (st.threshold || 1)))}%"></i></div><small><b>${st.confirmed}/${st.threshold}</b> طلبية · ${st.left} يوم باقي</small></div>`; })() : ''}
       <div class="tags">${lab ? '<span class="badge b-blue">طلب مسبق</span>' : ''}${p.tested ? '<span class="badge b-green">مُجرّب</span>' : ''}${p.category ? `<span class="badge b-gray">${h(p.category)}</span>` : ''}</div></div></div>
-      <div class="actions"><a class="btn" href="/m/launch/${p.id}">أطلق هذا الموديل</a><a class="btn ghost" href="/m/assistant">اسأل Claude عنه</a></div>
+      <div class="actions"><a class="btn" data-ai href="/m/launch/${p.id}">أطلق هذا الموديل</a><a class="btn ghost" href="/m/assistant">اسأل Claude عنه</a></div>
       ${p.description ? `<p>${h(p.description).replace(/\n/g, '<br>')}</p>` : ''}
       ${p.tested && p.test_notes ? `<div class="hint"><b>نتيجة التجربة:</b> ${h(p.test_notes)}</div>` : ''}
       <div class="kv"><div><small>${p.owner_type === 'factory' ? 'ثمن الجملة' : 'رسوم الخدمة عن القطعة'}</small><b>${money(cost)}</b></div>

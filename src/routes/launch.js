@@ -62,7 +62,7 @@ r.get('/launch/:pid', (req, res) => {
     </div>
     ${req.query.err ? `<div class="lf-err" role="alert" id="lf-err">${h(req.query.err)}</div>` : ''}
     <div class="lf-bar"><div><small>التكلفة</small><b>${!ai ? 'بلا تكلفة' : free ? 'على المنصة' : `${qt.total} ${cur()}`}</b></div>
-      <button class="btn lg" ${can ? '' : 'disabled'}>طلق الموديل</button></div>
+      <button class="btn lg" data-ai ${can ? '' : 'disabled'}>طلق الموديل</button></div>
   </form>`));
 });
 

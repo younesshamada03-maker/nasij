@@ -37,6 +37,9 @@ function normalize(a) {
   ].map(https).filter(Boolean);
   const video = https(pick(snap, 'videos.0.videoHdUrl', 'videos.0.video_hd_url', 'videos.0.videoSdUrl', 'videos.0.video_sd_url') || pick(cards[0] || {}, 'videoHdUrl', 'videoSdUrl') || '');
   const id = String(pick(a, 'adArchiveID', 'adArchiveId', 'ad_archive_id', 'adId') || '');
+  // مازال خدام ولا وقف: Meta كيرجع isActive وتاريخ النهاية
+  const act = pick(a, 'isActive', 'is_active');
+  const end = Number(pick(a, 'endDate', 'end_date')) || Date.parse(pick(a, 'endDateFormatted', 'end_date_formatted') || '') / 1000 || 0;
   return {
     id, collation: String(pick(a, 'collationID', 'collationId', 'collation_id') || id),
     page: String(pick(a, 'pageName', 'page_name', 'snapshot.page_name', 'snapshot.pageName') || ''),
@@ -46,6 +49,8 @@ function normalize(a) {
     start: start ? new Date(start * 1000).toISOString() : '',
     dups: Number(pick(a, 'collationCount', 'collation_count')) || 1,
     images: [...new Set(images)].slice(0, 6), video,
+    active: act == null ? null : (act === true || act === 'true' || act === 1 ? 1 : 0),
+    end: end ? new Date(end * 1000).toISOString() : '',
   };
 }
 
@@ -53,7 +58,7 @@ function normalize(a) {
 function score(ad, niche, now = Date.now()) {
   const maxAge = Number(niche.max_age_days) || 7, minDup = Number(niche.min_duplicates) || 3;
   const age = ad.start ? (now - Date.parse(ad.start)) / 86400e3 : Infinity;
-  const passes = age <= maxAge && ad.dups >= minDup && !!ad.id;
+  const passes = age <= maxAge && ad.dups >= minDup && !!ad.id && ad.active !== 0;
   const s = Math.round(40 * Math.max(0, 1 - age / maxAge) + Math.min(40, 40 * ad.dups / (minDup * 3)) + (ad.video ? 10 : 0) + (ad.store ? 10 : 0));
   return { age: Math.round(age * 10) / 10, passes, score: Math.min(100, s) };
 }
@@ -150,9 +155,9 @@ async function runNiche(nicheId) {
       const imgs = [];
       for (const u of it.images.slice(0, 4)) { const as = await download(u, 'image', a && a.id); if (as) imgs.push(as.id); }
       const vid = it.video ? await download(it.video, 'video', a && a.id) : null;
-      q.run(`INSERT INTO radar_items(niche_id, ad_id, page_name, title, body, store_url, ad_url, started_at, age_days, duplicates, score, image_urls, video_url, image_assets, video_asset, run_date)
-        VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`, niche.id, it.id, it.page, it.title, it.body, it.store, `https://www.facebook.com/ads/library/?id=${encodeURIComponent(it.id)}`,
-        it.start, it.age, it.dups, it.score, JSON.stringify(it.images), it.video, JSON.stringify(imgs), vid ? vid.id : null, day);
+      q.run(`INSERT INTO radar_items(niche_id, ad_id, page_name, title, body, store_url, ad_url, started_at, age_days, duplicates, score, image_urls, video_url, image_assets, video_asset, run_date, is_active, ended_at)
+        VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`, niche.id, it.id, it.page, it.title, it.body, it.store, `https://www.facebook.com/ads/library/?id=${encodeURIComponent(it.id)}`,
+        it.start, it.age, it.dups, it.score, JSON.stringify(it.images), it.video, JSON.stringify(imgs), vid ? vid.id : null, day, it.active == null ? 1 : it.active, it.end || null);
       added++;
     }
     q.run("UPDATE niches SET last_run = datetime('now') WHERE id = ?", niche.id);

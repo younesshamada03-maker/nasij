@@ -83,12 +83,12 @@ r.get('/studio/research', (req, res) => {
   res.send(shell(req, 'وكيل البحث', `
   <form method="post" action="/m/studio/research" class="card form" data-once>${csrfInput(req)}${idem()}
     <h3>🔎 وكيل البحث</h3>
-    <p class="muted">كيقلب فـ Meta Ad Library على الإعلانات اللي خدامة دابا ومكررة، وفـ TikTok على الفيديوهات اللي طلعات هاد الأيام، وكيختار 3 ديال السيتات ديال المنافسين.</p>
+    <p class="muted">كيقلب فـ Meta Ad Library على الإعلانات اللي خدامة دابا ومكررة، وكيختار 3 ديال السيتات ديال المنافسين.</p>
     <label>المشروع<select name="project_id">${ps.map(p => `<option value="${p.id}"${p.id === sel ? ' selected' : ''}>${h(p.name)}</option>`).join('')}</select></label>
     <div class="grid2"><label>السوق<select name="market">${Object.entries(RS.MARKETS).map(([k, v]) => `<option value="${k}"${k === 'US' ? ' selected' : ''}>${h(v)}</option>`).join('')}</select></label>
       <label>الفيديوهات ديال آخر<select name="days"><option value="3" selected>3 أيام</option><option value="7">7 أيام</option><option value="14">14 يوم</option></select></label></div>
     ${field('keywords', 'كلمات البحث (اختياري)', '', { hint: 'خليها خاوية باش Claude يختارها من الملف', ph: 'saffron coffee, saffron benefits' })}
-    <div class="hint">هاد البحث كيكلف تقريبا <b>${RS.estimate()} دولار</b> من رصيد Apify ديالك (4 كلمات، 20 نتيجة لكل كلمة فـ Meta و TikTok). ما كيتخصم والو حتى تضغط.</div>
+    <div class="hint">هاد البحث كيكلف تقريبا <b>${RS.estimate()} دولار</b> من رصيد Apify ديالك (4 كلمات، 20 نتيجة لكل كلمة فـ Meta). ما كيتخصم والو حتى تضغط.</div>
     <button class="btn">ابدا البحث</button></form>`));
 });
 r.post('/studio/research', async (req, res) => {

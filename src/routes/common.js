@@ -56,7 +56,7 @@ r.post('/login', (req, res) => {
   if (Date.now() - t.at > 15 * 60e3) { t.n = 0; t.at = Date.now(); }
   if (t.n >= 10) return redirectMsg(res, '/login', 'محاولات كثيرة، حاول بعد 15 دقيقة', true);
   const login = String(req.body.login || '').trim();
-  const ph = /^[+\d\s-]{8,}$/.test(login) ? L.normPhone(login) : '';
+  const ph = /^[+\d\s\-٠-٩۰-۹]+$/.test(login) && /[\d٠-٩۰-۹]/.test(login) ? L.normPhone(login) : '';
   const u = q.get('SELECT * FROM users WHERE email = ? COLLATE NOCASE', login) || (ph ? q.get('SELECT * FROM users WHERE phone = ?', ph) : null);
   if (!u || !verifyPassword(req.body.password, u.password_hash)) {
     t.n++; loginTries.set(ip, t);
@@ -89,12 +89,16 @@ function registerPage(req, res, want) {
     <label>${org ? 'اسم المسؤول' : 'الاسم الكامل'}<input name="name" required></label>
     ${org ? `<label>${org}<input name="company" required></label>` : ''}
     ${role === 'factory' && gulf.length ? `<label>البلد<select name="country"><option value="MA">المغرب</option>${gulf.map(m => `<option value="${m.code}">${h(m.name)}</option>`).join('')}</select></label>` : ''}
-    <label>الهاتف<input name="phone" required dir="ltr" inputmode="tel" autocomplete="tel" placeholder="06 00 00 00 00"></label>
+    <label>الهاتف<input name="phone" required dir="ltr" inputmode="numeric" autocomplete="tel" maxlength="20" placeholder="0600000000"></label>
     ${needEmail ? '<label>البريد الإلكتروني<input type="email" name="email" required dir="ltr"></label>' : ''}
     ${org ? '<label>المدينة<input name="city"></label>' : ''}
     <label>كلمة المرور <small>(8 أحرف على الأقل)</small><input type="password" name="password" minlength="8" required autocomplete="new-password"></label>
     ${needEmail ? '' : '<details class="more"><summary>البريد الإلكتروني (اختياري)</summary><label>البريد الإلكتروني<input type="email" name="email" dir="ltr"></label></details>'}
-    <button class="btn block">إنشاء الحساب</button></form>`), { who: role, home: { marketer: '/', factory: '/for/factory', coop: '/for/coop', client: '/for/business' }[role], alt: I.trHtml(req, '<p class="au-alt">لديك حساب؟ <a href="/login">تسجيل الدخول</a></p>') }));
+    <button class="btn block">إنشاء الحساب</button></form>
+    <script>(function(){var f=document.querySelector('form[action="/register"]');if(!f)return;var K='regform:'+location.pathname,E=f.elements;
+    E.phone.addEventListener('input',function(){var x=E.phone,v=x.value.replace(/[\u0660-\u0669]/g,function(d){return d.charCodeAt(0)-1632}).replace(/[\u06f0-\u06f9]/g,function(d){return d.charCodeAt(0)-1776}).replace(/[^0-9]/g,'');if(v!==x.value)x.value=v});
+    try{if(/[?&]err=/.test(location.search)){var d=JSON.parse(sessionStorage.getItem(K)||'{}');Object.keys(d).forEach(function(k){if(E[k]&&E[k].type!=='password')E[k].value=d[k]})}}catch(e){}
+    f.addEventListener('submit',function(){var d={};['name','company','phone','email','city','country'].forEach(function(k){if(E[k])d[k]=E[k].value});try{sessionStorage.setItem(K,JSON.stringify(d))}catch(e){}})})()</script>`), { who: role, home: { marketer: '/', factory: '/for/factory', coop: '/for/coop', client: '/for/business' }[role], alt: I.trHtml(req, '<p class="au-alt">لديك حساب؟ <a href="/login">تسجيل الدخول</a></p>') }));
 }
 r.post('/register', (req, res) => {
   if (setting('allow_registration') !== '1') return res.redirect('/register');
@@ -107,7 +111,8 @@ r.post('/register', (req, res) => {
   const email = String(b.email || '').trim().toLowerCase() || null;
   if (!String(b.name || '').trim() || !b.phone || (role === 'factory' && !email) || ((role === 'factory' || role === 'client') && !String(b.company || '').trim()) || String(b.password || '').length < 8) return redirectMsg(res, back, 'املأ جميع الخانات، وكلمة المرور 8 أحرف على الأقل', true);
   const phone = country === 'MA' ? L.normPhone(b.phone) : MK.localPhone(b.phone, country);
-  if (!(country === 'MA' ? /^0[5-7]\d{8}$/.test(phone.replace(/^\+?212/, '0')) : MK.phoneOk(phone, country))) return redirectMsg(res, back, 'رقم الهاتف غير صحيح', true);
+  // المغرب: غير الأرقام، وأي رقم كيدوز (بحال فورم الطلب)
+  if (!(country === 'MA' ? /\d/.test(phone) : MK.phoneOk(phone, country))) return redirectMsg(res, back, 'رقم الهاتف غير صحيح', true);
   if (q.get('SELECT id FROM users WHERE (email IS NOT NULL AND email = ? COLLATE NOCASE) OR phone = ?', email || '', phone))
     return redirectMsg(res, back, 'هذا البريد أو الهاتف مستعمل', true);
   const status = setting('require_approval') === '1' && role !== 'client' ? 'pending' : 'active';

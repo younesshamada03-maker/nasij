@@ -23,7 +23,7 @@ async function run(endpoint, input) {
   catch (e) {
     const name = e && e.constructor ? e.constructor.name : 'Error';
     const msg = name === 'AuthenticationError' ? 'Higgsfield رفض المفتاح (AuthenticationError). تأكد من HF_CREDENTIALS = KeyID:Secret.'
-      : name === 'NotEnoughCreditsError' ? 'الرصيد ديال Higgsfield API ما كافيش.'
+      : name === 'NotEnoughCreditsError' || /not[ _]enough[ _]credits/i.test(String(e && e.message)) ? 'المفتاح مقبول، ولكن الرصيد ديال Higgsfield API خاوي. شحنو من console.higgsfield.ai (ماشي الاشتراك ديال الموقع ديالهم).'
       : name === 'TimeoutError' ? 'الطلب طوّل بزاف عند Higgsfield وما ساليش.'
       : `${name}: ${String(e && e.message || e).slice(0, 200)}`;
     return { ok: false, status: 'error', url: null, request_id: null, msg };

@@ -20,7 +20,7 @@ const PROVIDERS = {
 function plain(provider, raw) {
   const t = String(raw || '');
   const n = PROVIDERS[provider] ? PROVIDERS[provider].name.split(' ')[0] : provider;
-  if (/credit balance is too low|insufficient|not enough credits|\(402\)|\b402\b|balance|top.?up|payment required|quota/i.test(t)) return `الرصيد ديال ${n} API خاوي. خاصو يتشحن باش تخدم هاد الخطوة.`;
+  if (/credit balance is too low|insufficient|not[ _]enough[ _]credits|no[ _]credits|\(402\)|\b402\b|balance|top.?up|payment required|quota/i.test(t)) return provider === 'higgsfield' ? 'المفتاح ديال Higgsfield مقبول، ولكن الرصيد ديال Higgsfield API خاوي. شحنو من console.higgsfield.ai (هادا رصيد ديال API، ماشي الاشتراك ديال الموقع ديالهم)، ومن بعد ضغط «عاود هاد الخطوة».' : `الرصيد ديال ${n} API خاوي. خاصو يتشحن باش تخدم هاد الخطوة.`;
   if (/\(401\)|\b401\b|\(403\)|\b403\b|invalid.{0,15}(key|x-api-key|token|credentials)|authentication|unauthori|forbidden/i.test(t)) {
     if (provider === 'higgsfield') { const c = require('./ai').hfCreds(); if (!c.secret) return 'المفتاح ديال Higgsfield ناقص: خاصو Key ID و Secret بجوج. فـ Render حط HF_CREDENTIALS هاكا: KeyID:Secret (بالنقطتين بيناتهم).'; }
     const d = (t.match(/"detail"\s*:\s*"([^"]{1,80})"/) || [])[1];
@@ -32,7 +32,7 @@ function plain(provider, raw) {
   return `${n}: ${t.slice(0, 200)}`;
 }
 // واش هاد الخطأ ما غاديش يتصلح بالإعادة (رصيد، مفتاح، تحقق)
-const fatal = raw => /credit balance|insufficient|not enough credits|\b402\b|\b401\b|\b403\b|invalid.{0,15}(key|token|credentials)|authentication|unauthori|forbidden|verif|payment required/i.test(String(raw || ''));
+const fatal = raw => /credit balance|insufficient|not[ _]enough[ _]credits|\b402\b|\b401\b|\b403\b|invalid.{0,15}(key|token|credentials)|authentication|unauthori|forbidden|verif|payment required/i.test(String(raw || ''));
 
 function report(provider, raw) {
   last[provider] = { msg: plain(provider, raw), raw: String(raw || '').slice(0, 300), at: Date.now(), fatal: fatal(raw) };

@@ -207,7 +207,17 @@ function launchSteps() {
       }
       const c = jobCounts(ids);
       if (c.open) return { wait: 6, detail: `${c.done} من ${c.total} واجدين` };
-      if (!c.done) { const e = new Error(require('./health').plain('higgsfield', c.err) + ' الفلوس رجعات لرصيدك إلا تخصمات.'); e.final = true; throw e; }
+      if (!c.done) {
+        const H = require('./health');
+        // Higgsfield خاوي ولا المفتاح ما مقبولش: الصفحة كتكمل بتصاور الكاتالوغ الحقيقيين، والتصاور الجداد كيتزادو من بعد
+        const lpRow = q.get('SELECT lang FROM landing_pages WHERE id = ?', ln.lp_id);
+        const lib = H.fatal(c.err) ? libraryMedia(ln.product_id, lpRow && lpRow.lang).filter(m => m.t === 'image') : [];
+        if (!lib.length) { const e = new Error(H.plain('higgsfield', c.err) + ' الفلوس رجعات لرصيدك إلا تخصمات.'); e.final = true; throw e; }
+        q.run("UPDATE landing_pages SET media_json = ?, updated_at = datetime('now') WHERE id = ?", JSON.stringify(lib), ln.lp_id);
+        ctx.save({ sorted: 1, ad_assets: [], lib: 1 });
+        ctx.log(`${H.plain('higgsfield', c.err).replace(/،? ?ومن بعد ضغط «عاود هاد الخطوة»/, '')} كملنا الصفحة بـ ${lib.length} تصاور حقيقيين من الكاتالوغ.`);
+        return { detail: 'تصاور الكاتالوغ', say: `التصاور الجداد ما تصاوبوش، الصفحة غادي تكمل بـ ${lib.length} تصاور حقيقيين من الكاتالوغ.` };
+      }
       if (!ctx.data.sorted) {
         // صفحة البيع: تصاور الصفحة هوما الأولين، وتصاور الإعلانات من بعدهم
         const rows = q.all(`SELECT id, asset_id FROM ai_jobs WHERE id IN (${ids.map(() => '?').join(',')}) ORDER BY id`, ...ids);
@@ -252,13 +262,13 @@ function launchSteps() {
       const ln = lnOf(ctx), vt = VIDEO_TYPES[ln.video_type] || VIDEO_TYPES.sales;
       let ids = ctx.data.video_jobs || [];
       if (ln.videos && !ctx.data.video_jobs) {
-        const imgs = (ctx.data.ad_assets && ctx.data.ad_assets.length ? ctx.data.ad_assets : jobCounts(ctx.data.image_jobs).assets).slice(0, ln.videos);
+        const imgs = ctx.data.lib ? [] : (ctx.data.ad_assets && ctx.data.ad_assets.length ? ctx.data.ad_assets : jobCounts(ctx.data.image_jobs).assets).slice(0, ln.videos);
         const fr = fakeReq(ln.base);
         ids = imgs.map(aid => AI.createMediaJob({ marketerId: ln.marketer_id, productId: ln.product_id, lpId: ln.lp_id, kind: 'video', req: fr,
           imageUrl: S.assetUrl(q.get('SELECT * FROM assets WHERE id = ?', aid), fr), prompt: vt.move }));
         ctx.save({ video_jobs: ids });
         q.run("UPDATE launches SET videos_created = ? WHERE id = ?", ids.length, ln.id);
-        ctx.log(`بدينا ${vt.label} من التصاور. هادي كتاخد شي دقايق.`);
+        if (ids.length) ctx.log(`بدينا ${vt.label} من التصاور. هادي كتاخد شي دقايق.`);
         setImmediate(() => AI.tick().catch(() => {}));
       }
       const c = jobCounts(ids);
@@ -274,6 +284,7 @@ function launchSteps() {
         if (removed.length) ctx.log(`حيدنا من نص الإعلان: ${removed.join('، ')}.`);
       }
       if (!ln.videos) return { skip: true };
+      if (ctx.data.lib && !ids.length) return { detail: 'ما تصاوبش', say: 'الفيديو ما تصاوبش حيت ما كاينينش تصاور جداد من Higgsfield. الصفحة خدامة بتصاور الكاتالوغ.' };
       if (!c.done) return { detail: 'ما نجحش', say: `الفيديو ما نجحش: ${require('./health').plain('higgsfield', c.err)} الصفحة كملات بالتصاور.` };
       return { detail: 'واجد', say: `${vt.label} واجد.` };
     } },

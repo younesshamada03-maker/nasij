@@ -118,16 +118,37 @@ function systemFor(p) {
   const extra = p.vertical === 'cosmetics' ? ' منتجات التجميل: لا ادعاءات طبية، لا «علاج» ولا «شفاء» ولا نتائج مضمونة ولا «قبل وبعد»، لأن الإعلانات كترفض.' : p.vertical === 'food' ? ' المنتجات الغذائية: لا ادعاءات صحية أو علاجية.' : '';
   return `أنت كاتب نصوص تسويقية لمتاجر ${v} في ${m} (الدفع عند الاستلام). تكتب نصاً صادقاً: لا تخترع آراء زبائن ولا أرقام مبيعات ولا عدّادات وهمية ولا ادعاءات لم ترد في وصف المنتج.${extra} أجب بكائن JSON واحد فقط بدون أي نص قبله أو بعده.`;
 }
+// التصاور الحقيقيين ديال الموديل (من المعمل) باش Claude يحللهم بعينيه، ماشي غير من الوصف
+function productPhotos(productId, k = 3) {
+  const fs = require('node:fs'), path = require('node:path');
+  const out = [];
+  for (const c of q.all("SELECT file FROM creatives WHERE product_id = ? AND kind = 'image' AND COALESCE(original_name,'') NOT LIKE 'ai-%' ORDER BY id LIMIT ?", productId, k)) {
+    try {
+      const buf = fs.readFileSync(path.join(S.UP, c.file));
+      if (buf.length > 4.5e6) continue;
+      out.push({ type: 'image', source: { type: 'base64', media_type: /\.png$/i.test(c.file) ? 'image/png' : /\.webp$/i.test(c.file) ? 'image/webp' : 'image/jpeg', data: buf.toString('base64') } });
+    } catch {}
+  }
+  return out;
+}
+// الإعلان الرابح من الرادار إلا كان الموديل جا منو: الهوك والزاوية ديالو
+function winnerAd(productId) {
+  try { return q.get("SELECT title, body FROM radar_items WHERE product_id = ? ORDER BY id DESC LIMIT 1", productId); } catch { return null; }
+}
 async function generateLpContent({ marketerId, product, style, lang, notes }) {
   if (!textEnabled()) return { content: fallbackContent(product, lang), ai: false };
   const cost = charge(marketerId, 'text', `نص صفحة هبوط: ${product.name}`);
   try {
-    const c = await askJson(`اكتب نص صفحة هبوط لهذا الموديل.
+    const photos = productPhotos(product.id), win = winnerAd(product.id);
+    const text = `اكتب نص صفحة هبوط لهذا الموديل.
+${photos.length ? `عندك ${photos.length} تصاور حقيقيين ديال الموديل. حللهم بعينيك قبل ما تكتب: نوع القطعة، القماش والملمس، القصة والطول، التفاصيل (البوطونات، القب، الجيوب، الياقة…)، الستايل، وفين وكيفاش كتلبس. كتب من التحليل ديالك ومن الوصف، وما تخترعش حاجة ما كتبانش فالتصاور ولا فالوصف.` : ''}
 ${productBrief(product)}
+${win ? `الإعلان الرابح اللي جا منو هاد الموديل (خود منو الزاوية والهوك والطريقة، وما تنقلش الكلام كيما هو): ${String(win.title || '').slice(0, 200)} — ${String(win.body || '').slice(0, 600)}` : ''}
 الأسلوب: ${STYLE_NAME[style] || style}
 اللغة: ${LANG_NAME[lang] || lang}
 ${notes ? 'ملاحظات المسوّق: ' + String(notes).slice(0, 600) : ''}
-${require('./lpcontent').AI_SPEC}`, 7000, systemFor(product));
+${require('./lpcontent').AI_SPEC}`;
+    const c = await askJson(photos.length ? [{ type: 'text', text }, ...photos] : text, 7000, systemFor(product));
     return { content: normalizeContent(c, product, lang), ai: true, cost };
   } catch (e) { refund(marketerId, cost, 'استرجاع: فشل توليد النص'); throw e; }
 }

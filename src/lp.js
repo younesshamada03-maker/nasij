@@ -1,7 +1,7 @@
 'use strict';
 // عرض صفحة الهبوط العامة (4 أساليب) + أكواد البيكسلات
 const { h } = require('./ui');
-const { setting } = require('./db');
+const { setting, q } = require('./db');
 const { FIXED } = require('./lpcontent');
 
 const STYLES = {
@@ -234,10 +234,10 @@ function renderLp({ lp, product, content, media, variants, cities, pixels, actio
   const inStock = variants.filter(v => v.stock > 0);
   const off = lp.compare_price && lp.compare_price > lp.price ? Math.round(100 * (1 - lp.price / lp.compare_price)) : 0;
   const style = THEME[lp.style] ? lp.style : 'luxury';
-  const vLabel = v => [v.size, v.color].filter(Boolean).map(W).join(' · ') || product.name;
+  const vLabel = v => [v.size, v.color].filter(Boolean).map(W).join(' · ') || c.name || product.name;
   const main = images[0] || videos[0];
   const mainHtml = !main ? '' : main.type === 'image'
-    ? `<img src="${h(main.src)}" alt="${h(product.name)}" id="mainImg" fetchpriority="high">`
+    ? `<img src="${h(main.src)}" alt="${h(c.name || product.name)}" id="mainImg" fetchpriority="high">`
     : `<video src="${h(main.src)}" muted playsinline autoplay loop preload="metadata"></video>`;
   const anim = c.animate !== false; const rv = anim ? ' rv' : '';
   const arr = v => (Array.isArray(v) ? v : []);
@@ -402,16 +402,55 @@ ${preview ? '' : pixelEvent(pixels, 'view', { value: lp.price, currency: MK.curr
 </body></html>`;
 }
 
+// صفحة الشكر: كتشكر الكليانة، كتعاود ليها الطلبية، وكتوجدها للمكالمة ديال التأكيد باش يطلع التأكيد
+const THX = {
+  darija: { hi: n => `شكرا ${n}!`, hi0: 'شكرا بزاف!', got: 'الطلبية ديالك وصلاتنا', call: 'غادي نعيطو ليك قريب باش نأكدو معاك المقاس والعنوان.', ans: 'جاوبي على التيليفون ملي نعيطو، باش نصيفطو ليك الطلبية بلا تأخير.', ph: 'غادي نعيطو على هاد الرقم:', wrong: 'إلا كان الرقم غالط، دوزي الطلب من جديد بالرقم الصحيح.', sum: 'الطلبية ديالك', size: 'المقاس واللون', qty: 'الكمية', tot: 'المجموع', pay: 'كتخلصي ملّي توصلك الطلبية، ماشي دابا.', love: b => `شكرا على الثقة ديالك ف${b}. فرحانين بيك، ونتمناو يعجبك بزاف.`, ref: 'رقم الطلبية', back: 'رجعي للصفحة' },
+  ar: { hi: n => `شكراً ${n}!`, hi0: 'شكراً جزيلاً!', got: 'وصلنا طلبك', call: 'سنتصل بك قريباً لتأكيد المقاس والعنوان.', ans: 'أجيبي على الهاتف عند اتصالنا حتى نرسل طلبك دون تأخير.', ph: 'سنتصل على هذا الرقم:', wrong: 'إذا كان الرقم خاطئاً، أعيدي الطلب بالرقم الصحيح.', sum: 'طلبك', size: 'المقاس واللون', qty: 'الكمية', tot: 'المجموع', pay: 'الدفع عند استلام الطلب، وليس الآن.', love: b => `شكراً لثقتك في ${b}. سعداء بك ونتمنى أن يعجبك.`, ref: 'رقم الطلب', back: 'العودة إلى الصفحة' },
+  fr: { hi: n => `Merci ${n} !`, hi0: 'Merci beaucoup !', got: 'Votre commande est bien reçue', call: 'Nous vous appelons bientôt pour confirmer la taille et l’adresse.', ans: 'Répondez à notre appel pour que votre commande parte sans retard.', ph: 'Nous appellerons ce numéro :', wrong: 'Si le numéro est faux, refaites la commande avec le bon numéro.', sum: 'Votre commande', size: 'Taille et couleur', qty: 'Quantité', tot: 'Total', pay: 'Vous payez à la livraison, pas maintenant.', love: b => `Merci pour votre confiance en ${b}. Nous espérons qu’il vous plaira.`, ref: 'N° de commande', back: 'Retour à la page' },
+};
+const THX_CSS = `.thx2{max-width:560px;margin:0 auto;padding:28px 16px 48px}
+.thx2 .ok{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;margin:0 auto 12px;background:var(--btn);color:var(--btnTx);font-size:2rem;font-weight:800}
+.thx2 h1{text-align:center;margin:0;font-size:1.7rem}.thx2 .got{text-align:center;color:var(--tx2);margin:.3rem 0 1.2rem;font-weight:600}
+.thx2 .call{border:2px solid var(--ac);border-radius:var(--r);padding:16px;margin-bottom:14px;background:var(--card)}
+.thx2 .call b{display:block;font-size:1.08rem;margin-bottom:.35rem}.thx2 .call p{margin:.25rem 0;color:var(--tx2)}
+.thx2 .ph{display:inline-block;font-size:1.25rem;font-weight:800;letter-spacing:.04em;margin:.3rem 0;color:var(--tx)}
+.thx2 .wrong{font-size:.86rem;color:var(--mu)}
+.thx2 .sum{border:1px solid var(--ln);border-radius:var(--r);padding:14px 16px;background:var(--card);margin-bottom:14px}
+.thx2 .sum h2{font-size:1rem;margin:0 0 .5rem}.thx2 .row{display:flex;justify-content:space-between;gap:12px;padding:.45rem 0;border-bottom:1px dashed var(--ln)}
+.thx2 .row:last-of-type{border:0}.thx2 .row span{color:var(--tx2)}.thx2 .tot b{font-size:1.15rem;color:var(--pr)}
+.thx2 .pay{margin:.6rem 0 0;font-weight:600}.thx2 .love{text-align:center;color:var(--tx2);margin:18px 0 10px}
+.thx2 .ref{text-align:center;color:var(--mu);font-size:.86rem}.thx2 .back{text-align:center;margin-top:10px}`;
 function renderThanks({ lp, product, order, pixels, backPath }) {
-  const t = T[lp.lang] || T.ar;
+  const t = T[lp.lang] || T.ar, x = THX[lp.lang] || THX.darija;
   const style = THEME[lp.style] ? lp.style : 'luxury';
+  let c = {}; try { c = JSON.parse(lp.content_json || '{}'); } catch {}
+  const pname = c.name || product.name;
+  const cur = order.currency && order.currency !== 'MAD' ? require('./markets').symbol(order.market, lp.lang) : lp.lang === 'fr' && setting('currency') === 'درهم' ? 'DH' : setting('currency');
+  const items = q.all('SELECT i.qty, v.size, v.color FROM order_items i LEFT JOIN variants v ON v.id = i.variant_id WHERE i.order_id = ?', order.id);
+  const qty = items.reduce((a, i) => a + (i.qty || 1), 0) || 1;
+  const vs = [...new Set(items.map(i => [i.size, i.color].filter(Boolean).join(' · ')).filter(Boolean))].join('، ');
+  const first = String(order.customer_name || '').trim().split(/\s+/)[0];
+  const brand = c.brand || lp.title || '';
   return `<!doctype html><html lang="${lp.lang === 'fr' ? 'fr' : 'ar'}" dir="${lp.lang === 'fr' ? 'ltr' : 'rtl'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex"><title>${h(t.thanks)}</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=${FONT[style]}&display=swap">
-<style>:root{${THEME[style]}}${CSS}</style>${pixelHead(pixels)}</head><body>
-<div class="thx"><div class="ok">✓</div><h1>${h(t.thanks)}</h1><p class="sub">${h(t.thanksSub)}</p>
-<div class="form"><p>${h(t.ref)}: <b dir="ltr">${h(order.ref)}</b></p><p>${h(lp.lang === 'fr' ? String(lp.title || product.name).split(/[.:]/)[0] : product.name)} · ${order.total_price} ${h(order.currency && order.currency !== 'MAD' ? require('./markets').symbol(order.market, lp.lang) : lp.lang === 'fr' && setting('currency') === 'درهم' ? 'DH' : setting('currency'))}</p></div>
-<p><a href="${h(backPath)}">${h(t.back)}</a></p></div>
+<style>:root{${THEME[style]}}${CSS}${THX_CSS}</style>${pixelHead(pixels)}</head><body>
+${c.brand ? `<div class="brand">${h(c.brand)}</div>` : ''}
+<main class="thx2">
+  <div class="ok">✓</div>
+  <h1>${h(first ? x.hi(first) : x.hi0)}</h1>
+  <p class="got">${h(x.got)}</p>
+  <section class="call"><b>📞 ${h(x.call)}</b><p>${h(x.ans)}</p>${order.phone ? `<p>${h(x.ph)}<br><span class="ph" dir="ltr">${h(order.phone)}</span></p><p class="wrong">${h(x.wrong)}</p>` : ''}</section>
+  <section class="sum"><h2>${h(x.sum)}</h2>
+    <div class="row"><span>${h(pname)}</span><b></b></div>
+    ${vs ? `<div class="row"><span>${h(x.size)}</span><b>${h(vs)}</b></div>` : ''}
+    <div class="row"><span>${h(x.qty)}</span><b>${qty}</b></div>
+    <div class="row tot"><span>${h(x.tot)}</span><b>${order.total_price} ${h(cur)}</b></div>
+    <p class="pay">${h(x.pay)}</p></section>
+  ${brand ? `<p class="love">${h(x.love(brand))}</p>` : ''}
+  <p class="ref">${h(x.ref)}: <b dir="ltr">${h(order.ref)}</b></p>
+  <p class="back"><a href="${h(backPath)}">${h(x.back)}</a></p>
+</main>
 <script>${pixelEvent(pixels, 'purchase', { value: order.total_price, currency: order.currency || 'MAD', eventId: order.ref, contentId: product.code || product.id })}</script>
 </body></html>`;
 }

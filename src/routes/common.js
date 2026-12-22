@@ -28,7 +28,7 @@ const HOME = { admin: '/admin', marketer: '/m/catalog', factory: '/f/products', 
 
 r.get('/', (req, res) => {
   if (req.user) return res.redirect(HOME[req.user.role]);
-  res.send(require('../home').landing(req));
+  res.send(process.env.WINGS === 'all' ? require('../home').landing(req) : require('../homeaff').home(req));
 });
 // صفحة عامة لكل فئة: كل واحد كيشوف غير الصفحة ديالو
 r.get('/for/:who', (req, res, next) => {

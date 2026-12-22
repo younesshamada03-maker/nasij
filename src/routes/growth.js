@@ -151,7 +151,7 @@ r.get('/lp/:id', (req, res) => {
   const defPrompt = 'Photorealistic smartphone photo of a young Moroccan woman wearing exactly this garment (same fabric, color, cut and details as the reference image), natural daylight, real everyday location, full body, no text, no watermark';
   const imgOptions = images.map(x => `<option value="${x.v}">${h(x.label)}</option>`).join('');
   const urls = lpUrls(lp, req);
-  res.send(layout(req, lp.title, `
+  res.send(layout(req, lp.title, `<div class="aiw aiw-ed">
   <div class="card">
     <div class="card-h"><h3>${h(p.name)} ${badge(LP_STATUS, lp.status)}</h3>
       <div class="actions">
@@ -224,43 +224,43 @@ r.get('/lp/:id', (req, res) => {
     ${creatives.filter(x => !inLp.has(x.id)).length ? `<form method="post" action="/m/lp/${lp.id}/media" class="inline">${csrfInput(req)}<input type="hidden" name="op" value="add">
       <select name="c">${creatives.filter(x => !inLp.has(x.id)).map(x => `<option value="${x.id}">${x.kind === 'image' ? 'صورة' : 'فيديو'} #${x.id} من مكتبة الموديل</option>`).join('')}</select><button class="btn ghost sm">إضافة</button></form>` : ''}
     <form method="post" action="/m/lp/${lp.id}/upload?_csrf=${h(req.csrf)}" enctype="multipart/form-data" class="upload">
-      <input type="file" name="files" multiple accept="image/*,video/*" required><button class="btn sm">رفع صوري أو فيديوهاتي</button></form>
+      <label class="fpick"><input type="file" name="files" multiple accept="image/*,video/*" required onchange="this.parentNode.querySelector('span').textContent=this.files.length?this.files.length+' ملفات مختارين':'🖼️ ختار التصاور ولا الفيديوهات'"><span>🖼️ ختار التصاور ولا الفيديوهات</span></label><button class="btn sm">رفع صوري أو فيديوهاتي</button></form>
   </div>
 
   <div class="card">
-    <h3>توليد بالذكاء الاصطناعي</h3>
+    <h3>✦ صاوب تصاور وفيديوهات بالـ AI</h3>
     ${aiStatus()}
     <div class="cols">
       <form method="post" action="/m/lp/${lp.id}/ai" class="sub-card">${csrfInput(req)}<input type="hidden" name="kind" value="image">
-        <h4>صور واقعية للموديل على فتيات</h4>
-        <label>صورة المنتج المرجعية<select name="ref" required>${imgOptions || '<option value="">لا توجد صور في المكتبة</option>'}</select></label>
-        <label>الوصف<textarea name="prompt" rows="4" maxlength="1500">${h(defPrompt)}</textarea></label>
-        <label>عدد الصور<select name="n"><option>1</option><option>2</option><option>4</option></select></label>
-        <button class="btn sm" ${AI.mediaEnabled() && images.length ? '' : 'disabled'}>توليد الصور</button>
+        <h4>✦ تصاور جداد بالموديل ملبوس</h4>
+        <label>التصويرة ديال الموديل<select name="ref" required>${imgOptions || '<option value="">لا توجد صور في المكتبة</option>'}</select></label>
+        <input type="hidden" name="prompt" value="${h(defPrompt)}"><label>زيد ملاحظة (اختياري)<textarea name="note" rows="2" maxlength="400" placeholder="مثلا: فالزنقة، ضو الصباح، البنت كتمشي"></textarea></label>
+        <label>شحال من تصويرة<select name="n"><option>1</option><option>2</option><option>4</option></select></label>
+        <button class="btn sm" data-ai ${AI.mediaEnabled() && images.length ? '' : 'disabled'}>صاوب التصاور</button>
       </form>
       <form method="post" action="/m/lp/${lp.id}/ai" class="sub-card">${csrfInput(req)}<input type="hidden" name="kind" value="video">
-        <h4>فيديو قصير من صورة</h4>
-        <label>الصورة<select name="ref" required>${imgOptions || '<option value="">لا توجد صور</option>'}</select></label>
-        <label>الحركة المطلوبة<textarea name="prompt" rows="3" maxlength="1500">The woman walks slowly toward the camera and turns to show the outfit, natural handheld phone video</textarea></label>
-        <button class="btn sm" ${AI.mediaEnabled() && images.length ? '' : 'disabled'}>توليد الفيديو</button>
+        <h4>✦ فيديو قصير من تصويرة</h4>
+        <label>التصويرة<select name="ref" required>${imgOptions || '<option value="">لا توجد صور</option>'}</select></label>
+        <input type="hidden" name="prompt" value="The woman walks slowly toward the camera and turns to show the outfit, natural handheld phone video"><label>زيد ملاحظة (اختياري)<textarea name="note" rows="2" maxlength="400" placeholder="مثلا: فالزنقة، ضو الصباح، البنت كتمشي"></textarea></label>
+        <button class="btn sm" data-ai ${AI.mediaEnabled() && images.length ? '' : 'disabled'}>صاوب الفيديو</button>
       </form>
       <div class="sub-card">
-        <h4>فيديو ترند مع لباسنا</h4>
-        <p class="muted">ارفع فيديو مرجعياً (ترند)، ونبدّل اللباس الذي فيه بموديلنا.</p>
-        <form method="post" action="/m/lp/${lp.id}/ref?_csrf=${h(req.csrf)}" enctype="multipart/form-data" class="upload"><input type="file" name="file" accept="video/*" required><button class="btn ghost sm">رفع الفيديو المرجعي</button></form>
+        <h4>✦ فيديو ترند بالموديل ديالك</h4>
+        <p class="muted">رفع فيديو ترند، والـ AI كيبدل اللبسة اللي فيه بالموديل ديالك.</p>
+        <form method="post" action="/m/lp/${lp.id}/ref?_csrf=${h(req.csrf)}" enctype="multipart/form-data" class="upload"><label class="fpick"><input type="file" name="file" accept="video/*" required onchange="this.parentNode.querySelector('span').textContent=this.files[0]?this.files[0].name:'📹 ختار الفيديو'"><span>📹 ختار الفيديو</span></label><button class="btn ghost sm">رفع الفيديو المرجعي</button></form>
         <form method="post" action="/m/lp/${lp.id}/ai">${csrfInput(req)}<input type="hidden" name="kind" value="swap">
           <label>الفيديو المرجعي<select name="video" required>${refVideos.map(v => `<option value="${v.id}">${h(v.original_name || 'فيديو #' + v.id)}</option>`).join('') || '<option value="">ارفع فيديو أولاً</option>'}</select></label>
-          <label>صورة الموديل<select name="ref" required>${imgOptions || '<option value="">لا توجد صور</option>'}</select></label>
-          <label>الوصف<textarea name="prompt" rows="2" maxlength="1500">Replace the outfit worn in the video with the garment from the reference image, keep the same person, motion, background and lighting</textarea></label>
-          <button class="btn sm" ${AI.mediaEnabled() && images.length && refVideos.length ? '' : 'disabled'}>تبديل اللباس</button>
+          <label>التصويرة ديال الموديل<select name="ref" required>${imgOptions || '<option value="">لا توجد صور</option>'}</select></label>
+          <input type="hidden" name="prompt" value="Replace the outfit worn in the video with the garment from the reference image, keep the same person, motion, background and lighting">
+          <button class="btn sm" data-ai ${AI.mediaEnabled() && images.length && refVideos.length ? '' : 'disabled'}>بدّل اللبسة</button>
         </form>
       </div>
     </div>
-    ${jobs.length ? `<h4>آخر المهام</h4>${table(['النوع', 'الحالة', 'التاريخ', ''], jobs.map(j => [h(JOB_KIND[j.kind]), badge(JOB_STATUS, j.status), date(j.created_at), h(require('../ui').sellerSafe(req, j.error || ''))]))}` : ''}
+    ${jobs.length ? `<h4>آخر المهام</h4>${table(['النوع', 'الحالة', 'التاريخ', ''], jobs.slice(0, 5).map(j => [h(JOB_KIND[j.kind]), badge(JOB_STATUS, j.status), date(j.created_at), h(require('../ui').sellerSafe(req, j.error || ''))]))}` : ''}
   </div>
 
   <form method="post" action="/m/lp/${lp.id}/delete" class="card">${csrfInput(req)}<button class="btn ghost sm danger" data-confirm="حذف الصفحة نهائياً؟ الطلبيات تبقى.">حذف الصفحة</button></form>
-  `));
+  </div>`));
 });
 
 r.get('/lp/:id/preview', (req, res) => {
@@ -391,7 +391,7 @@ r.post('/lp/:id/ai', (req, res) => {
       videoUrl = S.assetUrl(v, req);
     }
     const n = kind === 'image' ? Math.min(4, Math.max(1, Number(req.body.n) || 1)) : 1;
-    for (let i = 0; i < n; i++) AI.createMediaJob({ marketerId: req.user.id, productId: lp.product_id, lpId: lp.id, kind, prompt: req.body.prompt, imageUrl, videoUrl, req });
+    for (let i = 0; i < n; i++) AI.createMediaJob({ marketerId: req.user.id, productId: lp.product_id, lpId: lp.id, kind, prompt: String(req.body.prompt || '') + (String(req.body.note || '').trim() ? '. Extra direction from the seller (translate if needed): ' + String(req.body.note).trim().slice(0, 400) : ''), imageUrl, videoUrl, req });
     setImmediate(() => AI.tick().catch(() => {}));
     redirectMsg(res, `/m/lp/${lp.id}`, 'بدأ التوليد. ستصلك إشعارات عندما تجهز الملفات وتُضاف إلى الصفحة تلقائياً.');
   } catch (e) { redirectMsg(res, `/m/lp/${lp.id}`, e.message, true); }

@@ -106,7 +106,8 @@ function flash(req) {
 // البائع والمعمل ما كيشوفوش السميات ديال الخدمات التقنية، الأثمنة ديالها، المفاتيح ولا الأخطاء التقنية.
 // الإدارة (ولا الإدارة ملي كتشوف كبائع) كتشوف كلشي كيما هو.
 const TECH = /(Claude|Anthropic|Higgsfield|Kling|Seedance|qwen|Apify|OpenAI|Gemini|\bAPI\b|credits?|console\.|not_enough|model_not_found|\b40[0-9]\b|\b50[0-9]\b|مفتاح|دولار|\{")/i;
-function isStaff(req) { return !!(req && req.user && (req.user.role === 'admin' || require('./routes/hub').backAdmin(req))); }
+// ملي الإدارة كتدخل كبائع، كتشوف بالضبط داكشي اللي كيشوفو البائع
+function isStaff(req) { return !!(req && req.user && req.user.role === 'admin'); }
 function sellerSafe(req, text, fallback) {
   if (!text || isStaff(req) || !TECH.test(String(text))) return text;
   if (/فيديو/.test(text) && /الكاتالوغ|تصاور/.test(text)) return 'الفيديو ما تصاوبش هاد المرة، والصفحة خدامة بتصاور الموديل.';

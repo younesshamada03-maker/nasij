@@ -1523,3 +1523,34 @@ body.app .side .side-lsw a.on{background:var(--ink);border-color:var(--ink)}
 .aiw .btn[data-ai]::before{background:rgba(255,255,255,.2)!important;color:#fff!important}
 .aiw .airw h3{color:transparent!important}
 .acc-own input[type=color]::-webkit-color-swatch-wrapper{padding:0}.acc-own input[type=color]::-webkit-color-swatch{border:0;border-radius:50%}.acc-own input[type=color]::-moz-color-swatch{border:0;border-radius:50%}
+
+/* صفحة تعديل الصفحة بنفس عالم الـ AI */
+.aiw-ed{display:flex;flex-direction:column;gap:.9rem}
+.aiw-ed>.card,.aiw-ed>form.card{margin:0}
+.aiw .sub-card{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:18px;padding:1rem}
+.aiw .stat{background:rgba(255,255,255,.05)!important;border:1px solid rgba(255,255,255,.12)!important;border-radius:16px}
+.aiw .stat strong{background:linear-gradient(135deg,#c4b5fd,#67e8f9);-webkit-background-clip:text;background-clip:text;color:transparent}
+.aiw .stat small{color:#9aa4c7}
+.aiw .qscore{background:rgba(255,255,255,.06)!important}.aiw .qs-n{border-color:#22d3ee!important;box-shadow:0 0 24px -6px rgba(34,211,238,.7)}.aiw .qs-n b{color:#fff}
+.aiw .qs-l li span{color:#fbbf24}
+.aiw .style-card,.aiw .lay-card{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.14);color:#e8ecff}
+.aiw .style-card small,.aiw .lay-card small{color:#9aa4c7}
+.aiw .style-card:has(input:checked),.aiw .lay-card:has(input:checked){border-color:#22d3ee;box-shadow:0 0 0 2px #22d3ee inset,0 0 30px -10px rgba(34,211,238,.8)}
+.aiw .lay-sk{background:rgba(255,255,255,.06)}
+.aiw .acc-none span{background:rgba(255,255,255,.1);color:#e8ecff}.aiw .acc-sw input:checked+span{box-shadow:0 0 0 3px #060a1c,0 0 0 5px #22d3ee}
+.aiw .tbl-wrap{background:transparent}.aiw .tbl,.aiw .tbl td,.aiw .tbl th{background:transparent!important;color:#e8ecff;border-color:rgba(255,255,255,.1)!important}
+.aiw .tbl th,.aiw .tbl td::before{color:#9aa4c7}
+.aiw details.more,.aiw details{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:.6rem .8rem}
+.aiw summary{color:#c4b5fd;cursor:pointer;font-weight:700}
+.aiw .media{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.1)}
+.aiw .badge{filter:saturate(1.2)}
+.aiw .neg{color:#fca5a5}
+.aiw .check{color:#e8ecff}
+.aiw .btn.danger{background:rgba(248,113,113,.12)!important;color:#fecaca!important;box-shadow:inset 0 0 0 1px rgba(248,113,113,.4)!important}
+.aiw option{background:#0b1233;color:#fff}
+.fpick{position:relative;display:inline-flex!important;align-items:center;cursor:pointer;margin:0 0 .5rem!important}
+.fpick input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.fpick span{display:inline-flex;align-items:center;gap:.4rem;padding:.65rem 1.1rem;border-radius:999px;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.22);color:#e8ecff;font-weight:700;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.aiw .upload{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+.aiw .hint{background:rgba(124,58,237,.12);border-color:rgba(124,58,237,.35);color:#ddd6fe}
+.aiw .tbl tr{background:rgba(255,255,255,.04)!important;border-color:rgba(255,255,255,.1)!important;box-shadow:none!important}

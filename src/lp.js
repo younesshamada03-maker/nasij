@@ -27,7 +27,7 @@ const LANGS = { ar: 'العربية الفصحى', darija: 'الدارجة ال�
 
 // الستيلات ديال الصفحة: كل واحد عندو ترتيب ديال الأقسام وطريقة ديال البيع. اللون كيتختار بوحدو (THEME + accent).
 const LAYOUTS = {
-  xpage: { name: 'بحال xPage', desc: 'الفورم فوق مع التصاور، مميزات بالإيموجي، وأقسام كتجاوب على كل سؤال', formTop: true, order: ['pains', 'angles', 'details', 'gallery', 'steps', 'fears', 'compare', 'desc', 'faq'] },
+  xpage: { name: '⭐ المقترح', desc: 'الفورم فوق مع التصاور، مميزات بالإيموجي، وأقسام كتجاوب على كل سؤال', formTop: true, order: ['pains', 'angles', 'details', 'gallery', 'steps', 'fears', 'compare', 'desc', 'faq'] },
   chic: { name: 'أناقة وشيك', desc: 'تصويرة كبيرة، كلام قليل وراقي بلا إيموجي، والفورم من بعد التصاور', formTop: false, order: ['angles', 'gallery', 'details', 'desc', 'order', 'fears', 'faq'] },
   story: { name: 'قصة', desc: 'كتبدا بالموقف اللي كتعيشو الزبونة، ومن بعد كيبان الموديل والحل', formTop: true, pre: ['pains'], order: ['angles', 'gallery', 'details', 'steps', 'fears', 'faq'] },
   offer: { name: 'عرض قوي', desc: 'العرض والثمن والضمان هوما الأولين، والمقارنة قريبة من الفوق', formTop: true, order: ['compare', 'steps', 'angles', 'pains', 'gallery', 'fears', 'faq'] },

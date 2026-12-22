@@ -47,7 +47,7 @@ function home(req) {
     <article class="hx-step" data-i="1">
       <span class="hx-k">التصاور والصفحة</span>
       <h2>فدقايق، صفحة بيع كتبيع.</h2>
-      <p>4 تصاور جداد خاصين بالبراند ديالك من الموديل الحقيقي، صفحة بالدارجة مكتوبة بحال كوبيرايتر محترف، المقاسات والألوان، وفورم كتعمرو الزبونة فـ 20 ثانية.</p>
+      <p>3 تصاور للإعلانات كيبانو بحال تصاور زبونة حقيقية، و3 تصاور نقية لصفحة البيع، من الموديل الحقيقي، صفحة بالدارجة مكتوبة بحال كوبيرايتر محترف، المقاسات والألوان، وفورم كتعمرو الزبونة فـ 20 ثانية.</p>
       <div class="hx-phone"><div class="hx-scr"><img src="${M('s2')}" alt=""><div class="hx-lp"><b>${h(ex.name)}</b><span>${price} درهم · الخلاص ملي توصلك</span><i>طلبي دابا</i></div></div></div>
     </article>
     <article class="hx-step" data-i="2">
@@ -78,9 +78,9 @@ function home(req) {
   const build = `<section class="hs dark" id="how"><div class="hs-in hb">
   <div class="hb-copy"><span class="hs-k">02 · الإطلاق بكليكة</span><h2>كليكة وحدة.<br><em>والوكيل كيخدم قدام عينيك.</em></h2>
     <ol class="hb-steps" data-hb>
-      <li class="on"><b><i>1</i>الصور</b><span>4 تصاور جداد ديال الموديل، كيبانو وحدة بوحدة.</span></li>
+      <li class="on"><b><i>1</i>الصور</b><span>3 تصاور للإعلانات، ومن بعد 3 لصفحة البيع، كيبانو وحدة بوحدة.</span></li>
       <li><b><i>2</i>صفحة البيع</b><span>النص بالدارجة، المقاسات والألوان، والفورم.</span></li>
-      <li><b><i>3</i>فيديو الإعلان</b><span>9:16، بالنوع اللي ختاريتي، ونص الإعلان.</span></li>
+      <li><b><i>3</i>فيديو الإعلان</b><span>9:16، بالنوع اللي ختاريتي، ونص الإعلان. ولا بلا فيديو إلا بغيتي غير التصاور.</span></li>
       <li><b><i>4</i>النشر والبيكسل</b><span>الرابط واجد، وPurchase كيتسجل فصفحة الشكر.</span></li>
     </ol><a class="btn lg" href="${join}">جرب بموديل</a></div>
   <div class="hb-win"><div class="hb-bar"><i></i><i></i><i></i><span>${name}</span><b class="hb-live">مباشر</b></div>

@@ -1410,3 +1410,4 @@ body.app .td-card.hot{border-color:#0b0f19;background:#fff;box-shadow:inset 0 0 
 @media (max-width:900px){body.app .side{box-shadow:-20px 0 40px rgba(0,0,0,.15)}}
 .lf-err{background:#fee2e2;color:#991b1b;border:1px solid #fecaca;border-radius:14px;padding:.8rem 1rem;margin:12px 0;font-weight:600;line-height:1.6}
 .lf-wait{font-size:.8rem;color:#555;margin:0 0 .4rem;flex-basis:100%}
+.lf:has([data-wantvid]:not(:checked)) [data-vidtype]{display:none}

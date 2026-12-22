@@ -29,7 +29,7 @@ r.get('/launch/:pid', (req, res) => {
   const refs = LN.refImages(p.id);
   const media = AI.mediaEnabled();
   const lib = LN.libraryMedia(p.id);
-  const qt = LN.quote(4, 1);
+  const qt = LN.quote(6, 1);
   const free = qt.billing !== 'marketer';
   const cost = p.owner_type === 'factory' ? p.wholesale_price : p.service_fee;
   const fee = Number(setting('default_delivery_fee')) || Math.round((q.get("SELECT AVG(delivery_fee) f FROM cities WHERE active = 1 AND delivery_fee > 0 AND market = 'MA'") || {}).f || 35);
@@ -40,7 +40,7 @@ r.get('/launch/:pid', (req, res) => {
   res.send(layout(req, 'طلق الموديل', `
   <form method="post" action="/m/launch/${p.id}" class="lf" data-once data-profit data-cost="${h(cost)}" data-fee="${h(fee)}">
     ${csrfInput(req)}<input type="hidden" name="idem" value="${require('node:crypto').randomBytes(12).toString('hex')}">
-    <input type="hidden" name="media_source" value="${ai ? 'ai' : 'library'}"><input type="hidden" name="photos" value="4"><input type="hidden" name="videos" value="1">
+    <input type="hidden" name="media_source" value="${ai ? 'ai' : 'library'}"><input type="hidden" name="photos" value="6">
     <input type="hidden" name="lang" value="darija"><input type="hidden" name="auto_publish" value="1">
     <div class="lf-head">${V.productCover(p)}<div><h2>${h(p.name)}</h2><small class="muted">ثمن الجملة: ${money(cost)}</small></div></div>
     <div class="card lf-body">
@@ -48,12 +48,16 @@ r.get('/launch/:pid', (req, res) => {
       <label>ثمن البيع (${cur()})<input type="number" name="price" min="1" step="1" required value="${h(price)}" inputmode="numeric" data-price></label>
       <p class="lf-profit" data-profit-out>الربح ديالك فكل قطعة توصلات: <b>${money(price - cost - fee)}</b></p>
       <small class="muted">ثمن البيع ناقص ثمن الجملة (${h(cost)}) وناقص التوصيل (${h(fee)}).</small>
-      <fieldset class="lf-type"><legend>نوع الفيديو</legend>
+      <fieldset class="lf-type"><legend>شنو بغيتي يتصاوب</legend>
+        <label class="lf-opt"><input type="radio" name="videos" value="1" checked data-wantvid><b>تصاور + فيديو</b><small>3 تصاور للإعلانات، 3 للصفحة، وفيديو إعلان</small></label>
+        <label class="lf-opt"><input type="radio" name="videos" value="0"><b>تصاور بلا فيديو</b><small>3 تصاور للإعلانات و3 للصفحة</small></label>
+      </fieldset>
+      <fieldset class="lf-type" data-vidtype><legend>نوع الفيديو</legend>
         ${types.map(([k, t], i) => `<label class="lf-opt"><input type="radio" name="video_type" value="${k}" ${i ? '' : 'checked'}><b>${h(t.label)}</b><small>${h(t.hint)}</small></label>`).join('')}
       </fieldset>
     </div>
     <div class="card lf-what"><b>شنو غادي يتصاوب</b>
-      <ol><li>${ai ? '4 تصاور جداد ديال الموديل، خاصين بيك' : 'التصاور ديال الموديل من المكتبة'}</li><li>صفحة البيع بالدارجة</li><li>${ai ? 'فيديو إعلان عمودي ونص الإعلان' : 'نص الإعلان'}</li><li>النشر مع البيكسل ديالك</li></ol>
+      <ol><li>${ai ? '3 تصاور ديال الإعلانات كيبانو حقيقيين، ومن بعد 3 تصاور ديال صفحة البيع' : 'التصاور ديال الموديل من المكتبة'}</li><li>صفحة البيع بالدارجة</li><li>${ai ? 'فيديو إعلان عمودي (إلا ختاريتيه) ونص الإعلان' : 'نص الإعلان'}</li><li>النشر مع البيكسل ديالك</li></ol>
       ${ai ? '' : `<p class="hint">${media ? 'هاد الموديل ما عندو حتى تصويرة مرجعية، غادي نخدمو بتصاور المكتبة.' : 'التصاور الجداد متوقفين حتى تزيد الإدارة مفتاح Higgsfield. غادي نخدمو بتصاور المكتبة.'}</p>`}
     </div>
     ${req.query.err ? `<div class="lf-err" role="alert" id="lf-err">${h(req.query.err)}</div>` : ''}

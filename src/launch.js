@@ -11,10 +11,28 @@ const LP = require('./lp');
 const STATUS = {
   generating: ['كيتصاوب', 'blue'], ready: ['واجد للنشر', 'amber'], published: ['منشور', 'green'], failed: ['ما كملش', 'red'],
 };
-const PHOTO_CHOICES = [3, 4, 5, 8];
+const PHOTO_CHOICES = [3, 4, 5, 6, 8];
+// أول 3 تصاور ديال الإعلانات (بحال تصاور زبونة حقيقية)، والباقي ديال صفحة البيع
+const AD_PHOTOS = 3;
 const VIDEO_CHOICES = [0, 1, 2];
 const RESERVED = ['www', 'app', 'api', 'admin', 'mail', 'static'];
 
+const AD_SCENES = [
+  'mirror selfie in a bedroom, holding the phone, casual real-life look',
+  'walking in a sunny Moroccan street, photo taken by a friend, candid moment',
+  'close-up of the fabric and details while she holds the garment, shot by hand at home',
+];
+const LP_SCENES = [
+  'full body front view, standing straight in a clean bright studio, plain light background, e-commerce product photo',
+  'full body back view in the same clean studio, showing the back of the garment',
+  'three-quarter view walking slowly in the studio, the garment moving naturally',
+  'standing at home next to a window with soft daylight, full body',
+  'in a calm Moroccan riad courtyard, full body',
+];
+function photoPrompt(i, who) {
+  if (i < AD_PHOTOS) return `Realistic UGC photo for a social media ad, looks like a real customer shot it on an iPhone, not a studio photo. ${who} wearing exactly the garment from the first reference image (same fabric, color, cut and details), ${AD_SCENES[i % AD_SCENES.length]}, natural light, slight imperfections, no text, no watermark, no logo`;
+  return `Photorealistic vertical e-commerce photo of ${who} wearing exactly the garment from the first reference image (same fabric, color, cut and details), ${LP_SCENES[(i - AD_PHOTOS) % LP_SCENES.length]}, soft even light, sharp details, no text, no watermark, no logo`;
+}
 const SCENES = [
   'walking in a sunny Moroccan street with old doors behind her',
   'standing at home next to a window with soft daylight',
@@ -53,7 +71,8 @@ function talents(ids) {
   return all.filter(t => want.has(t.id));
 }
 function refImages(productId) {
-  return q.all("SELECT id FROM creatives WHERE product_id = ? AND kind = 'image' ORDER BY id", productId);
+  const orig = q.all("SELECT id FROM creatives WHERE product_id = ? AND kind = 'image' AND COALESCE(original_name,'') NOT LIKE 'ai-%' ORDER BY id", productId);
+  return orig.length ? orig : q.all("SELECT id FROM creatives WHERE product_id = ? AND kind = 'image' ORDER BY id", productId);
 }
 function quote(photos, videos) {
   const text = AI.priceFor('text'), image = AI.priceFor('image'), video = AI.priceFor('video');
@@ -149,12 +168,22 @@ async function createLaunch(user, a, req) {
 const lnOf = ctx => q.get('SELECT * FROM launches WHERE id = ?', ctx.input.launch_id);
 function jobCounts(ids) {
   if (!ids || !ids.length) return { done: 0, failed: 0, open: 0, total: 0, err: null };
-  const rows = q.all(`SELECT id, status, error, asset_id FROM ai_jobs WHERE id IN (${ids.map(() => '?').join(',')})`, ...ids);
+  const rows = q.all(`SELECT id, status, error, asset_id FROM ai_jobs WHERE id IN (${ids.map(() => '?').join(',')}) ORDER BY id`, ...ids);
   return { done: rows.filter(r => r.status === 'done').length, failed: rows.filter(r => r.status === 'failed').length,
     open: rows.filter(r => r.status === 'queued' || r.status === 'running').length, total: ids.length,
     err: (rows.find(r => r.status === 'failed' && r.error) || {}).error || null, assets: rows.filter(r => r.asset_id).map(r => r.asset_id) };
 }
-// الترتيب: الصور ← صفحة البيع ← فيديو الإعلان ← النشر والبيكسل
+async function addToCatalog(asset, productId, userId) {
+  const fs = require('node:fs'), path = require('node:path');
+  const ext = (asset.mime || '').includes('png') ? '.png' : (asset.mime || '').includes('webp') ? '.webp' : '.jpg';
+  const name = `ai-${Date.now()}-${require('node:crypto').randomBytes(4).toString('hex')}${ext}`;
+  if (asset.file && fs.existsSync(path.join(S.UP, asset.file))) fs.copyFileSync(path.join(S.UP, asset.file), path.join(S.UP, name));
+  else if (asset.url) { const r = await fetch(asset.url, { signal: AbortSignal.timeout(20000) }); if (!r.ok) return false; fs.writeFileSync(path.join(S.UP, name), Buffer.from(await r.arrayBuffer())); }
+  else return false;
+  q.run('INSERT INTO creatives(product_id, kind, file, original_name, size, uploaded_by) VALUES (?,?,?,?,?,?)', productId, 'image', name, name, fs.statSync(path.join(S.UP, name)).size, userId);
+  return true;
+}
+// الترتيب: الصور (الإعلانات ثم الصفحة) ← صفحة البيع ← فيديو الإعلان ← النشر والبيكسل
 function launchSteps() {
   return [
     { key: 'images', label: 'الصور', attempts: 1, resetKeys: ['image_jobs'], run: async ctx => {
@@ -169,15 +198,34 @@ function launchSteps() {
           const t = tl.length ? tl[i % tl.length] : null;
           ids.push(AI.createMediaJob({ marketerId: ln.marketer_id, productId: ln.product_id, lpId: ln.lp_id, kind: 'image', req: fr,
             imageUrl: S.creativeUrl(refs[i % refs.length].id, fr), talentUrl: t ? S.assetUrl(t, fr) : '',
-            prompt: `Photorealistic vertical smartphone photo of ${who} wearing exactly the garment from the first reference image (same fabric, color, cut and details), ${SCENES[i % SCENES.length]}, natural light, no text, no watermark, no logo` }));
+            prompt: photoPrompt(i, who) }));
         }
         ctx.save({ image_jobs: ids });
-        ctx.log(`بدينا ${ids.length} تصاور جداد ديال الموديل.`);
+        const ad = Math.min(AD_PHOTOS, ids.length);
+        ctx.log(ids.length > ad ? `بدينا ${ad} تصاور ديال الإعلانات، ومن بعدهم ${ids.length - ad} ديال صفحة البيع.` : `بدينا ${ids.length} تصاور ديال الإعلانات.`);
         setImmediate(() => AI.tick().catch(() => {}));
       }
       const c = jobCounts(ids);
       if (c.open) return { wait: 6, detail: `${c.done} من ${c.total} واجدين` };
       if (!c.done) { const e = new Error(require('./health').plain('higgsfield', c.err) + ' الفلوس رجعات لرصيدك إلا تخصمات.'); e.final = true; throw e; }
+      if (!ctx.data.sorted) {
+        // صفحة البيع: تصاور الصفحة هوما الأولين، وتصاور الإعلانات من بعدهم
+        const rows = q.all(`SELECT id, asset_id FROM ai_jobs WHERE id IN (${ids.map(() => '?').join(',')}) ORDER BY id`, ...ids);
+        const adA = rows.slice(0, AD_PHOTOS).map(r => r.asset_id).filter(Boolean), lpA = rows.slice(AD_PHOTOS).map(r => r.asset_id).filter(Boolean);
+        const lp = q.get('SELECT media_json FROM landing_pages WHERE id = ?', ln.lp_id);
+        const media = JSON.parse(lp.media_json || '[]');
+        const rank = m => lpA.includes(m.a) ? 0 : adA.includes(m.a) ? 1 : 2;
+        media.sort((x, y) => rank(x) - rank(y));
+        q.run("UPDATE landing_pages SET media_json = ?, updated_at = datetime('now') WHERE id = ?", JSON.stringify(media), ln.lp_id);
+        // كل تصويرة تصاوبات كتزاد للكاتالوغ ديال الموديل
+        let added = 0;
+        for (const aid of [...lpA, ...adA]) {
+          const a = q.get('SELECT * FROM assets WHERE id = ?', aid);
+          try { if (a && await addToCatalog(a, ln.product_id, ln.marketer_id)) added++; } catch (e) { console.error('catalog add', e.message); }
+        }
+        ctx.save({ sorted: 1, ad_assets: adA });
+        if (added) ctx.log(`زدنا ${added} تصاور جداد للكاتالوغ ديال الموديل.`);
+      }
       return { detail: `${c.done} من ${c.total} واجدين`, say: c.failed ? `واجدين ${c.done} تصاور، و${c.failed} ما نجحوش (الفلوس ديالهم رجعات).` : `واجدين ${c.done} تصاور.` };
     } },
     { key: 'copy', label: 'صفحة البيع', attempts: 3, run: async ctx => {
@@ -204,7 +252,7 @@ function launchSteps() {
       const ln = lnOf(ctx), vt = VIDEO_TYPES[ln.video_type] || VIDEO_TYPES.sales;
       let ids = ctx.data.video_jobs || [];
       if (ln.videos && !ctx.data.video_jobs) {
-        const imgs = jobCounts(ctx.data.image_jobs).assets.slice(0, ln.videos);
+        const imgs = (ctx.data.ad_assets && ctx.data.ad_assets.length ? ctx.data.ad_assets : jobCounts(ctx.data.image_jobs).assets).slice(0, ln.videos);
         const fr = fakeReq(ln.base);
         ids = imgs.map(aid => AI.createMediaJob({ marketerId: ln.marketer_id, productId: ln.product_id, lpId: ln.lp_id, kind: 'video', req: fr,
           imageUrl: S.assetUrl(q.get('SELECT * FROM assets WHERE id = ?', aid), fr), prompt: vt.move }));

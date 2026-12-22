@@ -168,10 +168,20 @@ function fillTemplate(tpl, vars) {
   for (const [k, v] of Object.entries(obj)) if (Array.isArray(v)) { const f = v.filter(x => x !== ''); if (f.length) obj[k] = f; else delete obj[k]; }
   return obj;
 }
+// Higgsfield كيطلب Key ID و Secret: إما HIGGSFIELD_API_KEY = "id:secret"، ولا HIGGSFIELD_API_KEY = id و HIGGSFIELD_API_SECRET = secret
+function hfCreds() {
+  let key = String(env('HIGGSFIELD_API_KEY') || '').trim().replace(/^(Key|Bearer)\s+/i, '');
+  const sec = String(env('HIGGSFIELD_API_SECRET') || '').trim();
+  if (sec && !key.includes(':')) key = `${key}:${sec}`;
+  const [id, secret] = key.includes(':') ? [key.slice(0, key.indexOf(':')), key.slice(key.indexOf(':') + 1)] : [key, ''];
+  return { key, id, secret };
+}
 function hfHeaders() {
-  const key = env('HIGGSFIELD_API_KEY');
+  const c = hfCreds();
   const scheme = env('HIGGSFIELD_AUTH_SCHEME') || 'Key';
-  return { Authorization: scheme ? `${scheme} ${key}` : key, 'Content-Type': 'application/json', Accept: 'application/json' };
+  const hd = { Authorization: scheme ? `${scheme} ${c.key}` : c.key, 'Content-Type': 'application/json', Accept: 'application/json' };
+  if (c.secret) { hd['hf-api-key'] = c.id; hd['hf-secret'] = c.secret; }
+  return hd;
 }
 const hfUrl = p => setting('hf_api_base').replace(/\/$/, '') + p;
 
@@ -333,4 +343,4 @@ factory_price: ثمن المصنع للقطعة بالدرهم إلا تقال،
   };
 }
 
-module.exports = { hfHeaders, askJson, fillProduct, textEnabled, mediaEnabled, priceFor, charge, refund, client, generateLpContent, generateAdCopy, fallbackContent, createMediaJob, startWorker, tick, findMediaUrl, findStatus, fillTemplate };
+module.exports = { hfCreds, hfHeaders, askJson, fillProduct, textEnabled, mediaEnabled, priceFor, charge, refund, client, generateLpContent, generateAdCopy, fallbackContent, createMediaJob, startWorker, tick, findMediaUrl, findStatus, fillTemplate };

@@ -40,7 +40,7 @@ function liveData(req, ln) {
   };
 }
 
-const frame = (src, i) => `<div class="lv-fr${src ? ' in' : ''}" style="--d:${i}">${src ? `<img src="${h(src)}" alt="">` : '<span class="lv-shim"></span><em>تصويرة ' + (i + 1) + '</em>'}</div>`;
+const frame = (src, i) => `<div class="lv-fr${src ? ' in' : ''}" style="--d:${i}">${src ? `<img src="${h(src)}" alt="">` : '<span class="lv-shim"></span><em>' + (i < 3 ? 'إعلان ' + (i + 1) : 'الصفحة ' + (i - 2)) + '</em>'}</div>`;
 
 function panel(req, ln) {
   const d = liveData(req, ln);

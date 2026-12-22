@@ -176,7 +176,7 @@ function handleOrder(found, req, res, base) {
   if (!rateOk(req.ip)) return again(lp.lang === 'fr' ? 'Trop de commandes, réessayez plus tard.' : 'عدد كبير من الطلبات من نفس الجهاز، حاول لاحقاً.');
   const name = String(b.name || '').trim().slice(0, 80);
   const MKT = require('../markets'), mk = MKT.get(product.market), gulf = mk.code !== 'MA';
-  const phone = gulf ? MKT.localPhone(b.phone, mk.code) : L.normPhone(b.phone);
+  const phone = gulf ? (MKT.localPhone(b.phone, mk.code) || L.normPhone(b.phone)) : L.normPhone(b.phone);
   const city = String(b.city || '').trim() || (gulf ? '' : detectCity(b.address));
   const address = String(b.address || '').trim().slice(0, 200);
   const qty = b.qty === '2' && lp.offer2_price ? 2 : 1;
@@ -185,7 +185,8 @@ function handleOrder(found, req, res, base) {
   if (!v && (b.vsize || b.vcolor)) v = q.all('SELECT * FROM variants WHERE product_id = ? AND stock > 0', product.id).find(x => (!b.vsize || String(x.size || '') === String(b.vsize)) && (!b.vcolor || String(x.color || '') === String(b.vcolor)));
   const E = LP.EB[lp.lang] || LP.EB.ar;
   if (!v) return again(E.vE);
-  if (!(gulf ? MKT.phoneOk(phone, mk.code) : /^0[5-7]\d{8}$/.test(phone))) return again(E.phE);
+  // الرقم: غير الأرقام، وأي رقم كيدوز (حتى إلا كان غالط، كيتصلح فالمكالمة)
+  if (!String(phone || '').replace(/\D/g, '')) return again(E.phE);
   if (!name) return again(E.nameE);
   if (gulf && !city) return again(E.cityE);
   if (address.length < 5) return again(E.adE);

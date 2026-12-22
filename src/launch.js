@@ -121,7 +121,8 @@ function validate(user, a) {
   const tl = talents([].concat(a.talent_ids || []));
   const adPlatform = a.ad_platform === 'meta' ? 'meta' : null;
   const adBudget = adPlatform ? Math.max(1, Math.round(Number(a.ad_budget) || 10)) : null;
-  return { p, storeName, price, offer2: Number(a.offer2_price) || null, photos, videos, videoType, style, lang, tl, adPlatform, adBudget, autoPublish: a.auto_publish !== false && a.auto_publish !== '0' };
+  const layout = LP.LAYOUTS[a.layout] ? a.layout : 'xpage', accent = LP.safeHex(a.accent);
+  return { p, storeName, price, offer2: Number(a.offer2_price) || null, photos, videos, videoType, style, layout, accent, lang, tl, adPlatform, adBudget, autoPublish: a.auto_publish !== false && a.auto_publish !== '0' };
 }
 
 // صور وفيديوهات مكتبة الموديل كما هي (بدون توليد)، مرتبة: الصور ثم الفيديوهات
@@ -153,7 +154,7 @@ async function createLaunch(user, a, req) {
   if (!hf.ok) throw new Error(hf.msg);
   const domainId = pickDomain(user.id, { domainId: a.domain_id, sub: a.sub });
   const lpId = Number(q.run(`INSERT INTO landing_pages(marketer_id, product_id, slug, style, lang, title, content_json, media_json, price, offer2_price, domain_id)
-    VALUES (?,?,?,?,?,?,?,?,?,?,?)`, user.id, v.p.id, slugFor(v.p), v.style, v.lang, v.p.name, JSON.stringify(AI.fallbackContent(v.p, v.lang)), '[]', v.price, v.offer2, domainId).lastInsertRowid);
+    VALUES (?,?,?,?,?,?,?,?,?,?,?)`, user.id, v.p.id, slugFor(v.p), v.style, v.lang, v.p.name, JSON.stringify({ ...AI.fallbackContent(v.p, v.lang), layout: v.layout, accent: v.accent }), '[]', v.price, v.offer2, domainId).lastInsertRowid);
   const id = Number(q.run(`INSERT INTO launches(marketer_id, product_id, lp_id, store_name, talent_ids, photos, videos, auto_publish, ad_platform, ad_budget, base, video_type)
     VALUES (?,?,?,?,?,?,?,?,?,?,?,?)`, user.id, v.p.id, lpId, v.storeName, JSON.stringify(v.tl.map(t => t.id)), v.photos, v.videos, v.autoPublish ? 1 : 0, v.adPlatform, v.adBudget, base, v.videoType).lastInsertRowid);
   const E = require('./engine');
@@ -214,6 +215,7 @@ function launchSteps() {
         const lib = H.fatal(c.err) ? libraryMedia(ln.product_id, lpRow && lpRow.lang).filter(m => m.t === 'image') : [];
         if (!lib.length) { const e = new Error(H.plain('higgsfield', c.err) + ' الفلوس رجعات لرصيدك إلا تخصمات.'); e.final = true; throw e; }
         q.run("UPDATE landing_pages SET media_json = ?, updated_at = datetime('now') WHERE id = ?", JSON.stringify(lib), ln.lp_id);
+        q.run("UPDATE launches SET media_source = 'library', photos = ? WHERE id = ?", lib.length, ln.id);
         ctx.save({ sorted: 1, ad_assets: [], lib: 1 });
         ctx.log(`${H.plain('higgsfield', c.err).replace(/،? ?ومن بعد ضغط «عاود هاد الخطوة»/, '')} كملنا الصفحة بـ ${lib.length} تصاور حقيقيين من الكاتالوغ.`);
         return { detail: 'تصاور الكاتالوغ', say: `التصاور الجداد ما تصاوبوش، الصفحة غادي تكمل بـ ${lib.length} تصاور حقيقيين من الكاتالوغ.` };
@@ -243,6 +245,7 @@ function launchSteps() {
       const use = c => {
         const { out, removed } = require('./safewords').clean(c);
         out.brand = ln.store_name; out.sticky = true; out.animate = true;
+        try { const prev = JSON.parse(q.get('SELECT content_json FROM landing_pages WHERE id = ?', lp.id).content_json || '{}'); for (const k of ['layout', 'accent']) if (prev[k]) out[k] = prev[k]; } catch {}
         q.run("UPDATE landing_pages SET content_json = ?, title = ?, updated_at = datetime('now') WHERE id = ?", JSON.stringify(out), out.headline || p.name, lp.id);
         if (removed.length) ctx.log(`حيدنا من النص كلمات كتخلي الإعلان يترفض: ${removed.join('، ')}.`);
       };
@@ -336,7 +339,7 @@ async function createLibraryLaunch(user, v, a, req) {
   gen.content.sticky = true;
   gen.content.animate = true;
   const lpId = Number(q.run(`INSERT INTO landing_pages(marketer_id, product_id, slug, style, lang, title, content_json, media_json, price, offer2_price, domain_id)
-    VALUES (?,?,?,?,?,?,?,?,?,?,?)`, user.id, v.p.id, slugFor(v.p), v.style, v.lang, gen.content.headline || v.p.name, JSON.stringify(gen.content), JSON.stringify(media), v.price, v.offer2, domainId).lastInsertRowid);
+    VALUES (?,?,?,?,?,?,?,?,?,?,?)`, user.id, v.p.id, slugFor(v.p), v.style, v.lang, gen.content.headline || v.p.name, JSON.stringify({ ...gen.content, layout: v.layout, accent: v.accent }), JSON.stringify(media), v.price, v.offer2, domainId).lastInsertRowid);
   const nImg = media.filter(m => m.t === 'image').length, nVid = media.length - nImg;
   const id = Number(q.run(`INSERT INTO launches(marketer_id, product_id, lp_id, store_name, talent_ids, photos, videos, auto_publish, ad_platform, ad_budget, base, media_source)
     VALUES (?,?,?,?,?,?,?,?,?,?,?,'library')`, user.id, v.p.id, lpId, v.storeName, '[]', nImg, nVid, v.autoPublish ? 1 : 0, v.adPlatform, v.adBudget, base).lastInsertRowid);
@@ -458,7 +461,8 @@ function summary(ln, req) {
   const p = q.get('SELECT id, name, code FROM products WHERE id = ?', ln.product_id);
   const jobs = ln.lp_id ? q.all('SELECT kind, status, asset_id FROM ai_jobs WHERE lp_id = ? ORDER BY id', ln.lp_id) : [];
   const cnt = (k, st) => jobs.filter(j => (k === 'image' ? j.kind === 'image' : j.kind !== 'image') && (!st || j.status === st)).length;
-  const lib = ln.media_source === 'library';
+  // تصاور الكاتالوغ: إلا اختارهم البائع، ولا إلا Higgsfield ما رجع حتى تصويرة والصفحة تكملات بيهم
+  const lib = ln.media_source === 'library' || (!!lp && jobs.some(j => j.kind === 'image') && !jobs.some(j => j.kind === 'image' && j.status === 'done') && JSON.parse(lp.media_json || '[]').some(m => m.c));
   const media = lib && lp ? JSON.parse(lp.media_json || '[]').map(m => ({ kind: m.t, src: S.creativeSrc(m.c) }))
     : jobs.filter(j => j.asset_id).map(j => q.get('SELECT * FROM assets WHERE id = ?', j.asset_id)).filter(Boolean).map(a => ({ kind: a.kind, src: S.assetSrc(a) }));
   const dom = lp && lp.domain_id && q.get('SELECT host FROM domains WHERE id = ? AND verified = 1', lp.domain_id);

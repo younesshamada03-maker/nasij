@@ -31,7 +31,7 @@ function liveData(req, ln) {
   return {
     id: ln.id, run: run ? run.id : null, status: v.status, launch_status: ln.status,
     current: cur ? cur.key : null, steps,
-    photos_total: ln.photos, images: s.media.filter(m => m.kind === 'image').map(m => m.src),
+    photos_total: s.media_source === 'library' ? s.media.filter(m => m.kind === 'image').length : ln.photos, images: s.media.filter(m => m.kind === 'image').map(m => m.src), lib: s.media_source === 'library',
     videos_total: ln.videos, video: (s.media.find(m => m.kind === 'video') || {}).src || null, video_type: vt.label,
     lp: lp ? { id: lp.id, status: lp.status, url: s.lp.url, preview: `/m/lp/${lp.id}/preview`, ready: !!(byKey.copy && ['done', 'skipped'].includes(byKey.copy.status)) || !run, v: lp.updated_at } : null,
     caption: ln.ad_caption || '', headline: ln.ad_headline || '',

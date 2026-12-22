@@ -25,6 +25,18 @@ const FR_WORDS = { 'أسود': 'Noir', 'أبيض': 'Blanc', 'أحمر': 'Rouge',
 const frWord = s => FR_WORDS[String(s).trim()] || s;
 const LANGS = { ar: 'العربية الفصحى', darija: 'الدارجة المغربية', fr: 'Français' };
 
+// الستيلات ديال الصفحة: كل واحد عندو ترتيب ديال الأقسام وطريقة ديال البيع. اللون كيتختار بوحدو (THEME + accent).
+const LAYOUTS = {
+  xpage: { name: 'بحال xPage', desc: 'الفورم فوق مع التصاور، مميزات بالإيموجي، وأقسام كتجاوب على كل سؤال', formTop: true, order: ['pains', 'angles', 'details', 'gallery', 'steps', 'fears', 'compare', 'desc', 'faq'] },
+  chic: { name: 'أناقة وشيك', desc: 'تصويرة كبيرة، كلام قليل وراقي بلا إيموجي، والفورم من بعد التصاور', formTop: false, order: ['angles', 'gallery', 'details', 'desc', 'order', 'fears', 'faq'] },
+  story: { name: 'قصة', desc: 'كتبدا بالموقف اللي كتعيشو الزبونة، ومن بعد كيبان الموديل والحل', formTop: true, pre: ['pains'], order: ['angles', 'gallery', 'details', 'steps', 'fears', 'faq'] },
+  offer: { name: 'عرض قوي', desc: 'العرض والثمن والضمان هوما الأولين، والمقارنة قريبة من الفوق', formTop: true, order: ['compare', 'steps', 'angles', 'pains', 'gallery', 'fears', 'faq'] },
+  gallery: { name: 'التصاور أولا', desc: 'التصاور والفيديوهات كياخدو البلاصة، والكلام قصير', formTop: false, order: ['gallery', 'order', 'angles', 'details', 'fears', 'faq'] },
+};
+const SECTION_KEYS = ['pains', 'angles', 'details', 'gallery', 'steps', 'fears', 'compare', 'desc', 'faq', 'order'];
+const ACCENTS = ['#e11d74', '#c2405d', '#b91c1c', '#ea580c', '#b45309', '#15803d', '#0f766e', '#1d4ed8', '#6d28d9', '#111111'];
+const safeHex = v => /^#[0-9a-f]{6}$/i.test(String(v || '')) ? String(v).toLowerCase() : '';
+
 // عناوين صغار فوق الأقسام، وكلام الفورم (الأخطاء، العروض) بحال صفحات xPage
 const EB = {
   darija: { offer: '🎁 ختاري العرض اللي بغيتي', avail: 'متوفر دابا', swipe: 'سحبي ←', vids: '🎬 شوفيه ملبوس', pains: 'كتعرفي هاد الإحساس؟', details: '🧵 التفاصيل', steps: '📝 ساهلة بزاف', fears: '💬 قبل ما تطلبي', compare: '⚖️ الفرق', faq: '❓ عندك سؤال؟', fin: '🛍️ الخلاص ملّي توصلك', gal: '📸 التصاور', nameE: 'كتبي السمية ديالك', phE: 'كتبي رقم التيليفون', adE: 'كتبي المدينة والحي', vE: 'ختاري المقاس واللون', cityE: 'ختاري المدينة', fixE: 'صلحي الخانات اللي باينين بالحمر', prevNote: 'هادي معاينة: الطلب ما كيتسجلش، غادي تشوف غير صفحة الشكر.' },
@@ -259,6 +271,29 @@ ul.bul.ok li:before{content:"✓";color:#16a34a}
 @media (max-width:820px){.fin2{grid-template-columns:1fr}.fin2 img{aspect-ratio:16/10}.hero h1{font-size:1.65rem}}
 @media (prefers-reduced-motion:reduce){.btn.go,.btn.go:after,.avail i,.of2 .rd:after{animation:none}}
 `;
+const LYCSS = `
+.ly-chic h1,.ly-chic h2,.ly-chic .fin2 h2{font-family:"Amiri",serif;font-weight:700;letter-spacing:0}
+.ly-chic .hero h1{font-size:clamp(2rem,6vw,3rem);line-height:1.25}.ly-chic .hero h1 em{font-weight:400}
+.ly-chic ul.ben i,.ly-chic .pi,.ly-chic .hbadge,.ly-chic .trust .ti{display:none}
+.ly-chic ul.ben li{border-bottom:1px solid var(--ln);padding-bottom:.55rem}
+.ly-chic .eb{letter-spacing:.18em;font-weight:600;font-size:.78rem;color:var(--mu)}
+.ly-chic .sec.alt{background:none;border-top:1px solid var(--ln);border-bottom:1px solid var(--ln);border-radius:0}
+.ly-chic .pain,.ly-chic .steps>div,.ly-chic .fears>div{box-shadow:none;border-radius:4px}
+.ly-chic .gal .main{border-radius:4px;aspect-ratio:3/4}.ly-chic .pics img,.ly-chic .ang-m img{border-radius:4px}
+.ly-chic .btn.go{border-radius:4px;animation:none;box-shadow:none;letter-spacing:.04em}
+.ly-chic .form{border-width:1px;border-radius:6px;box-shadow:none}.ly-chic .of2{border-radius:6px}.ly-chic .opill{border-radius:4px}
+.ly-chic .fin2{border-radius:4px}
+.ly-offer .price b{font-size:2.5rem}.ly-offer .price .off{font-size:1rem;padding:.2rem .8rem}
+.ly-offer .hbadge{background:var(--pr);color:#fff}
+.ly-offer .opill{font-size:1rem;padding:.5rem 1.2rem}
+.ly-offer .sec.alt{background:var(--chip);border:2px dashed var(--ac)}
+.ly-gallery .hero{grid-template-columns:1.4fr 1fr}.ly-gallery .gal .main{aspect-ratio:3/4}
+.ly-gallery .pics{grid-template-columns:repeat(2,minmax(0,1fr))}@media(min-width:821px){.ly-gallery .pics{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.ly-story .sec.alt:first-child{margin-top:18px}
+.ordsec .ordw{max-width:560px;margin:0 auto}.ctrp{justify-content:center}
+.hero .buy>.btn.go{margin:.4rem 0 .6rem}
+@media (max-width:820px){.ly-gallery .hero{grid-template-columns:1fr}}
+`;
 const THEME = {
   luxury: '--bg:#0f0d0b;--card:#1a1613;--tx:#f5efe6;--tx2:#d9cfc0;--mu:#a89b88;--ln:#3a322a;--ac:#c9a45c;--acTx:#1a1613;--pr:#e3c27d;--chip:#2a231d;--bar:#c9a45c;--barTx:#1a1613;--btn:linear-gradient(135deg,#e3c27d,#b48a3f);--btnTx:#1a1613;--inBg:#120f0d;--r:16px;--sh:0 10px 40px -20px #000;--bsh:0 10px 30px -12px rgba(201,164,92,.6);--f:"Noto Kufi Arabic","IBM Plex Sans Arabic",system-ui,sans-serif',
   minimal: '--bg:#ffffff;--card:#fafafa;--tx:#111;--tx2:#333;--mu:#777;--ln:#e8e8e8;--ac:#111;--acTx:#fff;--pr:#111;--chip:#f2f2f2;--bar:#111;--barTx:#fff;--btn:#111;--btnTx:#fff;--inBg:#fff;--r:10px;--sh:none;--bsh:none;--f:"IBM Plex Sans Arabic",system-ui,sans-serif',
@@ -293,7 +328,10 @@ const STYLE_CSS = {
 function renderLp({ lp, product, content, media, variants, cities, pixels, actionPath, error, form = {}, preview = false, storeUrl = '', waLead = false, livePath = '' }) {
   const t = T[lp.lang] || T.ar;
   const E = EB[lp.lang] || EB.ar;
-  const eb = x => x ? `<div class="eb">${h(x)}</div>` : '';
+  const LY = LAYOUTS[content.layout] ? content.layout : 'xpage', LAY = LAYOUTS[LY];
+  const noEmo = x => LY === 'chic' ? String(x).replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu, '').trim() : x;
+  const eb = x => x ? `<div class="eb">${h(noEmo(x))}</div>` : '';
+  const acc = safeHex(content.accent);
   const F0 = FIXED[lp.lang] || FIXED.ar, H = F0.h;
   const pre = ['lab', 'validated', 'producing'].includes(product.stage);
   const dl = setting('lab_delivery') || '';
@@ -352,7 +390,7 @@ function renderLp({ lp, product, content, media, variants, cities, pixels, actio
     ${error ? `<div class="err">${h(error)}</div>` : ''}
     <div class="hp" aria-hidden="true" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);opacity:0"><input name="website" tabindex="-1" autocomplete="off" aria-label="-"></div>
     <input type="hidden" name="utm" id="utm" value="${h(form.utm || '')}">
-    ${lp.offer2_price ? `<div class="opill">${h(E.offer)}</div><div class="offers2">
+    ${lp.offer2_price ? `<div class="opill">${h(noEmo(E.offer))}</div><div class="offers2">
       <label class="of2"><input type="radio" name="qty" value="1" ${pick2 ? '' : 'checked'}><i class="rd"></i><span class="on"><b>${h(t.one)}</b><small>${h(pname)}</small></span><span class="op"><b>${lp.price} ${h(cur)}</b>${off ? `<s>${lp.compare_price} ${h(cur)}</s>` : ''}</span></label>
       <label class="of2 hot"><input type="radio" name="qty" value="2" ${pick2 ? 'checked' : ''}>${save2 > 0 ? `<span class="otag">🔥 ${h(H.save)} ${save2} ${h(cur)}</span>` : ''}<i class="rd"></i><span class="on"><b>${h(t.two)}</b><small>${h(pname)} × 2</small></span><span class="op"><b>${lp.offer2_price} ${h(cur)}</b>${save2 > 0 ? `<s>${2 * lp.price} ${h(cur)}</s>` : ''}</span></label>
     </div>` : '<input type="hidden" name="qty" value="1">'}
@@ -379,7 +417,7 @@ function renderLp({ lp, product, content, media, variants, cities, pixels, actio
   const angleList = arr(c.angles).map((a, i) => {
     const im = img(i + 1);
     return `<section class="sec ang${i % 2 ? ' rev' : ''}${rv}">${im ? `<div class="ang-m"><img src="${h(im.src)}" alt="" loading="lazy"></div>` : ''}<div class="ang-t">
-      ${a.eyebrow ? `<div class="eb">${h(a.eyebrow)}</div>` : ''}<h2>${h(a.title)}</h2>${a.pain ? `<div class="pbox"><span>✕</span><p>${h(a.pain)}</p></div>` : ''}
+      ${a.eyebrow ? eb(a.eyebrow) : ''}<h2>${h(a.title)}</h2>${a.pain ? `<div class="pbox"><span>✕</span><p>${h(a.pain)}</p></div>` : ''}
       <h4>${h(H.gets)}</h4><ul class="bul ok">${a.gets.map(g => `<li>${h(g)}</li>`).join('')}</ul>${a.line ? `<p class="aline">${h(a.line)}</p>` : ''}</div></section>`;
   });
   const angles = angleList.slice(0, 1).join(''), anglesRest = angleList.slice(1).join('');
@@ -394,6 +432,20 @@ function renderLp({ lp, product, content, media, variants, cities, pixels, actio
   const vid = m => `<video src="${h(m.src)}"${m.poster ? ` poster="${h(m.poster)}"` : ''} muted playsinline loop ${anim ? 'data-auto' : 'controls'} preload="metadata"></video>`;
   const vstrip = videos.length ? `<div class="vsh"><span>${h(E.vids)}</span>${videos.length > 1 ? `<span>${h(E.swipe)}</span>` : ''}</div><div class="vstrip n${Math.min(videos.length, 3)}">${videos.slice(0, 6).map(vid).join('')}</div>` : '';
   const vids = '';
+  const gallerySec = images.length > 3 ? `<section class="sec${rv}">${eb(E.gal)}<h2 class="ctr">${h(H.gallery)}</h2><div class="pics">${images.slice(1, 13).map(m => `<img src="${h(m.src)}" alt="" loading="lazy">`).join('')}</div></section>` : '';
+  const SEC = {
+    pains, angles: angles + vids + anglesRest, details, gallery: gallerySec, steps, fears, compare,
+    desc: c.description ? `<section class="sec${rv}"><p class="desc${LY === 'story' ? ' story' : ''}">${h(c.description)}</p></section>` : '',
+    faq: faq ? `<section class="sec${rv}">${eb(E.faq)}<h2 class="ctr">${h(t.faq)}</h2><div class="faq">${faq}</div></section>` : '',
+    order: LAY.formTop || !inStock.length ? '' : `<section class="sec ordsec${rv}"><div class="ordw"><div class="price ctrp"><b>${lp.price} ${h(cur)}</b>${off ? `<s>${lp.compare_price} ${h(cur)}</s><span class="off">-${off}%</span>` : ''}</div>${formHtml}${trust}</div></section>`,
+  };
+  const preK = LAY.pre || [];
+  let ord = (Array.isArray(c.sections) && c.sections.length ? c.sections : LAY.order).filter(k => SEC[k] !== undefined && !preK.includes(k));
+  ord = [...new Set(ord)];
+  if (!LAY.formTop && !ord.includes('order')) ord.splice(Math.min(2, ord.length), 0, 'order');
+  for (const k of LAY.order) if (!ord.includes(k) && !preK.includes(k)) ord.push(k);
+  const preSecs = preK.map(k => SEC[k]).join('');
+  const bodySecs = ord.map(k => SEC[k]).join('');
   const fin = img(images.length > 2 ? 2 : 0);
   const sticky = !!c.sticky && inStock.length;
 
@@ -405,13 +457,14 @@ function renderLp({ lp, product, content, media, variants, cities, pixels, actio
 ${preview ? '<meta name="robots" content="noindex">' : ''}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=${FONT[style]}&display=swap">
-<style>:root{${THEME[style]}}${CSS}${CSS2}${CSS3}${STYLE_CSS[style] || ''}</style>
+${LY === 'chic' ? '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap">' : ''}<style>:root{${THEME[style]}}${CSS}${CSS2}${CSS3}${STYLE_CSS[style] || ''}${LYCSS}${acc ? `:root{--ac:${acc};--pr:${acc};--btn:${acc};--acTx:#fff;--btnTx:#fff;--bsh:0 12px 26px -12px ${acc}99}` : ''}</style>
 ${anim ? '<script>document.documentElement.classList.add("js")</script>' : ''}
 ${preview ? '' : pixelHead(pixels)}
-</head><body class="st-${style}${sticky ? ' has-sticky' : ''}">
+</head><body class="st-${style} ly-${LY}${sticky ? ' has-sticky' : ''}">
 ${preview ? `<div class="bar pvbar">معاينة: البيكسل ما خدامش هنا والطلبيات ما كتسجلش.${livePath ? ` <a href="${h(livePath)}" target="_blank" rel="noopener">حل الصفحة الحقيقية باش تجرب طلب حقيقي</a>` : ''}</div>` : ''}
 <div class="bar">${pre ? `${h(PRE[0])} · ${h(PRE[1])} · ${h(t.cod)}` : `${h(t.cod)} · ${h(t.ship)}`}${c.urgency ? ' · ' + h(c.urgency) : ''}</div>
 ${c.brand ? (storeUrl ? `<a class="brand" href="${h(storeUrl)}" style="text-decoration:none;color:inherit;display:block">${h(c.brand)}</a>` : `<div class="brand">${h(c.brand)}</div>`) : ''}
+${preSecs ? `<div class="wrap">${preSecs}</div>` : ''}
 <div class="wrap">
   <section class="hero">
     <div class="gal">
@@ -424,25 +477,13 @@ ${c.brand ? (storeUrl ? `<a class="brand" href="${h(storeUrl)}" style="text-deco
       ${vstrip}
       <div class="price"><b>${lp.price} ${h(cur)}</b>${off ? `<s>${lp.compare_price} ${h(cur)}</s><span class="off">-${off}%</span>` : ''}</div>
       ${benefits}
-      ${formHtml}
-      ${trust}
+      ${LAY.formTop ? formHtml + trust : (inStock.length ? `<a class="btn go" href="#order" data-go><span>${h(c.cta || t.order)} ←</span></a>${trust}` : formHtml)}
     </div>
   </section>
 </div>
-${marquee}
+${LY === 'chic' ? '' : marquee}
 <div class="wrap">
-  ${style === 'story' && c.description ? `<section class="sec${rv}"><div class="story desc">${h(c.description)}</div></section>` : ''}
-  ${pains}
-  ${angles}
-  ${vids}
-  ${anglesRest}
-  ${details}
-  ${images.length > 3 ? `<section class="sec${rv}">${eb(E.gal)}<h2 class="ctr">${h(H.gallery)}</h2><div class="pics">${images.slice(1, 13).map(m => `<img src="${h(m.src)}" alt="" loading="lazy">`).join('')}</div></section>` : ''}
-  ${steps}
-  ${fears}
-  ${compare}
-  ${style !== 'story' && c.description ? `<section class="sec${rv}"><p class="desc">${h(c.description)}</p></section>` : ''}
-  ${faq ? `<section class="sec${rv}">${eb(E.faq)}<h2 class="ctr">${h(t.faq)}</h2><div class="faq">${faq}</div></section>` : ''}
+  ${bodySecs}
   ${inStock.length ? `<section class="fin2${rv}">${fin ? `<img src="${h(fin.src)}" alt="" loading="lazy">` : ''}<div>${eb(E.fin)}<h2>${h(c.final_title || H.final)}</h2><p>${h(c.guarantee || F.guarantee)}</p><a class="btn go" href="#order" data-go><span>${h(c.cta || t.order)} ←</span></a><div class="fin-t">${F.trust.map(([a], i) => `<span>${TI[i] || '✓'} ${h(a)}</span>`).join('')}</div></div></section>` : ''}
   <div class="foot">${h(t.cod)} · ${h(t.ship)}</div>
 </div>
@@ -560,4 +601,4 @@ ${c.brand ? `<div class="brand">${h(c.brand)}</div>` : ''}
 </body></html>`;
 }
 
-module.exports = { STYLES, LANGS, T, EB, renderLp, renderThanks, pixelHead, pixelEvent, safeId };
+module.exports = { STYLES, LAYOUTS, ACCENTS, SECTION_KEYS, safeHex, LANGS, T, EB, renderLp, renderThanks, pixelHead, pixelEvent, safeId };

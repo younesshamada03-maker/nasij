@@ -55,6 +55,12 @@ r.get('/launch/:pid', (req, res) => {
       <fieldset class="lf-type" data-vidtype><legend>نوع الفيديو</legend>
         ${types.map(([k, t], i) => `<label class="lf-opt"><input type="radio" name="video_type" value="${k}" ${i ? '' : 'checked'}><b>${h(t.label)}</b><small>${h(t.hint)}</small></label>`).join('')}
       </fieldset>
+      <fieldset class="lf-type"><legend>✦ الستيل ديال صفحة البيع</legend>
+        ${Object.entries(LP.LAYOUTS).map(([k, v], i) => `<label class="lf-opt"><input type="radio" name="layout" value="${k}" ${i ? '' : 'checked'}><b>${h(v.name)}</b><small>${h(v.desc)}</small></label>`).join('')}
+      </fieldset>
+      <fieldset class="lf-type lf-acc"><legend>🎨 اللون ديال الصفحة</legend>
+        <div class="acc-pick"><label class="acc-sw acc-none"><input type="radio" name="accent" value="" checked><span>تلقائي</span></label>${LP.ACCENTS.map(x => `<label class="acc-sw"><input type="radio" name="accent" value="${x}"><span style="background:${x}"></span></label>`).join('')}<label class="acc-sw acc-own" title="لون من اختيارك"><input type="radio" name="accent" value="#c2405d" id="accOwnL"><input type="color" value="#c2405d" aria-label="لون من اختيارك" oninput="var r=document.getElementById('accOwnL');r.value=this.value;r.checked=true"></label></div>
+      </fieldset>
     </div>
     <div class="card lf-what"><b>شنو غادي يتصاوب</b>
       <ol><li>${ai ? '3 تصاور ديال الإعلانات كيبانو حقيقيين، ومن بعد 3 تصاور ديال صفحة البيع' : 'التصاور ديال الموديل من المكتبة'}</li><li>صفحة البيع بالدارجة</li><li>${ai ? 'فيديو إعلان عمودي (إلا ختاريتيه) ونص الإعلان' : 'نص الإعلان'}</li><li>النشر مع البيكسل ديالك</li></ol>
@@ -106,10 +112,10 @@ r.get('/launches/:id', (req, res) => {
   const s = LN.summary(ln, req);
   const camp = s.ad && s.ad.id;
   const run = ln.engine_run_id && require('../engine').get(ln.engine_run_id);
-  if (run) return res.send(layout(req, s.store_name, `
+  if (run) return res.send(layout(req, s.store_name, `<div class="aiw">
   ${require('../liveview').panel(req, ln)}
   ${run.status === 'done' ? `<div class="card"><div class="lnums big"><span><b>${s.lp ? s.lp.views : 0}</b> زيارة</span><span><b>${s.lp ? s.lp.orders : 0}</b> طلبية</span></div>
-    ${s.lp && s.status === 'published' ? `<div class="actions"><a class="btn ghost sm" href="/m/lp/${s.lp.id}">بدّل النص والثمن</a></div>` : ''}</div>` : ''}`));
+    ${s.lp && s.status === 'published' ? `<div class="actions"><a class="btn ghost sm" href="/m/lp/${s.lp.id}">بدّل النص والثمن</a></div>` : ''}</div>` : ''}</div>`));
   res.send(layout(req, s.store_name, `
   <div class="card">
     <div class="card-h"><h3>${h(s.model.name)} ${badge(LN.STATUS, s.status)}</h3>

@@ -171,6 +171,12 @@ r.get('/lp/:id', (req, res) => {
   <form method="post" action="/m/lp/${lp.id}" class="card">
     ${csrfInput(req)}
     <div class="card-h"><h3>المحتوى والثمن</h3></div>
+    <h4 class="pick-h">✦ الستيل ديال الصفحة</h4>
+    <div class="layout-pick">${Object.entries(LP.LAYOUTS).map(([k, v]) => `<label class="lay-card lay-${k}"><input type="radio" name="layout" value="${k}" ${(c.layout || 'xpage') === k ? 'checked' : ''}><span class="lay-sk"><i></i><i></i><i></i></span><b>${h(v.name)}</b><small>${h(v.desc)}</small></label>`).join('')}</div>
+    <h4 class="pick-h">🎨 اللون الرئيسي</h4>
+    <input type="hidden" name="accent_on" value="1">
+    <div class="acc-pick"><label class="acc-sw acc-none" title="ألوان الثيم"><input type="radio" name="accent" value="" ${c.accent ? '' : 'checked'}><span>تلقائي</span></label>${LP.ACCENTS.map(x => `<label class="acc-sw"><input type="radio" name="accent" value="${x}" ${c.accent === x ? 'checked' : ''}><span style="background:${x}"></span></label>`).join('')}<label class="acc-sw acc-own" title="لون من اختيارك"><input type="radio" name="accent" value="${h(c.accent && !LP.ACCENTS.includes(c.accent) ? c.accent : '#c2405d')}" ${c.accent && !LP.ACCENTS.includes(c.accent) ? 'checked' : ''} id="accOwn"><input type="color" value="${h(c.accent || '#c2405d')}" aria-label="لون من اختيارك" oninput="var r=document.getElementById('accOwn');r.value=this.value;r.checked=true"></label></div>
+    <h4 class="pick-h">الثيم (الخلفية والخط)</h4>
     <div class="style-pick">${Object.entries(LP.STYLES).map(([k, s]) => `<label class="style-card st-${k}"><input type="radio" name="style" value="${k}" ${lp.style === k ? 'checked' : ''}><span class="sw"></span><b>${h(s.name)}</b><small>${h(s.desc)}</small></label>`).join('')}</div>
     <div class="grid2">
       <label>لغة الصفحة<select name="lang">${Object.entries(LP.LANGS).map(([k, v]) => `<option value="${k}" ${lp.lang === k ? 'selected' : ''}>${h(v)}</option>`).join('')}</select></label>
@@ -305,7 +311,11 @@ r.post('/lp/:id/regen', async (req, res, next) => {
 النص اللي كاين دابا فالصفحة (المسوّق ما عجبوش، كتب أحسن منو بزاف وما تعاودوش): العنوان: ${old.headline || ''} ${old.headline_em || ''} — السطر: ${old.subheadline || ''} — المميزات: ${(old.bullets || []).join('، ')}` : '';
     const gen = await AI.generateLpContent({ marketerId: req.user.id, product: p, style, lang, notes });
     for (const k of ['brand', 'sticky', 'animate']) if (k in old) gen.content[k] = old[k];
-    q.run("UPDATE landing_pages SET style = ?, lang = ?, title = ?, content_json = ?, updated_at = datetime('now') WHERE id = ?", style, lang, gen.content.headline || lp.title, JSON.stringify(gen.content), lp.id);
+    // بلا طلب: الستيل واللون كيبقاو. بطلب: Claude كيختار الستيل، اللون والترتيب
+    for (const k of ['layout', 'accent', 'sections']) if (!ask || !(k in gen.content)) { if (k in old) gen.content[k] = old[k]; else delete gen.content[k]; }
+    const newStyle = ask && gen.content.theme ? gen.content.theme : style;
+    delete gen.content.theme;
+    q.run("UPDATE landing_pages SET style = ?, lang = ?, title = ?, content_json = ?, updated_at = datetime('now') WHERE id = ?", newStyle, lang, gen.content.headline || lp.title, JSON.stringify(gen.content), lp.id);
     const back = /^\/m\/launches\/\d+$/.test(String(req.body.next || '')) ? req.body.next : `/m/lp/${lp.id}`;
     redirectMsg(res, back, gen.ai ? 'الصفحة تعاودات تكتبات. شوفها دابا.' : 'الذكاء الاصطناعي ما خدامش، وتحط النص الجاهز');
   } catch (e) { redirectMsg(res, /^\/m\/launches\/\d+$/.test(String(req.body.next || '')) ? req.body.next : `/m/lp/${req.params.id}`, e.message, true); }

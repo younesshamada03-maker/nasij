@@ -20,6 +20,9 @@ function clean(c, prev = {}) {
   if (has('details')) o.details = arr(c.details).map(d => ({ k: clip(d && d.k, 40), v: clip(d && d.v, 80) })).filter(d => d.k && d.v).slice(0, 8);
   if (has('compare')) o.compare = arr(c.compare).map(d => ({ k: clip(d && d.k, 60), us: clip(d && d.us, 80), them: clip(d && d.them, 80) })).filter(d => d.k && d.us).slice(0, 6);
   if (has('angles')) o.angles = arr(c.angles).map(a => ({ eyebrow: clip(a && a.eyebrow, 50), title: clip(a && a.title, 90), pain: clip(a && a.pain, 240), gets: strs(a && a.gets, 4, 120), line: clip(a && a.line, 160) })).filter(a => a.title && a.gets.length).slice(0, 3);
+  if (has('layout')) o.layout = ['xpage', 'chic', 'story', 'offer', 'gallery'].includes(c.layout) ? c.layout : (o.layout || 'xpage');
+  if (has('accent')) o.accent = /^#[0-9a-f]{6}$/i.test(String(c.accent || '')) ? String(c.accent).toLowerCase() : '';
+  if (has('sections')) o.sections = arr(c.sections).map(String).filter(k => ['pains', 'angles', 'details', 'gallery', 'steps', 'fears', 'compare', 'desc', 'faq', 'order'].includes(k)).slice(0, 10);
   if (has('sticky')) o.sticky = c.sticky === true || c.sticky === '1';
   if (has('animate')) o.animate = c.animate === true || c.animate === '1';
   return o;
@@ -38,7 +41,7 @@ function fromForm(b) {
     details: pipe(b.details).map(([k, v]) => ({ k, v })),
     compare: pipe(b.compare).map(([k, us, them]) => ({ k, us, them })),
     angles: pipe(b.angles).map(([title, pain, gets, line]) => ({ title, pain, gets: String(gets || '').split(/[؛;]/), line })),
-    sticky: b.sticky === '1', animate: b.animate === '1',
+    sticky: b.sticky === '1', animate: b.animate === '1', layout: b.layout, accent: b.accent_on === '1' ? b.accent : '',
   };
 }
 function toForm(c) {
@@ -138,4 +141,12 @@ urgency: سطر صادق قصير أو نص فارغ.
 - كيخدم لأي منتج (حوايج، تجميل، دار…): غير خلي المعلومات من وصف المصنع والتصاور.
 القواعد: ما تخترعش آراء زبائن ولا أرقام مبيعات ولا تقييمات ولا نجوم ولا عدّادات ولا ندرة وهمية، وما تقولش «الأكثر مبيعاً».`;
 
-module.exports = { clean, fromForm, toForm, score, scoreLp, assertPublishable, FIXED, AI_SPEC };
+// ملي المسوّق كيطلب تبديل: Claude كيختار حتى الستيل، الألوان والترتيب ديال الأقسام
+const DESIGN_SPEC = (styles) => `زيد فـ JSON هاد المفاتيح ديال الديزاين، على حساب الطلب ديال المسوّق:
+layout: واحد من هادو: xpage (الفورم فوق، إيموجي، أقسام كتجاوب)، chic (أناقة وشيك: تصويرة كبيرة، كلام قليل وراقي بلا إيموجي)، story (كتبدا بالموقف ديال الزبونة)، offer (العرض والثمن أولا)، gallery (التصاور أولا).
+theme: واحد من الألوان: ${styles}.
+accent: لون رئيسي hex (بحال #b48a3f) كيمشي مع الطلب، ولا نص فارغ.
+sections: الترتيب ديال الأقسام من هاد اللائحة: pains, angles, details, gallery, steps, fears, compare, desc, faq, order (order = الفورم، غير فـ chic وgallery).
+مهم: بدّل بصح الزاوية ديال البيع، الطريقة ديال الكتابة، الأقسام والترتيب والألوان على حساب الطلب. ماشي غير شي كلمات. إلا طلب «أناقة وشيك» مثلا: layout chic، ألوان هادية وراقية، جمل قصيرة وراقية، بلا إيموجي فالنص.`;
+
+module.exports = { DESIGN_SPEC, clean, fromForm, toForm, score, scoreLp, assertPublishable, FIXED, AI_SPEC };

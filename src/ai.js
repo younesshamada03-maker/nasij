@@ -147,7 +147,7 @@ ${win ? `الإعلان الرابح اللي جا منو هاد الموديل 
 الأسلوب: ${STYLE_NAME[style] || style}
 اللغة: ${LANG_NAME[lang] || lang}
 ${notes ? 'ملاحظات المسوّق: ' + String(notes).slice(0, 600) : ''}
-${require('./lpcontent').AI_SPEC}`;
+${require('./lpcontent').AI_SPEC}${notes ? '\n' + require('./lpcontent').DESIGN_SPEC(Object.entries(require('./lp').STYLES).map(([k, v]) => `${k} (${v.name})`).join('، ')) : ''}`;
     const c = await askJson(photos.length ? [{ type: 'text', text }, ...photos] : text, 7000, systemFor(product));
     return { content: normalizeContent(c, product, lang), ai: true, cost };
   } catch (e) { refund(marketerId, cost, 'استرجاع: فشل توليد النص'); throw e; }
@@ -155,6 +155,7 @@ ${require('./lpcontent').AI_SPEC}`;
 function normalizeContent(c, p, lang) {
   const fb = fallbackContent(p, lang);
   const o = require('./lpcontent').clean(c || {});
+  if (c && c.theme && require('./lp').STYLES[c.theme]) o.theme = c.theme;
   for (const k of ['headline', 'subheadline', 'cta']) if (!o[k]) o[k] = fb[k];
   if (!o.bullets || !o.bullets.length) o.bullets = fb.bullets;
   if (!o.faq || !o.faq.length) o.faq = fb.faq;

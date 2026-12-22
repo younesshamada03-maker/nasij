@@ -1437,3 +1437,89 @@ body.app .side .side-lsw a.on{background:var(--ink);border-color:var(--ink)}
 /* رمز AI على كل زر كيخدم بالذكاء الاصطناعي */
 [data-ai]::before{content:"✦ AI";display:inline-flex;align-items:center;font-size:.68em;font-weight:800;letter-spacing:.02em;background:var(--ink,#0b0f19);color:var(--or,#FF9F0A);border-radius:999px;padding:.12em .55em;margin-inline-end:.45em;vertical-align:middle;line-height:1.5}
 .btn.ghost[data-ai]::before{background:#fff1dc;color:#b45309}
+
+/* ═════ شاشة الإطلاق: عالم الـ AI (خلفية متحركة، بطاقات زجاج، أزرار كتضوي) ═════ */
+@property --aia{syntax:'<angle>';inherits:false;initial-value:0deg}
+.aiw{position:relative;isolation:isolate;margin:0 -.4rem;padding:1.1rem .9rem 1.4rem;border-radius:26px;color:#e8ecff;overflow:hidden;
+  background:radial-gradient(900px 520px at 100% -10%,rgba(124,58,237,.5),transparent 60%),radial-gradient(800px 480px at -15% 35%,rgba(6,182,212,.36),transparent 60%),radial-gradient(700px 460px at 60% 115%,rgba(236,72,153,.32),transparent 60%),#060a1c}
+.aiw::before{content:"";position:absolute;inset:-40px;z-index:-1;pointer-events:none;background-image:linear-gradient(rgba(148,163,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(148,163,255,.07) 1px,transparent 1px);background-size:34px 34px;-webkit-mask-image:radial-gradient(ellipse at 50% 30%,#000 30%,transparent 75%);mask-image:radial-gradient(ellipse at 50% 30%,#000 30%,transparent 75%);animation:aiGrid 18s linear infinite}
+.aiw::after{content:"";position:absolute;z-index:-1;width:340px;height:340px;border-radius:50%;top:30%;inset-inline-start:-80px;background:radial-gradient(circle,rgba(167,139,250,.35),transparent 65%);filter:blur(10px);animation:aiOrb 14s ease-in-out infinite;pointer-events:none}
+@keyframes aiGrid{to{transform:translateY(34px)}}
+@keyframes aiOrb{0%,100%{transform:translate(0,0)}50%{transform:translate(160px,-120px) scale(1.2)}}
+.aiw .lv-card,.aiw .card,.aiw .airw,.aiw .lv-feedw,.aiw .lv-ask .rask{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.13);border-radius:22px;color:#e8ecff;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 24px 50px -32px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,255,255,.08)}
+.aiw .lv-feedw{padding:1rem;margin-top:.9rem}.aiw .airw{margin-top:.9rem;padding:1.1rem}
+.aiw h3,.aiw h4,.aiw b,.aiw strong,.aiw label{color:#f5f7ff}
+.aiw .muted,.aiw small,.aiw .lv-fr em,.aiw .lv-card header small{color:#9aa4c7}
+.aiw a:not(.btn){color:#7dd3fc}
+.aiw .lv-card{animation:aiIn .6s ease both}
+@keyframes aiIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.aiw .lv-card.pending{opacity:.45}
+.aiw .lv-card.now{border:2px solid transparent;background:linear-gradient(#0b1233,#0b1233) padding-box,conic-gradient(from var(--aia),#7c3aed,#06b6d4,#ec4899,#f59e0b,#7c3aed) border-box;animation:aiSpin 4s linear infinite;box-shadow:0 0 40px -10px rgba(124,58,237,.7)}
+@keyframes aiSpin{to{--aia:360deg}}
+.aiw .lv-card header i{background:linear-gradient(135deg,#334155,#1e293b);color:#cbd5ff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.15)}
+.aiw .lv-card.now header i{background:linear-gradient(135deg,#7c3aed,#06b6d4);color:#fff;box-shadow:0 0 0 0 rgba(124,58,237,.6);animation:lvRing 1.6s infinite}
+.aiw .lv-card.done header i,.aiw .lv-card.skipped header i{background:linear-gradient(135deg,#10b981,#06b6d4);color:#fff;box-shadow:0 0 18px -4px rgba(16,185,129,.8)}
+.aiw .lv-card.failed{border-color:rgba(248,113,113,.5)}
+.aiw .lv-fr{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08)}
+.aiw .lv-shim{background:linear-gradient(100deg,rgba(255,255,255,.03) 30%,rgba(167,139,250,.18) 50%,rgba(255,255,255,.03) 70%);background-size:200% 100%}
+.aiw .lv-fr.in{box-shadow:0 10px 30px -14px rgba(6,182,212,.7)}
+.aiw .lv-phone{box-shadow:0 0 0 1px rgba(255,255,255,.12),0 0 50px -12px rgba(124,58,237,.8)}
+.aiw .lv-vid{background:rgba(255,255,255,.05)}
+.aiw .lv-bar li{color:#9aa4c7}.aiw .lv-bar li i{background:rgba(255,255,255,.1);color:#cbd5ff}.aiw .lv-bar li::before{background:rgba(255,255,255,.1)}
+.aiw .lv-bar li.now span,.aiw .lv-bar li.done span{color:#fff}
+.aiw .lv-now{background:linear-gradient(120deg,rgba(124,58,237,.55),rgba(6,182,212,.45));border:1px solid rgba(255,255,255,.18)}
+.aiw .lv-now.fin{background:linear-gradient(120deg,rgba(16,185,129,.55),rgba(6,182,212,.4))}
+.aiw input,.aiw textarea,.aiw select{background:rgba(255,255,255,.06)!important;border:1px solid rgba(255,255,255,.16)!important;color:#f5f7ff!important;border-radius:14px}
+.aiw textarea::placeholder,.aiw input::placeholder{color:#7f8ab0}
+.aiw input:focus,.aiw textarea:focus{outline:0;border-color:#22d3ee!important;box-shadow:0 0 0 3px rgba(34,211,238,.25),0 0 30px -8px rgba(34,211,238,.7)}
+.aiw .btn{position:relative;overflow:hidden;border:0;color:#fff;background:linear-gradient(135deg,#7c3aed,#2563eb 55%,#06b6d4);box-shadow:0 10px 28px -10px rgba(124,58,237,.9),inset 0 1px 0 rgba(255,255,255,.25);transition:transform .15s,box-shadow .2s}
+.aiw .btn::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent);transform:skewX(-20deg);animation:aiShine 3.2s ease-in-out infinite;pointer-events:none}
+.aiw .btn:hover{transform:translateY(-1px);box-shadow:0 14px 34px -10px rgba(6,182,212,.9)}
+.aiw .btn:active{transform:translateY(1px)}
+.aiw .btn.ghost{background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(255,255,255,.2);color:#e8ecff}.aiw .btn.ghost::after{display:none}
+.aiw .btn[disabled]{opacity:.55}
+@keyframes aiShine{0%{left:-60%}55%,100%{left:130%}}
+.aiw .airw{position:relative}
+.aiw .airw h3{background:linear-gradient(90deg,#c4b5fd,#67e8f9,#f9a8d4,#c4b5fd);background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:aiText 5s linear infinite}
+@keyframes aiText{to{background-position:200% center}}
+.aiw .airw .btn{display:inline-flex;align-items:center;gap:.5rem;padding:.85rem 1.4rem;font-size:1.02rem}
+.aiw .lv-feed li{border-color:rgba(255,255,255,.08)!important;animation:aiIn .5s ease both}
+.aiw .lv-feed li:first-child span::after{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#22d3ee;margin-inline-start:.45rem;box-shadow:0 0 10px #22d3ee;animation:aiDot 1.2s ease-in-out infinite;vertical-align:middle}
+@keyframes aiDot{50%{opacity:.25;transform:scale(.7)}}
+.aiw .lv-feed time{color:#67e8f9;font-family:ui-monospace,Menlo,monospace}
+.aiw .lnums b{font-size:1.8rem;background:linear-gradient(135deg,#c4b5fd,#67e8f9);-webkit-background-clip:text;background-clip:text;color:transparent}
+.aiw .copyrow input{direction:ltr}
+.aiw .hint{background:rgba(250,204,21,.1);border:1px solid rgba(250,204,21,.3);color:#fde68a}
+.aiw .lv-err{background:rgba(248,113,113,.1);border-color:rgba(248,113,113,.35)}.aiw .lv-err p{color:#fecaca}
+.aiw .lv-cap textarea{min-height:110px}
+@media (min-width:821px){.aiw{margin:0;padding:1.6rem 1.4rem 2rem}}
+@media (prefers-reduced-motion:reduce){.aiw::before,.aiw::after,.aiw .btn::after,.aiw .lv-card.now,.aiw .airw h3,.aiw .lv-feed li:first-child span::after{animation:none}}
+
+/* اختيار الستيل واللون ديال صفحة البيع */
+.pick-h{margin:1rem 0 .45rem;font-size:.98rem}
+.layout-pick{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.6rem;margin:0 0 .4rem}
+.lay-card{position:relative;display:flex;flex-direction:column;gap:.25rem;padding:.7rem .8rem;border:1.5px solid var(--line);border-radius:14px;cursor:pointer;background:#fff;transition:border-color .15s,box-shadow .15s,transform .15s}
+.lay-card input{position:absolute;opacity:0;pointer-events:none}
+.lay-card:has(input:checked){border-color:var(--brand);box-shadow:0 0 0 2px var(--brand) inset,0 10px 24px -14px rgba(245,158,11,.7);transform:translateY(-1px)}
+.lay-card b{font-size:.94rem}.lay-card small{font-size:.76rem;line-height:1.45;color:var(--muted)}
+.lay-sk{display:grid;gap:4px;height:54px;margin-bottom:.3rem;padding:6px;border-radius:9px;background:#f3f4f6}
+.lay-sk i{display:block;border-radius:4px;background:#d1d5db}
+.lay-xpage .lay-sk{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}.lay-xpage .lay-sk i:first-child{grid-row:1/3;background:#f9a8d4}
+.lay-chic .lay-sk{grid-template-rows:2fr 1fr}.lay-chic .lay-sk i:first-child{background:#a8a29e}.lay-chic .lay-sk i:nth-child(3){display:none}
+.lay-story .lay-sk{grid-template-rows:1fr 1fr 1fr}.lay-story .lay-sk i:first-child{background:#fcd34d}
+.lay-offer .lay-sk{grid-template-columns:1fr 1fr 1fr}.lay-offer .lay-sk i{background:#fca5a5}
+.lay-gallery .lay-sk{grid-template-columns:2fr 1fr}.lay-gallery .lay-sk i{background:#93c5fd}.lay-gallery .lay-sk i:nth-child(3){display:none}
+.acc-pick{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:0 0 .6rem}
+.acc-sw{position:relative;cursor:pointer;margin:0!important}
+.acc-sw input[type=radio]{position:absolute;opacity:0;pointer-events:none}
+.acc-sw span{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;box-shadow:inset 0 0 0 2px rgba(0,0,0,.08);transition:transform .15s,box-shadow .15s}
+.acc-sw input:checked+span{box-shadow:0 0 0 3px #fff,0 0 0 5px var(--text);transform:scale(1.08)}
+.acc-none span{width:auto;padding:0 .8rem;border-radius:999px;background:#f3f4f6;font-size:.82rem;font-weight:700}
+.acc-own input[type=color]{width:40px;height:40px;padding:0;border:0;border-radius:50%;background:none;cursor:pointer}
+.acc-own:has(input[type=radio]:checked) input[type=color]{outline:3px solid var(--text);outline-offset:2px;border-radius:50%}
+.aiw .lv-card header h3,.aiw .card h3{color:#f5f7ff}
+.aiw .btn,.aiw a.btn,.aiw button.btn{background:linear-gradient(135deg,#7c3aed,#2563eb 55%,#06b6d4)!important;color:#fff!important;border:0!important;box-shadow:0 10px 28px -10px rgba(124,58,237,.9),inset 0 1px 0 rgba(255,255,255,.25)!important}
+.aiw .btn.ghost,.aiw a.btn.ghost,.aiw button.btn.ghost{background:rgba(255,255,255,.08)!important;color:#e8ecff!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.22)!important}
+.aiw .btn[data-ai]::before{background:rgba(255,255,255,.2)!important;color:#fff!important}
+.aiw .airw h3{color:transparent!important}
+.acc-own input[type=color]::-webkit-color-swatch-wrapper{padding:0}.acc-own input[type=color]::-webkit-color-swatch{border:0;border-radius:50%}.acc-own input[type=color]::-moz-color-swatch{border:0;border-radius:50%}

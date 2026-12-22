@@ -29,7 +29,7 @@ r.get('/products', (req, res) => {
   <div class="card">${table(['', 'الموديل', 'الثمن ديالك', 'الستوك', 'الحالة'], rows.map(p => [V.productCover(p), `<a href="/f/products/${p.id}">${h(p.name)}</a><br><small dir="ltr">${h(p.code)}</small>`, money(p.factory_price), p.stock, badge(PRODUCT_STATUS, p.status)]), 'مازال ما زدتي حتى موديل. برك على «زيد موديل».')}
   <p class="muted">كل موديل جديد كيتسنى موافقة الإدارة قبل ما يبان للبائعين.</p></div>`));
 });
-r.get('/products/new', (req, res) => res.send(layout(req, 'زيد موديل', V.productForm(req, {}, { action: '/f/products/new', role: 'factory' }))));
+r.get('/products/new', (req, res) => res.send(layout(req, 'زيد موديل', V.factoryForm(req))));
 r.post('/products/new', require('./common').newPhotos, (req, res) => {
   try { const id = saveProduct(req, null, 'factory'); redirectMsg(res, `/f/products/${id}`, (req.files || []).length ? `تزاد الموديل مع ${req.files.length} تصاور. الإدارة غادي تراجعو وتقبلو.` : 'تزاد الموديل. زيد التصاور لتحت، والإدارة غادي تراجعو.'); }
   catch (e) { require('./common').dropFiles(req); redirectMsg(res, '/f/products/new', e.message, true); }
@@ -37,12 +37,16 @@ r.post('/products/new', require('./common').newPhotos, (req, res) => {
 r.get('/products/:id', (req, res) => {
   const p = mine(req, req.params.id);
   if (!p) return res.status(404).end();
-  res.send(layout(req, p.name, `<div class="card"><div class="kv"><div><small>الحالة</small>${badge(PRODUCT_STATUS, p.status)}</div>
-    <div><small>ثمن الجملة للبائعين</small><b>${p.wholesale_price ? money(p.wholesale_price) : 'كتحددو الإدارة'}</b></div></div>
+  const nv = q.get('SELECT COUNT(*) c, COALESCE(SUM(stock),0) s FROM variants WHERE product_id = ?', p.id);
+  res.send(layout(req, p.name, `<div class="aiw fac">
+    ${p.status === 'pending' ? `<div class="fac-ok"><span class="fac-orb">✓</span><div><h2 style="margin:0;color:#fff">الموديل وصل للإدارة</h2><p class="muted" style="margin:.2rem 0 0">كتراجعو وكتقبلو، ومن بعد كيبان للبائعين فالكاتالوغ. غادي يوصلك إشعار.</p></div></div>` : ''}
+    <div class="card"><div class="kv"><div><small>الحالة</small>${badge(PRODUCT_STATUS, p.status)}</div>
+    <div><small>الثمن ديالك للحبة</small><b>${money(p.factory_price)}</b></div>
+    <div><small>الستوك</small><b>${nv.s} حبة · ${nv.c} مقاس ولون</b></div></div>
     <p class="muted">إلا بدلتي الثمن ديالك، الموديل كيرجع للمراجعة.</p></div>
     ${V.productForm(req, p, { action: `/f/products/${p.id}`, role: 'factory' })}
-    ${V.variantsEditor(req, p.id, `/f/products/${p.id}/variants`)}
-    ${V.creativesBlock(req, p.id, { canUpload: true, uploadAction: `/products/${p.id}/creatives`, canDelete: true })}`));
+    ${V.stockMatrix(req, p.id, `/f/products/${p.id}/variants`)}
+    ${V.creativesBlock(req, p.id, { canUpload: true, uploadAction: `/products/${p.id}/creatives`, canDelete: true })}</div>`));
 });
 r.post('/products/:id', (req, res) => {
   const p = mine(req, req.params.id); if (!p) return res.status(404).end();

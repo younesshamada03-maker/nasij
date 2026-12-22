@@ -29,6 +29,16 @@
   if (gen) gen.addEventListener('click', () => {
     const sizes = split($('#vsizes').value), colors = split($('#vcolors').value);
     const S = sizes.length ? sizes : [''], C = colors.length ? colors : [''];
+    if ($('#vgrid').hasAttribute('data-matrix')) {
+      const tot = Number(($('#vtotal') || {}).value) || 0, n = S.length * C.length, per = Math.floor(tot / n), rest = tot - per * n;
+      let k = 0;
+      $('#vgrid').innerHTML = `<div class="fac-mx"><table><thead><tr><th></th>${S.map(z => `<th dir="ltr">${esc(z || '—')}</th>`).join('')}</tr></thead><tbody>${C.map(c => `<tr><th>${esc(c || '—')}</th>${S.map(z => { const v = tot ? per + (k++ < rest ? 1 : 0) : 0; return `<td><input type="hidden" name="v_size" value="${esc(z)}"><input type="hidden" name="v_color" value="${esc(c)}"><input type="number" name="v_stock" min="0" value="${v}" inputmode="numeric" aria-label="${esc(c)} ${esc(z)}"></td>`; }).join('')}</tr>`).join('')}</tbody></table></div>
+        <p class="fac-sum" data-vsum></p>`;
+      const sum = () => { const t = $$('#vgrid [name=v_stock]').reduce((a, i) => a + (Number(i.value) || 0), 0); const o = $('[data-vsum]'); if (o) o.textContent = 'المجموع: ' + t + ' حبة · ' + C.filter(Boolean).length + ' ألوان × ' + S.filter(Boolean).length + ' مقاسات'; };
+      $('#vgrid').oninput = sum; sum();
+      $('#vgrid').classList.remove('pop'); void $('#vgrid').offsetWidth; $('#vgrid').classList.add('pop');
+      return;
+    }
     const rows = [];
     for (const c of C) for (const s of S) rows.push(`<tr><td data-l="المقاس">${esc(s || '—')}<input type="hidden" name="v_size" value="${esc(s)}"></td><td data-l="اللون">${esc(c || '—')}<input type="hidden" name="v_color" value="${esc(c)}"></td><td data-l="الكمية"><input type="number" name="v_stock" min="0" value="0" class="w80" required></td></tr>`);
     $('#vgrid').innerHTML = `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>المقاس</th><th>اللون</th><th>الكمية المتوفرة</th></tr></thead><tbody>${rows.join('')}</tbody></table></div>
@@ -199,6 +209,11 @@
       try { rec.start(); mic.classList.add('on'); msg.textContent = '🎤 كنسمع ليك… هضر، ومن بعد برك على الميكرو باش توقف.'; } catch { rec = null; }
     });
   } else if (ta && msg && !msg.textContent) msg.textContent = '🎤 باش تهضر: برك على الميكرو اللي فالكلافيي ديال التيليفون وهضر، وغادي يتكتب هنا.';
+  const th = box.querySelector('[data-thumbs]');
+  if (ph && th) ph.addEventListener('change', () => {
+    th.innerHTML = ''; [...ph.files].slice(0, 10).forEach((f, i) => { const im = document.createElement('img'); im.src = URL.createObjectURL(f); im.alt = ''; im.style.animationDelay = (i * 80) + 'ms'; th.appendChild(im); });
+    const sp = ph.parentNode.querySelector('span'); if (sp) sp.textContent = ph.files.length ? '✓ ' + ph.files.length + ' تصاور مختارين' : '🖼️ ختار تصاور الموديل';
+  });
   const set = (sel, v) => { const e = form.querySelector(sel); if (e && v !== null && v !== undefined && v !== '') { e.value = v; return true; } return false; };
   go && go.addEventListener('click', async () => {
     const fd = new FormData();
@@ -206,7 +221,8 @@
     if (box.dataset.product) fd.append('product_id', box.dataset.product);
     if (ph) [...ph.files].slice(0, 4).forEach(f => fd.append('photos', f));
     const csrf = (form.querySelector('[name=_csrf]') || {}).value || '';
-    go.disabled = true; msg.textContent = 'الذكاء الاصطناعي كيقرا…';
+    go.disabled = true; msg.textContent = 'الذكاء الاصطناعي كيقرا الكلام والتصاور…'; box.classList.add('think');
+    const st = document.querySelectorAll('.fac-steps li'); if (st[1]) st[1].classList.add('on');
     try {
       const r = await fetch('/ai/fill-product?_csrf=' + encodeURIComponent(csrf), { method: 'POST', body: fd, credentials: 'same-origin' });
       const v = await r.json();
@@ -218,9 +234,11 @@
       if (set('[name=description]', desc)) done.push('الوصف');
       if (v.factory_price && set('[name=factory_price]', v.factory_price)) done.push('الثمن');
       const vs = form.querySelector('#vsizes'), vc = form.querySelector('#vcolors'), gen = form.querySelector('[data-gen-variants]');
+      const vt = form.querySelector('#vtotal');
       if (vs && gen && ((v.sizes || []).length || (v.colors || []).length)) {
         if ((v.sizes || []).length) vs.value = v.sizes.join(', ');
         if ((v.colors || []).length) vc.value = v.colors.join('، ');
+        if (vt && v.stock_total) { vt.value = v.stock_total; v.stock_total = null; done.push('الكمية: ' + vt.value + ' حبة مقسومين بالتساوي'); }
         gen.click(); done.push('المقاسات والألوان');
         const cells = [...form.querySelectorAll('#vgrid input[name="v_stock"]')];
         if (v.stock_total && cells.length) {
@@ -231,9 +249,13 @@
       } else if (!vs && ((v.sizes || []).length || (v.colors || []).length)) {
         done.push('(المقاسات: ' + (v.sizes || []).join('، ') + ' · الألوان: ' + (v.colors || []).join('، ') + '، زيدهم فجدول المقاسات لتحت)');
       }
-      msg.textContent = done.length ? 'عمّر: ' + done.join('، ') + '. راجع قبل ما تسجل.' : 'ما لقا حتى معلومة، زيد الكلام.';
+      msg.textContent = done.length ? '✓ عمّر: ' + done.join('، ') + '. راجع وزيد غير الثمن ديالك.' : 'ما لقا حتى معلومة، زيد الكلام.';
+      ['name', 'category', 'description', 'factory_price'].forEach(n => { const e = form.querySelector('[name=' + n + ']'); if (e && e.value) { e.classList.remove('ai-filled'); void e.offsetWidth; e.classList.add('ai-filled'); } });
+      ['#vsizes', '#vcolors', '#vtotal'].forEach(q => { const e = form.querySelector(q); if (e && e.value) e.classList.add('ai-filled'); });
+      if (st[2]) st[2].classList.add('on');
+      const fp = form.querySelector('[name=factory_price]'); if (fp && !fp.value && box.closest('.fac')) setTimeout(() => { fp.focus({ preventScroll: true }); fp.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 700);
     } catch (e) { msg.textContent = e.message; }
-    go.disabled = false;
+    box.classList.remove('think'); go.disabled = false;
   });
 })();
 

@@ -44,21 +44,21 @@ function productForm(req, p = {}, { action, role }) {
   const aiOn = require('./ai').textEnabled();
   return `<form method="post" action="${action}${p.id ? '' : `?_csrf=${encodeURIComponent(req.csrf || '')}`}" class="card form"${p.id ? '' : ' enctype="multipart/form-data"'}>
   ${csrfInput(req)}
-  <div class="aifill" data-aifill${p.id ? ` data-product="${p.id}"` : ''}>
+  ${p.id && role === 'factory' ? '' : `<div class="aifill" data-aifill${p.id ? ` data-product="${p.id}"` : ''}>
     <b>خلّي الذكاء الاصطناعي يعمّر الخانات</b>
     <small class="muted">${p.id ? 'كيقرا التصاور ديال الموديل' : 'زيد التصاور'}، وهضر ولا كتب على الموديل فميساج واحد: القماش، الألوان، المقاسات، شحال من حبة، الثمن. الـ AI كيعمّر الخانات بوحدو.</small>
     <div class="aitalk"><textarea data-ai-text rows="3" placeholder="مثلاً: هاد الموديل واجد، فيه 100 حبة بالأسود والبيج، 5 المقاسات من S حتى XXL بالتساوي، الثمن ديالي 120 درهم"></textarea><button type="button" class="aimic" data-ai-mic hidden aria-label="سجّل بالصوت"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></div>
     ${p.id ? '' : '<div class="aiph"><b>🖼️ تصاور الموديل</b> <small class="muted">(الـ AI كيقراهم، وكيتسجلو مع الموديل)</small><br><label class="fpick lt"><input type="file" name="photos" accept="image/*" multiple data-ai-photos onchange="this.parentNode.querySelector(\'span\').textContent=this.files.length?\'✓ \'+this.files.length+\' تصاور مختارين\':\'🖼️ ختار التصاور\'"><span>🖼️ ختار التصاور</span></label></div>'}
     <div class="row-btns"><button type="button" class="btn sm" data-ai data-ai-go${aiOn ? '' : ' disabled'}>عمّر الخانات</button><small class="muted" data-ai-msg>${aiOn ? '' : 'متوقف حتى تضيف الإدارة مفتاح Anthropic.'}</small></div>
-  </div>
+  </div>`}
   <div class="grid2">
     <label>اسم المنتج<input name="name" required value="${h(p.name)}"></label>
-    <label>كود المنتج <small>(يُستعمل لربط الطلبيات، يولد تلقائياً إذا تركته فارغاً)</small><input name="code" value="${h(p.code)}" dir="ltr"></label>
+    ${role === 'factory' ? `<input type="hidden" name="code" value="${h(p.code)}">` : `<label>كود المنتج <small>(يُستعمل لربط الطلبيات، يولد تلقائياً إذا تركته فارغاً)</small><input name="code" value="${h(p.code)}" dir="ltr"></label>`}
     <label>الصنف<input name="category" value="${h(p.category)}" placeholder="فساتين، قمصان، عبايات…" list="cats"></label>
-    ${marketFields(p, role, req)}
+    ${role === 'factory' ? `<input type="hidden" name="vertical" value="${h(p.vertical || 'clothing')}">` : marketFields(p, role, req)}
     ${own ? `<label>ثمن البيع المقترح<input type="number" step="0.01" min="0" name="suggested_price" value="${h(p.suggested_price)}"></label>` : `
-    <label>ثمن المصنع للقطعة <small>(المبلغ الذي يأخذه المصنع)</small><input type="number" step="0.01" min="0" name="factory_price" required value="${h(p.factory_price)}"></label>
-    <label>ربح المصنع في القطعة<input type="number" step="0.01" min="0" name="factory_profit" value="${h(p.factory_profit)}"></label>`}
+    <label>${role === 'factory' ? 'الثمن ديالك للحبة (درهم)' : 'ثمن المصنع للقطعة <small>(المبلغ الذي يأخذه المصنع)</small>'}<input type="number" step="0.01" min="0" name="factory_price" required value="${h(p.factory_price)}"></label>
+    ${role === 'factory' ? `<input type="hidden" name="factory_profit" value="${h(p.factory_profit || 0)}">` : `<label>ربح المصنع في القطعة<input type="number" step="0.01" min="0" name="factory_profit" value="${h(p.factory_profit)}"></label>`}`}
     ${role === 'admin' ? `
     <label>ثمن الجملة للمسوّقين <small>(فيه ربح المنصة)</small><input type="number" step="0.01" min="0" name="wholesale_price" value="${h(p.wholesale_price)}"></label>
     <label>ثمن البيع المقترح<input type="number" step="0.01" min="0" name="suggested_price" value="${h(p.suggested_price)}"></label>
@@ -81,6 +81,61 @@ function productForm(req, p = {}, { action, role }) {
   </fieldset>`}
   <datalist id="cats">${q.all('SELECT DISTINCT category FROM products WHERE category IS NOT NULL AND LENGTH(category) > 0').map(c => `<option>${h(c.category)}</option>`).join('')}</datalist>
   <div class="actions"><button class="btn">${p.id ? 'حفظ التعديلات' : (own ? 'إرسال المنتج للمراجعة' : 'إضافة المنتج')}</button></div>
+</form>`;
+}
+
+// صفحة «زيد موديل» ديال المعمل: غير الخانات اللي كيحتاج، بستايل عالم الـ AI
+function factoryForm(req) {
+  const aiOn = require('./ai').textEnabled();
+  return `<div class="aiw fac">
+  <div class="fac-hero"><span class="fac-orb">✦</span><div><h2>زيد موديل جديد فدقيقة</h2><p>هضر ولا كتب على الموديل، والذكاء الاصطناعي كيعمّر كلشي بوحدو.</p></div></div>
+  <ol class="fac-steps"><li class="on"><i>1</i>هضر ولا كتب</li><li><i>2</i>الـ AI كيعمّر</li><li><i>3</i>صيفط للإدارة</li></ol>
+  <form method="post" action="/f/products/new?_csrf=${encodeURIComponent(req.csrf || '')}" enctype="multipart/form-data" class="fac-form" data-fac>
+  ${csrfInput(req)}<input type="hidden" name="vertical" value="clothing">
+  <section class="card airw fac-ai" data-aifill>
+    <h3>✦ قول للذكاء الاصطناعي على الموديل</h3>
+    <p class="muted">فميساج واحد: الألوان، المقاسات، شحال من حبة، والقماش إلا بغيتي.</p>
+    <div class="aitalk"><textarea data-ai-text rows="3" placeholder="مثلاً: هاد الموديل واجد، فيه 100 حبة بالأسود والبيج، 5 المقاسات من S حتى XXL بالتساوي"></textarea>
+      <button type="button" class="aimic fac-mic" data-ai-mic hidden aria-label="هضر"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></div>
+    <div class="fac-ph"><label class="fpick"><input type="file" name="photos" accept="image/*" multiple data-ai-photos><span>🖼️ ختار تصاور الموديل</span></label><div class="fac-thumbs" data-thumbs></div></div>
+    <div class="fac-go"><button type="button" class="btn" data-ai data-ai-go${aiOn ? '' : ' disabled'}>عمّر الخانات</button><small data-ai-msg>${aiOn ? '' : 'الخدمة متوقفة دابا، عمّر الخانات بيدك.'}</small></div>
+  </section>
+  <section class="card fac-card"><h3>📝 المعلومات ديال الموديل</h3>
+    <div class="grid2">
+      <label>سمية الموديل<input name="name" required></label>
+      <label>الصنف<input name="category" placeholder="أطقم، فساتين، عبايات…" list="cats"></label>
+      <label>الثمن ديالك للحبة (درهم)<input type="number" step="0.01" min="0" name="factory_price" required inputmode="decimal"></label>
+    </div>
+    <label>الوصف<textarea name="description" rows="4"></textarea></label>
+  </section>
+  <section class="card fac-card"><h3>📏 المقاسات والألوان والكمية</h3>
+    <div class="grid2 fac-v">
+      <label>المقاسات<input id="vsizes" placeholder="S, M, L, XL, XXL" dir="ltr"></label>
+      <label>الألوان<input id="vcolors" placeholder="أسود، بني، رمادي"></label>
+      <label>شحال من حبة فالمجموع<input type="number" min="0" id="vtotal" inputmode="numeric" placeholder="100"></label>
+    </div>
+    <button type="button" class="btn ghost" data-gen-variants>⚡ صاوب الجدول وقسم الكمية</button>
+    <div id="vgrid" data-matrix></div>
+  </section>
+  <datalist id="cats">${q.all('SELECT DISTINCT category FROM products WHERE category IS NOT NULL AND LENGTH(category) > 0').map(c => `<option>${h(c.category)}</option>`).join('')}</datalist>
+  <div class="fac-send"><button class="btn fac-big">✓ صيفط الموديل للإدارة</button><small class="muted">الإدارة كتراجع الموديل وكتقبلو، ومن بعد كيبان للبائعين فالكاتالوغ.</small></div>
+  </form></div>`;
+}
+
+// جدول الستوك ديال المعمل: الألوان × المقاسات، كل خانة شحال من حبة
+function stockMatrix(req, pid, action) {
+  const vs = q.all('SELECT * FROM variants WHERE product_id = ? ORDER BY id', pid);
+  const SZ = ['XS', 'S', 'M', 'L', 'XL', 'XXL', '2XL', '3XL', '4XL'];
+  const sizes = [...new Set(vs.map(v => v.size || ''))].sort((a, b) => { const i = SZ.indexOf(String(a).toUpperCase()), j = SZ.indexOf(String(b).toUpperCase()); return (i < 0 ? 99 : i) - (j < 0 ? 99 : j) || String(a).localeCompare(String(b), undefined, { numeric: true }); });
+  const colors = [...new Set(vs.map(v => v.color || ''))];
+  const cell = (c, z) => { const v = vs.find(x => (x.color || '') === c && (x.size || '') === z); return v ? `<td><input type="number" min="0" name="stock_${v.id}" value="${v.stock}" inputmode="numeric" aria-label="${h(c)} ${h(z)}"${v.stock <= 0 ? ' class="zero"' : ''}></td>` : '<td>—</td>'; };
+  const tot = vs.reduce((a, v) => a + v.stock, 0);
+  return `<form method="post" action="${action}" class="card fac-card">${csrfInput(req)}
+  <h3>📦 الستوك: شحال بقا من حبة</h3>
+  ${vs.length ? `<div class="fac-mx"><table><thead><tr><th></th>${sizes.map(z => `<th dir="ltr">${h(z || '—')}</th>`).join('')}</tr></thead><tbody>${colors.map(c => `<tr><th>${h(c || '—')}</th>${sizes.map(z => cell(c, z)).join('')}</tr>`).join('')}</tbody></table></div>
+  <p class="fac-sum">المجموع: ${tot} حبة</p>` : '<p class="muted">مازال ما زدتي حتى مقاس.</p>'}
+  <details class="fac-add"><summary>➕ زيد مقاس ولا لون جديد</summary><div class="grid2"><label>المقاس<input name="new_size" dir="ltr"></label><label>اللون<input name="new_color"></label><label>شحال من حبة<input type="number" min="0" name="new_stock" inputmode="numeric"></label></div></details>
+  <div class="actions"><button class="btn">حفظ الستوك</button></div>
 </form>`;
 }
 
@@ -264,4 +319,4 @@ function ordersTabs(req) {
   const tabs = [['/admin/orders', '', 'الكل'], ['/agent', '', 'التأكيد'], ['/warehouse', '', 'التغليف'], ['/admin/orders', 'shipped', 'فالطريق'], ['/warehouse/returns', '', 'المرتجعات']];
   return `<div class="seg tabs">${tabs.map(([href, s, l]) => `<a class="${req.path === href && st === s ? 'on' : ''}" href="${href}${s ? '?status=' + s : ''}">${l}</a>`).join('')}</div>`;
 }
-module.exports = { ordersTabs, readiness, readinessHtml, productRates, profitCalc, cityOptions, productCover, variantsSummary, productForm, variantsEditor, creativesBlock, orderView, ordersTable, statusFilter };
+module.exports = { factoryForm, stockMatrix, ordersTabs, readiness, readinessHtml, productRates, profitCalc, cityOptions, productCover, variantsSummary, productForm, variantsEditor, creativesBlock, orderView, ordersTable, statusFilter };

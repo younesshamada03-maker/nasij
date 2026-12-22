@@ -180,7 +180,9 @@ function handleOrder(found, req, res, base) {
   const city = String(b.city || '').trim() || (gulf ? '' : detectCity(b.address));
   const address = String(b.address || '').trim().slice(0, 200);
   const qty = b.qty === '2' && lp.offer2_price ? 2 : 1;
-  const v = q.get('SELECT * FROM variants WHERE id = ? AND product_id = ?', Number(b.variant) || 0, product.id);
+  // بلا جافاسكريبت: كنلقاو اللون والمقاس اللي تختارو
+  let v = q.get('SELECT * FROM variants WHERE id = ? AND product_id = ?', Number(b.variant) || 0, product.id);
+  if (!v && (b.vsize || b.vcolor)) v = q.all('SELECT * FROM variants WHERE product_id = ? AND stock > 0', product.id).find(x => (!b.vsize || String(x.size || '') === String(b.vsize)) && (!b.vcolor || String(x.color || '') === String(b.vcolor)));
   if (!name || address.length < 5 || !(gulf ? MKT.phoneOk(phone, mk.code) && city : /^0[5-7]\d{8}$/.test(phone)) || !v) return again(t.err);
   if (v.stock < qty) return again(t.soldout);
   // نفس الرقم ونفس الصفحة خلال 30 دقيقة: نعتبرها نفس الطلبية

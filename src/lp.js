@@ -130,6 +130,14 @@ const CSS2 = `
 .offers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 .6rem}
 .form>select,.form>input,.form .row2 input,.form .szp input{display:block;width:100%;min-width:0;font:inherit;font-size:16px;padding:.62rem .75rem;border:1px solid var(--ln);border-radius:12px;background:var(--inBg);color:var(--tx);margin:0 0 .5rem}
 .form .row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.form .one input{display:block;width:100%;min-width:0;font:inherit;font-size:16px;padding:.72rem .8rem;border:1px solid var(--ln);border-radius:12px;background:var(--inBg);color:var(--tx);margin:0 0 .55rem}
+.vpick{margin:0 0 .6rem}.vrow{margin:0 0 .55rem}.vl{display:block;font-weight:700;font-size:.92rem;margin:0 0 .3rem}
+.vbtns{display:flex;flex-wrap:wrap;gap:6px}.vb{position:relative;cursor:pointer;margin:0}
+.vb input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.vb span{display:block;min-width:46px;text-align:center;padding:.5rem .8rem;border:1.5px solid var(--ln);border-radius:10px;background:var(--inBg);color:var(--tx);font-weight:600;font-size:.95rem}
+.vb input:checked+span{border-color:var(--ac);background:var(--ac);color:#fff}
+.vb input:focus-visible+span{outline:2px solid var(--ac);outline-offset:2px}
+.vb.off span{opacity:.4;text-decoration:line-through;cursor:not-allowed}
 .form .btn[type=submit]{width:100%;margin-top:.2rem;font-size:1rem;padding-inline:.6rem}
 .szq{background:none;border:0;padding:0 0 .5rem;margin:-.2rem 0 0;color:var(--ac);font:inherit;font-size:.88rem;font-weight:700;text-decoration:underline;cursor:pointer}
 .szp{background:var(--chip);border-radius:12px;padding:.6rem;margin:0 0 .6rem}.szp .btn{width:100%;padding:.55rem}.szr{margin:.5rem 0 0;font-size:.9rem;font-weight:600}.szr:empty{display:none}
@@ -238,21 +246,35 @@ function renderLp({ lp, product, content, media, variants, cities, pixels, actio
   const SZ = ['XXS', 'XS', 'S', 'M', 'L', 'XL', 'XXL', '2XL', '3XL', '4XL'];
   const sizes = [...new Set(inStock.map(v => W(v.size)).filter(Boolean))].sort((a, b) => { const i = SZ.indexOf(String(a).toUpperCase()), j = SZ.indexOf(String(b).toUpperCase()); return (i < 0 ? 99 : i) - (j < 0 ? 99 : j) || String(a).localeCompare(String(b), undefined, { numeric: true }); }), colors = [...new Set(inStock.map(v => v.color).filter(Boolean))].map(W);
 
+  // المقاس واللون: أزرار بوحدهم، واللي سالا كيبان رمادي وما كيتختارش
+  function pickerHtml() {
+    const all = variants.filter(v => v.size || v.color);
+    if (!all.length) return inStock[0] ? `<input type="hidden" name="variant" value="${inStock[0].id}">` : '';
+    const sizesAll = [...new Set(all.map(v => W(v.size)).filter(Boolean))].sort((a, b) => { const i = SZ.indexOf(String(a).toUpperCase()), j = SZ.indexOf(String(b).toUpperCase()); return (i < 0 ? 99 : i) - (j < 0 ? 99 : j) || String(a).localeCompare(String(b), undefined, { numeric: true }); });
+    const colorsAll = [...new Set(all.map(v => W(v.color)).filter(Boolean))];
+    const map = all.map(v => ({ id: v.id, s: W(v.size) || '', c: W(v.color) || '', ok: v.stock > 0 }));
+    const sel = map.find(m => String(m.id) === String(form.variant)) || (map.filter(m => m.ok).length === 1 ? map.find(m => m.ok) : null);
+    const has = (k, val) => map.some(m => m[k] === val && m.ok);
+    const row = (k, name, label, vals) => vals.length ? `<div class="vrow"><span class="vl">${h(label)}</span><div class="vbtns">${vals.map(x => `<label class="vb${has(k, x) ? '' : ' off'}"><input type="radio" name="${name}" value="${h(x)}"${sel && sel[k] === x ? ' checked' : ''}${has(k, x) ? '' : ' disabled'}><span>${h(x)}</span></label>`).join('')}</div></div>` : '';
+    const L = lp.lang === 'fr' ? ['Taille', 'Couleur', 'Épuisé'] : lp.lang === 'darija' ? ['المقاس', 'اللون', 'سالا'] : ['المقاس', 'اللون', 'نفد'];
+    return `<div class="vpick" id="vpick" data-map='${h(JSON.stringify(map))}' data-out="${h(L[2])}">${row('s', 'vsize', L[0], sizesAll)}${row('c', 'vcolor', L[1], colorsAll)}<input type="hidden" name="variant" id="vid" value="${sel ? sel.id : ''}"></div>
+    <script>(function(){var b=document.getElementById('vpick'),m=JSON.parse(b.getAttribute('data-map')),o=document.getElementById('vid');function pick(){var s=(b.querySelector('[name=vsize]:checked')||{}).value||'',c=(b.querySelector('[name=vcolor]:checked')||{}).value||'';var hs=!!b.querySelector('[name=vsize]'),hc=!!b.querySelector('[name=vcolor]');b.querySelectorAll('[name=vcolor]').forEach(function(i){var ok=m.some(function(x){return x.c===i.value&&x.ok&&(!s||!hs||x.s===s)});i.disabled=!ok;i.parentNode.classList.toggle('off',!ok);if(!ok&&i.checked){i.checked=false;c=''}});b.querySelectorAll('[name=vsize]').forEach(function(i){var ok=m.some(function(x){return x.s===i.value&&x.ok});i.disabled=!ok;i.parentNode.classList.toggle('off',!ok)});var en=[].filter.call(b.querySelectorAll('[name=vcolor]'),function(i){return !i.disabled});if(!c&&en.length===1&&(s||!hs)){en[0].checked=true;c=en[0].value}var v=m.find(function(x){return x.ok&&(!hs||x.s===s)&&(!hc||x.c===c)});o.value=v&&(!hs||s)&&(!hc||c)?v.id:''}b.addEventListener('change',pick);pick()})()</script>`;
+  }
   const formHtml = inStock.length ? `
   <form class="form" id="order" method="post" action="${h(actionPath)}" novalidate>
     <h3>${h(t.formTitle)}</h3>
     ${error ? `<div class="err">${h(error)}</div>` : ''}
-    <div class="hp" aria-hidden="true"><label>website<input name="website" tabindex="-1" autocomplete="off"></label></div>
+    <div class="hp" aria-hidden="true" style="position:absolute;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden"><input name="website" tabindex="-1" autocomplete="off" aria-label="-"></div>
     <input type="hidden" name="utm" id="utm" value="${h(form.utm || '')}">
     ${lp.offer2_price ? `<div class="offers">
       <label class="ofr"><input type="radio" name="qty" value="1" ${pick2 ? '' : 'checked'}><span class="o-n">${h(t.one)}</span><span class="o-p"><b>${lp.price} ${h(cur)}</b></span></label>
       <label class="ofr"><input type="radio" name="qty" value="2" ${pick2 ? 'checked' : ''}><span class="o-n">${h(t.two)}${save2 > 0 ? `<em>${h(H.save)} ${save2} ${h(cur)}</em>` : ''}</span><span class="o-p"><b>${lp.offer2_price} ${h(cur)}</b>${save2 > 0 ? `<s>${2 * lp.price} ${h(cur)}</s>` : ''}</span></label>
     </div>` : '<input type="hidden" name="qty" value="1">'}
-    ${inStock.length > 1 || (inStock[0] && (inStock[0].size || inStock[0].color)) ? `<select name="variant" required aria-label="${h(t.variant)}">${inStock.length > 1 ? `<option value="">${h(t.variant)}…</option>` : ''}${inStock.map(v => `<option value="${v.id}"${String(form.variant) === String(v.id) ? ' selected' : ''}>${h(vLabel(v))}</option>`).join('')}</select>` : `<input type="hidden" name="variant" value="${inStock[0].id}">`}
+    ${pickerHtml()}
     ${sizes.length && (product.vertical || 'clothing') === 'clothing' ? `<button type="button" class="szq" id="szq">${h(t.sizeQ)}</button>
     <div class="szp" id="szp" hidden><div class="row2"><input type="number" inputmode="numeric" id="szh" min="120" max="210" placeholder="${h(t.height)}" aria-label="${h(t.height)}"><input type="number" inputmode="numeric" id="szw" min="30" max="200" placeholder="${h(t.weight)}" aria-label="${h(t.weight)}"></div>
       <button type="button" class="btn ghost" id="szc">${h(t.calc)}</button><p class="szr" id="szr" aria-live="polite"></p></div>` : ''}
-    <div class="row2"><input name="name" required maxlength="80" autocomplete="name" placeholder="${h(t.name)}" aria-label="${h(t.name)}" value="${h(form.name || '')}">
+    <div class="one"><input name="name" required maxlength="80" autocomplete="name" placeholder="${h(t.name)}" aria-label="${h(t.name)}" value="${h(form.name || '')}">
     <input name="phone" required inputmode="tel" autocomplete="tel" maxlength="20" placeholder="${h(gulf ? require('./markets').placeholder(MK.code) : t.phone)}" aria-label="${h(t.phone)}" dir="ltr" value="${h(form.phone || '')}"></div>
     ${gulf ? `<select name="city" required aria-label="${h(lp.lang === 'fr' ? 'Ville' : 'المدينة')}"><option value="">${h(lp.lang === 'fr' ? 'Ville' : 'المدينة')}…</option>${require('./markets').cities(MK.code).map(ci => `<option${form.city === ci.name ? ' selected' : ''}>${h(ci.name)}</option>`).join('')}</select>` : ''}
     <input name="address" required maxlength="200" autocomplete="street-address" placeholder="${h(gulf ? (lp.lang === 'fr' ? 'Quartier, rue, bâtiment' : 'المنطقة، الشارع، رقم المبنى') : t.addrPh)}" aria-label="${h(t.cityAddr)}" value="${h(form.address || '')}">

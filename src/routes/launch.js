@@ -58,10 +58,10 @@ r.get('/launch/:pid', (req, res) => {
     </div>
     <div class="card lf-what"><b>شنو غادي يتصاوب</b>
       <ol><li>${ai ? '3 تصاور ديال الإعلانات كيبانو حقيقيين، ومن بعد 3 تصاور ديال صفحة البيع' : 'التصاور ديال الموديل من المكتبة'}</li><li>صفحة البيع بالدارجة</li><li>${ai ? 'فيديو إعلان عمودي (إلا ختاريتيه) ونص الإعلان' : 'نص الإعلان'}</li><li>النشر مع البيكسل ديالك</li></ol>
-      ${ai ? '' : `<p class="hint">${media ? 'هاد الموديل ما عندو حتى تصويرة مرجعية، غادي نخدمو بتصاور المكتبة.' : 'التصاور الجداد متوقفين حتى تزيد الإدارة مفتاح Higgsfield. غادي نخدمو بتصاور المكتبة.'}</p>`}
+      ${ai ? '' : `<p class="hint">${media ? 'هاد الموديل ما عندو حتى تصويرة مرجعية، غادي نخدمو بتصاور المكتبة.' : 'التصاور الجداد ما خدامينش دابا. غادي نخدمو بتصاور المكتبة.'}</p>`}
     </div>
-    ${req.query.err ? `<div class="lf-err" role="alert" id="lf-err">${h(req.query.err)}</div>` : ''}
-    <div class="lf-bar"><div><small>التكلفة</small><b>${!ai ? 'بلا تكلفة' : free ? 'على المنصة' : `${qt.total} ${cur()}`}</b></div>
+    ${req.query.err ? `<div class="lf-err" role="alert" id="lf-err">${h(require('../ui').sellerSafe(req, req.query.err))}</div>` : ''}
+    <div class="lf-bar">${ai && !free ? `<div><small>التكلفة</small><b>${qt.total} ${cur()}</b></div>` : '<div></div>'}
       <button class="btn lg" data-ai ${can ? '' : 'disabled'}>طلق الموديل</button></div>
   </form>`));
 });
@@ -117,7 +117,7 @@ r.get('/launches/:id', (req, res) => {
         ${s.status === 'ready' ? `<form method="post" action="/m/launches/${s.id}/publish">${csrfInput(req)}<button class="btn sm">نشر الصفحة</button></form>` : ''}</div></div>
     ${run ? '' : progress(s)}
     ${s.lp ? `<p class="muted">جودة الصفحة: <b>${s.lp.quality}/100</b> ${s.lp.quality >= (Number(setting('lp_min_score')) || 70) ? '· جاهزة للنشر' : `· خاصها ${Number(setting('lp_min_score')) || 70} باش تنشر، <a href="/m/lp/${s.lp.id}">كمّل الناقص</a>`}</p>` : ''}
-    ${s.note ? `<div class="hint">${h(s.note)}</div>` : ''}
+    ${s.note ? `<div class="hint">${h(require("../ui").sellerSafe(req, s.note))}</div>` : ''}
     ${s.status === 'failed' && LN.libraryMedia(ln.product_id, (q.get('SELECT lang FROM landing_pages WHERE id = ?', ln.lp_id) || {}).lang).length ? `<form method="post" action="/m/launches/${s.id}/library" class="inline">${csrfInput(req)}<button class="btn">كمّل بتصاور الموديل الموجودة</button></form> <a class="btn ghost" href="/m/launch/${ln.product_id}">عاود جرب التوليد</a>` : ''}
     ${s.status === 'generating' && !run ? '<p class="muted">التوليد يأخذ بضع دقائق. يمكنك إغلاق هذه الصفحة، وستصلك إشعارات.</p>' : ''}
     ${s.lp && s.lp.status === 'published' ? linkRow(s.lp.url) : ''}

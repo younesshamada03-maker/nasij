@@ -206,7 +206,7 @@
     if (box.dataset.product) fd.append('product_id', box.dataset.product);
     if (ph) [...ph.files].slice(0, 4).forEach(f => fd.append('photos', f));
     const csrf = (form.querySelector('[name=_csrf]') || {}).value || '';
-    go.disabled = true; msg.textContent = 'Claude كيقرا…';
+    go.disabled = true; msg.textContent = 'الذكاء الاصطناعي كيقرا…';
     try {
       const r = await fetch('/ai/fill-product?_csrf=' + encodeURIComponent(csrf), { method: 'POST', body: fd, credentials: 'same-origin' });
       const v = await r.json();
@@ -246,7 +246,7 @@
         <div class="pkvs"><div><small>الربح فالطلبية المسلّمة</small><b>${fmt(margin)}</b></div><div><small>أقصى ثمن إعلان لكل طلب</small><b>${fmt(Math.max(0, be))}</b></div>
         <div><small>أقصى ثمن للطلبية المؤكدة</small><b>${fmt(Math.max(0, c ? be / c : 0))}</b></div><div><small>أقصى ثمن للطلبية المسلّمة</small><b>${fmt(Math.max(0, margin))}</b></div></div>
         <div class="pflow"><span>100 طلب</span><i></i><span>${Math.round(100 * c)} مؤكدة</span><i></i><span>${Math.round(100 * c * d)} مسلّمة</span><i></i><span>الإعلان ${fmt(cpa * 100)}</span></div>
-        <small class="muted">قاعدة الإعلان: إلا فات ثمن الطلب ${fmt(Math.max(0, be))}، Claude كيقترح عليك توقفو.</small>`;
+        <small class="muted">قاعدة الإعلان: إلا فات ثمن الطلب ${fmt(Math.max(0, be))}، النظام كيقترح عليك توقفو.</small>`;
     };
     box.addEventListener('input', run);
     const form = box.closest('form'), src = form && form.querySelector('[name=price]');

@@ -15,6 +15,7 @@ const STEPS = [
 const WAIT = { pending: 'كتسنى دورها', running: 'خدامين عليها', waiting: 'كتسنى الجواب ديالك', done: 'سالات', skipped: 'ما محتاجينهاش', failed: 'وقفات', cancelled: 'توقفات' };
 
 function liveData(req, ln) {
+  const S = t => require('./ui').sellerSafe(req, t);
   const run = ln.engine_run_id && E.get(ln.engine_run_id);
   const v = run ? E.view(run) : { status: 'done', steps: [], ask: null, error: null };
   const s = LN.summary(ln, req);
@@ -22,7 +23,7 @@ function liveData(req, ln) {
   const byKey = Object.fromEntries(v.steps.map(x => [x.key, x]));
   const steps = STEPS.map(([k, label]) => {
     const st = byKey[k] || { status: run ? 'pending' : 'done' };
-    return { key: k, label, status: st.status, detail: st.detail || '', error: st.status === 'failed' ? (st.error || '') : '' };
+    return { key: k, label, status: st.status, detail: S(st.detail || ''), error: st.status === 'failed' ? S(st.error || '') : '' };
   });
   const cur = steps.find(x => ['running', 'waiting', 'failed'].includes(x.status)) || steps.find(x => x.status === 'pending') || null;
   const evs = run ? E.events(run.id).slice(-14) : [];
@@ -35,8 +36,8 @@ function liveData(req, ln) {
     lp: lp ? { id: lp.id, status: lp.status, url: s.lp.url, preview: `/m/lp/${lp.id}/preview`, ready: !!(byKey.copy && ['done', 'skipped'].includes(byKey.copy.status)) || !run, v: lp.updated_at } : null,
     caption: ln.ad_caption || '', headline: ln.ad_headline || '',
     pixels: q.all('SELECT DISTINCT platform FROM pixels WHERE marketer_id = ? AND active = 1', ln.marketer_id).map(x => x.platform),
-    feed: evs.slice().reverse().map(e => ({ at: String(e.at).slice(11, 16), text: e.text, kind: e.kind })),
-    error: v.error || ln.note || '', ask: v.ask,
+    feed: evs.slice().reverse().map(e => ({ at: String(e.at).slice(11, 16), text: S(e.text), kind: e.kind })),
+    error: S(v.error || ln.note || ''), ask: v.ask,
   };
 }
 

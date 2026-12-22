@@ -32,7 +32,7 @@ r.get('/', (req, res) => {
     <h2>${X('أطلق منتجاً الآن', 'طلق منتوج دابا', 'Launch a product now')}</h2>
     <p>${X('اختر منتجاً: نجهّز لك الصور والفيديو وصفحة الهبوط بنموذج الطلب، والتأكيد والتوصيل علينا.', 'ختار منتوج: كنوجدو ليك التصاور والفيديو واللاندينغ بيج بفورم الطلب، والتأكيد والتوصيل علينا.', 'Pick a product: we prepare photos, video and a landing page with an order form. Confirmation and delivery are on us.')}</p></div>
     ${picks.length ? `<div class="hb-prods">${picks.map(p => `<a class="hb-prod" href="/m/launch/${p.id}">${p.img ? `<img src="${CS(p.img)}" alt="" loading="lazy">` : '<span>🛍️</span>'}<b>${h(p.name)}</b><small>${money(p.wholesale_price)} · ${X('أطلق', 'طلق', 'Launch')} ✨</small></a>`).join('')}</div>` : ''}
-    <div class="actions"><a class="btn" href="/m/catalog">${X('كل المنتجات', 'كاع المنتوجات', 'All products')}</a><a class="btn ghost" href="/m/assistant">${X('اكتب لـ Claude', 'كتب لـ Claude', 'Ask Claude')}</a></div></div>
+    <div class="actions"><a class="btn" href="/m/catalog">${X('كل المنتجات', 'كاع المنتوجات', 'All products')}</a></div></div>
   <div class="stats">
     ${stat('الرصيد', money(L.balance(id)), `<a href="/wallet">السحب</a>`, 'brand')}
     ${stat('أرباح متوقعة', money(L.pendingEarnings(id, 'marketer')), 'طلبيات قيد التوصيل')}
@@ -44,7 +44,7 @@ r.get('/', (req, res) => {
     ${c.blocked ? stat('تحتاج تدخلك', c.blocked, '<a href="/m/orders?status=needs_mapping">عرض</a>', 'warn') : ''}
   </div>
   ${!q.get('SELECT id FROM launches WHERE marketer_id = ?', id) ? `<div class="card start"><div><b>ابدأ من هنا</b><p>اختر موديلاً من المنتجات واضغط «أطلق هذا الموديل»: نصنع لك صفحة الهبوط بصوره وفيديوهاته وننشرها، أو نولّد صوراً جديدة خاصة بك عندما يكون التوليد مفعّلاً. أو اكتب لـ Claude وهو يقوم بكل شيء معك.</p></div>
-    <div class="actions"><a class="btn" href="/m/catalog">اختر موديلاً</a><a class="btn ghost" href="/m/assistant">اكتب لـ Claude</a></div></div>` : ''}
+    <div class="actions"><a class="btn" href="/m/catalog">اختر موديلاً</a></div></div>` : ''}
   <div class="card"><div class="card-h"><h3>آخر الطلبيات</h3><a href="/m/orders">الكل</a></div>${V.ordersTable(recent, '/m/orders')}</div>`));
 });
 
@@ -146,7 +146,7 @@ r.get('/catalog/:id', (req, res) => {
       <div class="phead">${V.productCover(p)}<div><h2>${h(p.name)}</h2><small dir="ltr" class="muted">${h(p.code)}</small>
         ${lab ? (() => { const st = LAB.stats(p); return `<div class="lprog"><div class="lbar"><i style="width:${Math.min(100, Math.round(100 * st.confirmed / (st.threshold || 1)))}%"></i></div><small><b>${st.confirmed}/${st.threshold}</b> طلبية · ${st.left} يوم باقي</small></div>`; })() : ''}
       <div class="tags">${lab ? '<span class="badge b-blue">طلب مسبق</span>' : ''}${p.tested ? '<span class="badge b-green">مُجرّب</span>' : ''}${p.category ? `<span class="badge b-gray">${h(p.category)}</span>` : ''}</div></div></div>
-      <div class="actions"><a class="btn" data-ai href="/m/launch/${p.id}">أطلق هذا الموديل</a><a class="btn ghost" href="/m/assistant">اسأل Claude عنه</a></div>
+      <div class="actions"><a class="btn" data-ai href="/m/launch/${p.id}">أطلق هذا الموديل</a></div>
       ${p.description ? `<p>${h(p.description).replace(/\n/g, '<br>')}</p>` : ''}
       ${p.tested && p.test_notes ? `<div class="hint"><b>نتيجة التجربة:</b> ${h(p.test_notes)}</div>` : ''}
       <div class="kv"><div><small>${p.owner_type === 'factory' ? 'ثمن الجملة' : 'رسوم الخدمة عن القطعة'}</small><b>${money(cost)}</b></div>

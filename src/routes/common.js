@@ -284,7 +284,7 @@ r.post('/ai/fill-product', requireRole('admin', 'factory', 'marketer'), (req, re
     const out = await AI.fillProduct({ text: b.text, images, current: { name: b.name, category: b.category } });
     audit(req.user.id, 'ai_fill_product', { product: pid || null, images: images.length });
     res.json(out);
-  } catch (e) { res.status(e.message && e.message.includes('مفتاح') ? 503 : 500).json({ error: String(e.message || e).slice(0, 200) }); }
+  } catch (e) { res.status(e.message && e.message.includes('مفتاح') ? 503 : 500).json({ error: require('../ui').sellerSafe(req, String(e.message || e).slice(0, 200)) }); }
 });
 r.post('/products/:id/creatives', requireRole('admin', 'factory', 'marketer'), (req, res, next) => {
   // CSRF في الرابط لأن الجسم multipart

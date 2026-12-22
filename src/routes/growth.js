@@ -29,12 +29,12 @@ const csrfQuery = (req, res, next) => (req.query._csrf === req.csrf ? next() : r
 // خانة فين المسوّق كيقول للـ AI شنو يبدل فالصفحة، وClaude كيعاود يكتبها
 function aiRewriteBox(req, lp, next = '') {
   const on = AI.textEnabled();
-  return `<form method="post" action="/m/lp/${lp.id}/regen" class="card airw" data-once data-busy="Claude كيكتب الصفحة… (تقريبا دقيقة)">${csrfInput(req)}${next ? `<input type="hidden" name="next" value="${h(next)}">` : ''}
-    <h3>✦ قول لـ Claude شنو يبدل فالصفحة</h3>
-    <p class="muted">كتب شنو ما عجبكش وشنو بغيتي: الطريقة، الإحساس، شي تفصيل خاصو يبان، ولا خليها خاوية وClaude يكتب نسخة أحسن.</p>
+  return `<form method="post" action="/m/lp/${lp.id}/regen" class="card airw" data-once data-busy="الذكاء الاصطناعي كيكتب الصفحة… (تقريبا دقيقة)">${csrfInput(req)}${next ? `<input type="hidden" name="next" value="${h(next)}">` : ''}
+    <h3>✦ قول للذكاء الاصطناعي شنو يبدل فالصفحة</h3>
+    <p class="muted">كتب شنو ما عجبكش وشنو بغيتي: الطريقة، الإحساس، شي تفصيل خاصو يبان، ولا خليها خاوية ويكتب ليك نسخة أحسن.</p>
     <textarea name="ai_notes" rows="3" maxlength="800" placeholder="مثلا: الكتابة باردة، بغيتها كتهضر مع البنت نيشان، ركز على الدفا والقماش التقيل، وزيد زاوية ديال الخدمة الصباح بكري"></textarea>
-    <button class="btn" data-ai ${on ? '' : 'disabled title="يحتاج مفتاح Claude"'}>عاود كتب الصفحة</button>
-    <small class="muted" style="display:block;margin-top:.5rem">كتكلف تقريبا 0.15 دولار من رصيد Claude. التصاور والثمن ما كيتبدلوش.</small>
+    <button class="btn" data-ai ${on ? '' : 'disabled title="ما خدامش دابا"'}>عاود كتب الصفحة</button>
+    <small class="muted" style="display:block;margin-top:.5rem">التصاور والثمن ما كيتبدلوش.</small>
   </form>`;
 }
 
@@ -59,7 +59,7 @@ function lpUrls(lp, req) {
   return out;
 }
 const aiStatus = () => `<div class="hint">${AI.textEnabled() ? '✓ كتابة النص بالذكاء الاصطناعي مفعّلة.' : 'كتابة النص بالذكاء الاصطناعي متوقفة حالياً، والصفحة تُنشأ بنص جاهز يمكنك تعديله.'}
-  ${AI.mediaEnabled() ? ' ✓ توليد الصور والفيديو مفعّل.' : ' توليد الصور والفيديو متوقف حتى تضيف الإدارة مفتاح Higgsfield.'}
+  ${AI.mediaEnabled() ? ' ✓ توليد الصور والفيديو مفعّل.' : ' توليد الصور والفيديو متوقف حالياً.'}
   ${setting('ai_billing') === 'marketer' ? `<br>التكلفة تُخصم من رصيدك: النص ${AI.priceFor('text')}، الصورة ${AI.priceFor('image')}، الفيديو ${AI.priceFor('video')} ${h(setting('currency'))}.` : ''}</div>`;
 
 // ═════════════ صفحات الهبوط ═════════════
@@ -250,7 +250,7 @@ r.get('/lp/:id', (req, res) => {
         </form>
       </div>
     </div>
-    ${jobs.length ? `<h4>آخر المهام</h4>${table(['النوع', 'الحالة', 'التكلفة', 'التاريخ', ''], jobs.map(j => [h(JOB_KIND[j.kind]), badge(JOB_STATUS, j.status), j.cost ? money(j.cost) : '—', date(j.created_at), h(j.error || '')]))}` : ''}
+    ${jobs.length ? `<h4>آخر المهام</h4>${table(['النوع', 'الحالة', 'التاريخ', ''], jobs.map(j => [h(JOB_KIND[j.kind]), badge(JOB_STATUS, j.status), date(j.created_at), h(require('../ui').sellerSafe(req, j.error || ''))]))}` : ''}
   </div>
 
   <form method="post" action="/m/lp/${lp.id}/delete" class="card">${csrfInput(req)}<button class="btn ghost sm danger" data-confirm="حذف الصفحة نهائياً؟ الطلبيات تبقى.">حذف الصفحة</button></form>
@@ -307,7 +307,7 @@ r.post('/lp/:id/regen', async (req, res, next) => {
     for (const k of ['brand', 'sticky', 'animate']) if (k in old) gen.content[k] = old[k];
     q.run("UPDATE landing_pages SET style = ?, lang = ?, title = ?, content_json = ?, updated_at = datetime('now') WHERE id = ?", style, lang, gen.content.headline || lp.title, JSON.stringify(gen.content), lp.id);
     const back = /^\/m\/launches\/\d+$/.test(String(req.body.next || '')) ? req.body.next : `/m/lp/${lp.id}`;
-    redirectMsg(res, back, gen.ai ? 'Claude عاود كتب الصفحة. شوفها دابا.' : 'الذكاء الاصطناعي ما خدامش، وتحط النص الجاهز');
+    redirectMsg(res, back, gen.ai ? 'الصفحة تعاودات تكتبات. شوفها دابا.' : 'الذكاء الاصطناعي ما خدامش، وتحط النص الجاهز');
   } catch (e) { redirectMsg(res, /^\/m\/launches\/\d+$/.test(String(req.body.next || '')) ? req.body.next : `/m/lp/${req.params.id}`, e.message, true); }
 });
 
@@ -399,7 +399,7 @@ r.get('/ai', (req, res) => {
   const jobs = q.all('SELECT j.*, l.title lt FROM ai_jobs j LEFT JOIN landing_pages l ON l.id = j.lp_id WHERE j.marketer_id = ? ORDER BY j.id DESC LIMIT 100', req.user.id);
   res.send(layout(req, 'مهام الذكاء الاصطناعي', `${aiStatus()}<div class="card">${table(['النوع', 'الصفحة', 'الحالة', 'التكلفة', 'التاريخ', 'الملف'], jobs.map(j => {
     const a = j.asset_id && q.get('SELECT * FROM assets WHERE id = ?', j.asset_id);
-    return [h(JOB_KIND[j.kind]), j.lp_id ? `<a href="/m/lp/${j.lp_id}">${h(j.lt || '')}</a>` : '—', badge(JOB_STATUS, j.status) + (j.error ? `<br><small class="neg">${h(j.error)}</small>` : ''), j.cost ? money(j.cost) : '—', date(j.created_at),
+    return [h(JOB_KIND[j.kind]), j.lp_id ? `<a href="/m/lp/${j.lp_id}">${h(j.lt || '')}</a>` : '—', badge(JOB_STATUS, j.status) + (j.error ? `<br><small class="neg">${h(require('../ui').sellerSafe(req, j.error))}</small>` : ''), j.cost ? money(j.cost) : '—', date(j.created_at),
       a ? `<a class="btn ghost sm" href="${h(S.assetSrc(a))}" target="_blank" download>تحميل</a>` : ''];
   }), 'لا توجد مهام بعد.')}</div>`));
 });

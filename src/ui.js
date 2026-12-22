@@ -100,8 +100,21 @@ function csrfInput(req) { return req && req.csrf ? `<input type="hidden" name="_
 
 function flash(req) {
   const ok = req.query && req.query.ok, err = req.query && req.query.err;
-  return (ok ? `<div class="flash ok">${h(ok)}</div>` : '') + (err ? `<div class="flash err">${h(err)}</div>` : '');
+  return (ok ? `<div class="flash ok">${h(ok)}</div>` : '') + (err ? `<div class="flash err">${h(sellerSafe(req, err))}</div>` : '');
 }
+
+// البائع والمعمل ما كيشوفوش السميات ديال الخدمات التقنية، الأثمنة ديالها، المفاتيح ولا الأخطاء التقنية.
+// الإدارة (ولا الإدارة ملي كتشوف كبائع) كتشوف كلشي كيما هو.
+const TECH = /(Claude|Anthropic|Higgsfield|Kling|Seedance|qwen|Apify|OpenAI|Gemini|\bAPI\b|credits?|console\.|not_enough|model_not_found|\b40[0-9]\b|\b50[0-9]\b|مفتاح|دولار|\{")/i;
+function isStaff(req) { return !!(req && req.user && (req.user.role === 'admin' || require('./routes/hub').backAdmin(req))); }
+function sellerSafe(req, text, fallback) {
+  if (!text || isStaff(req) || !TECH.test(String(text))) return text;
+  if (/فيديو/.test(text) && /الكاتالوغ|تصاور/.test(text)) return 'الفيديو ما تصاوبش هاد المرة، والصفحة خدامة بتصاور الموديل.';
+  if (/الكاتالوغ/.test(text)) return 'الصفحة تكملات بالتصاور الحقيقيين ديال الموديل.';
+  return fallback || 'وقع مشكل تقني مؤقت عندنا. الفريق توصل بيه، عاود جرب من بعد شوية.';
+}
+// شبكة أمان فالصفحة كاملة: سميات الخدمات كتولي «AI»
+const sellerHtml = (req, html) => isStaff(req) ? html : String(html).replace(/Claude|Higgsfield|Anthropic/g, 'AI');
 
 function layout(req, title, body, opts = {}) {
   const name = h(setting('platform_name'));
@@ -154,7 +167,7 @@ ${user ? `
     <div class="top-r">${top}</div>
   </header>
   ${(() => { const a = user.role !== 'admin' && require('./routes/hub').backAdmin(req); return a ? `<div class="asbar"><span>${I.x(req, 'أنت ترى المنصة كـ', 'كتشوف المنصة كـ', 'You are viewing as')} <b>${h(user.name)}</b> · ${I.tr(req, ROLE[user.role])}</span><form method="post" action="/admin/back">${csrfInput(req)}<button class="btn sm">${I.x(req, 'رجوع للإدارة', 'رجع للإدارة', 'Back to admin')}</button></form></div>` : ''; })()}
-  <main class="content">${flash(req)}${I.trHtml(req, body)}</main>
+  <main class="content">${sellerHtml(req, flash(req) + I.trHtml(req, body))}</main>
 </div>` : `<main class="public-main">${flash(req)}${body}</main>`}
 <script src="/static/app.js?v=${require('./assetver')}" defer></script>
 </body></html>`;
@@ -187,4 +200,4 @@ function redirectMsg(res, to, msg, isErr = false) {
   res.redirect(`${to}${sep}${isErr ? 'err' : 'ok'}=${encodeURIComponent(msg)}`);
 }
 
-module.exports = { omoney, h, money, date, STATUS, PRODUCT_STATUS, ROLE, PAYOUT_STATUS, badge, statusBadge, layout, table, stat, pager, pageArgs, csrfInput, icon, logo, redirectMsg };
+module.exports = { isStaff, sellerSafe, sellerHtml, omoney, h, money, date, STATUS, PRODUCT_STATUS, ROLE, PAYOUT_STATUS, badge, statusBadge, layout, table, stat, pager, pageArgs, csrfInput, icon, logo, redirectMsg };

@@ -175,14 +175,14 @@ r.get('/wallet', requireRole('marketer', 'factory'), (req, res) => {
   const ledger = q.all('SELECT l.*, o.ref FROM ledger l LEFT JOIN orders o ON o.id = l.order_id WHERE l.user_id = ? ORDER BY l.id DESC LIMIT 100', u.id);
   const payouts = q.all('SELECT * FROM payouts WHERE user_id = ? ORDER BY id DESC', u.id);
   const KIND = { sale_profit: 'ربح طلبية', factory_sale: 'بيع', reversal: 'تصحيح', payout: 'سحب', adjustment: 'تعديل من الإدارة' };
-  res.send(layout(req, 'الأرباح والسحب', `
+  res.send(layout(req, 'الفلوس', `
   <div class="stats">${stat('الرصيد القابل للسحب', money(bal), '', 'brand')}${u.role === 'marketer' ? stat('أرباح متوقعة (قيد التوصيل)', money(pending)) : ''}
-    ${stat('السحب', `كل ${num('payout_interval_days')} أيام`, next ? `السحب القادم: ${date(next.toISOString())}` : 'متاح الآن')}</div>
+    ${stat('السحب', `كل ${num('payout_interval_days')} أيام`, next ? `السحب الجاي: ${date(next.toISOString())}` : 'تقدر تسحب دابا')}</div>
   <div class="card">
-    ${open ? `<p>لديك طلب سحب قيد المعالجة: <a href="/wallet/invoice/${open.id}">${h(open.invoice_no)}</a> · ${money(open.amount)}</p>` :
-      !u.rib ? `<p>أضف رقم الحساب البنكي (RIB) <a href="/profile">من صفحة الحساب</a> لكي تتمكن من السحب.</p>` :
-      `<form method="post" action="/wallet/payout" class="inline">${csrfInput(req)}<button class="btn" ${bal <= 0 || next ? 'disabled' : ''}>طلب سحب ${money(bal)}</button>
-      <small class="muted">سيتم التحويل إلى ${h(u.bank_name || '')} · ${h(u.rib.slice(0, 6))}…${h(u.rib.slice(-4))}</small></form>`}
+    ${open ? `<p>عندك طلب سحب كيتعالج: <a href="/wallet/invoice/${open.id}">${h(open.invoice_no)}</a> · ${money(open.amount)}</p>` :
+      !u.rib ? `<p>زيد رقم الحساب البنكي (RIB) <a href="/profile">من صفحة الحساب</a> باش تقدر تسحب.</p>` :
+      `<form method="post" action="/wallet/payout" class="inline">${csrfInput(req)}<button class="btn" ${bal <= 0 || next ? 'disabled' : ''}>سحب ${money(bal)}</button>
+      <small class="muted">غادي يتحولو لـ ${h(u.bank_name || '')} · ${h(u.rib.slice(0, 6))}…${h(u.rib.slice(-4))}</small></form>`}
   </div>
   ${u.role === 'marketer' ? (() => {
     const os = q.all("SELECT * FROM orders WHERE marketer_id = ? ORDER BY id DESC LIMIT 40", u.id);

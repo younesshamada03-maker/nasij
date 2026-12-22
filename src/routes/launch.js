@@ -174,21 +174,14 @@ r.get('/setup', (req, res) => {
   const u = req.user.id;
   const px = q.get('SELECT COUNT(*) c FROM pixels WHERE marketer_id = ? AND active = 1', u).c;
   const dm = q.get('SELECT COUNT(*) c FROM domains WHERE marketer_id = ? AND verified = 1', u).c;
-  const acc = q.all('SELECT platform, account_id FROM ad_accounts WHERE marketer_id = ?', u);
-  const tok = q.get('SELECT COUNT(*) c FROM mcp_tokens WHERE user_id = ? AND revoked_at IS NULL', u).c;
-  const wa = q.get('SELECT wa_hourly FROM users WHERE id = ?', u);
-  const st = q.get('SELECT COUNT(*) c FROM stores WHERE marketer_id = ?', u).c;
   const item = (done, title, desc, href, btn, opt) => `<a class="setup-i${done ? ' done' : ''}" href="${href}"><span class="tick">${done ? '✓' : ''}</span>
     <div><b>${title}${opt ? ' <small class="muted">(اختياري)</small>' : ''}</b><small>${desc}</small></div><span class="btn ghost sm">${btn}</span></a>`;
   res.send(layout(req, 'الإعدادات', `
   <div class="card"><h3>إعداد مرة واحدة</h3><p class="muted">بعد هذه الخطوات، كل إطلاق يأخذ الرابط والبيكسلات والحساب الإعلاني تلقائياً.</p>
   <div class="setup">
-    ${item(px > 0, 'البيكسلات', px ? `${px} بيكسل يعمل على كل صفحاتك` : 'Meta و TikTok و Snapchat و Google', '/m/pixels', px ? 'تعديل' : 'إضافة')}
-    ${item(dm > 0, 'الرابط (الدومين)', dm ? `${dm} دومين جاهز` : 'دومين فرعي مجاني أو دومينك الخاص', '/m/domains', dm ? 'تعديل' : 'إضافة')}
-    ${item(acc.some(a => a.platform === 'meta' && a.account_id), 'حساب الإعلانات', 'ربط Meta لتحضير الإعلانات متوقفة', '/m/ads', acc.length ? 'تعديل' : 'ربط', true)}
-    ${item(st > 0, 'ربط متجرك', 'إذا كنت تبيع أيضاً من متجر خاص بك', '/m/stores', st ? 'تعديل' : 'ربط', true)}
-    ${item(!!(wa && wa.wa_hourly), 'ملخص واتساب', 'ملخص كل ساعة للطلبيات والإعلانات', '/m/claude#wa', 'ضبط', true)}
-    ${item(tok > 0, 'Claude خارج المنصة', 'لمن يريد العمل من تطبيق Claude ديالو. Claude داخل المنصة لا يحتاج أي ربط.', '/m/claude', tok ? 'تعديل' : 'ربط', true)}
+    ${item(px > 0, 'البيكسلات', px ? `${px} بيكسل خدام فكاع الصفحات ديالك` : 'Meta و TikTok و Snapchat و Google', '/m/pixels', px ? 'تعديل' : 'إضافة')}
+    ${item(dm > 0, 'الرابط (الدومين)', dm ? `${dm} دومين واجد` : 'دومين فرعي مجاني أو دومينك الخاص', '/m/domains', dm ? 'تعديل' : 'إضافة')}
+    ${item(!!req.user.rib, 'الحساب البنكي (RIB)', req.user.rib ? 'مسجل، الخلاص كيوصلك ليه' : 'باش توصلك الفلوس ديال الطلبيات', '/profile', req.user.rib ? 'بدّل' : 'زيد')}
   </div></div>`));
 });
 

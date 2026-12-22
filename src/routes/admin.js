@@ -60,7 +60,7 @@ r.get('/orders', (req, res) => {
   const total = q.get(`SELECT COUNT(*) c FROM orders o WHERE ${where.join(' AND ')}`, ...args).c;
   const { limit, offset } = pageArgs(req, 40);
   const rows = q.all(`SELECT o.*, u.name mname FROM orders o JOIN users u ON u.id = o.marketer_id WHERE ${where.join(' AND ')} ORDER BY o.id DESC LIMIT ? OFFSET ?`, ...args, limit, offset);
-  res.send(layout(req, 'الطلبيات', `${V.statusFilter(req, '/admin/orders')}
+  res.send(layout(req, 'الطلبيات', `${V.ordersTabs(req)}${V.statusFilter(req, '/admin/orders')}
   <div class="actions"><a class="btn ghost sm" href="/admin/orders.csv?${new URLSearchParams(req.query)}">تصدير CSV</a></div>
   <div class="card">${V.ordersTable(rows, '/admin/orders', { showMarketer: true })}${pager(req, total, limit)}</div>`));
 });
@@ -269,17 +269,24 @@ r.post('/products/:id/variants', (req, res) => {
 
 // ───── الحسابات ─────
 r.get('/users', (req, res) => {
-  const role = req.query.role || '';
-  const rows = q.all(`SELECT u.*, (SELECT COALESCE(SUM(amount),0) FROM ledger WHERE user_id = u.id) bal FROM users u ${role ? 'WHERE role = ?' : ''} ORDER BY id DESC`, ...(role ? [role] : []));
-  res.send(layout(req, 'الحسابات', `<form class="filters" method="get"><select name="role" onchange="this.form.submit()"><option value="">كل الأدوار</option>${Object.entries(ROLE).map(([k, l]) => `<option value="${k}"${role === k ? ' selected' : ''}>${l}</option>`).join('')}</select></form>
-  <details class="card"><summary><b>إضافة حساب (موظف تأكيد، مخزن، مصنع، مسوّق، إدارة)</b></summary>
+  const role = req.query.role || '', st = req.query.status || '';
+  const ROLES = ['marketer', 'factory', 'agent', 'warehouse', 'admin'];
+  const where = ["role IN ('marketer','factory','agent','warehouse','admin')", "email NOT LIKE 'house-%@tajer.local'"], args = [];
+  if (role) { where.push('role = ?'); args.push(role); }
+  if (st) { where.push('status = ?'); args.push(st); }
+  const rows = q.all(`SELECT u.*, (SELECT COALESCE(SUM(amount),0) FROM ledger WHERE user_id = u.id) bal FROM users u WHERE ${where.join(' AND ')} ORDER BY (status='pending') DESC, id DESC`, ...args);
+  const seg = [['', 'الكل'], ...ROLES.slice(0, 4).map(k => [k, ROLE[k]])];
+  res.send(layout(req, 'الحسابات', `
+  <div class="seg">${seg.map(([k, l]) => `<a class="${role === k && !st ? 'on' : ''}" href="?role=${k}">${l}</a>`).join('')}<a class="${st === 'pending' ? 'on' : ''}" href="?status=pending">كيتسناو الموافقة</a></div>
+  <div class="card">${table(['السمية', 'الحساب', 'التيليفون', 'الرصيد', 'الحالة', ''], rows.map(u => [`<a href="/admin/users/${u.id}">${h(u.company || u.name)}</a>${u.company ? `<br><small>${h(u.name)}</small>` : ''}`, ROLE[u.role], `<span dir="ltr">${h(u.phone)}</span>`, ['marketer', 'factory'].includes(u.role) ? money(u.bal) : '—',
+    u.status === 'active' ? '<span class="badge b-green">مفعل</span>' : `<span class="badge b-red">${u.status === 'pending' ? 'كيتسنى' : 'موقوف'}</span>`,
+    u.role !== 'admin' && u.status === 'active' ? `<form method="post" action="/admin/as/${u.id}" class="inline">${csrfInput(req)}<button class="btn ghost sm">دخل كـ</button></form>` : (u.status === 'pending' ? `<a class="btn sm" href="/admin/users/${u.id}">راجع</a>` : '')]), 'ما كاين حتى حساب هنا.')}</div>
+  <details class="card"><summary><b>زيد حساب (بائع، معمل، موظف التأكيد، المخزن)</b></summary>
   <form method="post" action="/admin/users" class="form">${csrfInput(req)}<div class="grid2">
-    <label>الدور<select name="role">${Object.entries(ROLE).map(([k, l]) => `<option value="${k}">${l}</option>`).join('')}</select></label>
-    <label>الاسم<input name="name" required></label><label>اسم المصنع (للمصانع)<input name="company"></label>
-    <label>الهاتف<input name="phone" dir="ltr"></label><label>البريد<input type="email" name="email" required dir="ltr"></label>
-    <label>كلمة المرور<input name="password" minlength="8" required></label></div><button class="btn">إضافة</button></form></details>
-  <div class="card">${table(['الاسم', 'الدور', 'الهاتف', 'الرصيد', 'الحالة', 'التسجيل'], rows.map(u => [`<a href="/admin/users/${u.id}">${h(u.company || u.name)}</a>${u.company ? `<br><small>${h(u.name)}</small>` : ''}`, ROLE[u.role], `<span dir="ltr">${h(u.phone)}</span>`, ['marketer', 'factory'].includes(u.role) ? money(u.bal) : '—',
-    u.status === 'active' ? '<span class="badge b-green">مفعل</span>' : `<span class="badge b-red">${u.status === 'pending' ? 'في الانتظار' : 'موقوف'}</span>`, date(u.created_at, false) + (u.role !== 'admin' && u.status === 'active' ? ` <form method="post" action="/admin/as/${u.id}" style="display:inline">${csrfInput(req)}<button class="btn ghost sm">👀 ادخل كـ</button></form>` : '')]))}</div>`));
+    <label>الحساب<select name="role">${ROLES.map(k => `<option value="${k}">${ROLE[k]}</option>`).join('')}</select></label>
+    <label>السمية<input name="name" required></label><label>سمية المعمل (للمعامل)<input name="company"></label>
+    <label>التيليفون<input name="phone" dir="ltr"></label><label>الإيميل<input type="email" name="email" required dir="ltr"></label>
+    <label>كلمة السر<input name="password" minlength="8" required></label></div><button class="btn">زيد</button></form></details>`));
 });
 r.post('/users', (req, res) => {
   const b = req.body;

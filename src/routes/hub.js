@@ -93,83 +93,40 @@ r.post('/admin/run/:job', requireRole('admin'), async (req, res) => {
   catch (e) { redirectMsg(res, '/admin', `${j[1]}: ${e.message}`, true); }
 });
 
-// ───── لوحة الإدارة ─────
+// ───── لوحة الإدارة: شنو كيتسناك اليوم ─────
 r.get('/admin', requireRole('admin'), (req, res) => {
-  const X = (a, d, e) => I.x(req, a, d, e);
   const n = sql => q.get(sql).c;
   const C = {
-    products: n("SELECT COUNT(*) c FROM products WHERE status = 'active'"), pending: n("SELECT COUNT(*) c FROM products WHERE status = 'pending'"),
-    orders: n('SELECT COUNT(*) c FROM orders'), toconfirm: n("SELECT COUNT(*) c FROM orders WHERE status IN ('new','no_answer','postponed')"), topack: n("SELECT COUNT(*) c FROM orders WHERE status = 'confirmed'"),
-    marketers: n("SELECT COUNT(*) c FROM users WHERE role = 'marketer' AND email NOT LIKE 'house-%@tajer.local'"), factories: n("SELECT COUNT(*) c FROM users WHERE role = 'factory' AND kind != 'coop'"), coops: n("SELECT COUNT(*) c FROM users WHERE role = 'factory' AND kind = 'coop'"), clients: n("SELECT COUNT(*) c FROM users WHERE role = 'client'"),
-    pages: n("SELECT COUNT(*) c FROM landing_pages WHERE status = 'published'"), launches: n('SELECT COUNT(*) c FROM launches'), payouts: n("SELECT COUNT(*) c FROM payouts WHERE status = 'requested'"),
-    wa: n('SELECT COUNT(*) c FROM wa_threads WHERE needs_human = 1'), ap: n("SELECT COUNT(*) c FROM autopilot_actions WHERE status = 'proposed'"), jobs: n("SELECT COUNT(*) c FROM ai_jobs WHERE status IN ('queued','running')"),
+    toconfirm: n("SELECT COUNT(*) c FROM orders WHERE status IN ('new','no_answer','postponed')"), topack: n("SELECT COUNT(*) c FROM orders WHERE status = 'confirmed'"),
+    shipped: n("SELECT COUNT(*) c FROM orders WHERE status = 'shipped'"), pending: n("SELECT COUNT(*) c FROM products WHERE status = 'pending'"),
+    payouts: n("SELECT COUNT(*) c FROM payouts WHERE status = 'requested'"), users: n("SELECT COUNT(*) c FROM users WHERE status = 'pending'"),
+    delivered: n("SELECT COUNT(*) c FROM orders WHERE status = 'delivered'"), orders: n('SELECT COUNT(*) c FROM orders'),
   };
   const AI = require('../ai');
-  const keys = [[X('الذكاء الاصطناعي (Claude)', 'الذكاء الاصطناعي (Claude)', 'AI text (Claude)'), AI.textEnabled()], [X('الصور والفيديو (Higgsfield)', 'التصاور والفيديو (Higgsfield)', 'Images & video (Higgsfield)'), AI.mediaEnabled() && !!setting('hf_image_model')], [X('واتساب', 'واتساب', 'WhatsApp'), L.whatsappReady()], [X('إعلانات Meta', 'إعلانات Meta', 'Meta ads'), !!(process.env.META_APP_ID && process.env.META_APP_SECRET)], [X('رابط الموقع (PUBLIC_URL)', 'رابط الموقع (PUBLIC_URL)', 'Site URL (PUBLIC_URL)'), !!process.env.PUBLIC_URL]];
+  const keys = [['الكلام (Claude)', AI.textEnabled()], ['التصاور والفيديو (Higgsfield)', AI.mediaEnabled() && !!setting('hf_image_model')]];
   const base = require('../storage').publicBase(req);
-  const btn = (job, label) => `<form method="post" action="/admin/run/${job}" class="inline">${csrfInput(req)}<button class="btn ghost sm">${label || X('شغّل الآن', 'شغّل دابا', 'Run now')}</button></form>`;
-  const tool = (ic, href, title, desc, count, extra = '') => `<div class="hb-tool"><div class="hb-t"><i>${ic}</i><div><a href="${href}"><b>${title}</b></a><p>${desc}</p></div>${count !== null && count !== undefined ? `<span class="hb-n">${count}</span>` : ''}</div><div class="hb-a"><a class="btn sm" href="${href}">${X('افتح', 'حل', 'Open')}</a>${extra}</div></div>`;
-  const groups = [
-    [X('المنتجات والكتالوج', 'المنتجات والكتالوغ', 'Products & catalog'), [
-      tool('🛍️', '/admin/products', X('المنتجات', 'المنتجات', 'Products'), X('كل المنتجات، الأسعار، المخزون، والموافقة.', 'كل المنتجات، الأثمنة، الستوك، والموافقة.', 'All products, prices, stock and approval.'), C.products, `<a class="btn ghost sm" href="/admin/products/new">${X('أضف منتجاً يدوياً', 'زيد منتج بيدك', 'Add product manually')}</a>`),
-      tool('🌍', '/admin/dropship', X('الدروبشيبينغ', 'الدروبشيبينغ', 'Dropshipping'), X('استورد منتجاً من رابط (CJ وغيره).', 'جيب منتج من رابط (CJ وغيرو).', 'Import a product from a link (CJ, etc.).'), null),
-      tool('📡', '/admin/radar', X('رادار المنتجات', 'رادار المنتجات', 'Product radar'), X('يبحث عن المنتجات الرابحة في الإعلانات. كل بحث بزر.', 'كيقلب على المنتجات الرابحة فالإعلانات. كل بحث بزر.', 'Finds winning products in ads. Each search is a button.'), null),
-      tool('🧪', '/admin/lab', X('مختبر الترندات', 'مختبر الترندات', 'Trend lab'), X('أفكار موديلات من الترندات، بزر تشغيل يدوي.', 'أفكار موديلات من الترندات، بزر تشغيل يدوي.', 'Model ideas from trends, with a manual run button.'), null),
-      tool('📦', '/admin/transfer', X('نقل الكتالوج', 'نقل الكتالوغ', 'Catalog transfer'), X('تصدير واستيراد الكتالوج كاملاً.', 'تصدير واستيراد الكتالوغ كامل.', 'Export and import the full catalog.'), null),
-      tool('📸', '/admin/talent', X('صور العارضات', 'صور العارضات', 'Model photos'), X('صور العارضات بموافقتهن، للتوليد.', 'تصاور العارضات بالموافقة ديالهم، للتوليد.', 'Consented model photos for generation.'), null),
-    ]],
-    [X('البيع والإطلاق', 'البيع والإطلاق', 'Selling & launches'), [
-      tool('✨', '#start', X('أطلق منتجاً بنقرة', 'طلق منتج بنقرة', 'One-click launch'), X('صور وفيديو جديدة + صفحة بيع + إعلان، من مساحة المسوّق ديال الإدارة.', 'تصاور وفيديو جداد + صفحة بيع + إعلان، من مساحة المسوّق ديال الإدارة.', 'New photos and video, a sales page and an ad, from the admin’s marketer workspace.'), C.launches, `<form method="post" action="/admin/workspace" class="inline">${csrfInput(req)}<button class="btn ghost sm">${X('افتح مساحة المسوّق', 'حل مساحة المسوّق', 'Open marketer workspace')}</button></form>`),
-      tool('📄', '/admin/pages', X('صفحات الهبوط', 'صفحات الهبوط', 'Landing pages'), X('كل الصفحات المنشورة، مع الإخفاء والتعديل.', 'كل الصفحات المنشورة، مع الإخفاء والتعديل.', 'All published pages, hide or edit.'), C.pages),
-      tool('📣', '/admin/agency', X('حسابات الإعلانات', 'حسابات الإعلانات', 'Ad accounts'), X('حسابات الوكالة لتمويل إعلانات المسوّقين الرابحين.', 'حسابات الوكالة باش نمولو الإعلانات ديال المسوّقين الرابحين.', 'Agency accounts to fund winning sellers’ ads.'), null),
-      tool('🤖', '/admin', X('Autopilot الإعلانات', 'Autopilot ديال الإعلانات', 'Ads Autopilot'), X('قرارات تنتظر موافقة المسوّقين. الزر يراجع كل الحملات الآن.', 'قرارات كتسنى الموافقة ديال المسوّقين. الزر كيراجع كل الحملات دابا.', 'Decisions awaiting sellers. The button reviews all campaigns now.'), C.ap, btn('autopilot', X('راجع الإعلانات الآن', 'راجع الإعلانات دابا', 'Review ads now'))),
-    ]],
-    [X('الطلبيات والتوصيل', 'الطلبيات والتوصيل', 'Orders & delivery'), [
-      tool('🧾', '/admin/orders', X('الطلبيات', 'الطلبيات', 'Orders'), X('كل الطلبيات بالحالة، وتغيير الحالة يدوياً.', 'كل الطلبيات بالحالة، وتبدال الحالة بيدك.', 'All orders by status; change status manually.'), C.orders),
-      tool('📞', '/agent', X('التأكيد', 'التأكيد', 'Confirmation'), X('الطلبيات التي تنتظر الاتصال.', 'الطلبيات اللي كتسنى العيطة.', 'Orders waiting for a call.'), C.toconfirm),
-      tool('💬', '/wa', X('وكيل واتساب', 'وكيل واتساب', 'WhatsApp agent'), X('المحادثات، المسودات، والردود اليدوية.', 'المحادثات، المسودات، والردود بيدك.', 'Chats, drafts and manual replies.'), C.wa, btn('wa') + `<a class="btn ghost sm" href="/admin/wa">${X('الإعدادات', 'الإعدادات', 'Settings')}</a>`),
-      tool('📦', '/warehouse', X('المخزن والتغليف', 'المخزن والتغليف', 'Warehouse & packing'), X('تغليف، ملصقات، إرسال ومرتجعات.', 'تغليف، ملصقات، إرسال ومرتجعات.', 'Packing, labels, shipping and returns.'), C.topack),
-      tool('🚚', '/admin/cities', X('المدن والتوصيل', 'المدن والتوصيل', 'Cities & delivery'), X('أثمنة التوصيل والمرتجع لكل مدينة.', 'أثمنة التوصيل والمرتجع لكل مدينة.', 'Delivery and return fees per city.'), null),
-      tool('🌐', '/admin/markets', X('الأسواق', 'الأسواق', 'Markets'), X('المغرب والخليج، كل سوق بعملته.', 'المغرب والخليج، كل سوق بالعملة ديالو.', 'Morocco and the Gulf, each in its currency.'), null),
-    ]],
-    [X('الحسابات والأموال', 'الحسابات والفلوس', 'Accounts & money'), [
-      tool('👥', '/admin/users', X('الحسابات', 'الحسابات', 'Accounts'), X(`مسوّقون ${C.marketers} · معامل ${C.factories} · تعاونيات ${C.coops}. زر «ادخل كـ» في كل حساب.`, `مسوّقين ${C.marketers} · معامل ${C.factories} · تعاونيات ${C.coops}. زر «دخل كـ» فكل حساب.`, `Sellers ${C.marketers} · factories ${C.factories} · co-ops ${C.coops}. “View as” on each account.`), null),
-      tool('💸', '/admin/payouts', X('السحوبات', 'السحوبات', 'Payouts'), X('طلبات السحب والفواتير.', 'طلبات السحب والفواتير.', 'Payout requests and invoices.'), C.payouts, btn('payouts', X('نفّذ المستحقة الآن', 'دير المستحقين دابا', 'Process due now'))),
-      tool('🏪', '/admin/clients', X('وكالة التسويق', 'وكالة التسويق', 'Marketing agency'), X('المطاعم والمحلات وخدماتهم.', 'المطاعم والمحلات والخدمات ديالهم.', 'Restaurants, shops and their services.'), C.clients),
-    ]],
-    [X('التشغيل والربط', 'التشغيل والربط', 'System & integrations'), [
-      tool('⚙️', '/admin/settings', X('الإعدادات والربط', 'الإعدادات والربط', 'Settings & integrations'), X('المفاتيح، نماذج Higgsfield، التوصيل، واتساب، قواعد الإعلانات.', 'المفاتيح، النماذج ديال Higgsfield، التوصيل، واتساب، قواعد الإعلانات.', 'Keys, Higgsfield models, delivery, WhatsApp, ad rules.'), null),
-      tool('🩺', '/admin/health', X('صحة السيستيم', 'صحة السيستيم', 'System health'), X('هل كل ربط يعمل.', 'واش كل ربط خدام.', 'Whether each integration works.'), null),
-      tool('🎬', '/admin/settings#hf', X('توليد الصور والفيديو', 'توليد التصاور والفيديو', 'Image & video generation'), X('المهام قيد التوليد. الزر يشغّلها الآن.', 'المهام اللي كتولد. الزر كيشغلهم دابا.', 'Jobs being generated. The button runs them now.'), C.jobs, btn('ai')),
-      tool('📲', '/admin/settings', X('ملخص واتساب للمسوّقين', 'ملخص واتساب للمسوّقين', 'WhatsApp digest for sellers'), X('يُرسل كل ساعة لمن فعّله.', 'كيتصيفط كل ساعة للي فعلو.', 'Sent hourly to those who enabled it.'), null, btn('digests', X('أرسل الآن', 'صيفط دابا', 'Send now'))),
-    ]],
+  const todo = [
+    ['/agent', C.toconfirm, 'طلبيات كيتسناو التأكيد'], ['/warehouse', C.topack, 'طلبيات كيتسناو التغليف'], ['/admin/orders?status=shipped', C.shipped, 'طلبيات فالطريق'],
+    ['/admin/products?status=pending', C.pending, 'موديلات كيتسناو الموافقة'], ['/admin/users?status=pending', C.users, 'حسابات كيتسناو الموافقة'], ['/admin/payouts', C.payouts, 'سحوبات كيتسناو الخلاص'],
   ];
-  const roles = [['marketer', X('مسوّق', 'مسوّق', 'Seller'), '🧑‍💼'], ['factory', X('معمل', 'معمل', 'Factory'), '🏭'], ['coop', X('تعاونية', 'تعاونية', 'Co-op'), '🌿'], ['client', X('مطعم أو محل', 'مطعم ولا محل', 'Restaurant/shop'), '🍽️'], ['agent', X('موظف التأكيد', 'موظف التأكيد', 'Confirmation agent'), '📞'], ['warehouse', X('المخزن', 'المخزن', 'Warehouse'), '📦']];
-  const joins = [['marketer', X('المسوّقون', 'المسوّقين', 'Sellers'), '/'], ['factory', X('المعامل', 'المعامل', 'Factories'), '/for/factory'], ['coop', X('التعاونيات', 'التعاونيات', 'Co-ops'), '/for/coop'], ['business', X('المطاعم والمحلات', 'المطاعم والمحلات', 'Restaurants & shops'), '/for/business']];
-  const top = q.all("SELECT p.id, p.name, p.code, p.wholesale_price, (SELECT id FROM creatives c WHERE c.product_id = p.id AND c.kind = 'image' ORDER BY id LIMIT 1) img FROM products p WHERE p.status = 'active' ORDER BY p.id DESC LIMIT 6");
+  const top = q.all("SELECT p.id, p.name, p.wholesale_price, (SELECT id FROM creatives c WHERE c.product_id = p.id AND c.kind = 'image' ORDER BY id LIMIT 1) img FROM products p WHERE p.status = 'active' ORDER BY p.id DESC LIMIT 4");
+  const roles = [['marketer', 'بائع'], ['factory', 'معمل'], ['agent', 'موظف التأكيد'], ['warehouse', 'المخزن']];
+  res.send(layout(req, 'اليوم', `
+  <div class="today">${todo.map(([href, c, l]) => `<a class="td-card${c ? ' hot' : ''}" href="${href}"><strong>${c}</strong><span>${l}</span></a>`).join('')}</div>
+  <p class="muted">${C.orders ? `${C.orders} طلبية فالمجموع، منها ${C.delivered} توصلات. <a href="/admin/stats">الأرقام كاملين</a>` : 'مازال ما كاين حتى طلبية.'}</p>
 
-  res.send(layout(req, 'لوحة التحكم', `
-  <section class="hb-hero" id="start">
-    <div><h2>${X('ابدأ من هنا', 'بدا من هنا', 'Start here')}</h2><p>${X('كل أداة في المنصة موجودة تحت، وكل شيء أوتوماتيكي له زر يدوي. لتطلق منتجاً بنفسك، افتح مساحة المسوّق ديال الإدارة.', 'كل أداة فالمنصة كاينة لتحت، وكل حاجة أوتوماتيكية عندها زر يدوي. باش تطلق منتج بيدك، حل مساحة المسوّق ديال الإدارة.', 'Every tool is below, and every automation has a manual button. To launch a product yourself, open the admin’s marketer workspace.')}</p></div>
-    <div class="hb-go">
-      <form method="post" action="/admin/workspace">${csrfInput(req)}<button class="btn lg">✨ ${X('أطلق منتجاً بنقرة', 'طلق منتج بنقرة', 'Launch a product')}</button></form>
-      <a class="btn ghost lg" href="/admin/products/new">➕ ${X('أضف منتجاً', 'زيد منتج', 'Add a product')}</a>
-    </div>
-    ${top.length ? `<div class="hb-prods">${top.map(p => `<form method="post" action="/admin/workspace?go=${p.id}" class="hb-prod">${csrfInput(req)}<button>${p.img ? `<img src="${require('../storage').creativeSrc(p.img)}" alt="" loading="lazy">` : '<span>🛍️</span>'}<b>${h(p.name)}</b><small>${money(p.wholesale_price)} · ${X('أطلق', 'طلق', 'Launch')} ✨</small></button></form>`).join('')}</div>` : ''}
-  </section>
+  <div class="card"><div class="card-h"><h3>جرب الإطلاق بحال بائع</h3>
+    <form method="post" action="/admin/workspace" class="inline">${csrfInput(req)}<button class="btn sm">حل الحساب ديال البائع</button></form></div>
+    ${top.length ? `<div class="hb-prods">${top.map(p => `<form method="post" action="/admin/workspace?go=${p.id}" class="hb-prod">${csrfInput(req)}<button>${p.img ? `<img src="${require('../storage').creativeSrc(p.img)}" alt="" loading="lazy">` : ''}<b>${h(p.name)}</b><small>الجملة ${money(p.wholesale_price)}</small><em>طلق</em></button></form>`).join('')}</div>` : '<p class="muted">مازال ما كاين حتى موديل معروض.</p>'}</div>
 
-  <div class="hb-keys">${keys.map(([l, okk]) => `<span class="${okk ? 'on' : 'off'}">${okk ? '●' : '○'} ${l}</span>`).join('')}<a href="/admin/health">${X('التفاصيل', 'التفاصيل', 'Details')}</a></div>
+  <div class="card"><h3>شوف المنصة بحال</h3>
+    <div class="hb-roles">${roles.map(([k, l]) => `<form method="post" action="/admin/as-role/${k}">${csrfInput(req)}<button class="btn ghost">${l}</button></form>`).join('')}</div></div>
 
-  <div class="card"><h3>👀 ${X('شاهد المنصة كما تراها كل فئة', 'شوف المنصة كيف كتشوفها كل فئة', 'See the platform as each role')}</h3>
-    <p class="muted">${X('تدخل إلى حساب من الفئة وترى أزرارها وصفحاتها، ثم ترجع للإدارة من الشريط فوق.', 'كتدخل لحساب من الفئة وكتشوف الأزرار والصفحات ديالها، ومن بعد كترجع للإدارة من الشريط اللي لفوق.', 'Enter an account of that role and see its buttons and pages, then return from the bar at the top.')}</p>
-    <div class="hb-roles">${roles.map(([k, l, ic]) => `<form method="post" action="/admin/as-role/${k}">${csrfInput(req)}<button class="btn ghost">${ic} ${l}</button></form>`).join('')}</div></div>
+  <div class="card"><h3>روابط التسجيل</h3>
+    <div class="grid2"><label>البائعين<div class="copyrow"><input readonly dir="ltr" value="${h(base)}/join/marketer"></div></label>
+    <label>المعامل<div class="copyrow"><input readonly dir="ltr" value="${h(base)}/join/factory"></div></label></div></div>
 
-  <div class="card"><h3>🔗 ${X('رابط لكل فئة', 'رابط لكل فئة', 'A link per role')}</h3>
-    ${joins.map(([k, l, pg]) => `<div class="grid2"><label>${l} · ${X('الصفحة', 'الصفحة', 'Page')}<div class="copyrow"><input readonly dir="ltr" value="${h(base)}${pg}"></div></label><label>${l} · ${X('التسجيل', 'التسجيل', 'Sign-up')}<div class="copyrow"><input readonly dir="ltr" value="${h(base)}/join/${k}"></div></label></div>`).join('')}</div>
-
-  <div id="tools">${groups.map(([g, items]) => `<h3 class="hb-g">${g}</h3><div class="hb-grid">${items.join('')}</div>`).join('')}</div>
-
-  ${C.orders ? `<a class="btn ghost" href="/admin/stats">${X('الأرقام والإحصائيات', 'الأرقام والإحصائيات', 'Numbers & stats')}</a>` : `<div class="card empty"><p>${X('ما زالت لا توجد طلبيات. الأرقام تظهر هنا مع أول طلبية.', 'مازال ما كاين حتى طلبية. الأرقام غادي يبانو هنا مع أول طلبية.', 'No orders yet. Numbers appear here with the first order.')}</p></div>`}`));
+  <div class="hb-keys">${keys.map(([l, okk]) => `<span class="${okk ? 'on' : 'off'}">${l}: ${okk ? 'خدام' : 'ما مربوطش'}</span>`).join('')}<a href="/admin/health">التفاصيل</a></div>`));
 });
 
 module.exports = { router: r, backAdmin };

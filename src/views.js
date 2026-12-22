@@ -257,4 +257,11 @@ function readinessHtml(checks) {
   return `<ul class="ready">${checks.map(c => `<li class="${c.ok ? 'ok' : 'no'}"><b>${c.ok ? '✓' : '!'} ${h(c.t)}</b><span>${h(c.d)}</span></li>`).join('')}</ul>`;
 }
 
-module.exports = { readiness, readinessHtml, productRates, profitCalc, cityOptions, productCover, variantsSummary, productForm, variantsEditor, creativesBlock, orderView, ordersTable, statusFilter };
+// تبويبات الطلبيات عند الإدارة: الكل، التأكيد، التغليف، فالطريق، المرتجعات
+function ordersTabs(req) {
+  if (!req.user || req.user.role !== 'admin') return '';
+  const st = req.query.status || '';
+  const tabs = [['/admin/orders', '', 'الكل'], ['/agent', '', 'التأكيد'], ['/warehouse', '', 'التغليف'], ['/admin/orders', 'shipped', 'فالطريق'], ['/warehouse/returns', '', 'المرتجعات']];
+  return `<div class="seg tabs">${tabs.map(([href, s, l]) => `<a class="${req.path === href && st === s ? 'on' : ''}" href="${href}${s ? '?status=' + s : ''}">${l}</a>`).join('')}</div>`;
+}
+module.exports = { ordersTabs, readiness, readinessHtml, productRates, profitCalc, cityOptions, productCover, variantsSummary, productForm, variantsEditor, creativesBlock, orderView, ordersTable, statusFilter };

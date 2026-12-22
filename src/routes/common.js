@@ -24,7 +24,7 @@ const upload = multer({
   fileFilter: (req, f, cb) => cb(null, /^(image|video)\//.test(f.mimetype)),
 });
 
-const HOME = { admin: '/admin', marketer: '/m', factory: '/f', agent: '/agent', warehouse: '/warehouse', client: '/c' };
+const HOME = { admin: '/admin', marketer: '/m/catalog', factory: '/f/products', agent: '/agent', warehouse: '/warehouse', client: '/c' };
 
 r.get('/', (req, res) => {
   if (req.user) return res.redirect(HOME[req.user.role]);

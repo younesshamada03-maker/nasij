@@ -42,6 +42,19 @@ app.use(express.urlencoded({ extended: true, limit: '2mb' }));
 app.use(express.json({ limit: '2mb' }));
 app.use(sessionMiddleware);
 app.use(csrfCheck);
+// الأفيلييت بوحدو دابا: الأجنحة الأخرى مخبيين (ماشي ممسوحين). WINGS=all كيرجعهم.
+if (process.env.WINGS !== 'all') {
+  const HIDE = [/^\/m\/(studio|test|assistant|agents|claude|own|stores|import|welcome|ai)(\/|$)/, /^\/mystore(\/|$)/, /^\/c(\/|$)/, /^\/wa(\/|$)/,
+    /^\/admin\/(radar|lab|dropship|clients|agency|markets|transfer|wa)(\/|$)/, /^\/f\/lab(\/|$)/, /^\/(for|join)\/(coop|business)(\/|$)/];
+  const HOMES = { admin: '/admin', marketer: '/m/catalog', factory: '/f/products', agent: '/agent', warehouse: '/warehouse' };
+  app.use((req, res, next) => {
+    if (req.method !== 'GET') return next();
+    if (req.path === '/m' || req.path === '/m/') return res.redirect(HOMES.marketer);
+    if (req.path === '/f' || req.path === '/f/') return res.redirect(HOMES.factory);
+    if (HIDE.some(re => re.test(req.path))) return res.redirect((req.user && HOMES[req.user.role]) || '/');
+    next();
+  });
+}
 app.use(require('./src/routes/hub').router);
 app.use(require('./src/routes/runs'));
 app.use(require('./src/routes/common').router);

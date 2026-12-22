@@ -26,23 +26,23 @@ function date(v, withTime = true) {
 }
 
 const STATUS = {
-  new: ['جديد', 'blue'],
-  no_answer: ['لا يجيب', 'amber'],
-  postponed: ['مؤجل', 'amber'],
-  confirmed: ['مؤكد', 'teal'],
-  cancelled: ['ملغى', 'gray'],
-  out_of_stock: ['نفد المخزون', 'red'],
-  needs_mapping: ['منتج غير معروف', 'red'],
-  packed: ['مغلّف وجاهز', 'purple'],
-  shipped: ['قيد التوصيل', 'purple'],
-  delivered: ['تم التسليم', 'green'],
-  returned: ['مرتجع', 'red'],
+  new: ['جديدة', 'blue'],
+  no_answer: ['ما جاوبش', 'amber'],
+  postponed: ['مأجلة', 'amber'],
+  confirmed: ['مأكدة', 'teal'],
+  cancelled: ['ملغية', 'gray'],
+  out_of_stock: ['سالا الستوك', 'red'],
+  needs_mapping: ['موديل ما معروفش', 'red'],
+  packed: ['مغلفة', 'purple'],
+  shipped: ['فالطريق', 'purple'],
+  delivered: ['توصلات', 'green'],
+  returned: ['رجعات', 'red'],
 };
 const PRODUCT_STATUS = {
-  pending: ['قيد المراجعة', 'amber'], active: ['معروض', 'green'], hidden: ['مخفي', 'gray'], awaiting_stock: ['في انتظار وصول السلعة', 'amber'],
+  pending: ['كيتسنى الموافقة', 'amber'], active: ['معروض', 'green'], hidden: ['مخبي', 'gray'], awaiting_stock: ['كيتسنى السلعة', 'amber'],
 };
-const ROLE = { admin: 'الإدارة', marketer: 'مسوّق', factory: 'مصنع', agent: 'موظف التأكيد', warehouse: 'المخزن والتغليف', client: 'زبون الوكالة' };
-const PAYOUT_STATUS = { requested: ['قيد المعالجة', 'amber'], paid: ['تم الدفع', 'green'], rejected: ['مرفوض', 'red'] };
+const ROLE = { admin: 'الإدارة', marketer: 'بائع', factory: 'معمل', agent: 'موظف التأكيد', warehouse: 'المخزن', client: 'زبون' };
+const PAYOUT_STATUS = { requested: ['كيتعالج', 'amber'], paid: ['تخلص', 'green'], rejected: ['مرفوض', 'red'] };
 
 function badge(map, key) {
   const [label, color] = map[key] || [key, 'gray'];
@@ -50,25 +50,24 @@ function badge(map, key) {
 }
 const statusBadge = s => badge(STATUS, s);
 
+// القوائم: الأفيلييت بوحدو. كل حساب كيشوف غير الخدمة ديالو.
 const NAV = {
   admin: [
-    ['/admin', 'لوحة التحكم', 'grid'], ['/admin/radar', 'رادار المنتجات', 'spark'], ['/admin/health', 'صحة السيستيم', 'gear'], ['/admin/orders', 'الطلبيات', 'box'], ['/admin/products', 'المنتجات', 'tag'], ['/admin/dropship', 'الدروبشيبينغ', 'globe'], ['/admin/pages', 'صفحات الهبوط', 'page'], ['/admin/agency', 'حسابات الإعلانات', 'mega'], ['/admin/clients', 'وكالة التسويق', 'camera'],
-    ['/agent', 'التأكيد', 'phone'], ['/wa', 'وكيل واتساب', 'bot'], ['/warehouse', 'المخزن والتغليف', 'pack'],
-    ['/admin/users', 'الحسابات', 'users'], ['/admin/payouts', 'السحوبات', 'cash'], ['/admin/cities', 'المدن والتوصيل', 'truck'], ['/admin/markets', 'الأسواق', 'globe'], ['/admin/transfer', 'نقل الكتالوغ', 'box'], ['/admin/talent', 'صور العارضات', 'camera'], ['/admin/lab', 'مختبر الترندات', 'spark'],
-    ['/admin/settings', 'الإعدادات والربط', 'gear'],
+    ['/admin', 'اليوم', 'grid'], ['/admin/products', 'الموديلات', 'tag'], ['/admin/orders', 'الطلبيات', 'box'],
+    ['/admin/users', 'الحسابات', 'users'], ['/admin/payouts', 'الخلاص', 'cash'], ['/admin/settings', 'الإعدادات', 'gear'],
   ],
   marketer: [
-    ['/m', 'الرئيسية', 'grid'], ['/m/catalog', 'المنتجات', 'tag'], ['/m/launches', 'إطلاقاتي', 'spark'], ['/m/studio', 'الوكالة ديال AI', 'bot'], ['/m/test', 'اختبار 20$', 'pulse'], ['/m/assistant', 'Claude', 'bot'], ['/m/agents', 'الوكلاء الأذكياء', 'pulse'], ['/m/orders', 'طلبياتي', 'box'], ['/m/account', 'حسابي', 'cash'],
-    ['/mystore', 'متجري', 'globe'], ['/m/own', 'منتجاتي الخاصة', 'pack'], ['/wallet', 'الأرباح والسحب', 'cash'], ['/m/setup', 'الإعدادات', 'gear'], ['/profile', 'الحساب والبنك', 'user'],
+    ['/m/catalog', 'الموديلات', 'tag'], ['/m/launches', 'الإطلاقات ديالي', 'spark'], ['/m/orders', 'الطلبيات', 'box'], ['/wallet', 'الفلوس', 'cash'], ['/m/setup', 'الحساب', 'user'],
   ],
   factory: [
-    ['/f', 'الرئيسية', 'grid'], ['/f/products', 'منتجاتي', 'tag'], ['/mystore', 'متجري', 'globe'], ['/f/lab', 'المختبر', 'spark'], ['/f/orders', 'المبيعات', 'box'],
-    ['/wallet', 'الأرباح والسحب', 'cash'], ['/profile', 'الحساب والبنك', 'user'],
+    ['/f/products', 'الموديلات ديالي', 'tag'], ['/f/stock', 'الستوك', 'pack'], ['/f/orders', 'المبيعات', 'box'], ['/wallet', 'الخلاص', 'cash'],
   ],
-  agent: [['/agent', 'طلبيات التأكيد', 'phone'], ['/wa', 'وكيل واتساب', 'bot'], ['/profile', 'حسابي', 'user']],
-  client: [['/c', 'الرئيسية', 'grid'], ['/c/profile', 'معلومات المحل', 'page'], ['/c/services', 'الخدمات', 'spark'], ['/c/posts', 'المنشورات', 'camera'], ['/c/site', 'الموقع', 'globe'], ['/profile', 'حسابي', 'user']],
-  warehouse: [['/warehouse', 'التغليف والإرسال', 'pack'], ['/warehouse/returns', 'المرتجعات', 'box'], ['/warehouse/stock', 'المخزون', 'tag'], ['/profile', 'حسابي', 'user']],
+  agent: [['/agent', 'التأكيد', 'phone'], ['/profile', 'الحساب', 'user']],
+  client: [['/c', 'الرئيسية', 'grid'], ['/profile', 'الحساب', 'user']],
+  warehouse: [['/warehouse', 'التغليف والإرسال', 'pack'], ['/warehouse/returns', 'المرتجعات', 'box'], ['/warehouse/stock', 'الستوك', 'tag'], ['/profile', 'الحساب', 'user']],
 };
+// صفحات كتبان مختارة فالقائمة ولو كان الرابط مختلف
+const NAV_ALIAS = [[/^\/m\/launch\//, '/m/catalog'], [/^\/m\/lp/, '/m/launches'], [/^\/(agent|warehouse)/, '/admin/orders'], [/^\/(admin\/cities|admin\/health|admin\/talent|admin\/pages)/, '/admin/settings'], [/^\/(profile|m\/pixels|m\/domains)/, '/m/setup']];
 
 const ICONS = {
   bot: '<rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 4v4M9 13h.01M15 13h.01M9 17h6"/>',
@@ -110,14 +109,19 @@ function layout(req, title, body, opts = {}) {
   let nav = '', top = '';
   if (user) {
     const unread = q.get('SELECT COUNT(*) c FROM notifications WHERE user_id = ? AND is_read = 0', user.id).c;
-    const path = req.path;
-    nav = (NAV[user.role] || []).map(([href, label, ic]) => {
-      const active = path === href || (href.length > 3 && path.startsWith(href + '/')) ? ' active' : '';
+    const path = ((req.originalUrl || req.url || '/').split('?')[0]).replace(/\/+$/, '') || '/';
+    const items = NAV[user.role] || [];
+    // الخانة اللي كتطابق أكثر (أطول رابط)، وإلا الرابط البديل
+    let best = null; for (const [href] of items) if ((path === href || path.startsWith(href + '/')) && (!best || href.length > best.length)) best = href;
+    if (!best) for (const [re, to] of NAV_ALIAS) if (re.test(path) && items.some(i => i[0] === to)) { best = to; break; }
+    const exact = items.find(i => i[0] === path);
+    if (exact) title = exact[1];
+    nav = items.map(([href, label, ic]) => {
+      const active = href === best ? ' active' : '';
       return `<a class="nav-a${active}" href="${href}">${icon(ic)}<span>${I.tr(req, label)}</span></a>`;
     }).join('');
     top = `
       <a class="bell" href="/notifications" title="الإشعارات">${icon('bell')}${unread ? `<b>${unread > 99 ? '99+' : unread}</b>` : ''}</a>
-      ${I.switcher(req, 'sm')}
       <div class="who"><span>${h(user.name)}</span><small>${I.tr(req, ROLE[user.role])}</small></div>
       <form method="post" action="/logout">${csrfInput(req)}<button class="btn ghost sm">${I.tr(req, 'تسجيل الخروج')}</button></form>`;
   }
@@ -148,8 +152,8 @@ ${user ? `
     <h1>${h(I.tr(req, title))}</h1>
     <div class="top-r">${top}</div>
   </header>
-  ${(() => { const a = user.role !== 'admin' && require('./routes/hub').backAdmin(req); return a ? `<div class="asbar"><span>👀 ${I.x(req, 'أنت ترى المنصة كـ', 'كتشوف المنصة كـ', 'You are viewing as')} <b>${h(user.name)}</b> · ${I.tr(req, ROLE[user.role])}</span><form method="post" action="/admin/back">${csrfInput(req)}<button class="btn sm">${I.x(req, 'رجوع للإدارة', 'رجع للإدارة', 'Back to admin')}</button></form></div>` : ''; })()}
-  <main class="content">${flash(req)}${body}</main>
+  ${(() => { const a = user.role !== 'admin' && require('./routes/hub').backAdmin(req); return a ? `<div class="asbar"><span>${I.x(req, 'أنت ترى المنصة كـ', 'كتشوف المنصة كـ', 'You are viewing as')} <b>${h(user.name)}</b> · ${I.tr(req, ROLE[user.role])}</span><form method="post" action="/admin/back">${csrfInput(req)}<button class="btn sm">${I.x(req, 'رجوع للإدارة', 'رجع للإدارة', 'Back to admin')}</button></form></div>` : ''; })()}
+  <main class="content">${flash(req)}${I.trHtml(req, body)}</main>
 </div>` : `<main class="public-main">${flash(req)}${body}</main>`}
 <script src="/static/app.js?v=${require('./assetver')}" defer></script>
 </body></html>`;

@@ -19,7 +19,7 @@ r.get('/agent', requireRole('agent', 'admin'), (req, res) => {
   const later = q.get("SELECT COUNT(*) c FROM orders WHERE status = 'postponed' AND postponed_to > ?", now).c;
   const mine = q.get(`SELECT SUM(status NOT IN ('new','no_answer','postponed')) done, COUNT(*) n FROM orders WHERE agent_id = ? AND date(updated_at) = date('now')`, req.user.id);
   const today = q.get(`SELECT COUNT(*) n, SUM(e.status='confirmed') c, SUM(e.status='cancelled') x FROM order_events e WHERE e.user_id = ? AND e.created_at >= date('now') AND e.status IN ('confirmed','cancelled','no_answer','postponed')`, req.user.id);
-  res.send(layout(req, 'طلبيات التأكيد', `
+  res.send(layout(req, req.user.role === 'admin' ? 'الطلبيات' : 'التأكيد', `${V.ordersTabs(req)}
   <div class="stats">${stat('في الانتظار', waiting, later ? `${later} مؤجلة لوقت لاحق` : '')}${stat('اتصالاتي اليوم', today.n || 0)}${stat('أكدت اليوم', today.c || 0, '', 'brand')}${stat('ألغيت اليوم', today.x || 0)}</div>
   <div class="actions"><a class="btn lg" href="/agent/next">ابدأ: الطلبية التالية</a></div>
   <div class="card">${table(['الطلبية', 'الزبون', 'المدينة', 'الثمن', 'الحالة', 'المحاولات', 'دخلت'], rows.map(o => [
@@ -58,7 +58,7 @@ r.get('/warehouse', requireRole('warehouse', 'admin'), (req, res) => {
   const preWait = q.get(`SELECT COUNT(*) c FROM orders o WHERE status = 'confirmed' AND ${PRE}`).c;
   const packed = q.all(`SELECT o.* FROM orders o WHERE status = 'packed' ORDER BY updated_at ASC`);
   const itemsTxt = id => L.orderItems(id).map(i => `${h(i.pname || i.raw_title)} <b>${h([i.size, i.color].filter(Boolean).join('/'))}</b> ×${i.qty}`).join('<br>');
-  res.send(layout(req, 'التغليف والإرسال', `
+  res.send(layout(req, req.user.role === 'admin' ? 'الطلبيات' : 'التغليف والإرسال', `${V.ordersTabs(req)}
   <div class="stats">${stat('للتغليف', confirmed.length, '', 'brand')}${stat('جاهزة للإرسال', packed.length)}${stat('خرجت اليوم', q.get("SELECT COUNT(*) c FROM orders WHERE date(shipped_at) = date('now')").c)}${preWait ? stat('طلبات مسبقة كتسنى المعمل', preWait) : ''}${dsWait ? stat('يرسلها المورّد', dsWait, req.user.role === 'admin' ? '<a href="/admin/dropship">الدروبشيبينغ</a>' : '') : ''}</div>
   ${deliveryConfigured() ? '' : `<div class="card hint">الربط الأوتوماتيكي مع ${h(setting('delivery_provider'))} لم يُفعَّل بعد (نحتاج إلى الوثائق ومفتاح الـ API الخاص بهم). حالياً يُدخَل رقم التتبع يدوياً، ويُطبع الملصق من هنا.</div>`}
   <form method="post" action="/warehouse/bulk" class="card">${csrfInput(req)}
@@ -137,7 +137,7 @@ const RETURN_REASONS = ['الزبون ما جاوبش الموزع', 'الزبو
 r.get('/warehouse/returns', requireRole('warehouse', 'admin'), (req, res) => {
   const rows = q.all("SELECT * FROM orders WHERE status = 'returned' AND return_received = 0 ORDER BY returned_at ASC");
   const done = q.all("SELECT * FROM orders WHERE status = 'returned' AND return_received = 1 ORDER BY returned_at DESC LIMIT 30");
-  res.send(layout(req, 'المرتجعات', `<div class="card"><h3>في انتظار الاستلام في المخزن</h3><p class="muted">اختر سبب الرجوع قبل تأكيد الاستلام، باش تبان الأسباب فلوحة الإدارة.</p>
+  res.send(layout(req, req.user.role === 'admin' ? 'الطلبيات' : 'المرتجعات', `${V.ordersTabs(req)}<div class="card"><h3>في انتظار الاستلام في المخزن</h3><p class="muted">اختر سبب الرجوع قبل تأكيد الاستلام، باش تبان الأسباب فلوحة الإدارة.</p>
   ${table(['الطلبية', 'الزبون', 'المنتجات', 'رقم التتبع', ''], rows.map(o => [`<span dir="ltr">${h(o.ref)}</span>`, h(o.customer_name), L.orderItems(o.id).map(i => `${h(i.pname)} ${h([i.size, i.color].filter(Boolean).join('/'))} ×${i.qty}`).join('<br>'), `<span dir="ltr">${h(o.tracking_number)}</span>`,
     `<form method="post" action="/warehouse/returns/${o.id}" class="inline">${csrfInput(req)}<select name="reason" aria-label="سبب الرجوع">${RETURN_REASONS.map(x => `<option${x === o.return_reason ? ' selected' : ''}>${h(x)}</option>`).join('')}</select><button class="btn sm">استلمت السلعة</button></form>`]), 'لا توجد مرتجعات في الانتظار.')}
   <p class="muted">عند تأكيد الاستلام، تعود السلعة إلى المخزون تلقائياً.</p></div>

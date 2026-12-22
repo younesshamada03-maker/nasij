@@ -44,10 +44,10 @@ function parse(cookie) {
   return m && LANGS[m[1]] ? m[1] : null;
 }
 function middleware(req, res, next) {
-  req.lang = parse(req.headers.cookie) || 'ar';
+  req.lang = parse(req.headers.cookie) || 'darija';
   next();
 }
-const langOf = req => (req && req.lang && LANGS[req.lang] ? req.lang : 'ar');
+const langOf = req => (req && req.lang && LANGS[req.lang] ? req.lang : 'darija');
 function tr(req, s) {
   const l = langOf(req);
   if (l === 'ar') return s;

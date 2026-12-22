@@ -67,7 +67,7 @@ r.get('/catalog', (req, res) => {
   const cats = q.all("SELECT DISTINCT category FROM products WHERE status = 'active' AND category IS NOT NULL AND category != ''");
   const labCount = q.get("SELECT COUNT(*) c FROM products WHERE status = 'active' AND stage IN ('lab','validated','producing')").c;
   res.send(layout(req, 'المنتجات', `
-  <div class="tabs"><a href="/m/catalog" class="${lab ? '' : 'on'}">الكتالوغ</a><a href="/m/catalog?tab=lab" class="${lab ? 'on' : ''}">المختبر · طلب مسبق${labCount ? ` <b>${labCount}</b>` : ''}</a></div>
+  <div class="tabs"><a href="/m/catalog" class="${lab ? '' : 'on'}">الكتالوغ</a>${process.env.WINGS === 'all' ? `<a href="/m/catalog?tab=lab" class="${lab ? 'on' : ''}">المختبر · طلب مسبق${labCount ? ` <b>${labCount}</b>` : ''}</a>` : ''}</div>
   ${lab ? `<div class="hint">موديلات جداد طالعين فالترند. كتبيعهم بالطلب المسبق، والتوصيل ${h(require('../db').setting('lab_delivery'))}. الموديل اللي كيوصل للحد كيتخيط عند المعمل ويدخل للكتالوغ.</div>` : ''}
   <form class="filters" method="get">${lab ? '<input type="hidden" name="tab" value="lab">' : ''}<input name="s" value="${h(s)}" placeholder="ابحث باسم أو كود المنتج">
     <select name="cat"><option value="">كل الأصناف</option>${cats.map(c => `<option${c.category === cat ? ' selected' : ''}>${h(c.category)}</option>`).join('')}</select>

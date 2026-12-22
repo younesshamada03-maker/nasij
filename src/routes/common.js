@@ -233,6 +233,14 @@ function canSeeProduct(user, p) {
 function canManageProduct(user, p) {
   return p && (user.role === 'admin' || p.owner_id === user.id);
 }
+// تصويرة موديل معروض فالكتالوغ للصفحة العامة (غير الصور، غير الموديلات المعروضة ديال المعامل)
+r.get('/pub/img/:id', (req, res) => {
+  const c = q.get("SELECT c.* FROM creatives c JOIN products p ON p.id = c.product_id WHERE c.id = ? AND c.kind = 'image' AND p.status = 'active' AND p.owner_type = 'factory'", Number(req.params.id) || 0);
+  if (!c) return res.status(404).end();
+  const fp = path.join(UP, path.basename(c.file));
+  if (!fs.existsSync(fp)) return res.status(404).end();
+  res.sendFile(fp, { maxAge: '7d' });
+});
 r.get('/files/:id', requireRole('admin', 'marketer', 'factory', 'agent', 'warehouse'), (req, res) => {
   const c = q.get('SELECT * FROM creatives WHERE id = ?', req.params.id);
   const p = c && q.get('SELECT * FROM products WHERE id = ?', c.product_id);

@@ -179,6 +179,9 @@ h2.ctr{text-align:center;font-size:clamp(1.3rem,3vw,1.75rem);margin-bottom:1rem}
   .cmp-r{font-size:.84rem;padding:.6rem}
 }
 @media (prefers-reduced-motion:reduce){.mq-t{animation:none}}
+.sec{padding:34px 0}.sec h2{font-size:1.5rem;font-weight:800;letter-spacing:-.01em;text-align:center;margin:0 0 1.1rem}
+.hero h1{letter-spacing:-.015em}
+@media(min-width:821px){.sec{padding:52px 0}.sec h2{font-size:2rem}.hero{gap:44px;padding-top:30px}.pics{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}}
 `;
 const THEME = {
   luxury: '--bg:#0f0d0b;--card:#1a1613;--tx:#f5efe6;--tx2:#d9cfc0;--mu:#a89b88;--ln:#3a322a;--ac:#c9a45c;--acTx:#1a1613;--pr:#e3c27d;--chip:#2a231d;--bar:#c9a45c;--barTx:#1a1613;--btn:linear-gradient(135deg,#e3c27d,#b48a3f);--btnTx:#1a1613;--inBg:#120f0d;--r:16px;--sh:0 10px 40px -20px #000;--bsh:0 10px 30px -12px rgba(201,164,92,.6);--f:"Noto Kufi Arabic","IBM Plex Sans Arabic",system-ui,sans-serif',
@@ -264,7 +267,7 @@ function renderLp({ lp, product, content, media, variants, cities, pixels, actio
   <form class="form" id="order" method="post" action="${h(actionPath)}" novalidate>
     <h3>${h(t.formTitle)}</h3>
     ${error ? `<div class="err">${h(error)}</div>` : ''}
-    <div class="hp" aria-hidden="true" style="position:absolute;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden"><input name="website" tabindex="-1" autocomplete="off" aria-label="-"></div>
+    <div class="hp" aria-hidden="true" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);opacity:0"><input name="website" tabindex="-1" autocomplete="off" aria-label="-"></div>
     <input type="hidden" name="utm" id="utm" value="${h(form.utm || '')}">
     ${lp.offer2_price ? `<div class="offers">
       <label class="ofr"><input type="radio" name="qty" value="1" ${pick2 ? '' : 'checked'}><span class="o-n">${h(t.one)}</span><span class="o-p"><b>${lp.price} ${h(cur)}</b></span></label>

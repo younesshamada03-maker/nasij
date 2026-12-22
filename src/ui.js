@@ -54,7 +54,7 @@ const statusBadge = s => badge(STATUS, s);
 const NAV = {
   admin: [
     ['/admin', 'اليوم', 'grid'], ['/admin/products', 'الموديلات', 'tag'], ['/admin/orders', 'الطلبيات', 'box'],
-    ['/admin/users', 'الحسابات', 'users'], ['/admin/payouts', 'الخلاص', 'cash'], ['/admin/settings', 'الإعدادات', 'gear'],
+    ['/admin/users', 'الحسابات', 'users'], ['/admin/payouts', 'الخلاص', 'cash'], ['/admin/health', 'المفاتيح والتجربة', 'spark'], ['/admin/settings', 'الإعدادات', 'gear'],
   ],
   marketer: [
     ['/m/catalog', 'الموديلات', 'tag'], ['/m/launches', 'الإطلاقات ديالي', 'spark'], ['/m/orders', 'الطلبيات', 'box'], ['/wallet', 'الفلوس', 'cash'], ['/m/setup', 'الحساب', 'user'],
@@ -67,7 +67,7 @@ const NAV = {
   warehouse: [['/warehouse', 'التغليف والإرسال', 'pack'], ['/warehouse/returns', 'المرتجعات', 'box'], ['/warehouse/stock', 'الستوك', 'tag'], ['/profile', 'الحساب', 'user']],
 };
 // صفحات كتبان مختارة فالقائمة ولو كان الرابط مختلف
-const NAV_ALIAS = [[/^\/m\/launch\//, '/m/catalog'], [/^\/m\/lp/, '/m/launches'], [/^\/(agent|warehouse)/, '/admin/orders'], [/^\/(admin\/cities|admin\/health|admin\/talent|admin\/pages)/, '/admin/settings'], [/^\/(profile|m\/pixels|m\/domains)/, '/m/setup']];
+const NAV_ALIAS = [[/^\/m\/launch\//, '/m/catalog'], [/^\/m\/lp/, '/m/launches'], [/^\/(agent|warehouse)/, '/admin/orders'], [/^\/(admin\/cities|admin\/talent|admin\/pages)/, '/admin/settings'], [/^\/(profile|m\/pixels|m\/domains)/, '/m/setup']];
 
 const ICONS = {
   bot: '<rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 4v4M9 13h.01M15 13h.01M9 17h6"/>',
@@ -144,6 +144,7 @@ ${user ? `
 <aside class="side">
   <a class="brand" href="/">${logo()}<span>${name}</span></a>
   <nav>${nav}</nav>
+  ${I.switcher(req, 'side-lsw')}
 </aside>
 <label for="navtoggle" class="scrim"></label>
 <div class="main">

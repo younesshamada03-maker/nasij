@@ -27,7 +27,27 @@ let photos=[],files=[],audio=null,audioUrl='',busy='',err='';
 /* recorder */
 let rec=null,recChunks=[],recStart=0,recTimer=null,recFor='';
 const recMime=()=>['audio/webm','audio/mp4','audio/ogg'].find(m=>window.MediaRecorder&&MediaRecorder.isTypeSupported(m))||'';
+/* الكلام لكتبة فالمتصفح (بحال تاجر): Web Speech API بالدارجة */
+const SRC=window.SpeechRecognition||window.webkitSpeechRecognition;
+let sr=null,srWant=false,srFor='',srBase='';
+function startSR(forWhat){
+ srFor=forWhat;srWant=true;err='';
+ srBase=forWhat==='chat'?($('chatIn').value.trim()):(S.speech||'').trim();
+ const run=()=>{sr=new SRC();sr.lang='ar-MA';sr.continuous=true;sr.interimResults=true;
+  sr.onresult=e=>{let fin='',tmp='';for(let i=0;i<e.results.length;i++){const t=e.results[i][0].transcript.trim();if(e.results[i].isFinal)fin+=(fin?' ':'')+t;else tmp+=(tmp?' ':'')+t}
+   const all=[srBase,fin].filter(Boolean).join(' ');
+   if(srFor==='chat'){$('chatIn').value=[all,tmp].filter(Boolean).join(' ')}
+   else{S.speech=all;const el=$('speech');if(el)el.value=[all,tmp].filter(Boolean).join(' ');save()}};
+  sr.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){srWant=false;err='ما عطيتيش الإذن للميكرو. سمح بيه ولا كتب الكلام.'}
+   else if(e.error==='no-speech'){}else if(e.error!=='aborted'){err='الميكرو ما خدمش مزيان، عاود ولا كتب الكلام.'}};
+  sr.onend=()=>{if(srWant){if(srFor!=='chat')srBase=(S.speech||'').trim();try{run()}catch(x){srWant=false;stopSR()}}else{sr=null;if(srFor!=='chat')S.rec=S.speech?2:0;render()}};
+  sr.start()};
+ try{run();if(forWhat!=='chat')S.rec=1;recStart=Date.now();clearInterval(recTimer);recTimer=setInterval(()=>{const el=document.querySelector('[data-rectime]');if(el)el.textContent=fmt((Date.now()-recStart)/1000)},500);render()}
+ catch(x){srWant=false;err='الميكرو ما خدمش، كتب الكلام ولا زيد ملف أوديو.';render()}
+}
+function stopSR(){srWant=false;clearInterval(recTimer);try{sr&&sr.stop()}catch(x){}if(srFor!=='chat'){S.rec=S.speech?2:0}render()}
 async function startRec(forWhat){
+ if(SRC)return startSR(forWhat);
  if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){err='المتصفح ديالك ما كيسمحش بالتسجيل. زيد ملف أوديو من التليفون.';return render()}
  try{
   const st=await navigator.mediaDevices.getUserMedia({audio:true});
@@ -40,7 +60,7 @@ async function startRec(forWhat){
   render();
  }catch(e){err='ما قدرناش نخدمو الميكرو. سمح للسيت يستعمل الميكرو ولا زيد ملف أوديو.';render()}
 }
-const stopRec=()=>{if(rec&&rec.state==='recording')rec.stop()};
+const stopRec=()=>{if(srWant||sr)return stopSR();if(rec&&rec.state==='recording')rec.stop()};
 const fmt=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
 const extOf=t=>({'audio/webm':'webm','audio/mp4':'m4a','audio/ogg':'ogg','audio/mpeg':'mp3','audio/wav':'wav','audio/x-m4a':'m4a','audio/aac':'aac','image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/heic':'heic'})[t]||'bin';
 
@@ -200,7 +220,7 @@ function statusCard(){const P=S.pj||{},st=P.analysis_status;
  if(st==='nokey')return `<div class="card"><b>الفهم ديال المشروع مازال ما مربوطش.</b><p class="sub" style="margin-top:6px">المشروع تسجل، والوكالة غادي تشوفو.</p></div>`;
  return ''}
 function understood(){const P=S.pj||{},A=P.analysis;
- const saved=`<div class="checks"><div>المعلومات تسجلو</div>${P.has_audio||S.hasAudio?'<div>الأوديو تسجل</div>':''}${(P.photos||S.nPhotos)?`<div>${P.photos||S.nPhotos} تصاور تسجلو</div>`:''}</div>`;
+ const saved=`<div class="checks"><div>المعلومات تسجلو</div>${P.has_speech?'<div>الكلام ديالك تكتب من الأوديو</div>':''}${P.has_audio||S.hasAudio?'<div>الأوديو تسجل</div>':''}${(P.photos||S.nPhotos)?`<div>${P.photos||S.nPhotos} تصاور تسجلو</div>`:''}</div>`;
  if(!A||P.analysis_status!=='done')return `<h2>المشروع ديالك تسجل</h2><p class="sub">${esc(P.business_name||bizName())}</p><div class="card">${saved}</div>${statusCard()}`;
  const audioNote=(P.has_audio&&!A.heard_audio)?`<p class="warn">الأوديو تسجل عندنا، ولكن مازال ما كنحولوهش لكتبة. داكشي علاش الفهم جا غير من الكتبة والتصاور. ${P.transcript_status==='nokey'?'غادي يتزاد قريب.':''}</p>`:'';
  const row=(k,v)=>v&&(!Array.isArray(v)||v.length)?`<div><dt>${k}</dt><dd>${esc(Array.isArray(v)?v.join('، '):v)}</dd></div>`:'';
@@ -226,7 +246,9 @@ const panels=[
 <label class="f">رقم الواتساب<input id="phone" inputmode="tel" value="${esc(S.phone)}" placeholder="06 00 00 00 00" autocomplete="tel"></label></div>
 <div class="card"><b>سجل أوديو على مشروعك</b><p class="sub" style="margin-top:4px">شنو كتبيع ولا كتقدم، لمن، وفين. دقيقة ولا جوج كافيين.</p>
 <div class="rec" style="margin-top:14px"><button class="recbtn ${S.rec===1?'on':''}" id="recB" aria-label="${S.rec===1?'وقف التسجيل':'بدا التسجيل'}"><i></i></button>
-${S.rec===1?`<div class="wave">${wave(30,5)}</div><span>كيتسجل <b data-rectime>0:00</b>، كليكي باش توقف</span>`:audio?`<audio controls src="${audioUrl}" style="max-width:100%"></audio><button class="btn line sm" id="delAudio">مسح</button>`:'<span>كليكي على الزر الأحمر باش تبدا</span>'}</div>
+${S.rec===1?`<div class="wave">${wave(30,5)}</div><span>${SRC?'كنسمعو ليك':'كيتسجل'} <b data-rectime>0:00</b>، كليكي باش توقف</span>`:audio?`<audio controls src="${audioUrl}" style="max-width:100%"></audio><button class="btn line sm" id="delAudio">مسح</button>`:'<span>كليكي على الزر الأحمر باش تبدا</span>'}</div>
+${SRC&&(S.rec===1||S.speech)?`<label class="f">الكلام ديالك، تكتب من الأوديو. تقدر تصلح فيه<textarea id="speech" placeholder="هضر وغادي يتكتب هنا">${esc(S.speech||'')}</textarea></label>${S.speech&&S.rec!==1?'<button class="btn line sm" id="delSpeech">مسح الكلام</button>':''}`:''}
+${SRC?'':'<p class="sample">المتصفح ديالك ما كيكتبش الكلام. الأوديو غادي يتسجل، ولا كتب الكلام تحت.</p>'}
 <label class="btn line sm" style="margin-top:10px">ولا زيد ملف أوديو<input type="file" id="audioFile" accept="audio/*" hidden></label></div>
 <div class="card"><b>زيد تصاور ديال المشروع</b><div class="drop" style="margin-top:12px"><span>تصاور البلاصة، المنتوجات، الفريق (حتى 12)</span><label class="btn ghost">اختار تصاور<input type="file" id="files" accept="image/*" multiple hidden></label></div>
 <div class="thumbs">${photos.map(u=>`<img src="${u}" alt="">`).join('')}</div></div>
@@ -286,18 +308,18 @@ function render(){
  renderChat();save();
 }
 function renderChat(){$('msgs').innerHTML=(S.chat.length?S.chat:[{t:'مرحبا! قول ليا بالكتبة ولا بالأوديو شنو بغيتي تبدل فالستور، التصاور ولا الفيديوهات.'}]).map(m=>`<div class="m ${m.me?'me':'bot'}">${esc(m.t)}</div>`).join('');$('msgs').scrollTop=1e6;
- $('chatMic').textContent=rec&&rec.state==='recording'&&recFor==='chat'?'وقف':'أوديو'}
+ $('chatMic').textContent=(srWant&&srFor==='chat')||(rec&&rec.state==='recording'&&recFor==='chat')?'وقف':'أوديو'}
 function go(v){if(v==='app'&&!ME){location.href='/wakala/join';return}S.v=v;err='';render();scrollTo({top:0})}
 function step(i){S.step=i;S.max=Math.max(S.max,i);err='';render();scrollTo({top:0})}
 
 async function submit1(){
  if(!S.biz.trim()){err='كتب سمية المشروع.';return render()}
- if(!audio&&!files.length&&!S.desc.trim()){err='سجل أوديو، زيد تصاور ولا كتب شي حاجة على مشروعك.';return render()}
- if(S.rec===1){err='وقف التسجيل أولا.';return render()}
+ if(!audio&&!files.length&&!S.desc.trim()&&!(S.speech||'').trim()){err='سجل أوديو، زيد تصاور ولا كتب شي حاجة على مشروعك.';return render()}
+ if(S.rec===1||srWant){err='وقف التسجيل أولا.';return render()}
  try{
   busy=files.length||audio?'كيتصيفطو الأوديو والتصاور…':'كيتسجل المشروع…';render();
   const fd=new FormData();
-  fd.append('niche',S.niche);fd.append('business_name',S.biz.trim());fd.append('city',S.city.trim());fd.append('phone',S.phone.trim());fd.append('description',S.desc.trim());fd.append('questions',JSON.stringify(nd().q));
+  fd.append('niche',S.niche);fd.append('business_name',S.biz.trim());fd.append('city',S.city.trim());fd.append('phone',S.phone.trim());fd.append('description',S.desc.trim());fd.append('questions',JSON.stringify(nd().q));if((S.speech||'').trim())fd.append('transcript',S.speech.trim());
   if(audio){const t=audio.type||'audio/webm';fd.append('audio',audio.name?audio:new File([audio],'audio.'+extOf(t),{type:t}))}
   files.forEach((f,i)=>fd.append('photos',f,f.name||('photo-'+(i+1)+'.'+extOf(f.type||'image/jpeg'))));
   const d=await api('project',fd);
@@ -343,17 +365,18 @@ document.addEventListener('click',async e=>{
  if(t.id==='heroMic'||t.id==='recB'){return S.rec===1?stopRec():startRec('intake')}
  if(t.id==='heroGo'){S.desc=$('heroIn').value;S.step=0;return go('app')}
  if(t.id==='delAudio'){audio=null;S.rec=0;return render()}
+ if(t.id==='delSpeech'){S.speech='';S.rec=0;return render()}
  if(t.dataset.n){if(S.proj)return;S.niche=t.dataset.n;S.ans={};S.research=0;return render()}
  if(t.dataset.next)return step(+t.dataset.next);
  if(t.dataset.step!==undefined)return step(+t.dataset.step);
  if(t.id==='submit1')return submit1();
  if(t.id==='submit2')return submit2();
  if(t.id==='reAnalyze'){try{const d=await api('analyze',{id:S.proj.id});applyProject(d.project);render();poll()}catch(e){err=e.message;render()}return}
- if(t.id==='newProj'){S.pj=null;S.proj=null;S.step=0;S.max=0;S.ans={};S.chat=[];S.biz='';S.desc='';S.rec=0;audio=null;files=[];photos=[];return render()}
+ if(t.id==='newProj'){S.speech='';S.pj=null;S.proj=null;S.step=0;S.max=0;S.ans={};S.chat=[];S.biz='';S.desc='';S.rec=0;audio=null;files=[];photos=[];return render()}
  if(t.id==='runR'&&!S.research){const tick=()=>{S.research++;render();if(S.research<5)setTimeout(tick,600)};return tick()}
  if(t.dataset.chat!==undefined||t.id==='fab'){$('chat').classList.add('open');$('chatIn').focus();return}
  if(t.id==='chatX')return $('chat').classList.remove('open');
- if(t.id==='chatMic'){if(rec&&rec.state==='recording'&&recFor==='chat'){stopRec()}else{await startRec('chat')}return renderChat()}
+ if(t.id==='chatMic'){if((srWant&&srFor==='chat')||(rec&&rec.state==='recording'&&recFor==='chat')){stopRec()}else{await startRec('chat')}return renderChat()}
 });
 document.addEventListener('submit',async e=>{
  if(e.target.id==='chatF'){e.preventDefault();const v=$('chatIn').value.trim();if(!v)return;$('chatIn').value='';sendChat(v)}
@@ -368,6 +391,7 @@ document.addEventListener('input',e=>{
  if(t.id==='heroIn'){S.desc=t.value;save()}
  if(['biz','city','phone','desc'].includes(t.id)){S[t.id]=t.value;save();const p=document.querySelector('.rail .proj b');if(p)p.textContent=bizName()}
  if(t.dataset.a!==undefined){S.ans[t.dataset.a]=t.value;save()}
+ if(t.id==='speech'){S.speech=t.value;srBase=t.value.trim();save()}
 });
 if(S.rec===1)S.rec=0;
 if(location.hash==='#app'){if(ME)S.v='app';history.replaceState(null,'',location.pathname)}

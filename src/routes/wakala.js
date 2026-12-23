@@ -66,7 +66,7 @@ const NICHES = { shop: 'محل تجاري ولا متجر', doc: 'طبيب ول�
 const isWakala = u => u && u.role === 'client';
 const json = (s, d) => { try { return JSON.parse(s); } catch { return d; } };
 const clip = (s, n) => String(s ?? '').trim().slice(0, n);
-const VER = '2';
+const VER = '3';
 
 // ═════════ الفهم: الأوديو ← كتبة، ومن بعد Claude كيفهم المشروع ويوجد الأسئلة ═════════
 const sttOn = () => !!(process.env.ELEVENLABS_API_KEY || '').trim();
@@ -125,8 +125,8 @@ async function analyze(id) {
     if (!p) return;
     if (!aiOn()) { q.run("UPDATE wakala_projects SET analysis_status = 'nokey' WHERE id = ?", id); return; }
     q.run("UPDATE wakala_projects SET analysis_status = 'pending', analysis_error = NULL WHERE id = ?", id);
-    const hasAudio = !!q.get("SELECT id FROM wakala_files WHERE project_id = ? AND kind = 'audio'", id);
-    const transcript = p.transcript_status === 'done' ? p.transcript : await transcribe(p);
+    const hasAudio = !!q.get("SELECT id FROM wakala_files WHERE project_id = ? AND kind = 'audio'", id) || p.transcript_status === 'browser';
+    const transcript = (p.transcript_status === 'done' || p.transcript_status === 'browser') ? p.transcript : await transcribe(p);
     const imgs = imagesOf(p);
     const nPhotos = q.get("SELECT COUNT(*) n FROM wakala_files WHERE project_id = ? AND kind = 'photo'", id).n;
     const text = [
@@ -260,7 +260,7 @@ function projectOut(p) {
     has_audio: files.some(f => f.kind === 'audio'), photos: files.filter(f => f.kind === 'photo').length,
     changes: q.get('SELECT COUNT(*) n FROM wakala_changes WHERE project_id = ?', p.id).n,
     analysis: json(p.analysis, null), analysis_status: running.has(p.id) ? 'pending' : (p.analysis_status || null),
-    transcript_status: p.transcript_status || null,
+    transcript_status: p.transcript_status || null, has_speech: p.transcript_status === 'browser' && !!p.transcript,
   };
 }
 const dropFiles = list => (list || []).forEach(f => fs.rm(f.path, () => {}));
@@ -276,11 +276,13 @@ api.post('/project', upload.fields([{ name: 'audio', maxCount: 1 }, { name: 'pho
   const all = [...(fl.audio || []), ...(fl.photos || [])];
   const name = clip(b.business_name, 120);
   if (!name) { dropFiles(all); return res.status(400).json({ ok: false, error: 'كتب سمية المشروع' }); }
-  if (!all.length && !clip(b.description, 4000)) return res.status(400).json({ ok: false, error: 'سجل أوديو، زيد تصاور ولا كتب شي حاجة على مشروعك' });
+  const said = clip(b.transcript, 8000);
+  if (!all.length && !clip(b.description, 4000) && !said) return res.status(400).json({ ok: false, error: 'سجل أوديو، زيد تصاور ولا كتب شي حاجة على مشروعك' });
   const qs = json(b.questions, []).filter(x => typeof x === 'string').slice(0, 6).map(x => x.slice(0, 300));
   const ins = q.run("INSERT INTO wakala_projects(user_id, niche, business_name, city, phone, description, questions, stage) VALUES (?,?,?,?,?,?,?,'questions')",
     req.user.id, NICHES[b.niche] ? b.niche : '', name, clip(b.city, 80), clip(b.phone, 20), clip(b.description, 4000), JSON.stringify(qs));
   const id = Number(ins.lastInsertRowid);
+  if (said) q.run("UPDATE wakala_projects SET transcript = ?, transcript_status = 'browser' WHERE id = ?", said, id);
   for (const f of fl.audio || []) q.run('INSERT INTO wakala_files(project_id, kind, file, mime, size) VALUES (?,?,?,?,?)', id, 'audio', f.filename, f.mimetype, f.size);
   for (const f of fl.photos || []) q.run('INSERT INTO wakala_files(project_id, kind, file, mime, size) VALUES (?,?,?,?,?)', id, 'photo', f.filename, f.mimetype, f.size);
   L.notifyRole('admin', 'مشروع جديد فالوكالة', `${name} · ${req.user.name}`, '/admin/wakala/' + id);

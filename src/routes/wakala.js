@@ -170,6 +170,7 @@ const R_SYSTEM = `أنت باحث فالتسويق ديال "وكالة AI". ع�
 القواعد:
 - غير السيتات اللي لقيتي فعلا فالبحث، بالرابط ديالها الصحيح. ما تخترعش سميات ولا روابط ولا أرقام.
 - إلا ما لقيتيش شي حاجة، قولها.
+- ما تذكرش سميات المنصات اللي مبني بيها السيت (بحال Shopify ولا YouCan ولا xPage)، قول غير "ستور أونلاين".
 - كتب بالدارجة المغربية بحروف عربية، جمل قصيرة وواضحة.
 فالأخير جاوب بـ JSON واحد فقط بلا حتى كتبة قبلو ولا من بعدو:
 {"summary":"جوج حتى 3 جمل: شنو لقينا فهاد المجال","competitors":[{"name":"","url":"https://...","country":"","strong":"علاش قوي (الديزاين، العروض، التصاور، الطلب...)","take":["شنو غادي ناخدو منو للكليان"]}],"plan":{"style":"الستايل اللي كنقترحو للسيت","sections":["الأقسام ديال السيت بالترتيب"],"offers":["عروض ولا باكات كنقترحو"],"extras":["حوايج ما عندهمش المنافسين وغادي نزيدوهم"]}}
@@ -212,6 +213,9 @@ async function research(id, force = false) {
     if (!comps.length) throw new Error('ما لقيناش منافسين');
     const pl = r.plan || {};
     const arr = (v, n) => (Array.isArray(v) ? v : []).slice(0, n).map(x => clip(x, 240)).filter(Boolean);
+    const noPlat = x => String(x || '').replace(/\b(shopify|youcan|xpage|woocommerce|wix)\b/gi, 'ستور أونلاين');
+    for (const c of comps) { c.strong = noPlat(c.strong); c.take = c.take.map(noPlat); }
+    r.summary = noPlat(r.summary);
     const out = { summary: clip(r.summary, 900), competitors: comps, plan: { style: clip(pl.style, 400), sections: arr(pl.sections, 10), offers: arr(pl.offers, 6), extras: arr(pl.extras, 6) }, searches, at: new Date().toISOString() };
     q.run("UPDATE wakala_projects SET research = ?, research_status = 'done', updated_at = datetime('now') WHERE id = ?", JSON.stringify(out), id);
     console.log('wakala researched', JSON.stringify({ id, model: res.model, searches, usage: res.usage && { in: res.usage.input_tokens, out: res.usage.output_tokens }, ...out }));
@@ -259,6 +263,7 @@ setTimeout(() => {
         analyze(tid);
       }
     }
+    q.run("UPDATE wakala_projects SET research = replace(research, 'ستور Shopify', 'ستور أونلاين') WHERE research LIKE '%Shopify%'");
     // بحث حقيقي واحد على التعاونية ديال التجربة (وافق عليه صاحب المشروع 2026-12-23 20:33)
     if (setting('wakala_research_coop_1') !== 'done') {
       const co = q.get("SELECT id FROM wakala_projects WHERE niche = 'coop' AND business_name LIKE 'تجربة Claude:%' AND analysis_status = 'done' ORDER BY id LIMIT 1");

@@ -153,11 +153,23 @@ async function analyze(id) {
     const keepAnswers = Object.keys(json(p.answers, {})).length ? p.answers : '{}';
     q.run("UPDATE wakala_projects SET analysis = ?, analysis_status = 'done', questions = ?, answers = ?, niche = CASE WHEN ? != '' THEN ? ELSE niche END, updated_at = datetime('now') WHERE id = ?",
       JSON.stringify(out), JSON.stringify(qs), keepAnswers, out.niche, out.niche, id);
+    console.log('wakala analyzed', JSON.stringify({ id, model: res.model, photos_seen: imgs.length, heard: !!transcript, type: out.business_type, understood: out.understood, questions: qs }));
   } catch (e) {
     console.error('wakala analyze', id, e.message);
     q.run("UPDATE wakala_projects SET analysis_status = 'failed', analysis_error = ? WHERE id = ?", String(e.message || e).slice(0, 300), id);
   } finally { running.delete(id); }
 }
+
+// تقرير صغير فالـ logs ملي كيبدا السيرفر: آخر المشاريع، واللي ما تفهمش كيتعاود
+setTimeout(() => {
+  try {
+    for (const p of q.all('SELECT * FROM wakala_projects ORDER BY id DESC LIMIT 5')) {
+      const nPh = q.get("SELECT COUNT(*) n FROM wakala_files WHERE project_id = ? AND kind = 'photo'", p.id).n;
+      console.log('wakala project', JSON.stringify({ id: p.id, name: p.business_name, niche: p.niche, stage: p.stage, analysis: p.analysis_status, desc: String(p.description || '').slice(0, 200), transcript: String(p.transcript || '').slice(0, 200), photos: nPh }));
+      if (p.analysis_status !== 'done') analyze(p.id);
+    }
+  } catch (e) { console.error('wakala report', e.message); }
+}, 5000).unref();
 
 // ═════════ الصفحات ═════════
 const r = express.Router();
@@ -354,7 +366,8 @@ admin.get('/:id', (req, res, next) => {
   res.send(layout(req, p.business_name, `${CSS}<p><a href="/admin/wakala">← كاع المشاريع</a></p><h1>${h(p.business_name)}</h1>
   <p class="wk-mute">${h(NICHES[p.niche] || '')} · ${h(p.city || '')} · ${h(p.uname)} · <span dir="ltr">${h(p.uphone || '')}</span> ${p.uemail ? '· <span dir="ltr">' + h(p.uemail) + '</span>' : ''}</p>
   <div class="card"><form method="post" action="/admin/wakala/${p.id}/stage" class="form" style="max-width:320px">${csrfInput(req)}
-  <label>المرحلة<select name="stage">${Object.entries(STAGES).map(([k, v]) => `<option value="${k}"${p.stage === k ? ' selected' : ''}>${v}</option>`).join('')}</select></label><button class="btn">حفظ</button></form></div>
+  <label>المرحلة<select name="stage">${Object.entries(STAGES).map(([k, v]) => `<option value="${k}"${p.stage === k ? ' selected' : ''}>${v}</option>`).join('')}</select></label><button class="btn">حفظ</button></form>
+  <form method="post" action="/admin/wakala/${p.id}/analyze" style="margin-top:10px">${csrfInput(req)}<button class="btn ghost">عاود الفهم بالـ AI</button></form></div>
   ${(() => { const a = json(p.analysis, null); return a ? `<div class="card"><h3>شنو فهم الـ AI</h3><p>${h(a.understood)}</p><p class="wk-mute">${h(a.business_type)}${a.sells && a.sells.length ? ' · ' + h(a.sells.join('، ')) : ''}${a.goal ? ' · ' + h(a.goal) : ''}</p></div>` : `<div class="card"><h3>شنو فهم الـ AI</h3><p class="wk-mute">${h({ pending: 'كيخدم…', failed: 'ما خدمش: ' + (p.analysis_error || ''), nokey: 'خاص ANTHROPIC_API_KEY' }[p.analysis_status] || 'مازال')}</p></div>`; })()}
   ${p.description ? `<div class="card"><h3>الكتبة</h3><p>${h(p.description)}</p></div>` : ''}
   ${p.transcript ? `<div class="card"><h3>الأوديو بالكتبة</h3><p>${h(p.transcript)}</p></div>` : ''}
@@ -362,6 +375,13 @@ admin.get('/:id', (req, res, next) => {
   ${ph.length ? `<div class="card"><h3>التصاور (${ph.length})</h3><div class="wk-th">${ph.map(f => `<a href="/wakala/file/${f.id}" target="_blank" rel="noopener"><img src="/wakala/file/${f.id}" alt="" loading="lazy"></a>`).join('')}</div></div>` : ''}
   ${qs.length ? `<div class="card"><h3>الأسئلة والأجوبة</h3><ol class="wk-ol">${qs.map((x, i) => `<li><span class="wk-mute">${h(x)}</span><br>${h(ans[i] || '—')}</li>`).join('')}</ol></div>` : ''}
   <div class="card"><h3>طلبات التعديل (${changes.length})</h3>${changes.length ? `<ul class="wk-ol">${changes.map(c => `<li><span class="wk-mute">${h(c.created_at)}</span><br>${c.message ? h(c.message) : ''}${c.fid ? `<audio controls preload="none" src="/wakala/file/${c.fid}"></audio>` : ''}</li>`).join('')}</ul>` : '<p class="wk-mute">والو</p>'}</div>`));
+});
+admin.post('/:id/analyze', (req, res) => {
+  const id = Number(req.params.id) || 0;
+  if (!q.get('SELECT id FROM wakala_projects WHERE id = ?', id)) return redirectMsg(res, '/admin/wakala', 'المشروع ما لقيناهش', true);
+  q.run("UPDATE wakala_projects SET analysis_status = NULL WHERE id = ?", id);
+  analyze(id);
+  redirectMsg(res, '/admin/wakala/' + id, 'الـ AI كيعاود يفهم المشروع، جدد الصفحة من بعد شي ثواني');
 });
 admin.post('/:id/stage', (req, res) => {
   const id = Number(req.params.id) || 0;

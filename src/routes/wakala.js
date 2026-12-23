@@ -153,7 +153,7 @@ async function analyze(id) {
     const keepAnswers = Object.keys(json(p.answers, {})).length ? p.answers : '{}';
     q.run("UPDATE wakala_projects SET analysis = ?, analysis_status = 'done', questions = ?, answers = ?, niche = CASE WHEN ? != '' THEN ? ELSE niche END, updated_at = datetime('now') WHERE id = ?",
       JSON.stringify(out), JSON.stringify(qs), keepAnswers, out.niche, out.niche, id);
-    console.log('wakala analyzed', JSON.stringify({ id, model: res.model, photos_seen: imgs.length, heard: !!transcript, type: out.business_type, understood: out.understood, questions: qs }));
+    console.log('wakala analyzed', JSON.stringify({ id, niche: out.niche, model: res.model, photos_seen: imgs.length, heard: !!transcript, type: out.business_type, sells: out.sells, city: out.city, audience: out.audience, goal: out.goal, understood: out.understood, questions: qs }));
   } catch (e) {
     console.error('wakala analyze', id, e.message);
     q.run("UPDATE wakala_projects SET analysis_status = 'failed', analysis_error = ? WHERE id = ?", String(e.message || e).slice(0, 300), id);
@@ -180,6 +180,23 @@ setTimeout(() => {
       q.run("INSERT INTO wakala_files(project_id, kind, file, mime, size) SELECT ?, kind, file, mime, size FROM wakala_files WHERE project_id = ? AND kind = 'photo'", tid, src.id);
       console.log('wakala test project', tid);
       analyze(tid);
+    }
+    // تجربة لكل نوع ديال الكليان (مشاريع تجربة عند الإدارة)
+    if (adm && setting('wakala_test_types_1') !== 'done') {
+      setSetting('wakala_test_types_1', 'done');
+      const T = [
+        ['doc', 'عيادة الدكتورة سلمى', 'الرباط', 'أنا الدكتورة سلمى، عندي عيادة ديال طب الأسنان فالرباط، أكدال. كندير تبييض الأسنان، التقويم وزراعة الأسنان. بغيت سيت فين الناس يشوفو الخدمات ويحجزو موعد.'],
+        ['cafe', 'دار الأتاي', 'مراكش', 'عندنا مقهى ومطعم صغير فمراكش، فجليز، سميتو دار الأتاي. كنقدمو الفطور المغربي، الطاجين والعصاير. بغينا سيت فيه المنيو، والناس يطلبو ليفريزون ولا يحجزو طابلة.'],
+        ['hotel', 'رياض النور', 'فاس', 'عندي رياض فالمدينة القديمة ديال فاس، فيه 8 ديال البيوت، سميتو رياض النور. الضيوف كيجيو أكثر من فرنسا وإسبانيا. بغيت سيت باش يحجزو عندي نيشان بلا Booking.'],
+        ['serv', 'نقاء طنجة للتنظيف', 'طنجة', 'عندنا شركة ديال التنظيف فطنجة، كننقيو الشقق، المكاتب، ومن بعد البني. عندنا فريق ديال 6 ديال الخدامين. بغينا سيت باش الكليان يطلبو devis.'],
+        ['coop', 'تعاونية أركان تارودانت', 'تارودانت', 'حنا تعاونية ديال العيالات فتارودانت، كنصاوبو زيت الأركان، الأملو والعسل. بغينا ستور باش نبيعو فالمغرب وبرا.'],
+      ];
+      for (const [niche, name, city, desc] of T) {
+        const tid = Number(q.run("INSERT INTO wakala_projects(user_id, niche, business_name, city, description, questions, stage) VALUES (?,?,?,?,?,'[]','questions')",
+          adm.id, niche, 'تجربة Claude: ' + name, city, desc).lastInsertRowid);
+        console.log('wakala test project', tid, niche);
+        analyze(tid);
+      }
     }
   } catch (e) { console.error('wakala report', e.message); }
 }, 5000).unref();

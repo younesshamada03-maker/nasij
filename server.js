@@ -26,6 +26,8 @@ app.get('/healthz', (req, res) => res.json({ ok: true }));
 app.use(require('./src/routes/landing').router);
 app.use(require('./src/routes/store').pub);
 app.use(require('./src/routes/agency').files);
+// ستورات الكليان ديال الوكالة (عمومية، الطلب بلا حساب)
+app.use(require('./src/routes/wakala-store').router);
 // Webhook واتساب من Meta (جسم خام للتحقق من التوقيع)
 app.use(require('./src/routes/wa').hook);
 
@@ -80,6 +82,7 @@ app.use('/admin/lab', require('./src/routes/lab').admin);
 app.use('/admin/radar', require('./src/routes/radar'));
 app.use('/admin/health', require('./src/routes/radar').health);
 app.use('/admin/clients', require('./src/routes/agency').admin);
+app.use('/admin/wakala/store', require('./src/routes/wakala-store').admin);
 app.use('/admin/wakala', require('./src/routes/wakala').admin);
 app.use('/admin', require('./src/routes/expand'));
 app.use('/admin', require('./src/routes/admin'));

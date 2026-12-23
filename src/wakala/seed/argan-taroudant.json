@@ -1,0 +1,798 @@
+{
+ "slug": "argan-taroudant",
+ "langs": [
+  "ar",
+  "fr",
+  "en"
+ ],
+ "currency": "MAD",
+ "brand": {
+  "name": {
+   "ar": "تعاونية أركان تارودانت",
+   "fr": "Coopérative Argan Taroudant",
+   "en": "Argan Taroudant Cooperative"
+  },
+  "place": {
+   "ar": "تارودانت، سوس",
+   "fr": "Taroudant, Souss",
+   "en": "Taroudant, Souss"
+  },
+  "whatsapp": "",
+  "phone": "",
+  "email": ""
+ },
+ "topbar": {
+  "ar": "التوصيل فابور من 400 درهم · الخلاص ملي توصلك",
+  "fr": "Livraison offerte dès 400 DH · Paiement à la livraison",
+  "en": "Free delivery from 400 MAD · Pay on delivery"
+ },
+ "hero": {
+  "kicker": {
+   "ar": "من تعاونية ديال العيالات فتارودانت",
+   "fr": "Une coopérative de femmes à Taroudant",
+   "en": "A women's cooperative in Taroudant"
+  },
+  "title": {
+   "ar": "الأركان ديالنا كيتعصر باليد، ماشي فالمعمل",
+   "fr": "Notre argan est pressé à la main, pas à l'usine",
+   "en": "Our argan is pressed by hand, not in a factory"
+  },
+  "sub": {
+   "ar": "زيت الأركان، الأملو والعسل الحر. كلشي كيتصاوب عندنا فالتعاونية، دفعة صغيرة كل شهر.",
+   "fr": "Huile d'argan, amlou et miel pur, préparés chez nous en petits lots chaque mois.",
+   "en": "Argan oil, amlou and raw honey, made at the cooperative in small batches every month."
+  },
+  "img": "hero",
+  "ctas": [
+   {
+    "pid": "pack-ftour",
+    "label": {
+     "ar": "باك الفطور · 250 درهم",
+     "fr": "Pack petit-déjeuner · 250 DH",
+     "en": "Breakfast pack · 250 MAD"
+    }
+   },
+   {
+    "pid": "argan-food",
+    "label": {
+     "ar": "زيت الأركان · من 160 درهم",
+     "fr": "Huile d'argan · dès 160 DH",
+     "en": "Argan oil · from 160 MAD"
+    }
+   }
+  ]
+ },
+ "trust": [
+  {
+   "n": "100%",
+   "t": {
+    "ar": "أركان صافي، بلا خلطة",
+    "fr": "Argan pur, sans mélange",
+    "en": "Pure argan, never blended"
+   }
+  },
+  {
+   "n": "0",
+   "t": {
+    "ar": "مواد حافظة",
+    "fr": "conservateur",
+    "en": "preservatives"
+   }
+  },
+  {
+   "n": "3",
+   "t": {
+    "ar": "حوايج فالأملو: لوز، أركان، عسل",
+    "fr": "ingrédients dans l'amlou",
+    "en": "ingredients in our amlou"
+   }
+  },
+  {
+   "n": "48h",
+   "t": {
+    "ar": "التوصيل فالمغرب",
+    "fr": "livraison au Maroc",
+    "en": "delivery in Morocco"
+   }
+  }
+ ],
+ "story": {
+  "title": {
+   "ar": "عيالات تارودانت، يد بيد",
+   "fr": "Les femmes de Taroudant, main dans la main",
+   "en": "The women of Taroudant, side by side"
+  },
+  "body": {
+   "ar": "التعاونية ديالنا فيها عيالات من الدواوير اللي دايرين بتارودانت. كنجمعو الكركاع من الغابة ديال الأركان فسوس، كنكسروه بالحجر، وكنطحنوه فالرحى. كل بوطة كتباع كتخلص بيها وحدة فينا، وكتقرّي بيها ولادها.",
+   "fr": "Notre coopérative réunit des femmes des villages autour de Taroudant. Nous récoltons les noix dans l'arganeraie du Souss, nous les cassons à la pierre et les moulons à la meule. Chaque flacon vendu fait vivre l'une d'entre nous et la scolarité de ses enfants.",
+   "en": "Our cooperative brings together women from the villages around Taroudant. We gather the nuts in the Souss argan forest, crack them with stones and grind them on a stone mill. Every bottle you buy pays one of us, and her children's schooling."
+  },
+  "img": "story",
+  "points": [
+   {
+    "ar": "المنتوج جاي نيشان من التعاونية، بلا سمسار",
+    "fr": "Direct de la coopérative, sans intermédiaire",
+    "en": "Straight from the cooperative, no middleman"
+   },
+   {
+    "ar": "كل دفعة فيها التاريخ ديالها",
+    "fr": "Chaque lot porte sa date",
+    "en": "Every batch carries its date"
+   },
+   {
+    "ar": "الغابة ديال الأركان محمية من اليونسكو",
+    "fr": "L'arganeraie est une réserve de biosphère UNESCO",
+    "en": "The argan forest is a UNESCO biosphere reserve"
+   }
+  ]
+ },
+ "products": [
+  {
+   "id": "argan-food",
+   "kind": "single",
+   "cat": "food",
+   "name": {
+    "ar": "زيت الأركان ديال الماكلة",
+    "fr": "Huile d'argan alimentaire",
+    "en": "Culinary argan oil"
+   },
+   "short": {
+    "ar": "محمّص، ريحتو ديال الكاوكاو، للخبز والكسكس",
+    "fr": "Torréfiée, goût de noisette, pour le pain et le couscous",
+    "en": "Roasted and nutty, for bread and couscous"
+   },
+   "desc": {
+    "ar": "كنحمصو حبات الأركان على النار قبل ما نعصروهم، وهادشي كيعطي للزيت الريحة ديال الكاوكاو المحمص. كيتاكل نيّ: فالخبز السخون، فوق الكسكس، ولا مع الأملو فالفطور.",
+    "fr": "Nous torréfions les amandes d'argan avant de les presser, ce qui donne à l'huile son goût de noisette grillée. Elle se déguste crue : sur du pain chaud, sur le couscous ou au petit-déjeuner.",
+    "en": "We roast the argan kernels before pressing them, which gives the oil its toasted-nut taste. Eat it raw: on warm bread, over couscous or at breakfast."
+   },
+   "benefits": [
+    {
+     "ar": "عصرة باردة من بعد التحميص",
+     "fr": "Pressée à froid après torréfaction",
+     "en": "Cold-pressed after roasting"
+    },
+    {
+     "ar": "غنية بالفيتامين E والأوميغا 6",
+     "fr": "Riche en vitamine E et oméga 6",
+     "en": "Rich in vitamin E and omega 6"
+    },
+    {
+     "ar": "بوطة زاج كتحمي الزيت من الضو",
+     "fr": "Flacon en verre qui la protège de la lumière",
+     "en": "Glass bottle that keeps the light out"
+    }
+   ],
+   "use": [
+    {
+     "ar": "ملعقة فوق الكسكس ولا الطاجين ملي يطيب",
+     "fr": "Une cuillère sur le couscous ou le tajine en fin de cuisson",
+     "en": "A spoonful over couscous or tagine once cooked"
+    },
+    {
+     "ar": "غمّس فيها الخبز مع العسل",
+     "fr": "Trempez-y du pain avec du miel",
+     "en": "Dip warm bread in it with honey"
+    },
+    {
+     "ar": "ما تقليش بيها، النار كتقتل الريحة",
+     "fr": "Ne pas frire : la chaleur tue l'arôme",
+     "en": "Don't fry with it, heat kills the aroma"
+    }
+   ],
+   "sizes": [
+    {
+     "l": {
+      "ar": "250 مل",
+      "fr": "250 ml",
+      "en": "250 ml"
+     },
+     "price": 160
+    },
+    {
+     "l": {
+      "ar": "500 مل",
+      "fr": "500 ml",
+      "en": "500 ml"
+     },
+     "price": 290
+    }
+   ],
+   "img": "argan-food",
+   "label": {
+    "maker": {
+     "ar": "عيالات التعاونية",
+     "fr": "Les femmes de la coopérative",
+     "en": "The cooperative's women"
+    },
+    "batch": {
+     "ar": "دفعة دجنبر 2026",
+     "fr": "Lot décembre 2026",
+     "en": "December 2026 batch"
+    },
+    "origin": {
+     "ar": "غابة الأركان، سوس",
+     "fr": "Arganeraie du Souss",
+     "en": "Souss argan forest"
+    }
+   }
+  },
+  {
+   "id": "argan-beauty",
+   "kind": "single",
+   "cat": "beauty",
+   "name": {
+    "ar": "زيت الأركان ديال التجميل",
+    "fr": "Huile d'argan cosmétique",
+    "en": "Cosmetic argan oil"
+   },
+   "short": {
+    "ar": "للوجه، الشعر والضفار، بلا ريحة",
+    "fr": "Visage, cheveux et ongles, sans parfum",
+    "en": "Face, hair and nails, unscented"
+   },
+   "desc": {
+    "ar": "زيت الأركان ديال التجميل ما كيتحمّصش، كيتعصر بارد من الحبة النية، وهادشي علاش ما فيه حتى ريحة. نقطتين فالليل كيكفيو للوجه، وشوية فالأطراف ديال الشعر كيرجعو ليه اللمعة.",
+    "fr": "L'huile cosmétique n'est pas torréfiée : elle est pressée à froid à partir de l'amande crue, d'où son absence d'odeur. Deux gouttes le soir suffisent pour le visage, un peu sur les pointes redonne de l'éclat aux cheveux.",
+    "en": "Cosmetic argan oil isn't roasted: it is cold-pressed from the raw kernel, so it has no smell. Two drops at night are enough for the face, and a little on the ends brings shine back to hair."
+   },
+   "benefits": [
+    {
+     "ar": "عصرة باردة من الحبة النية",
+     "fr": "Pressée à froid, amande crue",
+     "en": "Cold-pressed from raw kernels"
+    },
+    {
+     "ar": "كتدخل فالجلد بلا ما تخلي الزيوتة",
+     "fr": "Pénètre sans laisser de film gras",
+     "en": "Absorbs without a greasy film"
+    },
+    {
+     "ar": "بوطة بالقطّارة باش ما تضيعش",
+     "fr": "Flacon compte-gouttes, sans gaspillage",
+     "en": "Dropper bottle, no waste"
+    }
+   ],
+   "use": [
+    {
+     "ar": "الوجه: 2 نقط فالليل على جلد نقي",
+     "fr": "Visage : 2 gouttes le soir sur peau propre",
+     "en": "Face: 2 drops at night on clean skin"
+    },
+    {
+     "ar": "الشعر: شوية فالأطراف قبل الحمام ب 30 دقيقة",
+     "fr": "Cheveux : sur les pointes 30 min avant le lavage",
+     "en": "Hair: on the ends 30 minutes before washing"
+    },
+    {
+     "ar": "الضفار: نقطة فالليل",
+     "fr": "Ongles : une goutte le soir",
+     "en": "Nails: one drop at night"
+    }
+   ],
+   "sizes": [
+    {
+     "l": {
+      "ar": "50 مل",
+      "fr": "50 ml",
+      "en": "50 ml"
+     },
+     "price": 70
+    },
+    {
+     "l": {
+      "ar": "100 مل",
+      "fr": "100 ml",
+      "en": "100 ml"
+     },
+     "price": 120
+    }
+   ],
+   "img": "argan-beauty",
+   "label": {
+    "maker": {
+     "ar": "عيالات التعاونية",
+     "fr": "Les femmes de la coopérative",
+     "en": "The cooperative's women"
+    },
+    "batch": {
+     "ar": "دفعة دجنبر 2026",
+     "fr": "Lot décembre 2026",
+     "en": "December 2026 batch"
+    },
+    "origin": {
+     "ar": "غابة الأركان، سوس",
+     "fr": "Arganeraie du Souss",
+     "en": "Souss argan forest"
+    }
+   }
+  },
+  {
+   "id": "amlou",
+   "kind": "single",
+   "cat": "food",
+   "name": {
+    "ar": "أملو بلدي",
+    "fr": "Amlou traditionnel",
+    "en": "Traditional amlou"
+   },
+   "short": {
+    "ar": "لوز محمص، زيت الأركان والعسل. والو من غير هادشي",
+    "fr": "Amandes grillées, huile d'argan et miel. Rien d'autre",
+    "en": "Roasted almonds, argan oil and honey. Nothing else"
+   },
+   "desc": {
+    "ar": "الأملو ديالنا كيتطحن فالرحى بحال ما كانو كيديرو جداتنا: لوز بلدي محمص، زيت الأركان ديال الماكلة وعسل حر. بلا سكر، بلا كاوكاو، بلا مواد حافظة. كيجي غليظ شوية، وهادي هي العلامة ديال البلدي.",
+    "fr": "Notre amlou est moulu à la meule comme le faisaient nos grands-mères : amandes beldi grillées, huile d'argan alimentaire et miel pur. Sans sucre, sans cacahuète, sans conservateur. Sa texture un peu épaisse est la marque du fait main.",
+    "en": "Our amlou is ground on a stone mill the way our grandmothers made it: roasted local almonds, culinary argan oil and raw honey. No sugar, no peanuts, no preservatives. It comes out a little thick, which is the sign it's handmade."
+   },
+   "benefits": [
+    {
+     "ar": "3 حوايج فقط",
+     "fr": "3 ingrédients seulement",
+     "en": "Only 3 ingredients"
+    },
+    {
+     "ar": "مطحون فالرحى، ماشي فالماكينة",
+     "fr": "Moulu à la meule, pas à la machine",
+     "en": "Stone-ground, not machine-made"
+    },
+    {
+     "ar": "كيعطي الطاقة للصباح",
+     "fr": "De l'énergie pour la matinée",
+     "en": "Energy for the whole morning"
+    }
+   ],
+   "use": [
+    {
+     "ar": "فالخبز السخون ولا المسمن فالفطور",
+     "fr": "Sur du pain chaud ou du msemen",
+     "en": "On warm bread or msemen"
+    },
+    {
+     "ar": "مع البغرير والأتاي",
+     "fr": "Avec des baghrir et du thé",
+     "en": "With baghrir pancakes and mint tea"
+    },
+    {
+     "ar": "حرّكو قبل ما تاكلو، الزيت كيطلع للفوق وهادشي عادي",
+     "fr": "Remuez avant de servir : l'huile remonte, c'est normal",
+     "en": "Stir before serving: the oil rises, that's normal"
+    }
+   ],
+   "sizes": [
+    {
+     "l": {
+      "ar": "250 غ",
+      "fr": "250 g",
+      "en": "250 g"
+     },
+     "price": 65
+    },
+    {
+     "l": {
+      "ar": "500 غ",
+      "fr": "500 g",
+      "en": "500 g"
+     },
+     "price": 120
+    }
+   ],
+   "img": "amlou",
+   "label": {
+    "maker": {
+     "ar": "عيالات التعاونية",
+     "fr": "Les femmes de la coopérative",
+     "en": "The cooperative's women"
+    },
+    "batch": {
+     "ar": "دفعة دجنبر 2026",
+     "fr": "Lot décembre 2026",
+     "en": "December 2026 batch"
+    },
+    "origin": {
+     "ar": "لوز وعسل من سوس",
+     "fr": "Amandes et miel du Souss",
+     "en": "Souss almonds and honey"
+    }
+   }
+  },
+  {
+   "id": "honey",
+   "kind": "single",
+   "cat": "food",
+   "name": {
+    "ar": "عسل الزعتر الحر",
+    "fr": "Miel de thym pur",
+    "en": "Raw thyme honey"
+   },
+   "short": {
+    "ar": "من الجبال ديال سوس، ما مسخنش",
+    "fr": "Des montagnes du Souss, jamais chauffé",
+    "en": "From the Souss mountains, never heated"
+   },
+   "desc": {
+    "ar": "عسل الزعتر كيجينا من النحالة اللي خدامين معانا فالجبال ديال سوس. ما كنسخنوهش وما كنخلطوهش، وهادشي علاش كيجمد مع البرد: هادي علامة ديال العسل الحر، ماشي عيب.",
+    "fr": "Notre miel de thym vient d'apiculteurs partenaires des montagnes du Souss. Il n'est ni chauffé ni mélangé, c'est pourquoi il cristallise au froid : c'est le signe d'un miel pur.",
+    "en": "Our thyme honey comes from partner beekeepers in the Souss mountains. It is never heated or blended, so it crystallises in the cold: that's the sign of raw honey, not a fault."
+   },
+   "benefits": [
+    {
+     "ar": "ما مسخنش، ما مخلوطش",
+     "fr": "Ni chauffé, ni mélangé",
+     "en": "Never heated, never blended"
+    },
+    {
+     "ar": "ريحة قوية ديال الزعتر",
+     "fr": "Arôme puissant de thym",
+     "en": "Strong thyme aroma"
+    },
+    {
+     "ar": "مزيان للكحة فالشتا",
+     "fr": "Apprécié en hiver contre la toux",
+     "en": "A winter favourite for coughs"
+    }
+   ],
+   "use": [
+    {
+     "ar": "ملعقة فالصباح على الريق",
+     "fr": "Une cuillère le matin à jeun",
+     "en": "A spoonful in the morning"
+    },
+    {
+     "ar": "مع زيت الأركان والخبز",
+     "fr": "Avec l'huile d'argan et du pain",
+     "en": "With argan oil and bread"
+    },
+    {
+     "ar": "إلا جمد، حط البوقال فالما السخون (ماشي غالي)",
+     "fr": "S'il cristallise, posez le pot dans de l'eau tiède",
+     "en": "If it sets, stand the jar in warm (not hot) water"
+    }
+   ],
+   "sizes": [
+    {
+     "l": {
+      "ar": "250 غ",
+      "fr": "250 g",
+      "en": "250 g"
+     },
+     "price": 85
+    },
+    {
+     "l": {
+      "ar": "500 غ",
+      "fr": "500 g",
+      "en": "500 g"
+     },
+     "price": 150
+    }
+   ],
+   "img": "honey",
+   "label": {
+    "maker": {
+     "ar": "نحالة شركاء ديال التعاونية",
+     "fr": "Apiculteurs partenaires",
+     "en": "Partner beekeepers"
+    },
+    "batch": {
+     "ar": "جني الخريف 2026",
+     "fr": "Récolte automne 2026",
+     "en": "Autumn 2026 harvest"
+    },
+    "origin": {
+     "ar": "جبال سوس",
+     "fr": "Montagnes du Souss",
+     "en": "Souss mountains"
+    }
+   }
+  },
+  {
+   "id": "pack-ftour",
+   "kind": "pack",
+   "cat": "pack",
+   "name": {
+    "ar": "باك الفطور",
+    "fr": "Pack petit-déjeuner",
+    "en": "Breakfast pack"
+   },
+   "short": {
+    "ar": "أملو 500 غ + عسل الزعتر 500 غ",
+    "fr": "Amlou 500 g + miel de thym 500 g",
+    "en": "Amlou 500 g + thyme honey 500 g"
+   },
+   "desc": {
+    "ar": "الجوج اللي كيكملو بعضياتهم فطبلة الفطور. كتربح 20 درهم على الثمن ديالهم بوحدهم.",
+    "fr": "Le duo de la table du petit-déjeuner. Vous économisez 20 DH par rapport à l'achat séparé.",
+    "en": "The breakfast-table duo. You save 20 MAD compared with buying them separately."
+   },
+   "benefits": [
+    {
+     "ar": "كتربح 20 درهم",
+     "fr": "20 DH d'économie",
+     "en": "Save 20 MAD"
+    },
+    {
+     "ar": "كيكفي عائلة شي 3 سيمانات",
+     "fr": "Environ 3 semaines pour une famille",
+     "en": "About 3 weeks for a family"
+    }
+   ],
+   "use": [],
+   "includes": [
+    "amlou",
+    "honey"
+   ],
+   "sizes": [
+    {
+     "l": {
+      "ar": "باك",
+      "fr": "Pack",
+      "en": "Pack"
+     },
+     "price": 250,
+     "old": 270
+    }
+   ],
+   "img": "pack-ftour"
+  },
+  {
+   "id": "pack-discovery",
+   "kind": "pack",
+   "cat": "pack",
+   "name": {
+    "ar": "باك الاكتشاف",
+    "fr": "Pack découverte",
+    "en": "Discovery pack"
+   },
+   "short": {
+    "ar": "زيت الماكلة 250 مل + زيت التجميل 50 مل + أملو 250 غ",
+    "fr": "Huile alimentaire 250 ml + huile cosmétique 50 ml + amlou 250 g",
+    "en": "Culinary oil 250 ml + cosmetic oil 50 ml + amlou 250 g"
+   },
+   "desc": {
+    "ar": "لي باغي يجرب كلشي مرة وحدة، ولا يهدي لشي حد. كيجي فعلبة ديال الكارتون الطبيعي.",
+    "fr": "Pour tout goûter d'un coup, ou pour offrir. Livré dans une boîte en carton naturel.",
+    "en": "To try everything at once, or as a gift. Comes in a natural cardboard box."
+   },
+   "benefits": [
+    {
+     "ar": "كتربح 35 درهم",
+     "fr": "35 DH d'économie",
+     "en": "Save 35 MAD"
+    },
+    {
+     "ar": "علبة جاهزة للهدية",
+     "fr": "Boîte prête à offrir",
+     "en": "Gift-ready box"
+    }
+   ],
+   "use": [],
+   "includes": [
+    "argan-food",
+    "argan-beauty",
+    "amlou"
+   ],
+   "sizes": [
+    {
+     "l": {
+      "ar": "باك",
+      "fr": "Pack",
+      "en": "Pack"
+     },
+     "price": 260,
+     "old": 295
+    }
+   ],
+   "img": "pack-discovery"
+  }
+ ],
+ "process": {
+  "title": {
+   "ar": "من الكركاع حتى للبوطة",
+   "fr": "Du fruit au flacon",
+   "en": "From fruit to bottle"
+  },
+  "img": "process",
+  "steps": [
+   {
+    "t": {
+     "ar": "الجمع",
+     "fr": "La récolte",
+     "en": "Gathering"
+    },
+    "d": {
+     "ar": "كنجمعو حب الأركان اللي طاح من الشجر فالصيف",
+     "fr": "Nous ramassons les fruits tombés des arbres en été",
+     "en": "We gather the fruit that falls from the trees in summer"
+    }
+   },
+   {
+    "t": {
+     "ar": "التكسير",
+     "fr": "Le concassage",
+     "en": "Cracking"
+    },
+    "d": {
+     "ar": "كنكسرو الكركاع بالحجر، حبة بحبة، باش نخرجو اللوزة",
+     "fr": "Nous cassons chaque noix à la pierre pour libérer l'amande",
+     "en": "We crack each nut with a stone to free the kernel"
+    }
+   },
+   {
+    "t": {
+     "ar": "التحميص",
+     "fr": "La torréfaction",
+     "en": "Roasting"
+    },
+    "d": {
+     "ar": "غير ديال الماكلة: كنحمصوها فالطاجين على النار",
+     "fr": "Pour l'alimentaire seulement : au tajine, sur le feu",
+     "en": "Culinary oil only: roasted in a clay dish over the fire"
+    }
+   },
+   {
+    "t": {
+     "ar": "العصر والتعبئة",
+     "fr": "Pressage et mise en flacon",
+     "en": "Pressing and bottling"
+    },
+    "d": {
+     "ar": "كنعصرو بارد، كنصفيو، وكنكتبو الدفعة على كل بوطة",
+     "fr": "Pressage à froid, filtrage, et la date du lot sur chaque flacon",
+     "en": "Cold-pressed, filtered, and the batch date on every bottle"
+    }
+   }
+  ]
+ },
+ "uses": {
+  "title": {
+   "ar": "كيفاش كتستعملهم",
+   "fr": "Comment les utiliser",
+   "en": "How to use them"
+  },
+  "items": [
+   {
+    "t": {
+     "ar": "فطور سوسي",
+     "fr": "Petit-déjeuner du Souss",
+     "en": "A Souss breakfast"
+    },
+    "d": {
+     "ar": "خبز سخون، أملو، عسل وزيت الأركان فطبسيل صغير، مع الأتاي",
+     "fr": "Pain chaud, amlou, miel et huile d'argan dans une petite coupelle, avec un thé",
+     "en": "Warm bread, amlou, honey and a small dish of argan oil, with mint tea"
+    }
+   },
+   {
+    "t": {
+     "ar": "الكسكس ديال الجمعة",
+     "fr": "Le couscous du vendredi",
+     "en": "Friday couscous"
+    },
+    "d": {
+     "ar": "ملعقة ديال زيت الأركان فوق الكسكس ملي يطيب",
+     "fr": "Une cuillère d'huile d'argan sur le couscous une fois servi",
+     "en": "A spoonful of argan oil over the couscous once served"
+    }
+   },
+   {
+    "t": {
+     "ar": "روتين الليل",
+     "fr": "Rituel du soir",
+     "en": "Night routine"
+    },
+    "d": {
+     "ar": "جوج نقط ديال زيت التجميل على الوجه قبل النعاس",
+     "fr": "Deux gouttes d'huile cosmétique sur le visage avant de dormir",
+     "en": "Two drops of cosmetic oil on your face before bed"
+    }
+   }
+  ]
+ },
+ "delivery": {
+  "free_from": 400,
+  "fee": 30,
+  "ma": {
+   "ar": "فالمغرب كامل فـ 24 حتى 48 ساعة. 30 درهم، وفابور من 400 درهم.",
+   "fr": "Partout au Maroc en 24 à 48 h. 30 DH, offerte dès 400 DH.",
+   "en": "Anywhere in Morocco in 24 to 48 hours. 30 MAD, free from 400 MAD."
+  },
+  "abroad": {
+   "ar": "لأوروبا والخليج: صيفط لينا البلاد ديالك فالطلب، ونجاوبوك بالثمن والمدة قبل ما نصيفطو.",
+   "fr": "Europe et Golfe : indiquez votre pays dans la commande, nous vous confirmons le prix et le délai avant l'envoi.",
+   "en": "Europe and the Gulf: put your country in the order and we'll confirm the price and timing before shipping."
+  },
+  "cod": {
+   "ar": "كتخلص ملي توصلك الطلبية، كاش",
+   "fr": "Vous payez en espèces à la livraison",
+   "en": "You pay in cash when it arrives"
+  }
+ },
+ "wholesale": {
+  "title": {
+   "ar": "للحوانت، الأوطيلات والشركات",
+   "fr": "Boutiques, hôtels et entreprises",
+   "en": "Shops, hotels and companies"
+  },
+  "body": {
+   "ar": "كنبيعو بالجملة وكنصاوبو باكات ديال الهدايا للأعياد والشركات، بالسمية ديالكم على العلبة إلا بغيتو. كتب لينا الكمية، ونرجعو ليك بالثمن.",
+   "fr": "Vente en gros et coffrets cadeaux pour les fêtes et les entreprises, à votre nom si vous le souhaitez. Indiquez la quantité, nous revenons vers vous avec un prix.",
+   "en": "Wholesale, plus gift boxes for holidays and companies, with your name on the box if you like. Tell us the quantity and we'll come back with a price."
+  },
+  "img": "wholesale"
+ },
+ "subscription": {
+  "title": {
+   "ar": "الأملو والعسل كل شهر",
+   "fr": "Amlou et miel chaque mois",
+   "en": "Amlou and honey every month"
+  },
+  "body": {
+   "ar": "اشترك فباك الفطور وكيوصلك كل شهر بـ 225 درهم عوض 250، والتوصيل فابور. توقف وقتما بغيتي.",
+   "fr": "Abonnez-vous au pack petit-déjeuner : livré chaque mois à 225 DH au lieu de 250, livraison offerte. Sans engagement.",
+   "en": "Subscribe to the breakfast pack: delivered monthly for 225 MAD instead of 250, free delivery. Stop anytime."
+  },
+  "price": 225,
+  "pid": "pack-ftour"
+ },
+ "faq": [
+  {
+   "q": {
+    "ar": "كيفاش نعرف بلي الزيت صافي؟",
+    "fr": "Comment savoir si l'huile est pure ?",
+    "en": "How do I know the oil is pure?"
+   },
+   "a": {
+    "ar": "زيت الأركان الصافي كيجمد شوية فالتلاجة وكيرجع ملي يسخن. وكل بوطة فيها الدفعة ديالها، تقدر تسولنا عليها.",
+    "fr": "L'huile pure se fige légèrement au réfrigérateur et redevient liquide à température ambiante. Chaque flacon porte son numéro de lot.",
+    "en": "Pure argan oil clouds slightly in the fridge and clears at room temperature. Every bottle carries its batch, which you can ask us about."
+   }
+  },
+  {
+   "q": {
+    "ar": "شنو الفرق بين زيت الماكلة وزيت التجميل؟",
+    "fr": "Quelle différence entre huile alimentaire et cosmétique ?",
+    "en": "What's the difference between culinary and cosmetic oil?"
+   },
+   "a": {
+    "ar": "ديال الماكلة كتحمّص قبل العصر، وريحتها ديال الكاوكاو. ديال التجميل ما كتحمّصش، وما فيها حتى ريحة.",
+    "fr": "L'alimentaire est torréfiée avant pressage et sent la noisette. La cosmétique ne l'est pas et n'a pas d'odeur.",
+    "en": "Culinary oil is roasted before pressing and smells nutty. Cosmetic oil isn't roasted and has no smell."
+   }
+  },
+  {
+   "q": {
+    "ar": "شحال كيبقاو صالحين؟",
+    "fr": "Combien de temps se conservent-ils ?",
+    "en": "How long do they keep?"
+   },
+   "a": {
+    "ar": "الزيت 12 شهر، الأملو 4 شهور، والعسل ما كيخسرش. خليهم بعيد على الشمس.",
+    "fr": "L'huile 12 mois, l'amlou 4 mois, le miel ne se gâte pas. À l'abri du soleil.",
+    "en": "Oil 12 months, amlou 4 months, honey keeps indefinitely. Store away from sunlight."
+   }
+  },
+  {
+   "q": {
+    "ar": "واش كتصيفطو برا المغرب؟",
+    "fr": "Livrez-vous hors du Maroc ?",
+    "en": "Do you ship outside Morocco?"
+   },
+   "a": {
+    "ar": "إيه، لأوروبا والخليج. كتب البلاد ديالك فالطلب، ونأكدو معاك الثمن ديال التوصيل قبل ما نصيفطو.",
+    "fr": "Oui, vers l'Europe et le Golfe. Indiquez votre pays, nous confirmons les frais avant l'envoi.",
+    "en": "Yes, to Europe and the Gulf. Add your country to the order and we'll confirm shipping before sending."
+   }
+  }
+ ],
+ "sample": [
+  "الأرقام فالشريط (100%، 0 مواد حافظة، 48 ساعة)",
+  "الأثمنة ديال كل منتوج وكل حجم",
+  "التوصيل فابور من 400 درهم، والثمن ديال التوصيل 30 درهم، والمدة 24-48 ساعة",
+  "الدفعة (دجنبر 2026) والشكون صاوب كل منتوج",
+  "عسل الزعتر من نحالة شركاء",
+  "الاشتراك الشهري بـ 225 درهم",
+  "رقم الواتساب ما عطاهش الكليان، الزر ديال الواتساب مخبي حتى يعطيه"
+ ]
+}

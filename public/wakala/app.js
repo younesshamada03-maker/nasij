@@ -284,7 +284,10 @@ ${errBox()}
  ${st==='failed'?'<p role="alert" style="color:#d93025;font-weight:600;margin-top:14px">البحث ما خدمش هاد المرة. عاود جرب.</p>':''}${errBox()}
  <div class="foot">${back()}<button class="btn" id="runResearch">${st==='failed'?'عاود البحث':'بدا البحث'}</button></div>`},
 
-()=>`<h2>الستور ديالك</h2><p class="sub">مبني على أقوى ديزاين، بسميتك، معلوماتك، بلاصتك وبالعربية.</p>${notLiveF()}
+()=>S.pj&&S.pj.store?`<h2>الستور ديالك واجد</h2><p class="sub">مبني من البحث على أقوى المنافسين، بسميتك وبثلاث لغات. حلّو فالتليفون ولا البيسي.</p>
+<div class="card"><b>${esc(location.host+S.pj.store)}</b><p class="sub" style="margin-top:6px">الأثمنة وشي معلومات مازال مثال حتى تأكدهم. قول لينا فالشات شنو نبدلو.</p>
+<div class="acts" style="margin-top:12px"><a class="btn" href="${esc(S.pj.store)}" target="_blank" rel="noopener">حل الستور</a><button class="btn ghost" data-chat>بدل شي حاجة</button></div></div>
+${foot(4,'كمل للصفحات والتصاور')}`:`<h2>الستور ديالك</h2><p class="sub">مبني على أقوى ديزاين، بسميتك، معلوماتك، بلاصتك وبالعربية.</p>${notLiveF()}
 <div class="browser"><div class="bar"><i></i><i></i><i></i><span>https://${slug()}.wakala-ai.ma</span></div>
 <div class="site"><div class="sh"><div class="t"><h3>${esc(nd().biz)}</h3><p>${esc(nd().city)} · ${esc(nd().prod.b[2])}</p><button class="btn sun">${S.niche==='coop'||S.niche==='shop'?'شري دابا':S.niche==='hotel'?'حجز بيت':S.niche==='cafe'?'شوف المنيو':S.niche==='doc'?'حجز موعد':'طلب عرض'}</button></div>${ph('تصويرة واقعية كبيرة كتتوجد من التصاور ديالك',0)}</div>
 <div class="secs">${nd().secs.map(s=>`<div><b>${s[0]}</b><span>${s[1]}</span></div>`).join('')}</div></div></div>

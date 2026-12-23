@@ -66,7 +66,7 @@ const NICHES = { shop: 'محل تجاري ولا متجر', doc: 'طبيب ول�
 const isWakala = u => u && u.role === 'client';
 const json = (s, d) => { try { return JSON.parse(s); } catch { return d; } };
 const clip = (s, n) => String(s ?? '').trim().slice(0, n);
-const VER = '4';
+const VER = '5';
 
 // ═════════ الفهم: الأوديو ← كتبة، ومن بعد Claude كيفهم المشروع ويوجد الأسئلة ═════════
 const sttOn = () => !!(process.env.ELEVENLABS_API_KEY || '').trim();
@@ -375,6 +375,7 @@ function projectOut(p) {
     analysis: json(p.analysis, null), analysis_status: running.has(p.id) ? 'pending' : (p.analysis_status || null),
     research: json(p.research, null), research_status: running.has('r' + p.id) ? 'pending' : (p.research_status || (researchOn() ? null : 'off')),
     transcript_status: p.transcript_status || null, has_speech: p.transcript_status === 'browser' && !!p.transcript,
+    store: (() => { try { const st = q.get("SELECT slug FROM wakala_stores WHERE project_id = ? AND status = 'live'", p.id); return st ? '/wakala/s/' + st.slug : null; } catch { return null; } })(),
   };
 }
 const dropFiles = list => (list || []).forEach(f => fs.rm(f.path, () => {}));
@@ -479,6 +480,7 @@ admin.get('/:id', (req, res, next) => {
   <form method="post" action="/admin/wakala/${p.id}/analyze" style="margin-top:10px">${csrfInput(req)}<button class="btn ghost">عاود الفهم بالـ AI</button></form></div>
   ${(() => { const a = json(p.analysis, null); return a ? `<div class="card"><h3>شنو فهم الـ AI</h3><p>${h(a.understood)}</p><p class="wk-mute">${h(a.business_type)}${a.sells && a.sells.length ? ' · ' + h(a.sells.join('، ')) : ''}${a.goal ? ' · ' + h(a.goal) : ''}</p></div>` : `<div class="card"><h3>شنو فهم الـ AI</h3><p class="wk-mute">${h({ pending: 'كيخدم…', failed: 'ما خدمش: ' + (p.analysis_error || ''), nokey: 'خاص ANTHROPIC_API_KEY' }[p.analysis_status] || 'مازال')}</p></div>`; })()}
   ${(() => { const r = json(p.research, null); return r ? `<div class="card"><h3>البحث على المنافسين</h3><p>${h(r.summary)}</p><ol class="wk-ol">${r.competitors.map(c => `<li><a href="${h(c.url)}" target="_blank" rel="noopener noreferrer">${h(c.name)}</a> <span class="wk-mute">${h(c.country)}</span><br>${h(c.strong)}</li>`).join('')}</ol></div>` : `<div class="card"><h3>البحث على المنافسين</h3><p class="wk-mute">${h({ pending: 'كيخدم…', failed: 'ما خدمش: ' + (p.research_error || ''), off: 'مسدود حتى توافق على الثمن' }[p.research_status] || 'مازال')}</p><form method="post" action="/admin/wakala/${p.id}/research">${csrfInput(req)}<button class="btn ghost">دير البحث</button></form></div>`; })()}
+  ${(() => { const st = q.get('SELECT id, slug, status FROM wakala_stores WHERE project_id = ?', p.id); return st ? `<div class="card"><h3>الستور</h3><p><a href="/wakala/s/${h(st.slug)}" target="_blank" rel="noopener">/wakala/s/${h(st.slug)}</a> · ${st.status === 'live' ? 'منشور' : 'مخبي'} · ${q.get('SELECT COUNT(*) n FROM wakala_orders WHERE store_id = ?', st.id).n} طلبات</p><p><a class="btn ghost" href="/admin/wakala/store/${st.id}">التحكم فالستور والطلبات</a></p></div>` : ''; })()}
   ${p.description ? `<div class="card"><h3>الكتبة</h3><p>${h(p.description)}</p></div>` : ''}
   ${p.transcript ? `<div class="card"><h3>الأوديو بالكتبة</h3><p>${h(p.transcript)}</p></div>` : ''}
   ${aud.length ? `<div class="card"><h3>الأوديو</h3>${aud.map(f => `<audio controls preload="none" src="/wakala/file/${f.id}"></audio>`).join('')}</div>` : ''}

@@ -285,3 +285,12 @@ a.btn,a.logo{text-decoration:none;color:inherit}a.btn{color:#fff}a.btn.line{colo
 .authc .alt a{color:var(--blue2);font-weight:600}
 .alert{color:#d93025;font-weight:600;margin-top:14px}
 .okmsg{color:var(--ok);font-weight:600;margin-top:14px}
+.exban{display:grid;gap:4px;margin-top:16px;padding:14px 16px;border-radius:14px;background:#fff4e5;border:1.5px solid #f5b54a;color:#5c3b00}
+.exban b{font-size:17px}.exban span{font-size:14px;line-height:1.6}
+.think{display:flex;gap:14px;align-items:center}
+.spin{flex:none;width:28px;height:28px;border-radius:50%;border:3px solid var(--bsoft);border-top-color:var(--blue);animation:wkspin 1s linear infinite}
+@keyframes wkspin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spin{animation-duration:3s}}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px 18px;margin:16px 0 0}
+.facts div{border-top:1px solid var(--line);padding-top:10px}.facts dt{font-size:13px;color:var(--mute)}.facts dd{margin:2px 0 0;font-weight:600}
+.warn{margin-top:14px;padding:10px 12px;border-radius:12px;background:var(--soft);font-size:14px;line-height:1.6}

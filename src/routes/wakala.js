@@ -46,6 +46,10 @@ CREATE TABLE IF NOT EXISTS wakala_changes (
 CREATE INDEX IF NOT EXISTS wakala_projects_user ON wakala_projects(user_id);`;
 }
 
+for (const [c, t] of [['analysis', 'TEXT'], ['analysis_status', 'TEXT'], ['analysis_error', 'TEXT'], ['transcript', 'TEXT'], ['transcript_status', 'TEXT']]) {
+  try { db.exec(`ALTER TABLE wakala_projects ADD COLUMN ${c} ${t}`); } catch {}
+}
+
 const UP = path.join(DATA_DIR, 'uploads', 'wakala');
 fs.mkdirSync(UP, { recursive: true });
 const MIME_OK = /^(image|audio)\/|^video\/webm$/;
@@ -58,11 +62,102 @@ const upload = multer({
   fileFilter: (r_, f, cb) => cb(null, MIME_OK.test(f.mimetype)),
 });
 const STAGES = { intake: 'عرّف بمشروعك', questions: 'أسئلة الـ AI', research: 'البحث على الأقوى', store: 'الستور', pages: 'الصفحات والتصاور', posts: 'بوسطات إنستغرام', videos: 'فيديوهات فيرال', done: 'سالا' };
-const NICHES = { doc: 'طبيب ولا عيادة', cafe: 'مقهى ولا مطعم', hotel: 'أوطيل ولا رياض', serv: 'شركة خدمات', coop: 'تعاونية' };
+const NICHES = { shop: 'محل تجاري ولا متجر', doc: 'طبيب ولا عيادة', cafe: 'مقهى ولا مطعم', hotel: 'أوطيل ولا رياض', serv: 'شركة خدمات', coop: 'تعاونية' };
 const isWakala = u => u && u.role === 'client';
 const json = (s, d) => { try { return JSON.parse(s); } catch { return d; } };
 const clip = (s, n) => String(s ?? '').trim().slice(0, n);
-const VER = '1';
+const VER = '2';
+
+// ═════════ الفهم: الأوديو ← كتبة، ومن بعد Claude كيفهم المشروع ويوجد الأسئلة ═════════
+const sttOn = () => !!(process.env.ELEVENLABS_API_KEY || '').trim();
+const aiOn = () => !!(process.env.ANTHROPIC_API_KEY || '').trim();
+const running = new Set();
+
+async function transcribe(p) {
+  const f = q.get("SELECT * FROM wakala_files WHERE project_id = ? AND kind = 'audio' ORDER BY id LIMIT 1", p.id);
+  if (!f) return null;
+  if (!sttOn()) { q.run("UPDATE wakala_projects SET transcript_status = 'nokey' WHERE id = ?", p.id); return null; }
+  try {
+    const buf = fs.readFileSync(path.join(UP, path.basename(f.file)));
+    const fd = new FormData();
+    fd.append('model_id', 'scribe_v2');
+    fd.append('language_code', 'ar');
+    fd.append('file', new Blob([buf], { type: f.mime || 'audio/webm' }), path.basename(f.file));
+    const r = await fetch('https://api.elevenlabs.io/v1/speech-to-text', { method: 'POST', headers: { 'xi-api-key': process.env.ELEVENLABS_API_KEY.trim() }, body: fd, signal: AbortSignal.timeout(120e3) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error((j.detail && (j.detail.message || j.detail.status || JSON.stringify(j.detail))) || ('HTTP ' + r.status));
+    const text = String(j.text || '').trim();
+    q.run("UPDATE wakala_projects SET transcript = ?, transcript_status = 'done' WHERE id = ?", text, p.id);
+    return text;
+  } catch (e) {
+    console.error('wakala stt', p.id, e.message);
+    q.run("UPDATE wakala_projects SET transcript_status = 'failed' WHERE id = ?", p.id);
+    return null;
+  }
+}
+
+const SYSTEM = `أنت المساعد ديال "وكالة AI"، وكالة إعلانات مغربية كتصاوب للكليان سيت ولا ستور، تصاور، بوسطات وفيديوهات.
+الكليان كيعرّف بمشروعو بالأوديو (كيتحول لكتبة)، بالكتبة وبالتصاور. خدمتك: تفهم المشروع مزيان وتوجد 3 حتى 5 ديال الأسئلة اللي ناقصين باش نبنيو ليه السيت ديالو.
+القواعد:
+- كتب بالدارجة المغربية بحروف عربية، جمل قصيرة وواضحة، بحال إلا كتهضر مع الكليان.
+- اعتمد غير على داكشي اللي عطاك الكليان (الكتبة، الأوديو، التصاور). ما تخترعش معلومات. إلا شي حاجة ما واضحاش، سول عليها.
+- المجال اللي ختار الكليان فالفورم غير تلميح، يقدر يكون غالط. إلا الأوديو ولا التصاور كيقولو حاجة أخرى، تبع الأوديو والتصاور.
+- الأسئلة خاصهم يكونو على هاد المشروع بالضبط (ماشي أسئلة عامة)، وكل سؤال كيعاون باش نبنيو السيت، الصفحات، التصاور ولا الإعلانات.
+- ما تسولش على شي حاجة الكليان سبق قالها.
+جاوب بـ JSON واحد فقط بلا حتى كتبة قبلو ولا من بعدو، بهاد الشكل:
+{"understood":"جوج حتى 4 جمل: شنو فهمنا على المشروع","business_type":"نوع النشاط فكلمات قليلة","sells":["شنو كيبيع ولا كيقدم"],"city":"المدينة إلا قالها، ولا خاوي","audience":"شكون الكليان ديالو إلا واضح، ولا خاوي","goal":"شنو بغا من الوكالة","niche":"واحد من: shop, doc, cafe, hotel, serv, coop","questions":["3 حتى 5 أسئلة"]}`;
+
+function imagesOf(p) {
+  const out = [];
+  for (const f of q.all("SELECT * FROM wakala_files WHERE project_id = ? AND kind = 'photo' ORDER BY id LIMIT 12", p.id)) {
+    if (out.length >= 6) break;
+    if (!/^image\/(jpeg|png|gif|webp)$/.test(f.mime || '') || !f.size || f.size > 3.7 * 1024 * 1024) continue;
+    try { out.push({ type: 'image', source: { type: 'base64', media_type: f.mime, data: fs.readFileSync(path.join(UP, path.basename(f.file))).toString('base64') } }); } catch {}
+  }
+  return out;
+}
+
+async function analyze(id) {
+  if (running.has(id)) return;
+  running.add(id);
+  try {
+    let p = q.get('SELECT * FROM wakala_projects WHERE id = ?', id);
+    if (!p) return;
+    if (!aiOn()) { q.run("UPDATE wakala_projects SET analysis_status = 'nokey' WHERE id = ?", id); return; }
+    q.run("UPDATE wakala_projects SET analysis_status = 'pending', analysis_error = NULL WHERE id = ?", id);
+    const hasAudio = !!q.get("SELECT id FROM wakala_files WHERE project_id = ? AND kind = 'audio'", id);
+    const transcript = p.transcript_status === 'done' ? p.transcript : await transcribe(p);
+    const imgs = imagesOf(p);
+    const nPhotos = q.get("SELECT COUNT(*) n FROM wakala_files WHERE project_id = ? AND kind = 'photo'", id).n;
+    const text = [
+      `سمية المشروع: ${p.business_name}`,
+      `المدينة (من الفورم): ${p.city || '—'}`,
+      `المجال اللي ختار فالفورم (تلميح فقط): ${NICHES[p.niche] || '—'}`,
+      `الكتبة ديال الكليان: ${p.description || '—'}`,
+      hasAudio ? (transcript ? `الأوديو ديال الكليان (محول لكتبة، ممكن فيه غلطات صغار): ${transcript}` : 'الكليان سجل أوديو ولكن ما قدرناش نحولوه لكتبة. ما تعتمدش عليه، وسول على المعلومات المهمة.') : 'الكليان ما سجلش أوديو.',
+      nPhotos ? `الكليان زاد ${nPhotos} تصاور${imgs.length ? `، هادو ${imgs.length} منهم` : ' (ما قدرناش نقراوهم)'}.` : 'الكليان ما زادش تصاور.',
+    ].join('\n');
+    const res = await require('../ai').client().messages.create({
+      model: require('../db').setting('ai_text_model') || 'claude-opus-5-5', max_tokens: 1500, system: SYSTEM,
+      messages: [{ role: 'user', content: [...imgs, { type: 'text', text }] }],
+    }, { timeout: 120e3 });
+    const raw = res.content.filter(b => b.type === 'text').map(b => b.text).join('');
+    const m = raw.match(/\{[\s\S]*\}/);
+    if (!m) throw new Error('الجواب ماشي JSON');
+    const a = JSON.parse(m[0]);
+    const qs = (Array.isArray(a.questions) ? a.questions : []).filter(x => typeof x === 'string' && x.trim()).slice(0, 5).map(x => x.trim().slice(0, 300));
+    if (qs.length < 3) throw new Error('ما خرجوش أسئلة كافيين');
+    const out = { understood: clip(a.understood, 1200), business_type: clip(a.business_type, 120), sells: (Array.isArray(a.sells) ? a.sells : []).slice(0, 8).map(x => clip(x, 120)).filter(Boolean),
+      city: clip(a.city, 80), audience: clip(a.audience, 300), goal: clip(a.goal, 300), niche: NICHES[a.niche] ? a.niche : '', heard_audio: !!transcript, photos_seen: imgs.length };
+    p = q.get('SELECT * FROM wakala_projects WHERE id = ?', id);
+    const keepAnswers = Object.keys(json(p.answers, {})).length ? p.answers : '{}';
+    q.run("UPDATE wakala_projects SET analysis = ?, analysis_status = 'done', questions = ?, answers = ?, niche = CASE WHEN ? != '' THEN ? ELSE niche END, updated_at = datetime('now') WHERE id = ?",
+      JSON.stringify(out), JSON.stringify(qs), keepAnswers, out.niche, out.niche, id);
+  } catch (e) {
+    console.error('wakala analyze', id, e.message);
+    q.run("UPDATE wakala_projects SET analysis_status = 'failed', analysis_error = ? WHERE id = ?", String(e.message || e).slice(0, 300), id);
+  } finally { running.delete(id); }
+}
 
 // ═════════ الصفحات ═════════
 const r = express.Router();
@@ -164,13 +259,17 @@ function projectOut(p) {
     questions: json(p.questions, []), answers: json(p.answers, {}), stage: p.stage, created_at: p.created_at,
     has_audio: files.some(f => f.kind === 'audio'), photos: files.filter(f => f.kind === 'photo').length,
     changes: q.get('SELECT COUNT(*) n FROM wakala_changes WHERE project_id = ?', p.id).n,
+    analysis: json(p.analysis, null), analysis_status: running.has(p.id) ? 'pending' : (p.analysis_status || null),
+    transcript_status: p.transcript_status || null,
   };
 }
 const dropFiles = list => (list || []).forEach(f => fs.rm(f.path, () => {}));
 
 api.get('/state', (req, res) => {
   const p = q.get('SELECT * FROM wakala_projects WHERE user_id = ? ORDER BY id DESC LIMIT 1', req.user.id);
-  res.json({ ok: true, project: p ? projectOut(p) : null });
+  // المشاريع اللي ما تفهماتش (قدام ولا تقطع السيرفر): كنعاودو
+  if (p && (!p.analysis_status || p.analysis_status === 'pending') && !running.has(p.id)) analyze(p.id);
+  res.json({ ok: true, project: p ? projectOut(q.get('SELECT * FROM wakala_projects WHERE id = ?', p.id)) : null });
 });
 api.post('/project', upload.fields([{ name: 'audio', maxCount: 1 }, { name: 'photos', maxCount: 12 }]), (req, res) => {
   const b = req.body || {}, fl = req.files || {};
@@ -185,7 +284,14 @@ api.post('/project', upload.fields([{ name: 'audio', maxCount: 1 }, { name: 'pho
   for (const f of fl.audio || []) q.run('INSERT INTO wakala_files(project_id, kind, file, mime, size) VALUES (?,?,?,?,?)', id, 'audio', f.filename, f.mimetype, f.size);
   for (const f of fl.photos || []) q.run('INSERT INTO wakala_files(project_id, kind, file, mime, size) VALUES (?,?,?,?,?)', id, 'photo', f.filename, f.mimetype, f.size);
   L.notifyRole('admin', 'مشروع جديد فالوكالة', `${name} · ${req.user.name}`, '/admin/wakala/' + id);
+  analyze(id);
   res.json({ ok: true, project: projectOut(own(req, id)) });
+});
+api.post('/analyze', express.json({ limit: '10kb' }), (req, res) => {
+  const p = own(req, (req.body || {}).id);
+  if (!p) return res.status(404).json({ ok: false, error: 'المشروع ما لقيناهش' });
+  if (p.analysis_status === 'failed' || p.analysis_status === 'nokey' || !p.analysis_status) analyze(p.id);
+  res.json({ ok: true, project: projectOut(own(req, p.id)) });
 });
 api.post('/answers', express.json({ limit: '200kb' }), (req, res) => {
   const p = own(req, (req.body || {}).id);
@@ -247,7 +353,9 @@ admin.get('/:id', (req, res, next) => {
   <p class="wk-mute">${h(NICHES[p.niche] || '')} · ${h(p.city || '')} · ${h(p.uname)} · <span dir="ltr">${h(p.uphone || '')}</span> ${p.uemail ? '· <span dir="ltr">' + h(p.uemail) + '</span>' : ''}</p>
   <div class="card"><form method="post" action="/admin/wakala/${p.id}/stage" class="form" style="max-width:320px">${csrfInput(req)}
   <label>المرحلة<select name="stage">${Object.entries(STAGES).map(([k, v]) => `<option value="${k}"${p.stage === k ? ' selected' : ''}>${v}</option>`).join('')}</select></label><button class="btn">حفظ</button></form></div>
+  ${(() => { const a = json(p.analysis, null); return a ? `<div class="card"><h3>شنو فهم الـ AI</h3><p>${h(a.understood)}</p><p class="wk-mute">${h(a.business_type)}${a.sells && a.sells.length ? ' · ' + h(a.sells.join('، ')) : ''}${a.goal ? ' · ' + h(a.goal) : ''}</p></div>` : `<div class="card"><h3>شنو فهم الـ AI</h3><p class="wk-mute">${h({ pending: 'كيخدم…', failed: 'ما خدمش: ' + (p.analysis_error || ''), nokey: 'خاص ANTHROPIC_API_KEY' }[p.analysis_status] || 'مازال')}</p></div>`; })()}
   ${p.description ? `<div class="card"><h3>الكتبة</h3><p>${h(p.description)}</p></div>` : ''}
+  ${p.transcript ? `<div class="card"><h3>الأوديو بالكتبة</h3><p>${h(p.transcript)}</p></div>` : ''}
   ${aud.length ? `<div class="card"><h3>الأوديو</h3>${aud.map(f => `<audio controls preload="none" src="/wakala/file/${f.id}"></audio>`).join('')}</div>` : ''}
   ${ph.length ? `<div class="card"><h3>التصاور (${ph.length})</h3><div class="wk-th">${ph.map(f => `<a href="/wakala/file/${f.id}" target="_blank" rel="noopener"><img src="/wakala/file/${f.id}" alt="" loading="lazy"></a>`).join('')}</div></div>` : ''}
   ${qs.length ? `<div class="card"><h3>الأسئلة والأجوبة</h3><ol class="wk-ol">${qs.map((x, i) => `<li><span class="wk-mute">${h(x)}</span><br>${h(ans[i] || '—')}</li>`).join('')}</ol></div>` : ''}

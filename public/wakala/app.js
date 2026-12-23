@@ -19,7 +19,7 @@ async function api(path,body){
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS='wakala_r1_'+(ME?ME.id:'x');
-let S={v:'home',step:0,max:0,niche:'coop',biz:'',city:'',phone:'',desc:'',ans:{},research:0,chat:[],proj:null};
+let S={v:'home',step:0,max:0,niche:'shop',biz:'',city:'',phone:'',desc:'',ans:{},research:0,chat:[],proj:null};
 try{Object.assign(S,JSON.parse(localStorage.getItem(LS)||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
 let photos=[],files=[],audio=null,audioUrl='',busy='',err='';
@@ -46,13 +46,20 @@ const extOf=t=>({'audio/webm':'webm','audio/mp4':'m4a','audio/ogg':'ogg','audio/
 
 const nd=()=>N[S.niche];
 const bizName=()=>S.biz.trim()||nd().biz;
-const slug=()=>({doc:'dr-amine',cafe:'nakhla',hotel:'riad-yasmine',serv:'naqaa',coop:'tifawin'})[S.niche];
+const slug=()=>({shop:'nour-store',doc:'dr-amine',cafe:'nakhla',hotel:'riad-yasmine',serv:'naqaa',coop:'tifawin'})[S.niche];
 const wave=(n,seed=3)=>Array.from({length:n},(_,i)=>`<span style="height:${20+Math.abs(Math.sin(i*seed*.7))*80}%"></span>`).join('');
-const ph=(txt,i=0)=>photos.length?`<div class="ph has"><img src="${photos[i%photos.length]}" alt=""></div>`:`<div class="ph">${txt}</div>`;
+const ph=(txt)=>`<div class="ph">${txt}</div>`;
 const chips=(cls='')=>Object.entries(N).map(([k,x])=>`<button class="chip ${cls}" data-n="${k}" aria-pressed="${S.niche===k}" ${S.proj?'disabled':''}>${x.n}</button>`).join('');
-const notLive=`<div class="ai" style="background:var(--soft)"><span class="av" style="background:var(--mute)">!</span><p><b>هاد الخطوة مازال ما مربوطاش.</b> خاصها المفاتيح ديال الأدوات (API). اللي تحت هو الشكل ديال النتيجة بمثال.</p></div>`;
+const notLiveF=()=>`<div class="exban" role="note"><b>مثال، ماشي المشروع ديالك</b><span>هاد الخطوة مازال ما مربوطاش. اللي تحت غير مثال على الشكل ديال ${nd().n}، بسمية ومعلومات ديال مثال، باش تشوف شنو غادي تاخد.</span></div>`;
 
 const N={
+ shop:{n:'محل / متجر',biz:'متجر النور',city:'الدار البيضاء',
+  q:['شنو هما المنتوجات اللي كتبيع؟','شحال الثمن ديالهم تقريبا؟','واش كتبيع غير فالمحل ولا كتوصل حتى للمدن الأخرى؟','شكون هما الكليان ديالك أكثر؟'],
+  secs:[['المنتوجات','كل منتوج بصفحتو'],['الجديد','آخر ما وصل'],['العروض','باكات وتخفيضات'],['الطلب','Checkout وصفحة الشكر'],['آراء الكليان','بالتصاور'],['المحل','العنوان والواتساب']],
+  prod:{t:'منتوج مثال',p:'199 درهم',b:['الألوان والمقاسات','التوصيل لكاع المدن','الخلاص عند الاستلام']},
+  hooks:['وصل الجديد… والكمية قليلة','هادا اللي كيسولو عليه الكل','شوفو قبل ما يسالي'],
+  vid:['فيديو "unboxing" من متجر فتركيا، 2 مليون مشاهدة','فيديو "شنو وصلنا هاد السيمانة" من دبي، 900 ألف'],
+  sc:['شوف شنو وصلنا اليوم…','فمتجر النور كاين الجديد كل سيمانة.','اطلب دابا والتوصيل لباب الدار.']},
  doc:{n:'طبيب / عيادة',biz:'عيادة الدكتور أمين لطب الأسنان',city:'طنجة',
   q:['شنو هي الخدمات اللي كتعطي أكثر (تبييض، تقويم، زراعة...)؟','شكون هما الكليان اللي بغيتي توصل ليهم أكثر؟','واش عندك صور قبل وبعد ديال حالات، وواش الكليان موافقين تبان؟','شنو هي أوقات الخدمة وواش كتقبل حجز أونلاين؟','شنو كيميزك على العيادات اللي حداك؟'],
   secs:[['الخدمات','بالأثمنة والمدة'],['قبل وبعد','حالات حقيقية'],['الطاقم','الطبيب والمساعدين'],['حجز موعد','فورم + واتساب'],['آراء الكليان','من Google'],['الموقع','خريطة وأوقات']],
@@ -187,15 +194,31 @@ function home(){return `
 function rail(){return `<aside class="rail"><div class="proj"><b>${esc(bizName())}</b><small>${esc(nd().n)} · ${esc(S.city||nd().city)}</small>${S.proj?'<small style="display:block;color:var(--ok)">✓ المشروع تسجل</small>':''}</div>${
  STEPS.map((s,i)=>`<button data-step="${i}" class="${i<S.max?'done':''}" aria-current="${S.step===i}" ${i>S.max?'disabled':''}><span class="dot">${i<S.max?'✓':i+1}</span><span class="lbl">${s[0]}<br><small style="color:var(--mute)">${s[1]}</small></span></button>`).join('')}</aside>`}
 
+function statusCard(){const P=S.pj||{},st=P.analysis_status;
+ if(!S.pj||st==='pending'||!st)return `<div class="card think"><div class="spin" aria-hidden="true"></div><div><b>${P.has_audio?'كنسمعو الأوديو ديالك وكنشوفو التصاور…':'كنقراو داكشي اللي كتبتي وكنشوفو التصاور…'}</b><p class="sub" style="margin-top:4px">كياخد شي ثواني حتى دقيقة. خلي الصفحة محلولة.</p></div></div>`;
+ if(st==='failed')return `<div class="card"><b>ما قدرناش نفهمو المشروع هاد المرة.</b><p class="sub" style="margin-top:6px">وقع مشكل فالخدمة ديال الـ AI. عاود جرب، وإلا بقا الوكالة غادي تشوفو.</p><div class="foot"><span></span><button class="btn" id="reAnalyze">عاود جرب</button></div></div>`;
+ if(st==='nokey')return `<div class="card"><b>الفهم ديال المشروع مازال ما مربوطش.</b><p class="sub" style="margin-top:6px">المشروع تسجل، والوكالة غادي تشوفو.</p></div>`;
+ return ''}
+function understood(){const P=S.pj||{},A=P.analysis;
+ const saved=`<div class="checks"><div>المعلومات تسجلو</div>${P.has_audio||S.hasAudio?'<div>الأوديو تسجل</div>':''}${(P.photos||S.nPhotos)?`<div>${P.photos||S.nPhotos} تصاور تسجلو</div>`:''}</div>`;
+ if(!A||P.analysis_status!=='done')return `<h2>المشروع ديالك تسجل</h2><p class="sub">${esc(P.business_name||bizName())}</p><div class="card">${saved}</div>${statusCard()}`;
+ const audioNote=(P.has_audio&&!A.heard_audio)?`<p class="warn">الأوديو تسجل عندنا، ولكن مازال ما كنحولوهش لكتبة. داكشي علاش الفهم جا غير من الكتبة والتصاور. ${P.transcript_status==='nokey'?'غادي يتزاد قريب.':''}</p>`:'';
+ const row=(k,v)=>v&&(!Array.isArray(v)||v.length)?`<div><dt>${k}</dt><dd>${esc(Array.isArray(v)?v.join('، '):v)}</dd></div>`:'';
+ return `<h2>هادشي اللي فهمنا على مشروعك</h2><p class="sub">${esc(P.business_name)}. إلا شي حاجة غالطة، قولها لينا فالأسئلة ولا بزر "بدّل شي حاجة".</p>
+ <div class="card"><div class="ai" style="margin:0"><span class="av">AI</span><p>${esc(A.understood)}</p></div>
+ <dl class="facts">${row('النشاط',A.business_type)}${row('كتبيع ولا كتقدم',A.sells)}${row('المدينة',A.city)}${row('الكليان ديالك',A.audience)}${row('شنو بغيتي',A.goal)}</dl>${audioNote}</div>
+ <div class="card">${saved}<p class="sample">بغيتي تبدا من جديد؟ <button class="btn line sm" id="newProj" style="display:inline-flex;padding:0 4px;min-height:auto;color:var(--blue2)">مشروع جديد</button></p></div>
+ <div class="foot"><span></span><button class="btn" data-step="1">كمل للأسئلة</button></div>`}
+let pollT=null;
+function poll(){clearTimeout(pollT);const st=S.pj&&S.pj.analysis_status;if(!S.proj||st==='done'||st==='failed'||st==='nokey')return;
+ pollT=setTimeout(async()=>{try{const d=await api('state');if(d.project&&d.project.id===S.proj.id){applyProject(d.project);render()}}catch(e){}poll()},3000)}
+function applyProject(p){S.pj=p;if(p.analysis&&p.analysis.niche&&N[p.analysis.niche])S.niche=p.analysis.niche}
 const back=()=>S.step?`<button class="btn ghost" data-step="${S.step-1}">رجع</button>`:'<span></span>';
 const foot=(next,label='كمل')=>`<div class="foot">${back()}<button class="btn" data-next="${next}">${label}</button></div>`;
 const errBox=()=>err?`<p role="alert" style="color:#d93025;margin-top:14px;font-weight:600">${esc(err)}</p>`:'';
 
 const panels=[
-()=>S.proj?`<h2>المشروع ديالك تسجل</h2><p class="sub">${esc(bizName())} تصيفط بالأوديو والتصاور. تقدر تكمل للأسئلة.</p>
-<div class="card"><div class="checks"><div>المعلومات تسجلو</div>${S.hasAudio?'<div>الأوديو تسجل</div>':''}${S.nPhotos?`<div>${S.nPhotos} تصاور تسجلو</div>`:''}</div>
-<p class="sample">إلا بغيتي تبدل شي حاجة، استعمل زر "بدّل شي حاجة". ولا بدا <button class="btn line sm" id="newProj" style="display:inline-flex;padding:0 4px;min-height:auto;color:var(--blue2)">مشروع جديد</button>.</p></div>
-<div class="foot"><span></span><button class="btn" data-step="1">كمل للأسئلة</button></div>`:
+()=>S.proj?understood():
 `<h2>عرّف بمشروعك</h2><p class="sub">هضر على مشروعك بحال إلا كتهضر مع صاحبك، وزيد تصاور. حتى حاجة ما خاصها تكون كاملة، الـ AI غادي يسولك على الباقي.</p>
 <div class="card"><b>شنو هو المجال ديالك؟</b><div class="niches" style="margin-top:12px">${chips()}</div>
 <div class="grid2"><label class="f">سمية المشروع *<input id="biz" value="${esc(S.biz)}" placeholder="${esc(nd().biz)}" autocomplete="organization"></label>
@@ -211,40 +234,41 @@ ${S.rec===1?`<div class="wave">${wave(30,5)}</div><span>كيتسجل <b data-rec
 ${errBox()}
 <div class="foot"><span></span><button class="btn" id="submit1" ${busy?'disabled':''}>${busy||'صيفط المشروع'}</button></div>`,
 
-()=>`<h2>زوج دقايق ديال الأسئلة</h2><p class="sub">باقي غير هاد الحوايج باش نفهمو مشروعك مزيان.</p>
-<div class="ai"><span class="av">AI</span><p>عندي ${nd().q.length} ديال الأسئلة صغار على ${esc(bizName())}.</p></div>
-<div class="card">${nd().q.map((q,i)=>`<div class="q"><b>${i+1}. ${q}</b><textarea id="a${i}" data-a="${i}" placeholder="جاوب هنا">${esc(S.ans[i]||'')}</textarea></div>`).join('')}</div>
-<p class="sample">دابا الأسئلة ثابتة حسب المجال. باش يوجدهم الـ AI من الأوديو ديالك خاص المفتاح ديال Claude API.</p>
+()=>{const P=S.pj||{},qs=P.analysis_status==='done'&&Array.isArray(P.questions)?P.questions:null;
+if(!qs)return `<h2>زوج دقايق ديال الأسئلة</h2><p class="sub">الأسئلة كيوجدهم الـ AI من الأوديو، الكتبة والتصاور ديالك.</p>${statusCard()}<div class="foot">${back()}<span></span></div>`;
+return `<h2>زوج دقايق ديال الأسئلة</h2><p class="sub">باقي غير هاد الحوايج باش نبنيو ${esc(P.business_name||bizName())} مزيان.</p>
+<div class="ai"><span class="av">AI</span><p>عندي ${qs.length} ديال الأسئلة على المشروع ديالك، وجدتهم من داكشي اللي عطيتيني.</p></div>
+<div class="card">${qs.map((q,i)=>`<div class="q"><b>${i+1}. ${esc(q)}</b><textarea id="a${i}" data-a="${i}" placeholder="جاوب هنا">${esc(S.ans[i]||'')}</textarea></div>`).join('')}</div>
 ${errBox()}
-<div class="foot">${back()}<button class="btn" id="submit2" ${busy?'disabled':''}>${busy||'صيفط الأجوبة'}</button></div>`,
+<div class="foot">${back()}<button class="btn" id="submit2" ${busy?'disabled':''}>${busy||'صيفط الأجوبة'}</button></div>`},
 
-()=>{const r=S.research,done=r>=5;return `<h2>كنقلبو على الأقوى فمجالك</h2><p class="sub">كنجبدو السيتات والبائعين اللي كيبيعو أكثر فنفس المجال: الأوائل فـ Google، وبائعين فدول أخرى.</p>${notLive}
+()=>{const r=S.research,done=r>=5;return `<h2>كنقلبو على الأقوى فمجالك</h2><p class="sub">كنجبدو السيتات والبائعين اللي كيبيعو أكثر فنفس المجال: الأوائل فـ Google، وبائعين فدول أخرى.</p>${notLiveF()}
 <div class="card"><div class="prog"><i style="width:${r*20}%"></i></div><ul class="log">${['كنقلبو فـ Google على الأوائل فالمجال','كنقلبو على بائعين ف دول أخرى','كنحللو الديزاين، التصاور والأزرار','كنقارنو الأثمنة والعروض','كنختارو أقوى ديزاين ونزيدو عليه'].map((t,i)=>`<li class="${i<r?'ok':''}">${t}</li>`).join('')}</ul>
 ${done?'':`<button class="btn" id="runR" style="margin-top:16px">${r?'كيخدم…':'شوف المثال'}</button>`}</div>
 ${done?`<div class="comp">${[['أقوى سيت فالمجال فـ Google، فرنسا','ديزاين نقي، تصاور قبل وبعد، حجز فصفحة وحدة','تختار'],['بائع كبير فالإمارات','عروض باكات، آراء بالتصاور، Checkout سريع','كناخدو الباكات'],['بائع فإسبانيا','فيديوهات قصيرة فكل صفحة منتوج','كناخدو الفيديوهات']].map((c,i)=>`<div class="c"><span class="rank">${i+1}</span><div><b>${c[0]}</b><small>${c[1]}</small></div><span class="tag ${i?'wait':'ok'}">${c[2]}</span></div>`).join('')}</div>`:''}
 ${done?foot(3,'شوف الستور'):`<div class="foot">${back()}<span></span></div>`}`},
 
-()=>`<h2>الستور ديالك</h2><p class="sub">مبني على أقوى ديزاين، بسميتك، معلوماتك، بلاصتك وبالعربية.</p>${notLive}
+()=>`<h2>الستور ديالك</h2><p class="sub">مبني على أقوى ديزاين، بسميتك، معلوماتك، بلاصتك وبالعربية.</p>${notLiveF()}
 <div class="browser"><div class="bar"><i></i><i></i><i></i><span>https://${slug()}.wakala-ai.ma</span></div>
-<div class="site"><div class="sh"><div class="t"><h3>${esc(bizName())}</h3><p>${esc(S.city||nd().city)} · ${esc(nd().prod.b[2])}</p><button class="btn sun">${S.niche==='coop'?'شري دابا':S.niche==='hotel'?'حجز بيت':S.niche==='cafe'?'شوف المنيو':S.niche==='doc'?'حجز موعد':'طلب عرض'}</button></div>${ph('تصويرة واقعية كبيرة كتتوجد من التصاور ديالك',0)}</div>
+<div class="site"><div class="sh"><div class="t"><h3>${esc(nd().biz)}</h3><p>${esc(nd().city)} · ${esc(nd().prod.b[2])}</p><button class="btn sun">${S.niche==='coop'||S.niche==='shop'?'شري دابا':S.niche==='hotel'?'حجز بيت':S.niche==='cafe'?'شوف المنيو':S.niche==='doc'?'حجز موعد':'طلب عرض'}</button></div>${ph('تصويرة واقعية كبيرة كتتوجد من التصاور ديالك',0)}</div>
 <div class="secs">${nd().secs.map(s=>`<div><b>${s[0]}</b><span>${s[1]}</span></div>`).join('')}</div></div></div>
 <div class="card"><b>داكشي اللي فالستور</b><div class="checks">${['كل الصفحات بالعربية والفرنسية','متناسب مع التليفون والبيسي','Checkout وصفحة الشكر','الطلبات كيتجمعو عندك','البيكسل ديال Meta و TikTok و Snap','الوكالة تقدر تبدل أي حاجة من اللوحة'].map(x=>`<div>${x}</div>`).join('')}</div></div>
 ${foot(4,'كمل للصفحات والتصاور')}`,
 
-()=>`<h2>${S.niche==='coop'?'صفحة لكل منتوج':'صفحة لكل خدمة'}</h2><p class="sub">تصاور واقعية 100%: المنتوج وهو كيتستعمل، قبل وبعد.</p>${notLive}
+()=>`<h2>${S.niche==='coop'||S.niche==='shop'?'صفحة لكل منتوج':'صفحة لكل خدمة'}</h2><p class="sub">تصاور واقعية 100%: المنتوج وهو كيتستعمل، قبل وبعد.</p>${notLiveF()}
 <div class="browser"><div class="bar"><i></i><i></i><i></i><span>https://${slug()}.wakala-ai.ma/p/1</span></div>
 <div class="pp"><div class="gal">${ph('تصويرة المنتوج ولا الخدمة',0)}${ph('وهو كيتستعمل',1)}${ph('تفصيل قريب',2)}</div>
 <div><h3>${esc(nd().prod.t)}</h3><div class="price">${esc(nd().prod.p)}</div><ul>${nd().prod.b.map(x=>`<li>${x}</li>`).join('')}</ul>
 <div class="ba">${ph('<b>قبل</b>',1)}${ph('<b>من بعد</b>',2)}</div>
-<button class="btn" style="width:100%;margin-top:14px">${S.niche==='coop'?'زيد للسلة':'حجز دابا'}</button></div></div></div>
+<button class="btn" style="width:100%;margin-top:14px">${S.niche==='coop'||S.niche==='shop'?'زيد للسلة':'حجز دابا'}</button></div></div></div>
 ${S.niche==='coop'?`<div class="card"><b>باكات مقترحة</b><div class="checks"><div>باك الشعر: زيت + صابون + مشط، -15%</div><div>باك الهدية: زيت + أملو + علبة</div><div>باك العائلة: 3 زيوت، -20%</div></div></div>`:''}
 ${foot(5,'كمل للبوسطات')}`,
 
-()=>`<h2>بوسطات إنستغرام كتوقف السكرول</h2><p class="sub">كل بوسط فيه هوك: فالصورة نفسها، ولا فكلمة ولا جملة كتوقف الناس.</p>${notLive}
-<div class="posts">${nd().hooks.map((h,i)=>`<div class="post"><div class="ph ${photos.length?'has':''}" style="position:relative">${photos.length?`<img src="${photos[i%photos.length]}" alt="">`:'تصويرة واقعية واو'}<span class="hook">${h}</span></div><div class="cap"><b>${esc(slug())}</b> ${['شوف الفرق براسك','الرابط فالبيو','سول أي واحد جربها'][i]}</div></div>`).join('')}</div>
+()=>`<h2>بوسطات إنستغرام كتوقف السكرول</h2><p class="sub">كل بوسط فيه هوك: فالصورة نفسها، ولا فكلمة ولا جملة كتوقف الناس.</p>${notLiveF()}
+<div class="posts">${nd().hooks.map((h,i)=>`<div class="post"><div class="ph" style="position:relative">تصويرة واقعية واو<span class="hook">${h}</span></div><div class="cap"><b>${esc(slug())}</b> ${['شوف الفرق براسك','الرابط فالبيو','سول أي واحد جربها'][i]}</div></div>`).join('')}</div>
 ${foot(6,'كمل للفيديوهات')}`,
 
-()=>`<h2>فيديوهات فيرال بالدارجة</h2><p class="sub">أقوى الفيديوهات الفيرال فآخر 15 يوم فمجالك، معاودين بالمنتوج ولا الخدمة ديالك، والسكريبت بالدارجة كتشوفو قبل ما يتوجد الصوت.</p>${notLive}
+()=>`<h2>فيديوهات فيرال بالدارجة</h2><p class="sub">أقوى الفيديوهات الفيرال فآخر 15 يوم فمجالك، معاودين بالمنتوج ولا الخدمة ديالك، والسكريبت بالدارجة كتشوفو قبل ما يتوجد الصوت.</p>${notLiveF()}
 <div class="vids">${nd().vid.map((v,i)=>`<div class="vid">${ph('فيديو 9:16',i)}<div><h4>فيديو ${i+1}: ${i?'ترجمة وتعديل':'إعادة بالمنتوج ديالك'}</h4><div class="meta"><span class="tag">المصدر: ${v}</span><span class="tag wait">كيتسنى موافقتك على السكريبت</span></div>
 <div class="script">${nd().sc.map((l,j)=>`<div><b>${['الهوك','الوسط','النهاية'][j]}:</b> ${l}</div>`).join('')}</div>
 <div class="acts"><button class="btn sm">موافق على السكريبت</button><button class="btn ghost sm" data-chat>بدل السكريبت</button></div></div></div>`).join('')}</div>
@@ -277,7 +301,7 @@ async function submit1(){
   if(audio){const t=audio.type||'audio/webm';fd.append('audio',audio.name?audio:new File([audio],'audio.'+extOf(t),{type:t}))}
   files.forEach((f,i)=>fd.append('photos',f,f.name||('photo-'+(i+1)+'.'+extOf(f.type||'image/jpeg'))));
   const d=await api('project',fd);
-  S.proj={id:d.project.id};S.hasAudio=d.project.has_audio;S.nPhotos=d.project.photos;busy='';step(1);
+  S.proj={id:d.project.id};S.hasAudio=d.project.has_audio;S.nPhotos=d.project.photos;S.ans={};applyProject(d.project);busy='';step(0);poll();
  }catch(e){busy='';err='ما تسجلش: '+(e.message||e);render()}
 }
 async function submit2(){
@@ -301,8 +325,9 @@ async function restore(){
  if(!ME||ME.role!=='client')return;
  try{const d=await api('state');const p=d.project;
   if(!p){if(S.proj){S.proj=null;S.step=0;S.max=0;render()}return}
-  if(!S.proj||S.proj.id!==p.id){S.proj={id:p.id};S.niche=p.niche||S.niche;S.biz=p.business_name;S.city=p.city||'';S.phone=p.phone||'';S.desc=p.description||'';S.ans=p.answers||{};S.hasAudio=p.has_audio;S.nPhotos=p.photos;
-   const st=p.stage==='questions'?1:2;S.step=Math.max(S.step,st);S.max=Math.max(S.max,st);render()}
+  if(!S.proj||S.proj.id!==p.id){S.proj={id:p.id};S.niche=N[p.niche]?p.niche:S.niche;S.biz=p.business_name;S.city=p.city||'';S.phone=p.phone||'';S.desc=p.description||'';S.ans=p.answers||{};S.hasAudio=p.has_audio;S.nPhotos=p.photos;
+   const st=p.stage==='questions'?0:2;S.step=st;S.max=Math.max(S.max,st)}
+  applyProject(p);render();poll();
  }catch(e){}
 }
 
@@ -323,7 +348,8 @@ document.addEventListener('click',async e=>{
  if(t.dataset.step!==undefined)return step(+t.dataset.step);
  if(t.id==='submit1')return submit1();
  if(t.id==='submit2')return submit2();
- if(t.id==='newProj'){S.proj=null;S.step=0;S.max=0;S.ans={};S.chat=[];S.biz='';S.desc='';S.rec=0;audio=null;files=[];photos=[];return render()}
+ if(t.id==='reAnalyze'){try{const d=await api('analyze',{id:S.proj.id});applyProject(d.project);render();poll()}catch(e){err=e.message;render()}return}
+ if(t.id==='newProj'){S.pj=null;S.proj=null;S.step=0;S.max=0;S.ans={};S.chat=[];S.biz='';S.desc='';S.rec=0;audio=null;files=[];photos=[];return render()}
  if(t.id==='runR'&&!S.research){const tick=()=>{S.research++;render();if(S.research<5)setTimeout(tick,600)};return tick()}
  if(t.dataset.chat!==undefined||t.id==='fab'){$('chat').classList.add('open');$('chatIn').focus();return}
  if(t.id==='chatX')return $('chat').classList.remove('open');

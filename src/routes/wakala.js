@@ -165,8 +165,21 @@ setTimeout(() => {
   try {
     for (const p of q.all('SELECT * FROM wakala_projects ORDER BY id DESC LIMIT 5')) {
       const nPh = q.get("SELECT COUNT(*) n FROM wakala_files WHERE project_id = ? AND kind = 'photo'", p.id).n;
-      console.log('wakala project', JSON.stringify({ id: p.id, name: p.business_name, niche: p.niche, stage: p.stage, analysis: p.analysis_status, desc: String(p.description || '').slice(0, 200), transcript: String(p.transcript || '').slice(0, 200), photos: nPh }));
+      const an = json(p.analysis, null);
+      console.log('wakala project', JSON.stringify({ id: p.id, name: p.business_name, niche: p.niche, stage: p.stage, analysis: p.analysis_status, desc: String(p.description || '').slice(0, 200), transcript: String(p.transcript || '').slice(0, 200), photos: nPh, type: an && an.business_type, understood: an && an.understood, questions: json(p.questions, []) }));
       if (p.analysis_status !== 'done') analyze(p.id);
+    }
+    // تجربة وحدة بالكتبة ديال صاحب المشروع الأول وبالتصاور ديالو، فمشروع تجربة عند الإدارة (المشروع ديالو ما كيتقاسش)
+    const { setting, setSetting } = require('../db');
+    const src = q.get('SELECT * FROM wakala_projects WHERE id = 1');
+    const adm = q.get("SELECT id FROM users WHERE role = 'admin' ORDER BY id LIMIT 1");
+    if (src && adm && setting('wakala_test_text_1') !== 'done') {
+      setSetting('wakala_test_text_1', 'done');
+      const tid = Number(q.run("INSERT INTO wakala_projects(user_id, niche, business_name, city, description, questions, stage) VALUES (?,?,?,?,?,'[]','questions')",
+        adm.id, '', 'تجربة Claude: ' + src.business_name, '', 'انا محل تجاري ف دار بيضء و تا نبيع دوك الموديلات لي سيفطت ليك ت الحوايج').lastInsertRowid);
+      q.run("INSERT INTO wakala_files(project_id, kind, file, mime, size) SELECT ?, kind, file, mime, size FROM wakala_files WHERE project_id = ? AND kind = 'photo'", tid, src.id);
+      console.log('wakala test project', tid);
+      analyze(tid);
     }
   } catch (e) { console.error('wakala report', e.message); }
 }, 5000).unref();

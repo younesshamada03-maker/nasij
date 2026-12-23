@@ -232,7 +232,19 @@ function understood(){const P=S.pj||{},A=P.analysis;
 let pollT=null;
 function poll(){clearTimeout(pollT);const st=S.pj&&S.pj.analysis_status;if(!S.proj||st==='done'||st==='failed'||st==='nokey')return;
  pollT=setTimeout(async()=>{try{const d=await api('state');if(d.project&&d.project.id===S.proj.id){applyProject(d.project);render()}}catch(e){}poll()},3000)}
+let pollRT=null;
+function pollR(){clearTimeout(pollRT);if(!S.proj||!S.pj||S.pj.research_status!=='pending')return;pollRT=setTimeout(async()=>{try{const d=await api('state');if(d.project&&d.project.id===S.proj.id){applyProject(d.project);render()}}catch(e){}pollR()},4000)}
 function applyProject(p){S.pj=p;if(p.analysis&&p.analysis.niche&&N[p.analysis.niche])S.niche=p.analysis.niche}
+function exResearch(){const r=S.research,done=r>=5;return `<h2>كنقلبو على الأقوى فمجالك</h2><p class="sub">كنجبدو السيتات والبائعين اللي كيبيعو أكثر فنفس المجال: الأوائل فـ Google، وبائعين فدول أخرى.</p>${notLiveF()}
+<div class="card"><div class="prog"><i style="width:${r*20}%"></i></div><ul class="log">${['كنقلبو فـ Google على الأوائل فالمجال','كنقلبو على بائعين ف دول أخرى','كنحللو الديزاين، التصاور والأزرار','كنقارنو الأثمنة والعروض','كنختارو أقوى ديزاين ونزيدو عليه'].map((t,i)=>`<li class="${i<r?'ok':''}">${t}</li>`).join('')}</ul>
+${done?'':`<button class="btn" id="runR" style="margin-top:16px">${r?'كيخدم…':'شوف المثال'}</button>`}</div>
+${done?`<div class="comp">${[['أقوى سيت فالمجال فـ Google، فرنسا','ديزاين نقي، تصاور قبل وبعد، حجز فصفحة وحدة','تختار'],['بائع كبير فالإمارات','عروض باكات، آراء بالتصاور، Checkout سريع','كناخدو الباكات'],['بائع فإسبانيا','فيديوهات قصيرة فكل صفحة منتوج','كناخدو الفيديوهات']].map((c,i)=>`<div class="c"><span class="rank">${i+1}</span><div><b>${c[0]}</b><small>${c[1]}</small></div><span class="tag ${i?'wait':'ok'}">${c[2]}</span></div>`).join('')}</div>`:''}
+${done?foot(3,'شوف الستور'):`<div class="foot">${back()}<span></span></div>`}`}
+function researchView(R){const P=S.pj||{};const L=(t,a)=>a&&a.length?`<div><b>${t}</b><ul class="rl">${a.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:'';
+ return `<h2>هادو أقوى المنافسين فمجالك</h2><p class="sub">${esc(R.summary)}</p>
+ <div class="comp">${R.competitors.map((c,i)=>`<div class="c rc"><span class="rank">${i+1}</span><div><b><a href="${esc(c.url)}" target="_blank" rel="noopener noreferrer">${esc(c.name)}</a></b><small>${esc(c.country)}</small><p>${esc(c.strong)}</p>${c.take&&c.take.length?`<ul class="rl">${c.take.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}</div></div>`).join('')}</div>
+ <div class="card"><b>الخطة ديال السيت ديالك</b>${R.plan.style?`<p class="sub" style="margin-top:6px">${esc(R.plan.style)}</p>`:''}<div class="plan">${L('الأقسام',R.plan.sections)}${L('العروض والباكات',R.plan.offers)}${L('اللي غادي نزيدو على المنافسين',R.plan.extras)}</div></div>
+ ${foot(3,'شوف الستور')}`}
 const back=()=>S.step?`<button class="btn ghost" data-step="${S.step-1}">رجع</button>`:'<span></span>';
 const foot=(next,label='كمل')=>`<div class="foot">${back()}<button class="btn" data-next="${next}">${label}</button></div>`;
 const errBox=()=>err?`<p role="alert" style="color:#d93025;margin-top:14px;font-weight:600">${esc(err)}</p>`:'';
@@ -264,11 +276,13 @@ return `<h2>زوج دقايق ديال الأسئلة</h2><p class="sub">باق�
 ${errBox()}
 <div class="foot">${back()}<button class="btn" id="submit2" ${busy?'disabled':''}>${busy||'صيفط الأجوبة'}</button></div>`},
 
-()=>{const r=S.research,done=r>=5;return `<h2>كنقلبو على الأقوى فمجالك</h2><p class="sub">كنجبدو السيتات والبائعين اللي كيبيعو أكثر فنفس المجال: الأوائل فـ Google، وبائعين فدول أخرى.</p>${notLiveF()}
-<div class="card"><div class="prog"><i style="width:${r*20}%"></i></div><ul class="log">${['كنقلبو فـ Google على الأوائل فالمجال','كنقلبو على بائعين ف دول أخرى','كنحللو الديزاين، التصاور والأزرار','كنقارنو الأثمنة والعروض','كنختارو أقوى ديزاين ونزيدو عليه'].map((t,i)=>`<li class="${i<r?'ok':''}">${t}</li>`).join('')}</ul>
-${done?'':`<button class="btn" id="runR" style="margin-top:16px">${r?'كيخدم…':'شوف المثال'}</button>`}</div>
-${done?`<div class="comp">${[['أقوى سيت فالمجال فـ Google، فرنسا','ديزاين نقي، تصاور قبل وبعد، حجز فصفحة وحدة','تختار'],['بائع كبير فالإمارات','عروض باكات، آراء بالتصاور، Checkout سريع','كناخدو الباكات'],['بائع فإسبانيا','فيديوهات قصيرة فكل صفحة منتوج','كناخدو الفيديوهات']].map((c,i)=>`<div class="c"><span class="rank">${i+1}</span><div><b>${c[0]}</b><small>${c[1]}</small></div><span class="tag ${i?'wait':'ok'}">${c[2]}</span></div>`).join('')}</div>`:''}
-${done?foot(3,'شوف الستور'):`<div class="foot">${back()}<span></span></div>`}`},
+()=>{const P=S.pj||{},st=P.research_status,R=P.research;
+ if(st==='off'||!S.pj)return exResearch();
+ if(R&&st==='done')return researchView(R);
+ if(st==='pending')return `<h2>كنقلبو على الأقوى فمجالك</h2><p class="sub">كنقلبو فـ Google وفدول أخرى على اللي كيبيعو أكثر فنفس المجال ديالك، وكنحلو السيتات ديالهم.</p><div class="card think"><div class="spin" aria-hidden="true"></div><div><b>البحث خدام…</b><p class="sub" style="margin-top:4px">كياخد من دقيقة حتى 3 دقايق. خلي الصفحة محلولة.</p></div></div><div class="foot">${back()}<span></span></div>`;
+ return `<h2>كنقلبو على الأقوى فمجالك</h2><p class="sub">كنقلبو فـ Google وفدول أخرى على اللي كيبيعو أكثر فنفس المجال ديالك، وكنحلو السيتات ديالهم باش ناخدو الأحسن.</p>
+ ${st==='failed'?'<p role="alert" style="color:#d93025;font-weight:600;margin-top:14px">البحث ما خدمش هاد المرة. عاود جرب.</p>':''}${errBox()}
+ <div class="foot">${back()}<button class="btn" id="runResearch">${st==='failed'?'عاود البحث':'بدا البحث'}</button></div>`},
 
 ()=>`<h2>الستور ديالك</h2><p class="sub">مبني على أقوى ديزاين، بسميتك، معلوماتك، بلاصتك وبالعربية.</p>${notLiveF()}
 <div class="browser"><div class="bar"><i></i><i></i><i></i><span>https://${slug()}.wakala-ai.ma</span></div>
@@ -349,7 +363,7 @@ async function restore(){
   if(!p){if(S.proj){S.proj=null;S.step=0;S.max=0;render()}return}
   if(!S.proj||S.proj.id!==p.id){S.proj={id:p.id};S.niche=N[p.niche]?p.niche:S.niche;S.biz=p.business_name;S.city=p.city||'';S.phone=p.phone||'';S.desc=p.description||'';S.ans=p.answers||{};S.hasAudio=p.has_audio;S.nPhotos=p.photos;
    const st=p.stage==='questions'?0:2;S.step=st;S.max=Math.max(S.max,st)}
-  applyProject(p);render();poll();
+  applyProject(p);render();poll();pollR();
  }catch(e){}
 }
 
@@ -371,6 +385,7 @@ document.addEventListener('click',async e=>{
  if(t.dataset.step!==undefined)return step(+t.dataset.step);
  if(t.id==='submit1')return submit1();
  if(t.id==='submit2')return submit2();
+ if(t.id==='runResearch'){try{const d=await api('research',{id:S.proj.id});applyProject(d.project);render();pollR()}catch(e){err=e.message;render()}return}
  if(t.id==='reAnalyze'){try{const d=await api('analyze',{id:S.proj.id});applyProject(d.project);render();poll()}catch(e){err=e.message;render()}return}
  if(t.id==='newProj'){S.speech='';S.pj=null;S.proj=null;S.step=0;S.max=0;S.ans={};S.chat=[];S.biz='';S.desc='';S.rec=0;audio=null;files=[];photos=[];return render()}
  if(t.id==='runR'&&!S.research){const tick=()=>{S.research++;render();if(S.research<5)setTimeout(tick,600)};return tick()}

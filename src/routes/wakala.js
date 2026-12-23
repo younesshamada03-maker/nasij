@@ -46,7 +46,7 @@ CREATE TABLE IF NOT EXISTS wakala_changes (
 CREATE INDEX IF NOT EXISTS wakala_projects_user ON wakala_projects(user_id);`;
 }
 
-for (const [c, t] of [['analysis', 'TEXT'], ['analysis_status', 'TEXT'], ['analysis_error', 'TEXT'], ['transcript', 'TEXT'], ['transcript_status', 'TEXT']]) {
+for (const [c, t] of [['research', 'TEXT'], ['research_status', 'TEXT'], ['research_error', 'TEXT'], ['analysis', 'TEXT'], ['analysis_status', 'TEXT'], ['analysis_error', 'TEXT'], ['transcript', 'TEXT'], ['transcript_status', 'TEXT']]) {
   try { db.exec(`ALTER TABLE wakala_projects ADD COLUMN ${c} ${t}`); } catch {}
 }
 
@@ -66,7 +66,7 @@ const NICHES = { shop: 'محل تجاري ولا متجر', doc: 'طبيب ول�
 const isWakala = u => u && u.role === 'client';
 const json = (s, d) => { try { return JSON.parse(s); } catch { return d; } };
 const clip = (s, n) => String(s ?? '').trim().slice(0, n);
-const VER = '3';
+const VER = '4';
 
 // ═════════ الفهم: الأوديو ← كتبة، ومن بعد Claude كيفهم المشروع ويوجد الأسئلة ═════════
 const sttOn = () => !!(process.env.ELEVENLABS_API_KEY || '').trim();
@@ -158,6 +158,67 @@ async function analyze(id) {
     console.error('wakala analyze', id, e.message);
     q.run("UPDATE wakala_projects SET analysis_status = 'failed', analysis_error = ? WHERE id = ?", String(e.message || e).slice(0, 300), id);
   } finally { running.delete(id); }
+}
+
+// ═════════ الخطوة 3: البحث على أقوى المنافسين (Claude + البحث فالويب) ═════════
+// كيتخلص: 10 دولار لكل 1000 بحث + التوكنز. مسدود حتى كتحلو الإدارة (setting wakala_research_on = 1)
+const researchOn = () => aiOn() && require('../db').setting('wakala_research_on') === '1';
+const R_SYSTEM = `أنت باحث فالتسويق ديال "وكالة AI". عندك مشروع ديال كليان مغربي. خدمتك تقلب فالويب على أقوى المنافسين فنفس المجال:
+- الأوائل فـ Google فالمغرب لنفس النوع ديال النشاط والمدينة إلا كانت.
+- وبائعين ولا سيتات قوية بزاف فدول أخرى (فرنسا، الإمارات، السعودية، تركيا، أمريكا...) فنفس المنتوج ولا الخدمة.
+استعمل البحث، وحل السيتات المهمة باش تشوف بعينيك الديزاين، العروض، التصاور، الأزرار والطلب ولا الحجز.
+القواعد:
+- غير السيتات اللي لقيتي فعلا فالبحث، بالرابط ديالها الصحيح. ما تخترعش سميات ولا روابط ولا أرقام.
+- إلا ما لقيتيش شي حاجة، قولها.
+- كتب بالدارجة المغربية بحروف عربية، جمل قصيرة وواضحة.
+فالأخير جاوب بـ JSON واحد فقط بلا حتى كتبة قبلو ولا من بعدو:
+{"summary":"جوج حتى 3 جمل: شنو لقينا فهاد المجال","competitors":[{"name":"","url":"https://...","country":"","strong":"علاش قوي (الديزاين، العروض، التصاور، الطلب...)","take":["شنو غادي ناخدو منو للكليان"]}],"plan":{"style":"الستايل اللي كنقترحو للسيت","sections":["الأقسام ديال السيت بالترتيب"],"offers":["عروض ولا باكات كنقترحو"],"extras":["حوايج ما عندهمش المنافسين وغادي نزيدوهم"]}}
+خاص يكونو بين 3 و 5 ديال المنافسين، فيهم على الأقل واحد من برا المغرب.`;
+
+async function research(id) {
+  const key = 'r' + id;
+  if (running.has(key)) return;
+  running.add(key);
+  try {
+    const p = q.get('SELECT * FROM wakala_projects WHERE id = ?', id);
+    if (!p) return;
+    if (!researchOn()) { q.run("UPDATE wakala_projects SET research_status = 'off' WHERE id = ?", id); return; }
+    q.run("UPDATE wakala_projects SET research_status = 'pending', research_error = NULL WHERE id = ?", id);
+    const a = json(p.analysis, {}) || {};
+    const qs = json(p.questions, []), ans = json(p.answers, {});
+    const text = [
+      `المشروع: ${p.business_name}`, `المدينة: ${a.city || p.city || '—'}`, `النشاط: ${a.business_type || NICHES[p.niche] || '—'}`,
+      `كيبيع ولا كيقدم: ${(a.sells || []).join('، ') || '—'}`, `شنو فهمنا: ${a.understood || p.description || '—'}`,
+      `الأسئلة والأجوبة:\n${qs.map((x, i) => `- ${x}\n  ${ans[i] || '—'}`).join('\n')}`,
+    ].join('\n');
+    const messages = [{ role: 'user', content: text }];
+    const tools = [{ type: 'web_search_20260318', name: 'web_search', max_uses: 8 }, { type: 'web_fetch_20260318', name: 'web_fetch', max_uses: 5 }];
+    let res, searches = 0;
+    for (let turn = 0; turn < 4; turn++) {
+      res = await require('../ai').client().messages.create({
+        model: require('../db').setting('ai_text_model') || 'claude-opus-5-5', max_tokens: 8000, system: R_SYSTEM, tools, messages,
+      }, { timeout: 300e3 });
+      searches += (res.usage && res.usage.server_tool_use && res.usage.server_tool_use.web_search_requests) || 0;
+      if (res.stop_reason !== 'pause_turn') break;
+      messages.push({ role: 'assistant', content: res.content });
+    }
+    if (res.stop_reason === 'refusal') throw new Error('رفض النموذج');
+    const raw = res.content.filter(b => b.type === 'text').map(b => b.text).join('');
+    const m = raw.match(/\{[\s\S]*\}/);
+    if (!m) throw new Error('الجواب ماشي JSON');
+    const r = JSON.parse(m[0]);
+    const comps = (Array.isArray(r.competitors) ? r.competitors : []).filter(c => c && /^https?:\/\//.test(String(c.url || ''))).slice(0, 5).map(c => ({
+      name: clip(c.name, 120), url: clip(c.url, 400), country: clip(c.country, 60), strong: clip(c.strong, 600), take: (Array.isArray(c.take) ? c.take : []).slice(0, 5).map(x => clip(x, 240)) }));
+    if (!comps.length) throw new Error('ما لقيناش منافسين');
+    const pl = r.plan || {};
+    const arr = (v, n) => (Array.isArray(v) ? v : []).slice(0, n).map(x => clip(x, 240)).filter(Boolean);
+    const out = { summary: clip(r.summary, 900), competitors: comps, plan: { style: clip(pl.style, 400), sections: arr(pl.sections, 10), offers: arr(pl.offers, 6), extras: arr(pl.extras, 6) }, searches, at: new Date().toISOString() };
+    q.run("UPDATE wakala_projects SET research = ?, research_status = 'done', updated_at = datetime('now') WHERE id = ?", JSON.stringify(out), id);
+    console.log('wakala researched', JSON.stringify({ id, model: res.model, searches, usage: res.usage && { in: res.usage.input_tokens, out: res.usage.output_tokens }, ...out }));
+  } catch (e) {
+    console.error('wakala research', id, e.message);
+    q.run("UPDATE wakala_projects SET research_status = 'failed', research_error = ? WHERE id = ?", String(e.message || e).slice(0, 300), id);
+  } finally { running.delete(key); }
 }
 
 // تقرير صغير فالـ logs ملي كيبدا السيرفر: آخر المشاريع، واللي ما تفهمش كيتعاود
@@ -302,6 +363,7 @@ function projectOut(p) {
     has_audio: files.some(f => f.kind === 'audio'), photos: files.filter(f => f.kind === 'photo').length,
     changes: q.get('SELECT COUNT(*) n FROM wakala_changes WHERE project_id = ?', p.id).n,
     analysis: json(p.analysis, null), analysis_status: running.has(p.id) ? 'pending' : (p.analysis_status || null),
+    research: json(p.research, null), research_status: running.has('r' + p.id) ? 'pending' : (p.research_status || (researchOn() ? null : 'off')),
     transcript_status: p.transcript_status || null, has_speech: p.transcript_status === 'browser' && !!p.transcript,
   };
 }
@@ -335,6 +397,13 @@ api.post('/analyze', express.json({ limit: '10kb' }), (req, res) => {
   const p = own(req, (req.body || {}).id);
   if (!p) return res.status(404).json({ ok: false, error: 'المشروع ما لقيناهش' });
   if (p.analysis_status === 'failed' || p.analysis_status === 'nokey' || !p.analysis_status) analyze(p.id);
+  res.json({ ok: true, project: projectOut(own(req, p.id)) });
+});
+api.post('/research', express.json({ limit: '10kb' }), (req, res) => {
+  const p = own(req, (req.body || {}).id);
+  if (!p) return res.status(404).json({ ok: false, error: 'المشروع ما لقيناهش' });
+  if (p.analysis_status !== 'done') return res.status(400).json({ ok: false, error: 'خاص الفهم ديال المشروع يسالي أولا' });
+  if (p.research_status !== 'done' && p.research_status !== 'pending') research(p.id);
   res.json({ ok: true, project: projectOut(own(req, p.id)) });
 });
 api.post('/answers', express.json({ limit: '200kb' }), (req, res) => {
@@ -399,6 +468,7 @@ admin.get('/:id', (req, res, next) => {
   <label>المرحلة<select name="stage">${Object.entries(STAGES).map(([k, v]) => `<option value="${k}"${p.stage === k ? ' selected' : ''}>${v}</option>`).join('')}</select></label><button class="btn">حفظ</button></form>
   <form method="post" action="/admin/wakala/${p.id}/analyze" style="margin-top:10px">${csrfInput(req)}<button class="btn ghost">عاود الفهم بالـ AI</button></form></div>
   ${(() => { const a = json(p.analysis, null); return a ? `<div class="card"><h3>شنو فهم الـ AI</h3><p>${h(a.understood)}</p><p class="wk-mute">${h(a.business_type)}${a.sells && a.sells.length ? ' · ' + h(a.sells.join('، ')) : ''}${a.goal ? ' · ' + h(a.goal) : ''}</p></div>` : `<div class="card"><h3>شنو فهم الـ AI</h3><p class="wk-mute">${h({ pending: 'كيخدم…', failed: 'ما خدمش: ' + (p.analysis_error || ''), nokey: 'خاص ANTHROPIC_API_KEY' }[p.analysis_status] || 'مازال')}</p></div>`; })()}
+  ${(() => { const r = json(p.research, null); return r ? `<div class="card"><h3>البحث على المنافسين</h3><p>${h(r.summary)}</p><ol class="wk-ol">${r.competitors.map(c => `<li><a href="${h(c.url)}" target="_blank" rel="noopener noreferrer">${h(c.name)}</a> <span class="wk-mute">${h(c.country)}</span><br>${h(c.strong)}</li>`).join('')}</ol></div>` : `<div class="card"><h3>البحث على المنافسين</h3><p class="wk-mute">${h({ pending: 'كيخدم…', failed: 'ما خدمش: ' + (p.research_error || ''), off: 'مسدود حتى توافق على الثمن' }[p.research_status] || 'مازال')}</p><form method="post" action="/admin/wakala/${p.id}/research">${csrfInput(req)}<button class="btn ghost">دير البحث</button></form></div>`; })()}
   ${p.description ? `<div class="card"><h3>الكتبة</h3><p>${h(p.description)}</p></div>` : ''}
   ${p.transcript ? `<div class="card"><h3>الأوديو بالكتبة</h3><p>${h(p.transcript)}</p></div>` : ''}
   ${aud.length ? `<div class="card"><h3>الأوديو</h3>${aud.map(f => `<audio controls preload="none" src="/wakala/file/${f.id}"></audio>`).join('')}</div>` : ''}
@@ -412,6 +482,13 @@ admin.post('/:id/analyze', (req, res) => {
   q.run("UPDATE wakala_projects SET analysis_status = NULL WHERE id = ?", id);
   analyze(id);
   redirectMsg(res, '/admin/wakala/' + id, 'الـ AI كيعاود يفهم المشروع، جدد الصفحة من بعد شي ثواني');
+});
+admin.post('/:id/research', (req, res) => {
+  const id = Number(req.params.id) || 0;
+  if (!researchOn()) return redirectMsg(res, '/admin/wakala/' + id, 'البحث مسدود حتى توافق على الثمن', true);
+  q.run("UPDATE wakala_projects SET research_status = NULL WHERE id = ?", id);
+  research(id);
+  redirectMsg(res, '/admin/wakala/' + id, 'البحث بدا، جدد الصفحة من بعد دقيقة ولا جوج');
 });
 admin.post('/:id/stage', (req, res) => {
   const id = Number(req.params.id) || 0;

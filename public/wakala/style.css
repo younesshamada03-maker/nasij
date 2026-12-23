@@ -294,3 +294,7 @@ a.btn,a.logo{text-decoration:none;color:inherit}a.btn{color:#fff}a.btn.line{colo
 .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px 18px;margin:16px 0 0}
 .facts div{border-top:1px solid var(--line);padding-top:10px}.facts dt{font-size:13px;color:var(--mute)}.facts dd{margin:2px 0 0;font-weight:600}
 .warn{margin-top:14px;padding:10px 12px;border-radius:12px;background:var(--soft);font-size:14px;line-height:1.6}
+.rc p{margin:6px 0 0;font-size:14px;line-height:1.6;color:var(--ink)}
+.rc a{color:var(--blue2);text-decoration:none}.rc a:hover{text-decoration:underline}
+.rl{margin:6px 0 0;padding-inline-start:18px;font-size:14px;line-height:1.6}
+.plan{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:12px}

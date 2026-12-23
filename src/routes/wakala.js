@@ -175,14 +175,14 @@ const R_SYSTEM = `أنت باحث فالتسويق ديال "وكالة AI". ع�
 {"summary":"جوج حتى 3 جمل: شنو لقينا فهاد المجال","competitors":[{"name":"","url":"https://...","country":"","strong":"علاش قوي (الديزاين، العروض، التصاور، الطلب...)","take":["شنو غادي ناخدو منو للكليان"]}],"plan":{"style":"الستايل اللي كنقترحو للسيت","sections":["الأقسام ديال السيت بالترتيب"],"offers":["عروض ولا باكات كنقترحو"],"extras":["حوايج ما عندهمش المنافسين وغادي نزيدوهم"]}}
 خاص يكونو بين 3 و 5 ديال المنافسين، فيهم على الأقل واحد من برا المغرب.`;
 
-async function research(id) {
+async function research(id, force = false) {
   const key = 'r' + id;
   if (running.has(key)) return;
   running.add(key);
   try {
     const p = q.get('SELECT * FROM wakala_projects WHERE id = ?', id);
     if (!p) return;
-    if (!researchOn()) { q.run("UPDATE wakala_projects SET research_status = 'off' WHERE id = ?", id); return; }
+    if (!researchOn() && !(force && aiOn())) { q.run("UPDATE wakala_projects SET research_status = 'off' WHERE id = ?", id); return; }
     q.run("UPDATE wakala_projects SET research_status = 'pending', research_error = NULL WHERE id = ?", id);
     const a = json(p.analysis, {}) || {};
     const qs = json(p.questions, []), ans = json(p.answers, {});
@@ -258,6 +258,11 @@ setTimeout(() => {
         console.log('wakala test project', tid, niche);
         analyze(tid);
       }
+    }
+    // بحث حقيقي واحد على التعاونية ديال التجربة (وافق عليه صاحب المشروع 2026-12-23 20:33)
+    if (setting('wakala_research_coop_1') !== 'done') {
+      const co = q.get("SELECT id FROM wakala_projects WHERE niche = 'coop' AND business_name LIKE 'تجربة Claude:%' AND analysis_status = 'done' ORDER BY id LIMIT 1");
+      if (co) { setSetting('wakala_research_coop_1', 'done'); console.log('wakala research run', co.id); research(co.id, true); }
     }
   } catch (e) { console.error('wakala report', e.message); }
 }, 5000).unref();

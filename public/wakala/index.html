@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>وكالة AI</title>
+<meta name="description" content="هضر على مشروعك بالأوديو وزيد تصاور، ووكالة AI كتقاد ليك السيت، التصاور، بوسطات إنستغرام والفيديوهات.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/wakala/style.css?v={{V}}">
+<!--CSRF-->
+</head>
+<body>
+<div class="glow" aria-hidden="true"></div>
+<div class="note"><b>نسخة تجريبية:</b> الحساب، الأوديو، التصاور، الأجوبة وطلبات التعديل كيتسجلو بصح. الخطوات من 3 حتى 7 مازال مثال.</div>
+<header class="top"><div class="navp">
+  <button class="logo" id="goHome"><svg viewBox="0 0 16 26" aria-hidden="true"><rect x="0" y="9" width="3" height="8" rx="1.5"/><rect x="4.3" y="4" width="3" height="18" rx="1.5"/><rect x="8.6" y="0" width="3" height="26" rx="1.5"/><rect x="12.9" y="7" width="3" height="12" rx="1.5"/></svg>وكالة AI<span class="beta">تجربة</span></button>
+  <nav class="tabs" id="tabs">
+    <button data-v="home">الصفحة الأولى</button>
+    <button data-v="app">المشروع ديالي</button>
+  </nav>
+  <div class="end" id="authBtns"></div>
+</div>
+<div class="mobtabs" id="mtabs"><button data-v="home">الصفحة الأولى</button><button data-v="app">المشروع ديالي</button></div>
+</header>
+<main id="main"></main>
+<button class="fab" id="fab" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>بدّل شي حاجة</button>
+<div class="chat" id="chat" role="dialog" aria-label="طلب تعديل">
+  <header><b>قول ليا شنو بغيتي تبدل</b><button id="chatX" aria-label="سد">×</button></header>
+  <div class="msgs" id="msgs"></div>
+  <form id="chatF"><input id="chatIn" placeholder="مثلا: بدل لون الزر للأخضر"><button type="button" class="mic" id="chatMic" aria-label="سجل أوديو">أوديو</button><button>صيفط</button></form>
+</div>
+<!--ME-->
+<script src="/static/wakala/app.js?v={{V}}"></script>
+</body>
+</html>

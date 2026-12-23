@@ -46,7 +46,7 @@ app.use(csrfCheck);
 if (process.env.WINGS !== 'all') {
   const HIDE = [/^\/m\/(studio|test|assistant|agents|claude|own|stores|import|welcome|ai)(\/|$)/, /^\/mystore(\/|$)/, /^\/c(\/|$)/, /^\/wa(\/|$)/,
     /^\/admin\/(lab|dropship|clients|agency|markets|transfer|wa)(\/|$)/, /^\/f\/lab(\/|$)/, /^\/(for|join)\/(coop|business)(\/|$)/];
-  const HOMES = { admin: '/admin', marketer: '/m/catalog', factory: '/f/products', agent: '/agent', warehouse: '/warehouse' };
+  const HOMES = { admin: '/admin', marketer: '/m/catalog', factory: '/f/products', agent: '/agent', warehouse: '/warehouse', client: '/wakala#app' };
   app.use((req, res, next) => {
     if (req.method !== 'GET') return next();
     if (req.path === '/m' || req.path === '/m/') return res.redirect(HOMES.marketer);
@@ -55,6 +55,8 @@ if (process.env.WINGS !== 'all') {
     next();
   });
 }
+// وكالة AI: واجهة بوحدها فـ /wakala، والإدارة ديالها فـ /admin/wakala
+app.use(require('./src/routes/wakala').router);
 app.use(require('./src/routes/hub').router);
 app.use(require('./src/routes/runs'));
 app.use(require('./src/routes/common').router);
@@ -78,6 +80,7 @@ app.use('/admin/lab', require('./src/routes/lab').admin);
 app.use('/admin/radar', require('./src/routes/radar'));
 app.use('/admin/health', require('./src/routes/radar').health);
 app.use('/admin/clients', require('./src/routes/agency').admin);
+app.use('/admin/wakala', require('./src/routes/wakala').admin);
 app.use('/admin', require('./src/routes/expand'));
 app.use('/admin', require('./src/routes/admin'));
 

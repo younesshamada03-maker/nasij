@@ -89,7 +89,7 @@ h2{font-size:clamp(1.75rem,4.2vw,2.9rem);font-weight:700}h3{font-size:1.45rem}
 .stage .spk.f1,.stage .spk.f2,.stage .spk.f3{position:absolute;color:var(--rg);animation:tw 3.6s ease-in-out infinite}
 .spk.f1{width:22px;height:22px;top:18%;left:20%}.spk.f2{width:14px;height:14px;top:70%;left:44%;animation-delay:-1.2s!important;color:var(--lav)!important}.spk.f3{width:18px;height:18px;top:12%;right:24%;animation-delay:-2.4s!important}
 @keyframes tw{0%,100%{opacity:.25;scale:.7}50%{opacity:1;scale:1.1}}
-@media (max-width:860px){.hero{padding-top:24px}.hero-in{grid-template-columns:minmax(0,1fr);gap:18px}.hero-tx{text-align:center}.kicker,.ctas,.mini{justify-content:center}.squig{inset-inline-start:50%;translate:50% 0}.lead{margin-inline:auto}.stage{height:min(118vw,520px)}.pola{width:clamp(96px,27vw,130px)}.stk.s1{left:0}.stk.s3{right:0}}
+@media (max-width:860px){.hero{padding-top:24px}.hero-in{grid-template-columns:minmax(0,1fr);gap:18px}.hero-tx{text-align:center}.kicker,.ctas,.mini{justify-content:center}.squig{inset-inline-start:50%;translate:50% 0}.lead{margin-inline:auto}.stage{height:min(118vw,520px)}.pola{width:clamp(96px,27vw,130px)}.stk.s1{left:0}.stk.s3{right:0}.stage .pola{--z:24px}.p0{left:3%}.p1{right:3%}.p2{left:4%}.p3{right:4%}}
 
 /* حبوب الخدمات */
 .pills{overflow:hidden;padding:14px 0;background:#fff;border-block:1px solid var(--line);margin:20px 0}
@@ -99,7 +99,7 @@ h2{font-size:clamp(1.75rem,4.2vw,2.9rem);font-weight:700}h3{font-size:1.45rem}
 
 /* السكاشن */
 .sec{position:relative;padding:clamp(56px,8vw,100px) 0}
-main>section,.pills{overflow-x:clip}
+main>section,.pills{overflow-x:clip}.hero{overflow:hidden}
 .sh{text-align:center;max-width:720px;margin:0 auto 38px}.sh p{color:#6b4659;margin:10px 0 0}
 .eyebrow{display:inline-flex;align-items:center;gap:6px;margin:0 0 10px!important;font-size:.88rem;font-weight:600;color:var(--rose)!important;letter-spacing:.02em}
 [data-rv]{opacity:0;transform:translateY(26px);transition:opacity .9s var(--ease),transform .9s var(--ease);transition-delay:calc(var(--d,0)*.08s)}[data-rv].in{opacity:1;transform:none}

@@ -134,9 +134,10 @@ col*=1.-.32*length(uv-.5);gl_FragColor=vec4(col,1.);}`;
     const upd = () => {
       const r = hz.getBoundingClientRect(), tot = r.height - innerHeight;
       const p = clamp(-r.top / Math.max(1, tot), 0, 1);
-      tr.style.setProperty('--hx', (p * (n - 1) * innerWidth).toFixed(1));
+      const q = p * (n - 1), k0 = Math.min(n - 2, Math.floor(q)), f = q - k0, e = f < .3 ? 0 : f > .7 ? 1 : (1 - Math.cos((f - .3) / .4 * Math.PI)) / 2, qq = n > 1 ? k0 + e : 0;
+      tr.style.setProperty('--hx', (qq * innerWidth).toFixed(1));
       hz.style.setProperty('--hp', p.toFixed(3));
-      ps.forEach((el, k) => el.style.setProperty('--pr', clamp(p * (n - 1) - k, -1, 1).toFixed(3)));
+      ps.forEach((el, k) => el.style.setProperty('--pr', clamp(qq - k, -1, 1).toFixed(3)));
     };
     let tk = false; addEventListener('scroll', () => { if (!tk) { tk = true; requestAnimationFrame(() => { tk = false; upd(); }); } }, { passive: true }); addEventListener('resize', upd); upd();
   });

@@ -583,7 +583,7 @@ body.v7{background:var(--ink)}
 .pv-b{margin-top:6px}
 .pv-b .lead{margin:0 auto;max-width:60ch}
 .pv-b .ctas{justify-content:center;margin:22px 0 0}
-.pt{position:relative;width:100%;height:min(64vh,600px);margin-top:-10px;perspective:1600px;touch-action:pan-y;user-select:none}
+.pt{position:relative;width:100%;height:min(58vh,540px);margin-top:-10px;perspective:1600px;touch-action:pan-y;user-select:none}
 .door{position:absolute;left:50%;bottom:16%;width:min(300px,46vw);height:86%;transform:translateX(-50%);pointer-events:none}
 .door-l{position:absolute;inset:0;border-radius:999px 999px 0 0;border:2px solid color-mix(in srgb,var(--tint) 80%,#fff 0%);box-shadow:0 0 30px color-mix(in srgb,var(--tint) 60%,transparent),inset 0 0 40px color-mix(in srgb,var(--tint) 45%,transparent);transition:border-color 1s,box-shadow 1s}
 .door-l::before{content:"";position:absolute;inset:14px;border-radius:inherit;border:1px solid color-mix(in srgb,var(--tint) 40%,transparent)}

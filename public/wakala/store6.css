@@ -559,3 +559,7 @@ section{position:relative}
 }
 @media (max-width:360px){.grid{grid-template-columns:minmax(0,1fr)}}
 @media (prefers-reduced-motion:reduce){.th-ring{animation:none!important}}
+body.v5{overflow-x:clip}
+.th-big{height:64%;top:3%}
+.th-cap{bottom:11%}
+@media (max-width:780px){.th-big{top:1%;height:58%}.th-cap{bottom:15%}}

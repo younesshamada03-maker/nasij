@@ -1,0 +1,1243 @@
+{
+ "v": 3,
+ "kind": "cars",
+ "theme": "c1",
+ "slug": "faouzi-cars",
+ "langs": [
+  "ar",
+  "fr",
+  "en"
+ ],
+ "brand": {
+  "name": "Faouzi Car",
+  "phone": "0610057018",
+  "phone2": "0661977085",
+  "whatsapp": "212610057018",
+  "instagram": "faouzi__cars",
+  "facebook": "https://www.facebook.com/profile.php?id=61565528627961",
+  "city": {
+   "ar": "الرباط",
+   "fr": "Rabat",
+   "en": "Rabat"
+  },
+  "home": "RBA"
+ },
+ "media": {
+  "url": "https://d2ol7oe51mr4n9.cloudfront.net/user_3JSJb3mszUPFt8rSIDSGQIfJutO/f43b6a79-2652-42cd-87b7-6da9edc4e782.tar",
+  "sha256": "09944ea8f9ed312a8f29e79c593edf9a3fec7b50d26d1a45314788aad7f30624"
+ },
+ "ui": {
+  "nav": {
+   "ar": [
+    "الأسطول",
+    "المطارات",
+    "كيف نشتغل",
+    "الجالية",
+    "أسئلة"
+   ],
+   "fr": [
+    "Flotte",
+    "Aéroports",
+    "Comment ça marche",
+    "MRE",
+    "Questions"
+   ],
+   "en": [
+    "Fleet",
+    "Airports",
+    "How it works",
+    "Abroad",
+    "FAQ"
+   ]
+  },
+  "title": {
+   "ar": "Faouzi Car · كراء السيارات في جميع مطارات المغرب",
+   "fr": "Faouzi Car · Location de voiture dans tous les aéroports du Maroc",
+   "en": "Faouzi Car · Car rental at every airport in Morocco"
+  },
+  "desc": {
+   "ar": "كراء سيارات حديثة بكامل التجهيزات، مع التسليم في جميع مطارات المغرب 24/24.",
+   "fr": "Location de voitures récentes full options, livrées dans tous les aéroports du Maroc 24h/24.",
+   "en": "Recent, fully equipped rental cars delivered at every airport in Morocco, 24/7."
+  },
+  "book": {
+   "ar": "احجز سيارتك",
+   "fr": "Réserver",
+   "en": "Book a car"
+  },
+  "call": {
+   "ar": "اتصل",
+   "fr": "Appeler",
+   "en": "Call"
+  },
+  "kicker": {
+   "ar": "كراء السيارات · جميع مطارات المغرب · 24/24",
+   "fr": "Location de voiture · tous les aéroports du Maroc · 24h/24",
+   "en": "Car rental · every airport in Morocco · 24/7"
+  },
+  "h1": {
+   "ar": "سيارتك تنتظرك\nعند باب المطار.",
+   "fr": "Votre voiture vous attend\nà la sortie de l’aéroport.",
+   "en": "Your car is waiting\nat the airport door."
+  },
+  "sub": {
+   "ar": "اختر سيارتك، وحدد المطار والساعة، ونسلّمك المفاتيح في الموعد، ليلًا أو نهارًا.",
+   "fr": "Choisissez votre voiture, l’aéroport et l’heure : on vous remet les clés à l’heure, de jour comme de nuit.",
+   "en": "Pick your car, the airport and the time, and we hand you the keys on time, day or night."
+  },
+  "see_fleet": {
+   "ar": "شاهد الأسطول",
+   "fr": "Voir la flotte",
+   "en": "See the fleet"
+  },
+  "drag": {
+   "ar": "اسحب لتبدّل السيارة",
+   "fr": "Glissez pour changer de voiture",
+   "en": "Swipe to change car"
+  },
+  "per_day": {
+   "ar": "لليوم",
+   "fr": "/ jour",
+   "en": "/ day"
+  },
+  "from": {
+   "ar": "ابتداءً من",
+   "fr": "dès",
+   "en": "from"
+  },
+  "cur": {
+   "ar": "درهم",
+   "fr": "DH",
+   "en": "MAD"
+  },
+  "tmp_price": {
+   "ar": "ثمن مؤقت",
+   "fr": "Prix provisoire",
+   "en": "Provisional price"
+  },
+  "tmp_info": {
+   "ar": "معلومة مؤقتة حتى تؤكدها الوكالة",
+   "fr": "Information provisoire, à confirmer par l’agence",
+   "en": "Provisional, to be confirmed by the agency"
+  },
+  "ph": {
+   "ar": "صورة مؤقتة",
+   "fr": "Photo provisoire",
+   "en": "Placeholder"
+  },
+  "trust": [
+   {
+    "ar": "24/24، كل أيام الأسبوع",
+    "fr": "24h/24, 7j/7",
+    "en": "24/7, every day"
+   },
+   {
+    "ar": "التسليم في جميع مطارات المغرب",
+    "fr": "Livraison dans tous les aéroports du Maroc",
+    "en": "Delivery at every Moroccan airport"
+   },
+   {
+    "ar": "سيارات حديثة بكامل التجهيزات",
+    "fr": "Voitures récentes full options",
+    "en": "Recent cars, full options"
+   },
+   {
+    "ar": "الحجز بالهاتف أو الواتساب",
+    "fr": "Réservation par téléphone ou WhatsApp",
+    "en": "Book by phone or WhatsApp"
+   }
+  ],
+  "bk_h": {
+   "ar": "احجز في دقيقة",
+   "fr": "Réservez en une minute",
+   "en": "Book in one minute"
+  },
+  "pick": {
+   "ar": "مكان الاستلام",
+   "fr": "Lieu de prise en charge",
+   "en": "Pick-up"
+  },
+  "drop": {
+   "ar": "مكان الإرجاع",
+   "fr": "Lieu de retour",
+   "en": "Return"
+  },
+  "same": {
+   "ar": "نفس المكان",
+   "fr": "Même lieu",
+   "en": "Same place"
+  },
+  "p_from": {
+   "ar": "من",
+   "fr": "Du",
+   "en": "From"
+  },
+  "p_to": {
+   "ar": "إلى",
+   "fr": "Au",
+   "en": "To"
+  },
+  "car": {
+   "ar": "السيارة",
+   "fr": "Voiture",
+   "en": "Car"
+  },
+  "days": {
+   "ar": "يوم",
+   "fr": "jour(s)",
+   "en": "day(s)"
+  },
+  "est": {
+   "ar": "التقدير",
+   "fr": "Estimation",
+   "en": "Estimate"
+  },
+  "addr": {
+   "ar": "العنوان أو الفندق (إلا اخترت التوصيل)",
+   "fr": "Adresse ou hôtel (si livraison)",
+   "en": "Address or hotel (for delivery)"
+  },
+  "flight": {
+   "ar": "رقم الرحلة (اختياري)",
+   "fr": "N° de vol (facultatif)",
+   "en": "Flight number (optional)"
+  },
+  "name": {
+   "ar": "الاسم الكامل",
+   "fr": "Nom complet",
+   "en": "Full name"
+  },
+  "phone": {
+   "ar": "الهاتف / واتساب",
+   "fr": "Téléphone / WhatsApp",
+   "en": "Phone / WhatsApp"
+  },
+  "note": {
+   "ar": "ملاحظة (اختياري)",
+   "fr": "Note (facultatif)",
+   "en": "Note (optional)"
+  },
+  "next": {
+   "ar": "التالي",
+   "fr": "Suivant",
+   "en": "Next"
+  },
+  "back": {
+   "ar": "رجوع",
+   "fr": "Retour",
+   "en": "Back"
+  },
+  "send": {
+   "ar": "أكّد طلب الحجز",
+   "fr": "Envoyer la demande",
+   "en": "Send booking request"
+  },
+  "deliv": {
+   "ar": "ثمن التوصيل يُحدد مع الوكالة",
+   "fr": "Frais de livraison confirmés par l’agence",
+   "en": "Delivery fee confirmed by the agency"
+  },
+  "nopay": {
+   "ar": "لا تدفع أي شيء الآن: نتصل بك لتأكيد السيارة والموعد.",
+   "fr": "Rien à payer maintenant : nous vous appelons pour confirmer la voiture et l’horaire.",
+   "en": "Nothing to pay now: we call you to confirm the car and the time."
+  },
+  "err": {
+   "ar": "عاود المحاولة",
+   "fr": "Réessayez",
+   "en": "Please try again"
+  },
+  "need": {
+   "ar": "اكتب الاسم ورقم الهاتف",
+   "fr": "Indiquez votre nom et votre téléphone",
+   "en": "Enter your name and phone"
+  },
+  "dates": {
+   "ar": "اختر تاريخ الاستلام والإرجاع",
+   "fr": "Choisissez les dates",
+   "en": "Pick your dates"
+  },
+  "place_city": {
+   "ar": "توصيل لعنوانك في المدينة",
+   "fr": "Livraison à votre adresse",
+   "en": "Delivery to your address"
+  },
+  "place_agency": {
+   "ar": "من الوكالة",
+   "fr": "À l’agence",
+   "en": "At the agency"
+  },
+  "airport": {
+   "ar": "مطار",
+   "fr": "Aéroport",
+   "en": "Airport"
+  },
+  "fl_h": {
+   "ar": "الأسطول",
+   "fr": "La flotte",
+   "en": "The fleet"
+  },
+  "fl_p": {
+   "ar": "سيارات حديثة بكامل التجهيزات، نظيفة ومجهزة قبل كل تسليم. الأثمنة المعروضة مؤقتة إلى أن تؤكدها الوكالة.",
+   "fr": "Des voitures récentes, full options. Les prix affichés sont provisoires jusqu’à confirmation par l’agence.",
+   "en": "Recent, fully equipped cars. Prices shown are provisional until the agency confirms them."
+  },
+  "details": {
+   "ar": "التفاصيل",
+   "fr": "Détails",
+   "en": "Details"
+  },
+  "book_this": {
+   "ar": "احجز هذه السيارة",
+   "fr": "Réserver cette voiture",
+   "en": "Book this car"
+  },
+  "ideal": {
+   "ar": "مناسبة لـ",
+   "fr": "Idéale pour",
+   "en": "Ideal for"
+  },
+  "week": {
+   "ar": "سومة الأسبوع والشهر: اسألنا",
+   "fr": "Semaine et mois : demandez-nous",
+   "en": "Weekly and monthly: ask us"
+  },
+  "others": {
+   "ar": "سيارات أخرى",
+   "fr": "Autres voitures",
+   "en": "Other cars"
+  },
+  "wa": {
+   "ar": "واتساب",
+   "fr": "WhatsApp",
+   "en": "WhatsApp"
+  },
+  "st_h": {
+   "ar": "من الطائرة إلى المقود،\nفي أربع خطوات.",
+   "fr": "De l’avion au volant,\nen quatre étapes.",
+   "en": "From the plane to the wheel,\nin four steps."
+  },
+  "steps": [
+   {
+    "ar": [
+     "احجز",
+     "اختر السيارة والمطار والساعة من هنا أو عبر الواتساب. لا تدفع أي شيء الآن."
+    ],
+    "fr": [
+     "Réservez",
+     "Voiture, aéroport, heure : ici ou sur WhatsApp. Rien à payer maintenant."
+    ],
+    "en": [
+     "Book",
+     "Car, airport and time, here or on WhatsApp. Nothing to pay now."
+    ]
+   },
+   {
+    "ar": [
+     "نؤكد معك",
+     "نتصل بك لتأكيد السيارة والموعد. أرسل لنا رقم رحلتك وساعة الوصول."
+    ],
+    "fr": [
+     "On confirme",
+     "Nous vous appelons pour confirmer. Envoyez-nous votre n° de vol et l’heure d’arrivée."
+    ],
+    "en": [
+     "We confirm",
+     "We call you to confirm. Send us your flight number and arrival time."
+    ]
+   },
+   {
+    "ar": [
+     "الاستلام عند الوصول",
+     "سيارة نظيفة وجاهزة في انتظارك بالمطار، ليلًا أو نهارًا."
+    ],
+    "fr": [
+     "Remise à l’arrivée",
+     "Une voiture propre et prête vous attend à l’aéroport, de jour comme de nuit."
+    ],
+    "en": [
+     "Pick up on arrival",
+     "A clean, ready car waits for you at the airport, day or night."
+    ]
+   },
+   {
+    "ar": [
+     "الإرجاع",
+     "نتفق معك على مكان وساعة إرجاع السيارة."
+    ],
+    "fr": [
+     "Le retour",
+     "Lieu et heure de retour convenus avec vous."
+    ],
+    "en": [
+     "Return",
+     "We agree on the return place and time with you."
+    ]
+   }
+  ],
+  "ap_h": {
+   "ar": "في جميع مطارات المغرب،\n24 ساعة على 24.",
+   "fr": "Dans tous les aéroports du Maroc,\n24h/24.",
+   "en": "At every airport in Morocco,\n24 hours a day."
+  },
+  "ap_p": {
+   "ar": "من الرباط إلى طنجة ومراكش وأكادير ووجدة: نسلّمك السيارة عند الوصول. ثمن التوصيل حسب المدينة يُحدد مع الوكالة.",
+   "fr": "De Rabat à Tanger, Marrakech, Agadir ou Oujda : on vous remet la voiture à l’arrivée. Frais selon la ville, confirmés par l’agence.",
+   "en": "From Rabat to Tangier, Marrakech, Agadir or Oujda: we hand you the car on arrival. Fees by city are confirmed by the agency."
+  },
+  "home": {
+   "ar": "مقرّنا",
+   "fr": "Notre base",
+   "en": "Our base"
+  },
+  "mre_k": {
+   "ar": "مغاربة العالم",
+   "fr": "Marocains du monde",
+   "en": "Moroccans abroad"
+  },
+  "mre_h": {
+   "ar": "راجع إلى البلاد؟\nسيارتك محجوزة قبل أن تقلع الطائرة.",
+   "fr": "Vous rentrez au pays ?\nVotre voiture est réservée avant le décollage.",
+   "en": "Coming home?\nYour car is booked before take-off."
+  },
+  "mre_p": {
+   "ar": "احجز من فرنسا أو إسبانيا أو إيطاليا أو بلجيكا، عبر الواتساب. عند الوصول تجد السيارة في انتظارك، مع مكان لكل العائلة والحقائب.",
+   "fr": "Réservez depuis la France, l’Espagne, l’Italie ou la Belgique, sur WhatsApp. À l’arrivée, la voiture vous attend, avec de la place pour toute la famille et les bagages.",
+   "en": "Book from France, Spain, Italy or Belgium on WhatsApp. On arrival the car is waiting, with room for the whole family and the luggage."
+  },
+  "mre_l": [
+   {
+    "ar": "حجز عن بعد عبر الواتساب",
+    "fr": "Réservation à distance sur WhatsApp",
+    "en": "Book remotely on WhatsApp"
+   },
+   {
+    "ar": "Tucson وStaria للعائلات الكبيرة",
+    "fr": "Tucson et Staria pour les grandes familles",
+    "en": "Tucson and Staria for big families"
+   },
+   {
+    "ar": "التسليم في المطار الذي تختاره",
+    "fr": "Remise à l’aéroport de votre choix",
+    "en": "Pick-up at the airport you choose"
+   }
+  ],
+  "sx_k": {
+   "ar": "عائلة، مجموعة، أو نقل من المطار",
+   "fr": "Famille, groupe ou transfert aéroport",
+   "en": "Family, group or airport transfer"
+  },
+  "sx_h": {
+   "ar": "تسعة مقاعد.\nسيارة واحدة.",
+   "fr": "Neuf places.\nUne seule voiture.",
+   "en": "Nine seats.\nOne car."
+  },
+  "sx_p": {
+   "ar": "Hyundai Staria بكامل التجهيزات: مقاعد مريحة، مساحة للحقائب، وإضاءة داخلية هادئة. العائلة كلها تصل معًا.",
+   "fr": "Hyundai Staria full options : sièges confortables, grand coffre, éclairage d’ambiance. Toute la famille arrive ensemble.",
+   "en": "Hyundai Staria, full options: comfortable seats, room for luggage, soft cabin lighting. The whole family arrives together."
+  },
+  "rl_h": {
+   "ar": "على الطريق معنا",
+   "fr": "Sur la route avec nous",
+   "en": "On the road with us"
+  },
+  "rl_p": {
+   "ar": "فيديوهاتنا على إنستغرام: واحد منها تجاوز 1,6 مليون مشاهدة.",
+   "fr": "Nos vidéos Instagram : l’une d’elles a dépassé 1,6 million de vues.",
+   "en": "Our Instagram videos: one of them passed 1.6 million views."
+  },
+  "views": {
+   "ar": "مشاهدة",
+   "fr": "vues",
+   "en": "views"
+  },
+  "follow": {
+   "ar": "تابعنا على إنستغرام",
+   "fr": "Suivez-nous sur Instagram",
+   "en": "Follow us on Instagram"
+  },
+  "why_h": {
+   "ar": "لماذا Faouzi Car؟",
+   "fr": "Pourquoi Faouzi Car ?",
+   "en": "Why Faouzi Car?"
+  },
+  "why": [
+   {
+    "ar": [
+     "ثمن مناسب وخدمة في المستوى",
+     "هذا وعدنا منذ البداية: أفضل عروض الكراء بثمن مناسب جدًا."
+    ],
+    "fr": [
+     "Bon prix, vrai service",
+     "Notre promesse depuis le début : les meilleures offres au juste prix."
+    ],
+    "en": [
+     "Fair price, real service",
+     "Our promise from day one: the best rental offers at a fair price."
+    ]
+   },
+   {
+    "ar": [
+     "سيارات بكامل التجهيزات",
+     "Arkana هجينة، Tucson 2025، Staria بتسعة مقاعد، Cupra أوتوماتيك."
+    ],
+    "fr": [
+     "Voitures full options",
+     "Arkana hybride, Tucson 2025, Staria 9 places, Cupra automatique."
+    ],
+    "en": [
+     "Fully equipped cars",
+     "Hybrid Arkana, 2025 Tucson, 9-seat Staria, automatic Cupra."
+    ]
+   },
+   {
+    "ar": [
+     "ليلًا أو نهارًا",
+     "طائرتك تصل على الثالثة صباحًا؟ نحن هناك، 24/24."
+    ],
+    "fr": [
+     "De jour comme de nuit",
+     "Votre vol arrive à 3 h du matin ? Nous sommes là, 24h/24."
+    ],
+    "en": [
+     "Day or night",
+     "Landing at 3 a.m.? We are there, 24/7."
+    ]
+   },
+   {
+    "ar": [
+     "جواب سريع",
+     "اتصل أو راسلنا على الواتساب، ونرد عليك مباشرة."
+    ],
+    "fr": [
+     "Réponse rapide",
+     "Appelez ou écrivez-nous sur WhatsApp, on vous répond directement."
+    ],
+    "en": [
+     "Quick answers",
+     "Call or message us on WhatsApp and we reply right away."
+    ]
+   }
+  ],
+  "fq_h": {
+   "ar": "أسئلة قبل الحجز",
+   "fr": "Questions avant de réserver",
+   "en": "Questions before you book"
+  },
+  "cta_h": {
+   "ar": "رحلتك تبدأ\nمن لحظة الوصول.",
+   "fr": "Votre voyage commence\nà l’atterrissage.",
+   "en": "Your trip starts\nthe moment you land."
+  },
+  "cta_p": {
+   "ar": "احجز الآن، ونتصل بك لتأكيد كل شيء.",
+   "fr": "Réservez maintenant, on vous rappelle pour tout confirmer.",
+   "en": "Book now and we call you to confirm everything."
+  },
+  "thanks": {
+   "ar": "وصلنا طلب الحجز ديالك",
+   "fr": "Demande de réservation reçue",
+   "en": "We have your booking request"
+  },
+  "thanks_p": {
+   "ar": "غادي نتاصلو بيك باش نأكدو معاك السيارة والموعد. تقدر حتى ترسل لينا الطلب فالواتساب باش يوصلنا دغيا.",
+   "fr": "Nous vous appelons pour confirmer la voiture et l’horaire. Vous pouvez aussi nous envoyer la demande sur WhatsApp.",
+   "en": "We will call you to confirm the car and time. You can also send us the request on WhatsApp."
+  },
+  "send_wa": {
+   "ar": "صيفط الطلب فالواتساب",
+   "fr": "Envoyer sur WhatsApp",
+   "en": "Send on WhatsApp"
+  },
+  "num": {
+   "ar": "رقم الطلب",
+   "fr": "Demande n°",
+   "en": "Request no."
+  },
+  "back_home": {
+   "ar": "رجوع للسيت",
+   "fr": "Retour au site",
+   "en": "Back to the site"
+  },
+  "rights": {
+   "ar": "معاينة خاصة: الأثمنة وبعض المعلومات والتصاور المعلّمة مؤقتة.",
+   "fr": "Aperçu privé : prix, certaines informations et photos marquées sont provisoires.",
+   "en": "Private preview: prices, some details and marked photos are provisional."
+  }
+ },
+ "cats": [
+  {
+   "id": "all",
+   "n": {
+    "ar": "الكل",
+    "fr": "Tout",
+    "en": "All"
+   }
+  },
+  {
+   "id": "suv",
+   "n": {
+    "ar": "SUV",
+    "fr": "SUV",
+    "en": "SUV"
+   }
+  },
+  {
+   "id": "family",
+   "n": {
+    "ar": "عائلية 9 مقاعد",
+    "fr": "Familiale 9 places",
+    "en": "Family 9 seats"
+   }
+  },
+  {
+   "id": "compact",
+   "n": {
+    "ar": "مدمجة",
+    "fr": "Compacte",
+    "en": "Compact"
+   }
+  }
+ ],
+ "cars": [
+  {
+   "id": "arkana",
+   "name": "Renault Arkana",
+   "trim": "E-Tech Alpine · Hybrid",
+   "cat": "suv",
+   "img": "cut-arkana",
+   "h": 1.95,
+   "photos": [
+    "p-DPGjmObiJFs",
+    "p-DPGjmObiJFs-C3",
+    "p-DPGjmObiJFs-C1",
+    "p-DPGjmObiJFs-C2"
+   ],
+   "specs": [
+    {
+     "ar": "هجينة",
+     "fr": "Hybride",
+     "en": "Hybrid"
+    },
+    {
+     "ar": "ناقل أوتوماتيكي",
+     "fr": "Boîte automatique",
+     "en": "Automatic"
+    },
+    {
+     "ar": "كامل التجهيزات",
+     "fr": "Full options",
+     "en": "Full options"
+    },
+    {
+     "ar": "5 مقاعد",
+     "fr": "5 places",
+     "en": "5 seats"
+    }
+   ],
+   "line": {
+    "ar": "سيارة كوبيه SUV هجينة بلمسة Alpine الرياضية: أنيقة في المدينة وهادئة في الطريق السيار.",
+    "fr": "Un SUV coupé hybride à la touche sportive Alpine : élégant en ville, serein sur autoroute.",
+    "en": "A hybrid coupé SUV with Alpine sporty touches: sleek in town, calm on the motorway."
+   },
+   "for": {
+    "ar": "رجال الأعمال، الأزواج، والرحلات بين المدن",
+    "fr": "Affaires, couples, trajets entre villes",
+    "en": "Business trips, couples, city to city"
+   },
+   "price": 500
+  },
+  {
+   "id": "tucson",
+   "name": "Hyundai Tucson",
+   "trim": "2025 · Full options",
+   "cat": "suv",
+   "img": "cut-tucson",
+   "h": 2.05,
+   "photos": [
+    "p-DT7_J56DEHg",
+    "p-DT7_J56DEHg-C1",
+    "p-DT7_J56DEHg-C2"
+   ],
+   "specs": [
+    {
+     "ar": "موديل 2025",
+     "fr": "Modèle 2025",
+     "en": "2025 model"
+    },
+    {
+     "ar": "سقف بانورامي",
+     "fr": "Toit panoramique",
+     "en": "Panoramic roof"
+    },
+    {
+     "ar": "كامل التجهيزات",
+     "fr": "Full options",
+     "en": "Full options"
+    },
+    {
+     "ar": "5 مقاعد",
+     "fr": "5 places",
+     "en": "5 seats"
+    }
+   ],
+   "line": {
+    "ar": "SUV عائلي واسع بسقف بانورامي: مريح للعائلة والحقائب في الرحلات الطويلة.",
+    "fr": "Un SUV familial spacieux avec toit panoramique : confortable pour la famille et les bagages sur les longs trajets.",
+    "en": "A roomy family SUV with a panoramic roof: comfortable for family and luggage on long drives."
+   },
+   "for": {
+    "ar": "العائلات، الجالية، والسفر الطويل",
+    "fr": "Familles, MRE, longs trajets",
+    "en": "Families, Moroccans abroad, long trips"
+   },
+   "price": 600
+  },
+  {
+   "id": "staria",
+   "name": "Hyundai Staria",
+   "trim": "9 places · Full options",
+   "cat": "family",
+   "img": "cut-staria",
+   "h": 2.25,
+   "photos": [
+    "p-DVWLRo2DHs6",
+    "p-DVWLRo2DHs6-C1",
+    "p-DVWLRo2DHs6-C2",
+    "p-DVWLRo2DHs6-C3",
+    "p-DVWLRo2DHs6-C4"
+   ],
+   "specs": [
+    {
+     "ar": "9 مقاعد",
+     "fr": "9 places",
+     "en": "9 seats"
+    },
+    {
+     "ar": "كامل التجهيزات",
+     "fr": "Full options",
+     "en": "Full options"
+    },
+    {
+     "ar": "مساحة للحقائب",
+     "fr": "Grand coffre",
+     "en": "Room for luggage"
+    },
+    {
+     "ar": "مثالية للنقل من المطار",
+     "fr": "Idéal transfert aéroport",
+     "en": "Ideal for airport transfers"
+    }
+   ],
+   "line": {
+    "ar": "فان فاخر بتسعة مقاعد: العائلة كاملة، والحقائب، في سيارة واحدة من المطار إلى البيت.",
+    "fr": "Un van haut de gamme de neuf places : toute la famille et les bagages dans un seul véhicule, de l’aéroport à la maison.",
+    "en": "A premium nine-seat van: the whole family and the luggage in one vehicle, from the airport to your door."
+   },
+   "for": {
+    "ar": "العائلات الكبيرة، المجموعات، والنقل من المطار",
+    "fr": "Grandes familles, groupes, transferts aéroport",
+    "en": "Big families, groups, airport transfers"
+   },
+   "price": 1000
+  },
+  {
+   "id": "cupra",
+   "name": "Cupra León",
+   "trim": "Automatique · Full options",
+   "cat": "compact",
+   "img": "cut-cupra",
+   "h": 1.75,
+   "photos": [
+    "p-DCsZcpTIOuZ",
+    "p-DCsZcpTIOuZ-C1",
+    "p-DCsZcpTIOuZ-C2",
+    "p-DCsZcpTIOuZ-C3"
+   ],
+   "specs": [
+    {
+     "ar": "ناقل أوتوماتيكي",
+     "fr": "Boîte automatique",
+     "en": "Automatic"
+    },
+    {
+     "ar": "كامل التجهيزات",
+     "fr": "Full options",
+     "en": "Full options"
+    },
+    {
+     "ar": "مقاعد جلد",
+     "fr": "Sièges cuir",
+     "en": "Leather seats"
+    },
+    {
+     "ar": "5 مقاعد",
+     "fr": "5 places",
+     "en": "5 seats"
+    }
+   ],
+   "line": {
+    "ar": "هاتشباك رياضية بتصميم حادّ ومقصورة جلدية: ممتعة في السياقة وسهلة في ركن المدينة.",
+    "fr": "Une compacte sportive au design affûté et à l’habitacle cuir : un plaisir à conduire, facile à garer en ville.",
+    "en": "A sharp sporty hatchback with a leather cabin: fun to drive and easy to park in town."
+   },
+   "for": {
+    "ar": "المدينة، الشباب، والرحلات القصيرة",
+    "fr": "Ville, jeunes conducteurs, courts séjours",
+    "en": "City driving, short stays"
+   },
+   "price": 450
+  },
+  {
+   "id": "troc",
+   "name": "Volkswagen T-Roc",
+   "trim": "SUV compact",
+   "cat": "suv",
+   "img": "",
+   "h": 1.9,
+   "photos": [
+    "p-DCsXkVqoz9u"
+   ],
+   "specs": [
+    {
+     "ar": "كامل التجهيزات",
+     "fr": "Full options",
+     "en": "Full options"
+    },
+    {
+     "ar": "5 مقاعد",
+     "fr": "5 places",
+     "en": "5 seats"
+    },
+    {
+     "ar": "SUV مدمج",
+     "fr": "SUV compact",
+     "en": "Compact SUV"
+    }
+   ],
+   "line": {
+    "ar": "SUV مدمج من فولكسفاغن: وضعية سياقة عالية واستهلاك معقول للتنقل اليومي.",
+    "fr": "Le SUV compact de Volkswagen : position de conduite haute et consommation raisonnable au quotidien.",
+    "en": "Volkswagen’s compact SUV: a high driving position and sensible running costs every day."
+   },
+   "for": {
+    "ar": "التنقل اليومي والرحلات القصيرة",
+    "fr": "Quotidien et escapades",
+    "en": "Everyday use and short getaways"
+   },
+   "price": 450
+  },
+  {
+   "id": "a3",
+   "name": "Audi A3 Sportback",
+   "trim": "Sportback",
+   "cat": "compact",
+   "img": "",
+   "h": 1.75,
+   "photos": [
+    "r-DV89yDxDGjA"
+   ],
+   "video": "r-DV89yDxDGjA",
+   "specs": [
+    {
+     "ar": "أودي",
+     "fr": "Audi",
+     "en": "Audi"
+    },
+    {
+     "ar": "5 مقاعد",
+     "fr": "5 places",
+     "en": "5 seats"
+    },
+    {
+     "ar": "هاتشباك فاخرة",
+     "fr": "Compacte premium",
+     "en": "Premium hatchback"
+    }
+   ],
+   "line": {
+    "ar": "هاتشباك ألمانية فاخرة بإضاءة خلفية مميزة: أناقة هادئة في كل مشوار.",
+    "fr": "Une compacte premium allemande à la signature lumineuse marquée : une élégance discrète à chaque trajet.",
+    "en": "A premium German hatchback with a striking light signature: quiet elegance on every drive."
+   },
+   "for": {
+    "ar": "المواعيد المهمة والسهرات",
+    "fr": "Rendez-vous importants, sorties",
+    "en": "Important meetings, evenings out"
+   },
+   "price": 500
+  }
+ ],
+ "airports": [
+  {
+   "code": "RBA",
+   "n": {
+    "ar": "الرباط سلا",
+    "fr": "Rabat-Salé",
+    "en": "Rabat-Salé"
+   },
+   "lon": -6.75,
+   "lat": 34.05,
+   "home": true
+  },
+  {
+   "code": "CMN",
+   "n": {
+    "ar": "الدار البيضاء محمد الخامس",
+    "fr": "Casablanca Mohammed V",
+    "en": "Casablanca Mohammed V"
+   },
+   "lon": -7.59,
+   "lat": 33.37,
+   "home": false
+  },
+  {
+   "code": "RAK",
+   "n": {
+    "ar": "مراكش المنارة",
+    "fr": "Marrakech Menara",
+    "en": "Marrakech Menara"
+   },
+   "lon": -8.04,
+   "lat": 31.61,
+   "home": false
+  },
+  {
+   "code": "TNG",
+   "n": {
+    "ar": "طنجة ابن بطوطة",
+    "fr": "Tanger Ibn Battouta",
+    "en": "Tangier Ibn Battuta"
+   },
+   "lon": -5.92,
+   "lat": 35.73,
+   "home": false
+  },
+  {
+   "code": "FEZ",
+   "n": {
+    "ar": "فاس سايس",
+    "fr": "Fès-Saïss",
+    "en": "Fez-Saïss"
+   },
+   "lon": -4.98,
+   "lat": 33.93,
+   "home": false
+  },
+  {
+   "code": "AGA",
+   "n": {
+    "ar": "أكادير المسيرة",
+    "fr": "Agadir Al Massira",
+    "en": "Agadir Al Massira"
+   },
+   "lon": -9.41,
+   "lat": 30.33,
+   "home": false
+  },
+  {
+   "code": "OUD",
+   "n": {
+    "ar": "وجدة أنكاد",
+    "fr": "Oujda Angads",
+    "en": "Oujda Angads"
+   },
+   "lon": -1.92,
+   "lat": 34.79,
+   "home": false
+  },
+  {
+   "code": "NDR",
+   "n": {
+    "ar": "الناظور العروي",
+    "fr": "Nador El Aroui",
+    "en": "Nador El Aroui"
+   },
+   "lon": -3.03,
+   "lat": 34.99,
+   "home": false
+  },
+  {
+   "code": "TTU",
+   "n": {
+    "ar": "تطوان سانية الرمل",
+    "fr": "Tétouan Sania R’mel",
+    "en": "Tetouan Sania R’mel"
+   },
+   "lon": -5.32,
+   "lat": 35.59,
+   "home": false
+  },
+  {
+   "code": "AHU",
+   "n": {
+    "ar": "الحسيمة",
+    "fr": "Al Hoceïma",
+    "en": "Al Hoceima"
+   },
+   "lon": -3.84,
+   "lat": 35.18,
+   "home": false
+  },
+  {
+   "code": "ESU",
+   "n": {
+    "ar": "الصويرة موكادور",
+    "fr": "Essaouira Mogador",
+    "en": "Essaouira Mogador"
+   },
+   "lon": -9.68,
+   "lat": 31.4,
+   "home": false
+  },
+  {
+   "code": "OZZ",
+   "n": {
+    "ar": "ورزازات",
+    "fr": "Ouarzazate",
+    "en": "Ouarzazate"
+   },
+   "lon": -6.91,
+   "lat": 30.94,
+   "home": false
+  }
+ ],
+ "reels": [
+  {
+   "code": "DWgYBO1DDHF",
+   "plays": 1682320
+  },
+  {
+   "code": "DbVoH_mo3aW",
+   "plays": 266799
+  },
+  {
+   "code": "DdQtQ_coHWr",
+   "plays": 67998
+  },
+  {
+   "code": "DdrBJnZI-kE",
+   "plays": 51694
+  },
+  {
+   "code": "DdLoHZyodGb",
+   "plays": 50676
+  },
+  {
+   "code": "DfHwUR-IRcH",
+   "plays": 49725
+  },
+  {
+   "code": "DWWrTIkDM0e",
+   "plays": 22653
+  },
+  {
+   "code": "DeWjtOpIdTC",
+   "plays": 17752
+  },
+  {
+   "code": "DgBDwd-x8ra",
+   "plays": 16882
+  },
+  {
+   "code": "Dc3lQc9oAzR",
+   "plays": 11074
+  },
+  {
+   "code": "DdBdZgzoWIu",
+   "plays": 11487
+  },
+  {
+   "code": "DV89yDxDGjA",
+   "plays": 6699
+  }
+ ],
+ "faq": [
+  {
+   "q": {
+    "ar": "ما هي الوثائق المطلوبة؟",
+    "fr": "Quels documents faut-il ?",
+    "en": "What documents do I need?"
+   },
+   "a": {
+    "ar": "بطاقة التعريف الوطنية أو جواز السفر، ورخصة سياقة سارية المفعول.",
+    "fr": "Carte d’identité ou passeport, et permis de conduire valide.",
+    "en": "ID card or passport, and a valid driving licence."
+   },
+   "temp": true
+  },
+  {
+   "q": {
+    "ar": "هل يجب ترك ضمان (كوسيون)؟",
+    "fr": "Faut-il laisser une caution ?",
+    "en": "Is there a deposit?"
+   },
+   "a": {
+    "ar": "مبلغ الضمان وطريقة تركه تحددهما الوكالة حسب السيارة.",
+    "fr": "Le montant et la forme de la caution dépendent de la voiture et sont fixés par l’agence.",
+    "en": "The deposit amount and how it is left depend on the car and are set by the agency."
+   },
+   "temp": true
+  },
+  {
+   "q": {
+    "ar": "هل الكيلومترات محدودة؟",
+    "fr": "Le kilométrage est-il limité ?",
+    "en": "Is mileage limited?"
+   },
+   "a": {
+    "ar": "شروط الكيلومترات تؤكدها الوكالة عند الحجز.",
+    "fr": "Les conditions de kilométrage sont confirmées à la réservation.",
+    "en": "Mileage terms are confirmed when you book."
+   },
+   "temp": true
+  },
+  {
+   "q": {
+    "ar": "هل التأمين داخل في الثمن؟",
+    "fr": "L’assurance est-elle incluse ?",
+    "en": "Is insurance included?"
+   },
+   "a": {
+    "ar": "تفاصيل التأمين تؤكدها الوكالة مع كل سيارة.",
+    "fr": "Les détails de l’assurance sont confirmés pour chaque voiture.",
+    "en": "Insurance details are confirmed for each car."
+   },
+   "temp": true
+  },
+  {
+   "q": {
+    "ar": "هل توصلون السيارة إلى المطار ليلًا؟",
+    "fr": "Livrez-vous à l’aéroport la nuit ?",
+    "en": "Do you deliver to the airport at night?"
+   },
+   "a": {
+    "ar": "نعم، نخدم في جميع مطارات المغرب 24 ساعة على 24.",
+    "fr": "Oui, dans tous les aéroports du Maroc, 24h/24.",
+    "en": "Yes, at every airport in Morocco, 24 hours a day."
+   },
+   "temp": false
+  },
+  {
+   "q": {
+    "ar": "كيف أدفع؟",
+    "fr": "Comment payer ?",
+    "en": "How do I pay?"
+   },
+   "a": {
+    "ar": "طرق الدفع تؤكدها الوكالة عند التسليم. لا تدفع شيئًا عند إرسال طلب الحجز.",
+    "fr": "Les moyens de paiement sont confirmés à la remise. Rien à payer en envoyant la demande.",
+    "en": "Payment methods are confirmed at handover. Nothing to pay when you send the request."
+   },
+   "temp": true
+  },
+  {
+   "q": {
+    "ar": "ماذا لو تأخرت رحلتي؟",
+    "fr": "Et si mon vol est en retard ?",
+    "en": "What if my flight is late?"
+   },
+   "a": {
+    "ar": "أرسل لنا رقم الرحلة عند الحجز، ونتفق معك على الساعة الجديدة.",
+    "fr": "Envoyez-nous votre n° de vol, on s’adapte à la nouvelle heure avec vous.",
+    "en": "Send us your flight number and we agree on the new time with you."
+   },
+   "temp": true
+  }
+ ],
+ "slots": [
+  "00:00",
+  "00:30",
+  "01:00",
+  "01:30",
+  "02:00",
+  "02:30",
+  "03:00",
+  "03:30",
+  "04:00",
+  "04:30",
+  "05:00",
+  "05:30",
+  "06:00",
+  "06:30",
+  "07:00",
+  "07:30",
+  "08:00",
+  "08:30",
+  "09:00",
+  "09:30",
+  "10:00",
+  "10:30",
+  "11:00",
+  "11:30",
+  "12:00",
+  "12:30",
+  "13:00",
+  "13:30",
+  "14:00",
+  "14:30",
+  "15:00",
+  "15:30",
+  "16:00",
+  "16:30",
+  "17:00",
+  "17:30",
+  "18:00",
+  "18:30",
+  "19:00",
+  "19:30",
+  "20:00",
+  "20:30",
+  "21:00",
+  "21:30",
+  "22:00",
+  "22:30",
+  "23:00",
+  "23:30"
+ ],
+ "shots": [
+  {
+   "key": "x-arrive",
+   "where": "قسم «كيف نشتغل» الخطوة 3",
+   "shot": "واحد من الخدامين ديالكم واقف حدا طوموبيل نقية قدام باب الخروج ديال مطار الرباط سلا (ولا كازا)، كيستقبل كليان بالفاليزة. نهار، ضو طبيعي، التصويرة بالعرض."
+  },
+  {
+   "key": "x-hotel",
+   "where": "قسم «الجالية»",
+   "shot": "التسليم قدام دار ولا فندق: الخدام كيعطي الساروت للكليان، والطوموبيل (Tucson ولا Staria) باينة كاملة."
+  },
+  {
+   "key": "x-clean",
+   "where": "قسم «علاش Faouzi Car»",
+   "shot": "خدام كيمسح الطوموبيل قبل التسليم (الكابو ولا الجاج)، كلوز، ضو طبيعي."
+  },
+  {
+   "key": "x-overhead",
+   "where": "قسم «المطارات»",
+   "shot": "فيديو ولا تصويرة من الفوق (درون ولا من سطح) ديال الطوموبيلات ديالكم مصفوفين، ولا طوموبيل خارجة من باركينغ المطار."
+  },
+  {
+   "key": "360",
+   "where": "الشوروم 3D فالواجهة",
+   "shot": "لكل طوموبيل: 8 تصاور دايرين بيها (كل 45 درجة) بنفس البعد ونفس العلو، في بلاصة خاوية وفالضو، باش الطوموبيل تدور 360 بصح فالسيت."
+  },
+  {
+   "key": "cars",
+   "where": "صفحات الطوموبيلات",
+   "shot": "T-Roc وA3: تصويرة كاملة من الجنب الأمامي (3/4) نهارًا. Cupra: تصويرة 3/4 كاملة بلا ما يتقطع الباريشوك."
+  }
+ ],
+ "sample": [
+  "الأثمنة ديال كل طوموبيل (النهار، السيمانة، الشهر): كلها مؤقتة دابا",
+  "الكوسيون، الوثائق، الكيلومترات، التأمين، طرق الخلاص، التأخير ديال الطيارة: الأجوبة مؤقتة",
+  "ثمن التوصيل لكل مدينة/مطار، واش كاين توصيل للعنوان",
+  "العنوان ديال الوكالة والمدينة (حطينا الرباط من بوست فيه الموقع)",
+  "واش 0610057018 فيه واتساب؟ (حطيناه هو)",
+  "السمية: Faouzi Car ولا Vichytours (الصفحة ديال الفيسبوك)",
+  "الموديلات بالضبط: Cupra León؟ VW T-Roc؟ والعام ديال كل طوموبيل",
+  "واش Porsche Cayenne والميرسيديس اللي فالريلز كيتكراو؟ (ما حطيناهمش فالأسطول)",
+  "التصاور المؤقتة x-* (من gorentals.com) خاص يتبدلو بتصاوركم قبل أي نشر"
+ ],
+ "pixels": {}
+}

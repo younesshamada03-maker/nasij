@@ -12,8 +12,9 @@ const V3 = require('../wakala/store-v3');
 const V4 = require('../wakala/store-v4');
 const V5 = require('../wakala/store-v5');
 const V6 = require('../wakala/store-v6');
-const is4 = s => s.d.v === 2 && ['4', '5', '6'].includes(s.d.theme);
-const VX = s => (s.d.theme === '6' ? V6 : s.d.theme === '5' ? V5 : V4);
+const V7 = require('../wakala/store-v7');
+const is4 = s => s.d.v === 2 && ['4', '5', '6', '7'].includes(s.d.theme);
+const VX = s => (s.d.theme === '7' ? V7 : s.d.theme === '6' ? V6 : s.d.theme === '5' ? V5 : V4);
 // النسخة 3 (ديزاين 2030): ?t=3 للمعاينة، ولا data.theme === '3' باش تولي هي الأصلية
 const use3 = (req, s) => s.d.theme === '3' || req.query.t === '3';
 const q3 = (req, s) => (s.d.theme !== '3' && req.query.t === '3' ? '?t=3' : '');
@@ -381,6 +382,8 @@ setTimeout(() => {
     seedManahil(seedDir, setting, setSetting);
     seedClient(seedDir, setting, setSetting, { file: 'argavie.json', key: 'wakala_store_argavie', name: 'أرغافي', city: 'الصويرة',
       desc: 'تعاونية أرغافي (ArgaVie) النسائية بالصويرة: أملو، زيت الأركان الغذائي والتجميلي، زيت الزيتون من الشياظمة، وصناديق هدايا من خشب العرعار. ثاني كليان حقيقي للوكالة (نسخة تجريبية).', source: 'claude-chat 2026-12-24 (argavie v4)' });
+    seedClient(seedDir, setting, setSetting, { file: 'argavie-v2.json', key: 'wakala_store_argavie_v2', name: 'أرغافي (نسخة 2)', city: 'الصويرة',
+      desc: 'نسخة ثانية من ستور أرغافي بتصميم «أرجوان موكادور» للمقارنة. نفس المنتوجات والكتبة (نسخة تجريبية).', source: 'claude-chat 2026-12-24 (argavie v7)' });
   } catch (e) { console.error('wakala store seed', e.message); }
 }, 7000);
 

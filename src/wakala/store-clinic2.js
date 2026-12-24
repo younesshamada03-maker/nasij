@@ -57,7 +57,7 @@ function shell(s, title, body, extra) {
 <meta name="description" content="${esc(U('sub'))}">
 <link rel="preload" href="/static/wakala/fonts/Alexandria-${L === 'ar' ? 'arabic' : 'latin'}.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/static/wakala/fonts/alexandria.css?v=1"><link rel="stylesheet" href="/static/wakala/fonts/instrument.css?v=1">
-<link rel="stylesheet" href="/static/wakala/clinic2.css?v=2"></head>
+<link rel="stylesheet" href="/static/wakala/clinic2.css?v=3"></head>
 <body class="c2 l-${L}">
 <div class="pre" aria-hidden="true"><svg viewBox="0 0 80 80"><path d="${TOOTH}"/></svg></div>
 <a class="skip" href="#main">${L === 'ar' ? 'انتقل إلى المحتوى' : L === 'fr' ? 'Aller au contenu' : 'Skip to content'}</a>

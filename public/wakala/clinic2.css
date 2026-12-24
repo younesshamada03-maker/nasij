@@ -4,12 +4,12 @@
 --r:22px;--fa:'Alexandria',system-ui,sans-serif;--fd:'Alexandria',system-ui,sans-serif;--w:1240px}
 .l-fr,.l-en{--fd:'Instrument Serif',Georgia,serif}
 *{box-sizing:border-box}html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
-body{margin:0;font-family:var(--fa);font-weight:300;color:var(--tx);background:var(--por);line-height:1.7;overflow-x:hidden}
+html,body{overflow-x:clip}body{margin:0;font-family:var(--fa);font-weight:300;color:var(--tx);background:var(--por);line-height:1.7}
 img,video,canvas{display:block;max-width:100%}a{color:inherit}button{font:inherit;color:inherit}
 h1,h2,h3,h4{margin:0;font-weight:300;line-height:1.15}
 .l-fr h1,.l-fr h2,.l-en h1,.l-en h2,.l-fr .dr-name,.l-en .dr-name{font-family:var(--fd);font-weight:400;letter-spacing:-.01em;line-height:1.02}
 p{margin:0}.wrap{width:min(var(--w),100% - 40px);margin-inline:auto}.narrow{max-width:760px}
-.skip{position:absolute;inset-inline-start:-999px;top:8px;background:#fff;padding:8px 14px;border-radius:8px;z-index:99}.skip:focus{inset-inline-start:8px}
+.skip{position:fixed;inset-inline-start:8px;top:8px;background:#fff;color:var(--ink);padding:8px 14px;border-radius:8px;z-index:99;transform:translateY(-160%)}.skip:focus{transform:none}
 :focus-visible{outline:2px solid var(--glow);outline-offset:3px;border-radius:6px}
 .huge{font-size:clamp(2.6rem,7.2vw,6.6rem);font-weight:200}.big{font-size:clamp(2rem,4.6vw,3.9rem);font-weight:200}
 .lead{font-size:clamp(1.02rem,1.25vw,1.18rem);color:var(--txm);max-width:62ch}
@@ -173,7 +173,7 @@ blockquote{margin:0 0 20px;font-size:clamp(1.4rem,2.6vw,2.1rem);font-weight:200;
 .bk-prog{list-style:none;margin:40px 0 0;padding:0;display:grid;gap:12px}
 .bk-prog li{display:flex;align-items:center;gap:12px;color:var(--onm)}.bk-prog span{width:32px;height:32px;border-radius:99px;border:1px solid var(--lineD);display:grid;place-items:center;font-size:.85rem}
 .bk-prog li.on{color:var(--on)}.bk-prog li.on span{background:var(--glow);color:var(--ink);border-color:var(--glow)}.bk-prog li.done span{border-color:var(--glow);color:var(--glow)}
-.bk-f{background:var(--ink2);border-radius:28px;padding:clamp(22px,3vw,38px);min-width:0}
+.bk-f{position:relative;background:var(--ink2);border-radius:28px;padding:clamp(22px,3vw,38px);min-width:0}
 .bk-f fieldset{border:0;margin:0;padding:0;min-width:0}.bk-f legend{font-size:1.4rem;font-weight:300;margin-bottom:20px;padding:0}
 .opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .opt{display:block;cursor:pointer}.opt input{position:absolute;opacity:0;pointer-events:none}
@@ -190,7 +190,7 @@ blockquote{margin:0 0 20px;font-size:clamp(1.4rem,2.6vw,2.1rem);font-weight:200;
 .fld input,.fld textarea{width:100%;min-height:52px;padding:12px 16px;border-radius:14px;border:1px solid var(--lineD);background:var(--ink);color:var(--on);font:inherit;font-size:16px}
 .fld input:focus,.fld textarea:focus{outline:none;border-color:var(--glow)}
 .bk-nav{display:flex;justify-content:space-between;gap:12px;margin-top:24px}.bk-nav .bt:only-child{margin-inline-start:auto}
-.hp{position:absolute;left:-9999px}.err{color:var(--rose);min-height:1.4em;margin-top:14px}
+.hp{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;inset:0 auto auto 0}.err{color:var(--rose);min-height:1.4em;margin-top:14px}
 /* صفحة العلاج */
 .svc{padding:150px 0 100px}.svc-in{display:grid;grid-template-columns:1.1fr .9fr;gap:clamp(36px,6vw,90px);align-items:start}
 .crumbs{display:flex;gap:10px;color:var(--onm);font-size:.88rem;margin-bottom:26px}.crumbs a{text-decoration:none}

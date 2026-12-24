@@ -13,9 +13,9 @@ function img(s, key, alt, cls, eager) {
   return u ? `<img class="${cls || ''}" src="${u}" alt="${esc(alt)}"${eager ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async" draggable="false">` : `<span class="${cls || ''} ph" role="img" aria-label="${esc(alt)}"></span>`;
 }
 function vid(s, key, cls, eager) {
-  const v = mu(s, key + '.mp4'), p = jpg(s, key);
+  const v = mu(s, key + '.mp4'), p = jpg(s, key), w = mu(s, key + '.webm');
   if (!v) return p ? `<img class="${cls}" src="${p}" alt="" loading="lazy">` : `<span class="${cls} ph"></span>`;
-  return `<video class="${cls}" data-src="${v}"${p ? ` poster="${p}"` : ''} muted loop playsinline preload="none"${eager ? ' data-eager' : ''} aria-hidden="true"></video>`;
+  return `<video class="${cls}" data-src="${v}"${w ? ` data-webm="${w}"` : ''}${p ? ` poster="${p}"` : ''} muted loop playsinline preload="none"${eager ? ' data-eager' : ''} aria-hidden="true"></video>`;
 }
 const words = t => String(t).split(/\s+/).map((w, i) => `<span class="w"><span style="--d:${i}">${esc(w)}</span></span>`).join(' ');
 const HEART = 'M50 88C22 70 2 52 2 28 2 12 14 2 28 2c10 0 17 5 22 13C55 7 62 2 72 2c14 0 26 10 26 26 0 24-20 42-48 60Z';
@@ -43,7 +43,7 @@ function shell(s, title, body, js) {
 <title>${esc(title)}</title><meta name="robots" content="noindex"><meta name="theme-color" content="#1a0d19"><meta name="color-scheme" content="dark">
 <meta name="description" content="${esc(d.hero.sub)}"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(d.hero.sub)}">${logo ? `<meta property="og:image" content="${logo}"><link rel="icon" href="${logo}">` : ''}
 <link rel="preload" href="/static/wakala/fonts/Amiri-700-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/static/wakala/fonts/amiri.css?v=1"><link rel="stylesheet" href="/static/wakala/fonts/fonts.css?v=2">
-<link rel="stylesheet" href="/static/wakala/salon1.css?v=1">${pxh}</head>
+<link rel="stylesheet" href="/static/wakala/salon1.css?v=2">${pxh}</head>
 <body>
 <div class="bg" aria-hidden="true"><i class="b1"></i><i class="b2"></i><i class="b3"></i></div>
 <a class="skip" href="#main">انتقلي إلى المحتوى</a>
@@ -59,7 +59,7 @@ function shell(s, title, body, js) {
   <div><b>تابعينا</b>${ig ? `<p><a href="${ig}" target="_blank" rel="noopener">@${esc(b.instagram)}</a></p>` : ''}<p><a href="${base}#book" data-book>احجزي موعدك</a></p></div>
 </div><p class="wrap ft-c">صور الأعمال من صالون ${esc(b.name)}. صور الأجواء: ${esc((d.credits || []).join('، '))} على Unsplash.</p></footer>
 <script>window.SAL=${JSON.stringify({ slug: s.slug, open: b.hours.open, close: b.hours.close, slots: slots(d), wa: b.whatsapp || '' }).replace(/</g, '\\u003c')};${js || ''}</script>
-<script src="/static/wakala/salon1.js?v=1" defer></script></body></html>`;
+<script src="/static/wakala/salon1.js?v=2" defer></script></body></html>`;
 }
 
 function home(s, pre) {

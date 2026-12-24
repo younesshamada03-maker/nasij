@@ -4,10 +4,11 @@
   const S = window.SAL || {}, reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
-  // 0) الفيديوهات: كتحمّل وكتخدم غير ملي كتبان
+  // 0) الفيديوهات: كتحمّل وكتخدم غير ملي كتبان (mp4، ولا webm للمتصفحات اللي ما كتقراش mp4)
+  const mp4ok = !!document.createElement('video').canPlayType('video/mp4; codecs="avc1.4D401E"');
   const vo = new IntersectionObserver(es => es.forEach(e => {
     const v = e.target;
-    if (e.isIntersecting) { if (!v.src && v.dataset.src) v.src = v.dataset.src; const p = v.play(); if (p && p.catch) p.catch(() => {}); }
+    if (e.isIntersecting) { if (!v.src && v.dataset.src) v.src = (!mp4ok && v.dataset.webm) ? v.dataset.webm : v.dataset.src; const p = v.play(); if (p && p.catch) p.catch(() => {}); }
     else if (!v.paused) v.pause();
   }), { rootMargin: '200px 0px' });
   $$('video[data-src]').forEach(v => vo.observe(v));

@@ -217,7 +217,7 @@ r.get('/wakala/s/:slug/img/:file', (req, res) => {
 // النسخة 2: التصاور والفيديوهات (mp4 كيدعم Range باش يخدم فالتليفون)
 r.get('/wakala/s/:slug/m/:file', (req, res) => {
   const slug = path.basename(String(req.params.slug)), f = path.basename(String(req.params.file));
-  if (!/^[\w.-]+\.(jpg|mp4|webp)$/.test(f)) return res.status(404).end();
+  if (!/^[\w.-]+\.(jpg|mp4|webp|webm)$/.test(f)) return res.status(404).end();
   const fp = path.join(IMG, slug, f);
   if (!fs.existsSync(fp)) return res.status(404).end();
   res.sendFile(fp, { maxAge: '7d', immutable: true });
@@ -465,7 +465,7 @@ async function fetchMedia(slug, m) {
     const name = hd.toString('utf8', 0, 100).replace(/\0.*$/s, ''), size = parseInt(hd.toString('utf8', 124, 136).replace(/\0.*$/s, '').trim() || '0', 8), type = hd[156];
     off += 512;
     const base = path.basename(name);
-    if ((type === 48 || type === 0) && /^[\w.-]+\.(jpg|mp4|webp)$/.test(base)) { fs.writeFileSync(path.join(dir, base), buf.subarray(off, off + size)); n++; }
+    if ((type === 48 || type === 0) && /^[\w.-]+\.(jpg|mp4|webp|webm)$/.test(base)) { fs.writeFileSync(path.join(dir, base), buf.subarray(off, off + size)); n++; }
     off += Math.ceil(size / 512) * 512;
   }
   fs.writeFileSync(mark, String(n));

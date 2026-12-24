@@ -75,7 +75,7 @@ setTimeout(() => {
       setSetting(key, ver);
       console.log('wakala salon seeded', st.slug, 'project', p.id, ver);
     }
-    if (data.media && data.media.url && ST.fetchMedia) ST.fetchMedia(data.slug, data.media).catch(e => console.error('wakala salon media', e.message));
+    for (const m of [data.media, data.media2]) if (m && m.url && ST.fetchMedia) ST.fetchMedia(data.slug, m).catch(e => console.error('wakala salon media', e.message));
   } catch (e) { console.error('wakala salon seed', e.message); }
 }, 9000);
 

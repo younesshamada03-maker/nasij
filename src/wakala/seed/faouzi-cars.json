@@ -26,6 +26,10 @@
   "url": "https://d2ol7oe51mr4n9.cloudfront.net/user_3JSJb3mszUPFt8rSIDSGQIfJutO/f43b6a79-2652-42cd-87b7-6da9edc4e782.tar",
   "sha256": "09944ea8f9ed312a8f29e79c593edf9a3fec7b50d26d1a45314788aad7f30624"
  },
+ "media2": {
+  "url": "https://d2ol7oe51mr4n9.cloudfront.net/user_3JSJb3mszUPFt8rSIDSGQIfJutO/a7f640a3-e806-4fd7-9e78-6807aca7d479.tar",
+  "sha256": "c2c266595f955557cb501167f1cc06fef4a9666da923d73d227c437f5d914085"
+ },
  "ui": {
   "nav": {
    "ar": [
@@ -836,6 +840,7 @@
    "img": "",
    "h": 1.75,
    "photos": [
+    "p-a3",
     "r-DV89yDxDGjA"
    ],
    "video": "r-DV89yDxDGjA",

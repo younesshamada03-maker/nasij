@@ -104,7 +104,7 @@ setTimeout(() => {
         setSetting(sd.key, ver);
         console.log('wakala cars seeded', st.slug, 'project', p.id, ver);
       }
-      if (data.media && data.media.url) ST.fetchMedia(data.slug, data.media).catch(e => console.error('wakala cars media', e.message));
+      for (const m of [data.media, data.media2]) if (m && m.url) ST.fetchMedia(data.slug, m).catch(e => console.error('wakala cars media', e.message));
     } catch (e) { console.error('wakala cars seed', sd.file, e.message); }
   }
 }, 9500);

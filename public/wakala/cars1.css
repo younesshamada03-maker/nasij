@@ -240,3 +240,7 @@ p{margin:0}.wrap{width:min(1240px,100% - 36px);margin-inline:auto}
 @keyframes up{from{opacity:0;transform:translateY(22px)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.js .rv{opacity:1;transform:none}}
 video.how-i,video.ap-i,video.mre-i,video.why-i{display:block;background:#0b0d12}
+.st-tmp{top:auto;bottom:10px;inset-inline-start:50%;transform:translateX(-50%);opacity:0;transition:opacity .4s;pointer-events:none;white-space:nowrap}
+[dir=rtl] .st-tmp{transform:translateX(50%)}
+.stage.tf .st-tmp{opacity:1}
+.ft-cr{font-size:.68rem;color:#6f7786;margin-top:6px;line-height:1.5}

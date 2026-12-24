@@ -17,7 +17,7 @@ const money = (s, n) => `${Number(n).toLocaleString(s.L === 'en' ? 'en-US' : 'fr
 
 function img(s, key, alt, cls, eager) {
   if (!key) return `<span class="${cls || ''} ph" role="img" aria-label="${esc(alt)}"></span>`;
-  const u = mu(s, key + (/^cut-/.test(key) ? '.webp' : '.jpg'));
+  const u = mu(s, key + (/^(cut|cw)-/.test(key) ? '.webp' : '.jpg'));
   return u ? `<img class="${cls || ''}" src="${u}" alt="${esc(alt)}"${eager ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async" draggable="false">`
     : `<span class="${cls || ''} ph" role="img" aria-label="${esc(alt)}"></span>`;
 }
@@ -57,7 +57,7 @@ function shell(s, title, body, o) {
 <title>${esc(title)}</title><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#06070a">
 <meta name="description" content="${esc(U(s, 'desc'))}">${logo ? `<link rel="icon" href="${logo}">` : ''}
 <link rel="preload" href="/static/wakala/fonts/Alexandria-${L === 'ar' ? 'arabic' : 'latin'}.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/static/wakala/fonts/alexandria.css?v=1">
-<link rel="stylesheet" href="/static/wakala/cars1.css?v=6">${pixelHead(d)}</head>
+<link rel="stylesheet" href="/static/wakala/cars1.css?v=7">${pixelHead(d)}</head>
 <body class="c1 ${dir}">
 <a class="skip" href="#main">${esc(nav[0])}</a>
 <header class="hd" id="hd"><div class="wrap hd-in">
@@ -72,10 +72,10 @@ function shell(s, title, body, o) {
   <div><a class="logo" href="${base(s)}${q(s)}">${logo ? `<img class="lgi" src="${logo}" alt="" width="40" height="40">` : '<span class="mk">F</span>'}<span class="wm">FAOUZI<b>CAR</b></span></a><p>${esc(U(s, 'desc'))}</p></div>
   <div><b>${esc(U(s, 'call'))}</b><p><a href="tel:${esc(b.phone)}" dir="ltr">${esc(b.phone)}</a></p><p><a href="tel:${esc(b.phone2)}" dir="ltr">${esc(b.phone2)}</a></p></div>
   <div><b>${esc(U(s, 'follow'))}</b><p><a href="https://www.instagram.com/${encodeURIComponent(b.instagram)}/" target="_blank" rel="noopener">${IC.ig} @${esc(b.instagram)}</a></p><p><a href="${esc(b.facebook)}" target="_blank" rel="noopener">Facebook</a></p></div>
-</div><p class="wrap ft-c">${esc(U(s, 'rights'))}</p></footer>
+</div><p class="wrap ft-c">${esc(U(s, 'rights'))}</p>${s.d.credits ? `<p class="wrap ft-cr">${esc(tr(s, s.d.credits))}</p>` : ''}</footer>
 ${waLink(s) ? `<a class="fab" href="${waLink(s)}" target="_blank" rel="noopener" aria-label="WhatsApp">${IC.wa}</a>` : ''}
 <script>window.FC=${JSON.stringify(cfg).replace(/</g, '\\u003c')}</script>
-${o.stage ? '<script src="/static/wakala/cars3d.js?v=7" defer></script>' : ''}<script src="/static/wakala/cars1.js?v=4" defer></script>
+${o.stage ? '<script src="/static/wakala/cars3d.js?v=8" defer></script>' : ''}<script src="/static/wakala/cars1.js?v=5" defer></script>
 ${o.extra || ''}</body></html>`;
 }
 
@@ -135,17 +135,19 @@ function mapSvg(s) {
 }
 
 function home(s) {
-  const d = s.d, b = d.brand, hero = d.cars.filter(c => c.img), steps = U(s, 'steps').map(x => tr(s, x)), why = U(s, 'why').map(x => tr(s, x));
-  const stageCars = hero.map(c => ({ id: c.id, img: mu(s, c.img + '.webp'), h: c.h, name: c.name }));
+  const d = s.d, b = d.brand, hero = d.cars.filter(c => c.img || c.stage), steps = U(s, 'steps').map(x => tr(s, x)), why = U(s, 'why').map(x => tr(s, x));
+  // الزاوية الأولى = الطوموبيل ديال الكليان (إلا كانت)، والزوايا الأخرين ديال نفس الموديل مؤقتين (cw-*)
+  const keysOf = c => [c.img || c.stage].concat(c.views || []).filter(k => mu(s, k + '.webp'));
+  const stageCars = hero.map(c => { const ks = keysOf(c); return { id: c.id, img: mu(s, ks[0] + '.webp'), frames: ks.map(k => mu(s, k + '.webp')), tmp: ks.map(k => /^cw-/.test(k)), h: c.h, name: c.name }; });
   const info = hero.map((c, i) => `<div class="hi-c${i ? '' : ' on'}" data-hi="${i}"><span class="hi-trim">${esc(c.trim)}</span><h2>${esc(c.name)}</h2>
     <ul class="chips">${c.specs.map(x => `<li>${esc(tr(s, x))}</li>`).join('')}</ul>
     <div class="pr"><small>${esc(U(s, 'from'))}</small><b>${money(s, c.price)}</b><small>${esc(U(s, 'per_day'))}</small><em class="tmpchip">${esc(U(s, 'tmp_price'))}</em></div>
     <a class="btn" href="#book" data-pick="${c.id}">${esc(U(s, 'book_this'))}</a></div>`).join('');
-  const dock = hero.map((c, i) => `<button type="button" class="dk${i ? '' : ' on'}" data-go="${i}" aria-label="${esc(c.name)}">${img(s, c.img, c.name, 'dk-i', i < 2)}<span>${esc(c.name.split(' ').slice(-1)[0])}</span></button>`).join('');
+  const dock = hero.map((c, i) => `<button type="button" class="dk${i ? '' : ' on'}" data-go="${i}" aria-label="${esc(c.name)}">${img(s, c.img || c.stage, c.name, 'dk-i', i < 2)}<span>${esc(c.name.split(' ').slice(-1)[0])}</span></button>`).join('');
   const trust = U(s, 'trust').map((t, i) => `<li>${TRUST_IC[i]}<span>${esc(tr(s, t))}</span></li>`).join('');
   return `
 <section class="hero" aria-label="${esc(U(s, 'kicker'))}">
-  <div class="stage" data-stage='${esc(JSON.stringify(stageCars))}'><canvas aria-hidden="true"></canvas><div class="stage-fb">${img(s, hero[0].img, hero[0].name, 'fb-i', true)}</div></div>
+  <div class="stage" data-stage='${esc(JSON.stringify(stageCars))}'><canvas aria-hidden="true"></canvas><div class="stage-fb">${img(s, hero[0].img || hero[0].stage, hero[0].name, 'fb-i', true)}</div><em class="tmp st-tmp">${esc(U(s, 'ph'))}</em></div>
   <div class="wrap hero-in">
     <div class="hero-t"><p class="kick"><i></i>${esc(U(s, 'kicker'))}</p><h1>${nl(U(s, 'h1'))}</h1><p class="sub">${esc(U(s, 'sub'))}</p>
       <div class="hero-a"><a class="btn lg" href="#book">${esc(U(s, 'book'))}</a><a class="btn lg ghost" href="#fleet">${esc(U(s, 'see_fleet'))}</a></div></div>

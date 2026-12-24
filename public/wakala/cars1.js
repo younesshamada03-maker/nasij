@@ -16,7 +16,7 @@
   var st = $('[data-stage]'), stage = null;
   function setInfo(i) {
     $$('[data-hi]').forEach(function (el) { el.classList.toggle('on', +el.dataset.hi === i); });
-    $$('.dk').forEach(function (el) { var on = +el.dataset.go === i; el.classList.toggle('on', on); el.setAttribute('aria-selected', on); if (on && el.scrollIntoView && st && st.dataset.ready) el.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' }); });
+    $$('.dk').forEach(function (el) { var on = +el.dataset.go === i; el.classList.toggle('on', on); el.setAttribute('aria-selected', on); if (on && st && st.dataset.ready) { var dk = el.parentNode; dk.scrollTo({ left: el.offsetLeft - (dk.clientWidth - el.clientWidth) / 2, behavior: 'smooth' }); } });
   }
   function startStage() {
     if (!st || !window.CarsStage) return;

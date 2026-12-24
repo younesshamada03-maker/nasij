@@ -76,7 +76,7 @@ function shell(s, title, body, extra) {
 </div><p class="wrap ft-note">${esc(U('ft_note'))}</p></footer>
 <script>window.WKC2=${JSON.stringify(cfg).replace(/</g, '\\u003c')};</script>
 ${extra && extra.js ? `<script>${extra.js}</script>` : ''}
-<script src="/static/wakala/clinic2.js?v=2" defer></script></body></html>`;
+<script src="/static/wakala/clinic2.js?v=3" defer></script></body></html>`;
 }
 
 // المسرح: الهيرو هو أول لوحة، من بعد 4 لوحات للطبقات. السنّة sticky وكتتفرق مع السكرول.

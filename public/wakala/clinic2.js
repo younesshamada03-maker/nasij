@@ -15,7 +15,7 @@
   function stageV() { if (!st) return 0; var r = st.getBoundingClientRect(); return Math.max(0, Math.min(4, -r.top / innerHeight)); }
   if (st) {
     onScroll.push(function () { var v = stageV(), k = Math.round(v); if (api) api.set(v); dots.forEach(function (d, i) { d.classList.toggle('on', i === k); }); });
-    var s = document.createElement('script'); s.src = '/static/wakala/clinic3d2.js?v=2'; s.async = true;
+    var s = document.createElement('script'); s.src = '/static/wakala/clinic3d2.js?v=3'; s.async = true;
     s.onload = function () { try { api = window.ClinicTooth2.mount(cv); api.set(stageV()); } catch (e) { console.warn(e); } };
     document.head.appendChild(s);
   }

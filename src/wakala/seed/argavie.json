@@ -1,6 +1,6 @@
 {
  "v": 2,
- "theme": "4",
+ "theme": "5",
  "slug": "argavie",
  "langs": [
   "ar"
@@ -8,6 +8,10 @@
  "media": {
   "url": "https://d2ol7oe51mr4n9.cloudfront.net/user_3JSJb3mszUPFt8rSIDSGQIfJutO/5fccc04c-f370-46a6-af32-cf6f12ab7dc9.tar",
   "sha256": "679484e542f9e54219ff10b14a2d6fa94977aa327b58c45cdfe22d62339b6ef2"
+ },
+ "media2": {
+  "url": "https://d2ol7oe51mr4n9.cloudfront.net/user_3JSJb3mszUPFt8rSIDSGQIfJutO/0a4f335b-0b17-4bfc-ba59-4634497212bf.tar",
+  "sha256": "d1d685f781912e1f316ba1817af5736bbfd53840b531763147171390b101e26d"
  },
  "brand": {
   "name": "أرغافي",
@@ -23,7 +27,7 @@
  "topbar": "التوصيل إلى كل مدن المغرب خلال 3 إلى 5 أيام · الدفع عند الاستلام",
  "hero": {
   "kicker": "تعاونية نسائية من الصويرة",
-  "title": "ذهب الصويرة، في صندوق من العرعار",
+  "title": "ذهب الأركان، من أيدي نساء الصويرة إلى مائدتك",
   "sub": "أملو مطحون على الرحى، وزيت أركان وزيت زيتون من أرض الشياظمة، بلا مواد حافظة ولا ملوّنات. ولكل منتج صفحة تشرح ما فيه، وما تقوله الدراسات عنه.",
   "video": "hero"
  },
@@ -341,7 +345,8 @@
      "t": "اكتر من رائع",
      "s": 5
     }
-   ]
+   ],
+   "cut": "cut-amlou-beldi"
   },
   {
    "id": "amlou-pistache",
@@ -427,7 +432,8 @@
      "t": "Un pur délice. J’ai adoré chaque produit, surtout l’amlou pistache. Une vraie pépite !",
      "s": 5
     }
-   ]
+   ],
+   "cut": "cut-amlou-pistache"
   },
   {
    "id": "amlou-cajou",
@@ -512,7 +518,8 @@
     "حرّك العلبة قبل الاستعمال: زيت الأركان الطبيعي قد يطفو فوق المزيج، وهذا دليل على أنه بلا مثبتات.",
     "يُحفظ في مكان بارد وجاف بعيدًا عن الشمس، وتُستعمل ملعقة نظيفة وجافة."
    ],
-   "reviews": []
+   "reviews": [],
+   "cut": "cut-amlou-cajou"
   },
   {
    "id": "amlou-noisette-chocolat",
@@ -593,7 +600,8 @@
     "حرّك العلبة قبل الاستعمال: زيت الأركان الطبيعي قد يطفو فوق المزيج، وهذا دليل على أنه بلا مثبتات.",
     "يُحفظ في مكان بارد وجاف بعيدًا عن الشمس، وتُستعمل ملعقة نظيفة وجافة."
    ],
-   "reviews": []
+   "reviews": [],
+   "cut": "cut-amlou-noisette-chocolat"
   },
   {
    "id": "amlou-cacahuete",
@@ -670,7 +678,8 @@
     "حرّك العلبة قبل الاستعمال: زيت الأركان الطبيعي قد يطفو فوق المزيج، وهذا دليل على أنه بلا مثبتات.",
     "يُحفظ في مكان بارد وجاف بعيدًا عن الشمس، وتُستعمل ملعقة نظيفة وجافة."
    ],
-   "reviews": []
+   "reviews": [],
+   "cut": "cut-amlou-cacahuete"
   },
   {
    "id": "huile-argan",
@@ -768,7 +777,8 @@
     "مع الخبز الساخن والعسل في الفطور، أو في تحضير الأملو.",
     "يُحفظ بعيدًا عن الضوء والحرارة، وتُغلق القارورة جيدًا بعد كل استعمال."
    ],
-   "reviews": []
+   "reviews": [],
+   "cut": "cut-huile-argan"
   },
   {
    "id": "huile-olive",
@@ -857,7 +867,8 @@
     "في الطبخ اليومي على نار متوسطة.",
     "يُحفظ في مكان مظلم ومعتدل الحرارة."
    ],
-   "reviews": []
+   "reviews": [],
+   "cut": "cut-huile-olive"
   },
   {
    "id": "argan-cosmetique",
@@ -930,7 +941,8 @@
     "للشعر: قطرات قليلة على الأطراف الجافة بعد الغسل، أو حمّام زيت قبل الغسل بساعة.",
     "للأظافر: قطرة على كل ظفر وما حوله قبل النوم."
    ],
-   "reviews": []
+   "reviews": [],
+   "cut": "cut-argan-cosmetique"
   },
   {
    "id": "coffret-souiri",
@@ -1032,7 +1044,8 @@
      "t": "Achat sans regret, magnifique.",
      "s": 5
     }
-   ]
+   ],
+   "cut": "cut-coffret-souiri"
   },
   {
    "id": "coffret-tresor-sucre",
@@ -1139,7 +1152,8 @@
      "t": "Le coffret est grand, luxueux et bien plus impressionnant qu’en photo. Je recommande à 100 %.",
      "s": 5
     }
-   ]
+   ],
+   "cut": "cut-coffret-tresor-sucre"
   },
   {
    "id": "coffret-4-gouts",
@@ -1236,7 +1250,8 @@
      "t": "Ghzaaal o hmawiii, saraha dyal l3rayd",
      "s": 5
     }
-   ]
+   ],
+   "cut": "cut-coffret-4-gouts"
   },
   {
    "id": "coffret-duo-or",
@@ -1330,7 +1345,8 @@
      "t": "أكتر من رائع",
      "s": 5
     }
-   ]
+   ],
+   "cut": "cut-coffret-duo-or"
   }
  ]
 }

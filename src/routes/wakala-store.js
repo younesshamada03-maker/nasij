@@ -10,7 +10,9 @@ const { db, q, DATA_DIR } = require('../db');
 const V2 = require('../wakala/store-v2');
 const V3 = require('../wakala/store-v3');
 const V4 = require('../wakala/store-v4');
-const is4 = s => s.d.v === 2 && s.d.theme === '4';
+const V5 = require('../wakala/store-v5');
+const is4 = s => s.d.v === 2 && (s.d.theme === '4' || s.d.theme === '5');
+const VX = s => (s.d.theme === '5' ? V5 : V4);
 // النسخة 3 (ديزاين 2030): ?t=3 للمعاينة، ولا data.theme === '3' باش تولي هي الأصلية
 const use3 = (req, s) => s.d.theme === '3' || req.query.t === '3';
 const q3 = (req, s) => (s.d.theme !== '3' && req.query.t === '3' ? '?t=3' : '');
@@ -220,7 +222,7 @@ r.get('/wakala/s/:slug/m/:file', (req, res) => {
 r.get('/wakala/s/:slug', (req, res, next) => {
   const s = getStore(req.params.slug);
   if (!visible(req, s)) return next();
-  if (is4(s)) { const c = s.d.cats.find(x => x.id === req.query.c); return res.send(V4.shell(s, `${s.d.brand.name} · ${s.d.hero.title}`, V4.home(s, c ? c.id : ''))); }
+  if (is4(s)) { const c = s.d.cats.find(x => x.id === req.query.c); return res.send(VX(s).shell(s, `${s.d.brand.name} · ${s.d.hero.title}`, VX(s).home(s, c ? c.id : ''))); }
   if (s.d.v === 2 && use3(req, s)) { const c = s.d.cats.find(x => x.id === req.query.c), q = q3(req, s); return res.send(V3.shell(s, `${s.d.brand.name} · ${s.d.hero.title}`, V3.home(s, c ? c.id : '', q), q)); }
   if (s.d.v === 2) { const c = s.d.cats.find(x => x.id === req.query.c); return res.send(V2.shell(s, `${s.d.brand.name} · ${s.d.hero.title}`, V2.home(s, c ? c.id : ''))); }
   const L = lang(req, s.d), t = x => (x && (x[L] || x.ar)) || '';
@@ -233,7 +235,7 @@ r.get('/wakala/s/:slug/p/:pid', (req, res, next) => {
   if (!p) return next();
   if (is4(s)) {
     const vc = `window.WKVC=${JSON.stringify({ id: p.id, name: p.name, value: p.sizes[0].price })};`;
-    return res.send(V4.shell(s, `${p.name} · ${s.d.brand.name}`, V4.product(s, p), { js: vc.replace(/</g, '\\u003c') }));
+    return res.send(VX(s).shell(s, `${p.name} · ${s.d.brand.name}`, VX(s).product(s, p), { js: vc.replace(/</g, '\\u003c') }));
   }
   if (s.d.v === 2 && use3(req, s)) {
     const vc = `window.WKVC=${JSON.stringify({ id: p.id, name: p.name, value: p.sizes[0].price })};`, q = q3(req, s);
@@ -254,7 +256,7 @@ r.get('/wakala/s/:slug/merci/:token', (req, res, next) => {
   if (!o) return next();
   const L = LANGS[o.lang] && s.d.langs.includes(o.lang) ? o.lang : 'ar', u = UI[L], lq = L === 'ar' ? '' : '?l=' + L;
   const items = json(o.items, []);
-  if (is4(s)) return res.send(V4.shell(s, V2.UI2.thanks, V4.merci(s, o, items), { js: `window.WKBUY=${JSON.stringify({ id: o.token, value: o.total, ids: items.map(i => i.pid) })};`.replace(/</g, '\\u003c') }));
+  if (is4(s)) return res.send(VX(s).shell(s, V2.UI2.thanks, VX(s).merci(s, o, items), { js: `window.WKBUY=${JSON.stringify({ id: o.token, value: o.total, ids: items.map(i => i.pid) })};`.replace(/</g, '\\u003c') }));
   if (s.d.v === 2 && use3(req, s)) return res.send(V3.shell(s, V2.UI2.thanks, V3.merci(s, o, items, q3(req, s)), q3(req, s), { js: `window.WKBUY=${JSON.stringify({ id: o.token, value: o.total, ids: items.map(i => i.pid) })};`.replace(/</g, '\\u003c') }));
   if (s.d.v === 2) return res.send(V2.shell(s, V2.UI2.thanks, V2.merci(s, o, items), { js: `window.WKBUY=${JSON.stringify({ id: o.token, value: o.total, ids: items.map(i => i.pid) })};`.replace(/</g, '\\u003c') }));
   // Purchase: غير هنا، مرة وحدة لكل طلب (sessionStorage)

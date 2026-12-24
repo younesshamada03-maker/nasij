@@ -14,8 +14,9 @@ const V5 = require('../wakala/store-v5');
 const V6 = require('../wakala/store-v6');
 const V7 = require('../wakala/store-v7');
 const VC = require('../wakala/store-clinic'); // سيت العيادة (theme 'clinic'): حجز موعد بلاصة السلة
-const is4 = s => s.d.v === 2 && ['4', '5', '6', '7', 'clinic'].includes(s.d.theme);
-const VX = s => (s.d.theme === 'clinic' ? VC : s.d.theme === '7' ? V7 : s.d.theme === '6' ? V6 : s.d.theme === '5' ? V5 : V4);
+const VC2 = require('../wakala/store-clinic2'); // العيادة، النسخة 2 (theme 'clinic2'): 3 لغات، s.L هي اللغة
+const is4 = s => s.d.v === 2 && ['4', '5', '6', '7', 'clinic', 'clinic2'].includes(s.d.theme);
+const VX = s => (s.d.theme === 'clinic2' ? VC2 : s.d.theme === 'clinic' ? VC : s.d.theme === '7' ? V7 : s.d.theme === '6' ? V6 : s.d.theme === '5' ? V5 : V4);
 // النسخة 3 (ديزاين 2030): ?t=3 للمعاينة، ولا data.theme === '3' باش تولي هي الأصلية
 const use3 = (req, s) => s.d.theme === '3' || req.query.t === '3';
 const q3 = (req, s) => (s.d.theme !== '3' && req.query.t === '3' ? '?t=3' : '');
@@ -225,7 +226,7 @@ r.get('/wakala/s/:slug/m/:file', (req, res) => {
 r.get('/wakala/s/:slug', (req, res, next) => {
   const s = getStore(req.params.slug);
   if (!visible(req, s)) return next();
-  if (is4(s)) { const c = s.d.cats.find(x => x.id === req.query.c); return res.send(VX(s).shell(s, `${s.d.brand.name} · ${s.d.hero.title}`, VX(s).home(s, c ? c.id : ''))); }
+  if (is4(s)) { s.L = lang(req, s.d); const c = s.d.cats.find(x => x.id === req.query.c); return res.send(VX(s).shell(s, `${s.d.brand.name} · ${s.d.hero.title}`, VX(s).home(s, c ? c.id : ''))); }
   if (s.d.v === 2 && use3(req, s)) { const c = s.d.cats.find(x => x.id === req.query.c), q = q3(req, s); return res.send(V3.shell(s, `${s.d.brand.name} · ${s.d.hero.title}`, V3.home(s, c ? c.id : '', q), q)); }
   if (s.d.v === 2) { const c = s.d.cats.find(x => x.id === req.query.c); return res.send(V2.shell(s, `${s.d.brand.name} · ${s.d.hero.title}`, V2.home(s, c ? c.id : ''))); }
   const L = lang(req, s.d), t = x => (x && (x[L] || x.ar)) || '';
@@ -237,8 +238,9 @@ r.get('/wakala/s/:slug/p/:pid', (req, res, next) => {
   const p = s.d.products.find(x => x.id === req.params.pid);
   if (!p) return next();
   if (is4(s)) {
+    s.L = lang(req, s.d);
     const vc = `window.WKVC=${JSON.stringify({ id: p.id, name: p.name, value: p.sizes[0].price })};`;
-    return res.send(VX(s).shell(s, `${p.name} · ${s.d.brand.name}`, VX(s).product(s, p), { js: vc.replace(/</g, '\\u003c') }));
+    { const body = VX(s).product(s, p); return res.send(VX(s).shell(s, `${p.name} · ${s.d.brand.name}`, body, { js: vc.replace(/</g, '\\u003c'), self: '/p/' + p.id })); }
   }
   if (s.d.v === 2 && use3(req, s)) {
     const vc = `window.WKVC=${JSON.stringify({ id: p.id, name: p.name, value: p.sizes[0].price })};`, q = q3(req, s);
@@ -259,7 +261,7 @@ r.get('/wakala/s/:slug/merci/:token', (req, res, next) => {
   if (!o) return next();
   const L = LANGS[o.lang] && s.d.langs.includes(o.lang) ? o.lang : 'ar', u = UI[L], lq = L === 'ar' ? '' : '?l=' + L;
   const items = json(o.items, []);
-  if (is4(s)) return res.send(VX(s).shell(s, V2.UI2.thanks, VX(s).merci(s, o, items), { js: `window.WKBUY=${JSON.stringify({ id: o.token, value: o.total, ids: items.map(i => i.pid) })};`.replace(/</g, '\\u003c') }));
+  if (is4(s)) { s.L = o.lang; const body = VX(s).merci(s, o, items); return res.send(VX(s).shell(s, V2.UI2.thanks, body, { js: `window.WKBUY=${JSON.stringify({ id: o.token, value: o.total, ids: items.map(i => i.pid) })};`.replace(/</g, '\\u003c') })); }
   if (s.d.v === 2 && use3(req, s)) return res.send(V3.shell(s, V2.UI2.thanks, V3.merci(s, o, items, q3(req, s)), q3(req, s), { js: `window.WKBUY=${JSON.stringify({ id: o.token, value: o.total, ids: items.map(i => i.pid) })};`.replace(/</g, '\\u003c') }));
   if (s.d.v === 2) return res.send(V2.shell(s, V2.UI2.thanks, V2.merci(s, o, items), { js: `window.WKBUY=${JSON.stringify({ id: o.token, value: o.total, ids: items.map(i => i.pid) })};`.replace(/</g, '\\u003c') }));
   // Purchase: غير هنا، مرة وحدة لكل طلب (sessionStorage)
@@ -288,12 +290,12 @@ r.post('/wakala/s/:slug/order', express.json({ limit: '20kb' }), (req, res) => {
   const name = clip(b.name, 80), phone = clip(b.phone, 20).replace(/[^\d+ ]/g, '');
   if (name.length < 2 || phone.replace(/\D/g, '').length < 8) return res.status(400).json({ ok: false, error: u.name + ' / ' + u.phone });
   // العيادة: طلب موعد (العلاج + النهار + الساعة)، بلا سلة ولا توصيل
-  if (b.kind === 'booking' && s.d.theme === 'clinic') {
-    const p = s.d.products.find(x => x.id === b.service), day = clip(b.day, 10), slot = clip(b.slot, 5);
-    if (!p || !/^\d{4}-\d{2}-\d{2}$/.test(day) || !/^\d{2}:\d{2}$/.test(slot)) return res.status(400).json({ ok: false, error: 'اختر العلاج واليوم والساعة.' });
+  if (b.kind === 'booking' && (s.d.theme === 'clinic' || s.d.theme === 'clinic2')) {
+    const p = s.d.products.find(x => x.id === b.service), day = clip(b.day, 10), slot = clip(b.slot, 5), BL = s.d.theme === 'clinic2' ? L : 'ar';
+    if (!p || !/^\d{4}-\d{2}-\d{2}$/.test(day) || !/^\d{2}:\d{2}$/.test(slot)) return res.status(400).json({ ok: false, error: s.d.ui ? t(s.d.ui.e_when) : 'اختر العلاج واليوم والساعة.' });
     const token = crypto.randomBytes(12).toString('hex'), when = `${day} ${slot}`;
     q.run('INSERT INTO wakala_orders(store_id, kind, token, items, subtotal, delivery, total, name, phone, city, address, country, note, lang) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
-      s.id, 'booking', token, JSON.stringify([{ pid: p.id, size: when, si: 0, qty: 1, price: 0, name: p.name }]), 0, 0, 0, name, phone, '', '', '', clip(`موعد: ${when}. ${clip(b.note, 300)}`, 600), 'ar');
+      s.id, 'booking', token, JSON.stringify([{ pid: p.id, size: when, si: 0, qty: 1, price: 0, name: p.name }]), 0, 0, 0, name, phone, '', '', '', clip(`موعد: ${when}. ${clip(b.note, 300)}`, 600), BL);
     try { require('../logic').notifyRole('admin', 'طلب موعد جديد فسيت العيادة', `${s.slug}: ${name} · ${p.name} · ${when}`, '/admin/wakala/store/' + s.id); } catch {}
     console.log('wakala booking', JSON.stringify({ store: s.slug, svc: p.id, when }));
     return res.json({ ok: true, url: `/wakala/s/${s.slug}/merci/${token}` });
@@ -398,6 +400,8 @@ setTimeout(() => {
       desc: 'نسخة ثانية من ستور أرغافي بتصميم «أرجوان موكادور» للمقارنة. نفس المنتوجات والكتبة (نسخة تجريبية).', source: 'claude-chat 2026-12-24 (argavie v7)' });
     seedClient(seedDir, setting, setSetting, { file: 'dr-techbibi.json', key: 'wakala_store_dr_techbibi', name: 'عيادة الدكتورة أحلام', city: 'الدار البيضاء', niche: 'doc',
       desc: 'طبيبة الأسنان Dr. Techbibi Ahlame (إنستغرام dr.techbibi) بالدار البيضاء. سيت عيادة بحجز موعد، بالتصاور والريلز ديالها. ثالث كليان حقيقي للوكالة (نسخة تجريبية).', source: 'claude-chat 2026-12-24 (clinic v1)' });
+    seedClient(seedDir, setting, setSetting, { file: 'dr-techbibi-v2.json', key: 'wakala_store_dr_techbibi_v2', name: 'عيادة الدكتورة أحلام (نسخة 2)', city: 'الدار البيضاء', niche: 'doc',
+      desc: 'نسخة ثانية من سيت الطبيبة بثلاث لغات وتقنيات وتصاور مؤقتة (معاينة خاصة، خاص تتبدل التصاور المؤقتة بتصاورها قبل الإطلاق). نسخة تجريبية.', source: 'claude-chat 2026-12-24 (clinic v2)' });
   } catch (e) { console.error('wakala store seed', e.message); }
 }, 7000);
 

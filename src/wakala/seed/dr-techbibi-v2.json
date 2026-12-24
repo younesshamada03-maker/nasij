@@ -1,0 +1,1536 @@
+{
+ "v": 2,
+ "theme": "clinic2",
+ "slug": "dr-techbibi-v2",
+ "langs": [
+  "ar",
+  "fr",
+  "en"
+ ],
+ "media": {
+  "url": "https://d2ol7oe51mr4n9.cloudfront.net/user_3JSJb3mszUPFt8rSIDSGQIfJutO/7f7ffa44-b296-42ef-9fb6-88b9029dde1e.tar",
+  "sha256": "3876681054e30913f7f432531872b20c67241e80de8d052a315e59e1c81e78fa"
+ },
+ "brand": {
+  "name": "الدكتورة أحلام",
+  "names": {
+   "ar": "الدكتورة أحلام",
+   "fr": "Dr Ahlame",
+   "en": "Dr Ahlame"
+  },
+  "latin": "Dr. Techbibi Ahlame",
+  "city": "الدار البيضاء",
+  "cities": {
+   "ar": "الدار البيضاء",
+   "fr": "Casablanca",
+   "en": "Casablanca"
+  },
+  "instagram": "dr.techbibi",
+  "phone": "",
+  "whatsapp": "",
+  "address": null,
+  "hours": null,
+  "map": null,
+  "diplomas": null,
+  "years": null
+ },
+ "hero": {
+  "title": "طبُّ أسنانٍ دقيق، لابتسامةٍ تبقى ابتسامتك.",
+  "sub": "في عيادة الدكتورة أحلام بالدار البيضاء: فحصٌ هادئ، خطةٌ مكتوبة قبل أي خطوة، وعلاجٌ يحافظ على سنّك الطبيعية قدر الإمكان."
+ },
+ "cats": [],
+ "delivery": {
+  "fee": 0,
+  "text": ""
+ },
+ "refs": {},
+ "ui": {
+  "nav": {
+   "ar": [
+    "العلاجات",
+    "التقنيات",
+    "الحالات",
+    "الطبيبة",
+    "أسئلة"
+   ],
+   "fr": [
+    "Soins",
+    "Technologies",
+    "Cas",
+    "La docteure",
+    "Questions"
+   ],
+   "en": [
+    "Treatments",
+    "Technology",
+    "Cases",
+    "The dentist",
+    "FAQ"
+   ]
+  },
+  "book": {
+   "ar": "احجز موعدًا",
+   "fr": "Prendre rendez-vous",
+   "en": "Book a visit"
+  },
+  "kicker": {
+   "ar": "طبيبة أسنان · الدار البيضاء",
+   "fr": "Chirurgien-dentiste · Casablanca",
+   "en": "Dentist · Casablanca"
+  },
+  "h1": {
+   "ar": "طبُّ أسنانٍ دقيق،\nلابتسامةٍ تبقى ابتسامتك.",
+   "fr": "Une dentisterie précise,\npour un sourire qui reste le vôtre.",
+   "en": "Precise dentistry,\nfor a smile that stays yours."
+  },
+  "sub": {
+   "ar": "في عيادة الدكتورة أحلام بالدار البيضاء: فحصٌ هادئ، خطةٌ مكتوبة قبل أي خطوة، وعلاجٌ يحافظ على سنّك الطبيعية قدر الإمكان.",
+   "fr": "Au cabinet du Dr Ahlame à Casablanca : un examen sans précipitation, un plan écrit avant chaque étape, et des soins qui préservent la dent naturelle autant que possible.",
+   "en": "At Dr Ahlame’s practice in Casablanca: an unhurried examination, a written plan before every step, and care that keeps your natural tooth whenever possible."
+  },
+  "cta2": {
+   "ar": "شاهد حالات حقيقية",
+   "fr": "Voir des cas réels",
+   "en": "See real cases"
+  },
+  "scroll": {
+   "ar": "مرّر لتدخل إلى السنّ",
+   "fr": "Faites défiler pour entrer dans la dent",
+   "en": "Scroll to step inside the tooth"
+  },
+  "drag": {
+   "ar": "اسحب",
+   "fr": "Glissez",
+   "en": "Drag"
+  },
+  "before": {
+   "ar": "قبل",
+   "fr": "Avant",
+   "en": "Before"
+  },
+  "after": {
+   "ar": "بعد",
+   "fr": "Après",
+   "en": "After"
+  },
+  "ph": {
+   "ar": "صورة مؤقتة",
+   "fr": "Photo provisoire",
+   "en": "Placeholder"
+  },
+  "ill": {
+   "ar": "صورة توضيحية",
+   "fr": "Photo d’illustration",
+   "en": "Illustrative photo"
+  },
+  "real": {
+   "ar": "حالة حقيقية من عمل الطبيبة",
+   "fr": "Cas réel traité par la docteure",
+   "en": "A real case treated by the dentist"
+  },
+  "mani": {
+   "ar": "نرى ما لا تراه العين المجرّدة، ونشرحه لك قبل أن نلمسه. فالعلاج الذي تفهمه علاجٌ تثق به.",
+   "fr": "Nous voyons ce que l’œil nu ne voit pas, et nous vous l’expliquons avant d’y toucher. Un soin que l’on comprend est un soin en qui l’on a confiance.",
+   "en": "We see what the naked eye can’t, and explain it to you before we touch it. Care you understand is care you can trust."
+  },
+  "sy_none": {
+   "ar": "اختر من الأعلى ما تلاحظه.",
+   "fr": "Choisissez ci-dessus ce que vous remarquez.",
+   "en": "Pick what you notice above."
+  },
+  "sy_go": {
+   "ar": "نقترح عليك",
+   "fr": "Nous vous proposons",
+   "en": "We suggest"
+  },
+  "title": {
+   "ar": "الدكتورة أحلام · طبيبة أسنان في الدار البيضاء",
+   "fr": "Dr Ahlame · Chirurgien-dentiste à Casablanca",
+   "en": "Dr Ahlame · Dentist in Casablanca"
+  },
+  "an_h": {
+   "ar": "ما الذي يحدث داخل السنّ؟",
+   "fr": "Que se passe-t-il dans une dent ?",
+   "en": "What happens inside a tooth?"
+  },
+  "an_p": {
+   "ar": "السنّ ليست قطعةً واحدة. أربع طبقات تعمل معًا، وكل علاج يبدأ من فهم الطبقة المتضرّرة.",
+   "fr": "Une dent n’est pas un bloc. Quatre couches travaillent ensemble, et chaque soin commence par comprendre celle qui est atteinte.",
+   "en": "A tooth is not one solid piece. Four layers work together, and every treatment starts with understanding which one is affected."
+  },
+  "layers": [
+   {
+    "ar": [
+     "المينا",
+     "أقسى نسيجٍ في جسم الإنسان، يحمي السنّ لكنه لا يتجدد إذا تآكل أو انكسر."
+    ],
+    "fr": [
+     "L’émail",
+     "Le tissu le plus dur du corps humain. Il protège la dent mais ne se régénère pas."
+    ],
+    "en": [
+     "Enamel",
+     "The hardest tissue in the human body. It protects the tooth but does not grow back."
+    ]
+   },
+   {
+    "ar": [
+     "العاج",
+     "طبقةٌ أليَن تحت المينا، فيها قنواتٌ دقيقة توصل الإحساس، ولهذا يبدأ التحسس حين يصلها التسوّس."
+    ],
+    "fr": [
+     "La dentine",
+     "Plus tendre, parcourue de micro-canaux : c’est là que commence la sensibilité quand la carie l’atteint."
+    ],
+    "en": [
+     "Dentin",
+     "Softer, full of microscopic channels: this is where sensitivity starts once decay reaches it."
+    ]
+   },
+   {
+    "ar": [
+     "اللبّ",
+     "قلب السنّ: أعصابٌ وأوعية دموية. إذا وصلته العدوى صار الألم شديدًا واحتاج علاجًا للعصب."
+    ],
+    "fr": [
+     "La pulpe",
+     "Le cœur de la dent : nerfs et vaisseaux. Si l’infection l’atteint, la douleur devient vive et un traitement de canal est nécessaire."
+    ],
+    "en": [
+     "Pulp",
+     "The heart of the tooth: nerves and blood vessels. If infection reaches it, pain becomes sharp and a root canal is needed."
+    ]
+   },
+   {
+    "ar": [
+     "الجذور",
+     "تثبّت السنّ في العظم. الحفاظ عليها يعني الحفاظ على سنّك الطبيعية."
+    ],
+    "fr": [
+     "Les racines",
+     "Elles ancrent la dent dans l’os. Les préserver, c’est garder votre dent naturelle."
+    ],
+    "en": [
+     "Roots",
+     "They anchor the tooth in the bone. Keeping them means keeping your natural tooth."
+    ]
+   }
+  ],
+  "sy_h": {
+   "ar": "ماذا تلاحظ في أسنانك؟",
+   "fr": "Que remarquez-vous ?",
+   "en": "What are you noticing?"
+  },
+  "sy_p": {
+   "ar": "اختر ما يشبه حالتك، ونقترح لك نوع الموعد المناسب.",
+   "fr": "Choisissez ce qui vous ressemble, nous vous proposons le bon rendez-vous.",
+   "en": "Pick what sounds like you, and we suggest the right visit."
+  },
+  "tr_h": {
+   "ar": "العلاجات",
+   "fr": "Les soins",
+   "en": "Treatments"
+  },
+  "tr_p": {
+   "ar": "كل علاج يُشرح لك قبل أن يبدأ: لماذا، كيف، وكم من الوقت.",
+   "fr": "Chaque soin vous est expliqué avant de commencer : pourquoi, comment, combien de temps.",
+   "en": "Every treatment is explained before it starts: why, how, and how long."
+  },
+  "signs": {
+   "ar": "متى تحتاجه",
+   "fr": "Quand y penser",
+   "en": "When you need it"
+  },
+  "how": {
+   "ar": "كيف يتم",
+   "fr": "Comment ça se passe",
+   "en": "How it goes"
+  },
+  "dur": {
+   "ar": "المدة",
+   "fr": "Durée",
+   "en": "Time"
+  },
+  "more": {
+   "ar": "التفاصيل",
+   "fr": "Détails",
+   "en": "Details"
+  },
+  "book_this": {
+   "ar": "احجز لهذا العلاج",
+   "fr": "Réserver ce soin",
+   "en": "Book this treatment"
+  },
+  "close": {
+   "ar": "إغلاق",
+   "fr": "Fermer",
+   "en": "Close"
+  },
+  "te_h": {
+   "ar": "تقنيات طب الأسنان اليوم",
+   "fr": "La dentisterie d’aujourd’hui",
+   "en": "Dentistry, today"
+  },
+  "te_p": {
+   "ar": "أدواتٌ غيّرت تجربة المريض: أقل ألمًا، أكثر دقة، وزيارات أقصر. نخبرك في الفحص بما يناسب حالتك.",
+   "fr": "Des outils qui ont changé l’expérience du patient : moins de douleur, plus de précision, des séances plus courtes. Nous vous disons à l’examen ce qui convient à votre cas.",
+   "en": "Tools that changed the patient experience: less pain, more precision, shorter visits. At your exam we tell you what fits your case."
+  },
+  "at_clinic": {
+   "ar": "مستعملة في العيادة",
+   "fr": "Utilisé au cabinet",
+   "en": "Used at the practice"
+  },
+  "ca_h": {
+   "ar": "حالات حقيقية،\nقبل وبعد.",
+   "fr": "Des cas réels,\navant et après.",
+   "en": "Real cases,\nbefore and after."
+  },
+  "ca_p": {
+   "ar": "صورٌ لحالات عالجتها الطبيبة ونشرتها على حسابها. اسحب الخط لترى الفرق.",
+   "fr": "Des cas traités par la docteure et publiés sur son compte. Glissez pour comparer.",
+   "en": "Cases treated by the dentist and shared on her account. Drag to compare."
+  },
+  "during": {
+   "ar": "أثناء العلاج",
+   "fr": "Pendant le soin",
+   "en": "During treatment"
+  },
+  "de_h": {
+   "ar": "لماذا نؤجّل طبيب الأسنان؟",
+   "fr": "Pourquoi repousse-t-on le dentiste ?",
+   "en": "Why do we put off the dentist?"
+  },
+  "de_p": {
+   "ar": "أسبابٌ مفهومة، ولكل واحدٍ منها جواب.",
+   "fr": "Des raisons compréhensibles, et une réponse pour chacune.",
+   "en": "Understandable reasons, and an answer for each."
+  },
+  "we_say": {
+   "ar": "نقول لأنفسنا",
+   "fr": "On se dit",
+   "en": "We tell ourselves"
+  },
+  "truth": {
+   "ar": "في الواقع",
+   "fr": "En réalité",
+   "en": "In fact"
+  },
+  "stat_n": {
+   "ar": "3.5 مليار",
+   "fr": "3,5 milliards",
+   "en": "3.5 billion"
+  },
+  "stat_t": {
+   "ar": "شخصٍ في العالم يعانون من أمراض الفم والأسنان، وأكثرها شيوعًا تسوّسٌ لم يُعالَج.",
+   "fr": "de personnes dans le monde souffrent de maladies bucco-dentaires ; la plus fréquente est la carie non traitée.",
+   "en": "people worldwide live with oral diseases; the most common is untreated tooth decay."
+  },
+  "stat_s": {
+   "ar": "منظمة الصحة العالمية، التقرير العالمي لصحة الفم 2022",
+   "fr": "OMS, Rapport mondial sur la santé bucco-dentaire 2022",
+   "en": "WHO, Global Oral Health Status Report 2022"
+  },
+  "jr_h": {
+   "ar": "زيارتك الأولى، بلا مفاجآت",
+   "fr": "Votre première visite, sans surprise",
+   "en": "Your first visit, no surprises"
+  },
+  "comfort": {
+   "ar": [
+    "ترفع يدك فنتوقف فورًا",
+    "تخديرٌ موضعي بعد جلٍّ مخدِّر للّثة",
+    "شرحٌ قبل كل خطوة",
+    "خطةٌ وثمنٌ مكتوبان قبل البدء"
+   ],
+   "fr": [
+    "Vous levez la main, on s’arrête",
+    "Anesthésie locale après un gel apaisant",
+    "Une explication avant chaque geste",
+    "Plan et devis écrits avant de commencer"
+   ],
+   "en": [
+    "Raise your hand and we stop",
+    "Local anaesthetic after a numbing gel",
+    "An explanation before every step",
+    "A written plan and quote before we start"
+   ]
+  },
+  "dr_k": {
+   "ar": "الطبيبة",
+   "fr": "La docteure",
+   "en": "The dentist"
+  },
+  "dr_q": {
+   "ar": "«الدقّة تلتقي بالفن»",
+   "fr": "« La précision rencontre l’art »",
+   "en": "“Precision meets artistry”"
+  },
+  "dr_p": {
+   "ar": "طبيبة أسنان في الدار البيضاء، تعمل بالعدسات المكبّرة لترى أدقّ التفاصيل، وتنشر حالاتها قبل العلاج وبعده ليرى كل مريضٍ ما يمكن أن يُنتظر.",
+   "fr": "Dentiste à Casablanca, elle travaille sous loupes grossissantes pour voir les moindres détails, et partage ses cas avant/après pour que chacun sache à quoi s’attendre.",
+   "en": "A dentist in Casablanca who works under magnifying loupes to see the finest details, and shares her before/after cases so every patient knows what to expect."
+  },
+  "dr_dip": {
+   "ar": "الشهادات",
+   "fr": "Diplômes",
+   "en": "Qualifications"
+  },
+  "dr_yrs": {
+   "ar": "سنوات الخبرة",
+   "fr": "Expérience",
+   "en": "Experience"
+  },
+  "dr_lang": {
+   "ar": "اللغات",
+   "fr": "Langues",
+   "en": "Languages"
+  },
+  "langs_v": {
+   "ar": "العربية، الفرنسية",
+   "fr": "Arabe, français",
+   "en": "Arabic, French"
+  },
+  "tbd": {
+   "ar": "يُضاف قريبًا",
+   "fr": "Bientôt",
+   "en": "Coming soon"
+  },
+  "rl_h": {
+   "ar": "من داخل العيادة",
+   "fr": "Au cabinet",
+   "en": "Inside the practice"
+  },
+  "rl_p": {
+   "ar": "لقطاتٌ من يوم عمل الطبيبة، كما نشرتها على حسابها.",
+   "fr": "Des moments d’une journée au cabinet, publiés sur son compte.",
+   "en": "Moments from a working day, shared on her account."
+  },
+  "faq_h": {
+   "ar": "أسئلة يطرحها المرضى",
+   "fr": "Questions fréquentes",
+   "en": "Questions patients ask"
+  },
+  "bk_h": {
+   "ar": "ابدأ بفحص.",
+   "fr": "Commencez par un examen.",
+   "en": "Start with an exam."
+  },
+  "bk_p": {
+   "ar": "اختر العلاج، ثم اليوم والساعة، ثم اترك اسمك ورقمك. نتصل بك لتأكيد الموعد.",
+   "fr": "Choisissez le soin, le jour et l’heure, puis laissez votre nom et votre numéro. Nous vous appelons pour confirmer.",
+   "en": "Choose the treatment, then a day and time, then leave your name and number. We call you to confirm."
+  },
+  "st": {
+   "ar": [
+    "العلاج",
+    "اليوم والساعة",
+    "بياناتك"
+   ],
+   "fr": [
+    "Le soin",
+    "Jour et heure",
+    "Vos coordonnées"
+   ],
+   "en": [
+    "Treatment",
+    "Day & time",
+    "Your details"
+   ]
+  },
+  "q1": {
+   "ar": "ما الذي تحتاجه؟",
+   "fr": "De quoi avez-vous besoin ?",
+   "en": "What do you need?"
+  },
+  "q2": {
+   "ar": "اختر اليوم والساعة",
+   "fr": "Choisissez le jour et l’heure",
+   "en": "Pick a day and time"
+  },
+  "q3": {
+   "ar": "بياناتك",
+   "fr": "Vos coordonnées",
+   "en": "Your details"
+  },
+  "next": {
+   "ar": "التالي",
+   "fr": "Suivant",
+   "en": "Next"
+  },
+  "prev": {
+   "ar": "رجوع",
+   "fr": "Retour",
+   "en": "Back"
+  },
+  "send": {
+   "ar": "تأكيد طلب الموعد",
+   "fr": "Confirmer la demande",
+   "en": "Confirm request"
+  },
+  "name": {
+   "ar": "الاسم الكامل",
+   "fr": "Nom complet",
+   "en": "Full name"
+  },
+  "phone": {
+   "ar": "رقم الهاتف",
+   "fr": "Téléphone",
+   "en": "Phone"
+  },
+  "note": {
+   "ar": "ملاحظة (اختياري)",
+   "fr": "Note (facultatif)",
+   "en": "Note (optional)"
+  },
+  "note_ph": {
+   "ar": "مثلًا: ألمٌ في ضرسٍ منذ يومين",
+   "fr": "Ex. : douleur sur une molaire depuis deux jours",
+   "en": "e.g. a molar has hurt for two days"
+  },
+  "at": {
+   "ar": "الساعة",
+   "fr": "à",
+   "en": "at"
+  },
+  "e_svc": {
+   "ar": "اختر العلاج أولًا.",
+   "fr": "Choisissez d’abord un soin.",
+   "en": "Choose a treatment first."
+  },
+  "e_when": {
+   "ar": "اختر اليوم والساعة.",
+   "fr": "Choisissez le jour et l’heure.",
+   "en": "Choose a day and time."
+  },
+  "e_name": {
+   "ar": "اكتب اسمك الكامل.",
+   "fr": "Indiquez votre nom complet.",
+   "en": "Enter your full name."
+  },
+  "e_phone": {
+   "ar": "اكتب رقم هاتف صحيح.",
+   "fr": "Indiquez un numéro valide.",
+   "en": "Enter a valid phone number."
+  },
+  "e_net": {
+   "ar": "تعذّر إرسال الطلب، حاول مرة أخرى.",
+   "fr": "Envoi impossible, réessayez.",
+   "en": "Could not send, please try again."
+  },
+  "days": {
+   "ar": [
+    "الأحد",
+    "الإثنين",
+    "الثلاثاء",
+    "الأربعاء",
+    "الخميس",
+    "الجمعة",
+    "السبت"
+   ],
+   "fr": [
+    "dim.",
+    "lun.",
+    "mar.",
+    "mer.",
+    "jeu.",
+    "ven.",
+    "sam."
+   ],
+   "en": [
+    "Sun",
+    "Mon",
+    "Tue",
+    "Wed",
+    "Thu",
+    "Fri",
+    "Sat"
+   ]
+  },
+  "months": {
+   "ar": [
+    "يناير",
+    "فبراير",
+    "مارس",
+    "أبريل",
+    "ماي",
+    "يونيو",
+    "يوليوز",
+    "غشت",
+    "شتنبر",
+    "أكتوبر",
+    "نونبر",
+    "دجنبر"
+   ],
+   "fr": [
+    "janv.",
+    "févr.",
+    "mars",
+    "avr.",
+    "mai",
+    "juin",
+    "juil.",
+    "août",
+    "sept.",
+    "oct.",
+    "nov.",
+    "déc."
+   ],
+   "en": [
+    "Jan",
+    "Feb",
+    "Mar",
+    "Apr",
+    "May",
+    "Jun",
+    "Jul",
+    "Aug",
+    "Sep",
+    "Oct",
+    "Nov",
+    "Dec"
+   ]
+  },
+  "ty_h": {
+   "ar": "وصلنا طلب موعدك",
+   "fr": "Votre demande est bien reçue",
+   "en": "We have your request"
+  },
+  "ty_p": {
+   "ar": "شكرًا {n}. سنتصل بك على الرقم {p} لتأكيد الموعد.",
+   "fr": "Merci {n}. Nous vous appelons au {p} pour confirmer le rendez-vous.",
+   "en": "Thank you {n}. We will call you on {p} to confirm the appointment."
+  },
+  "ty_svc": {
+   "ar": "العلاج",
+   "fr": "Soin",
+   "en": "Treatment"
+  },
+  "ty_when": {
+   "ar": "الوقت المطلوب",
+   "fr": "Créneau demandé",
+   "en": "Requested time"
+  },
+  "ty_no": {
+   "ar": "رقم الطلب",
+   "fr": "N° de demande",
+   "en": "Request no."
+  },
+  "back": {
+   "ar": "العودة إلى الموقع",
+   "fr": "Retour au site",
+   "en": "Back to the site"
+  },
+  "ft_addr": {
+   "ar": "العنوان",
+   "fr": "Adresse",
+   "en": "Address"
+  },
+  "ft_hours": {
+   "ar": "الأوقات",
+   "fr": "Horaires",
+   "en": "Hours"
+  },
+  "ft_contact": {
+   "ar": "تواصل",
+   "fr": "Contact",
+   "en": "Contact"
+  },
+  "ft_phone": {
+   "ar": "الهاتف",
+   "fr": "Téléphone",
+   "en": "Phone"
+  },
+  "ft_note": {
+   "ar": "المعلومات في هذا الموقع للتعريف ولا تغني عن الفحص. الصور المكتوب عليها «صورة توضيحية» أو «صورة مؤقتة» ليست لمرضى العيادة ولا لأجهزتها.",
+   "fr": "Les informations de ce site sont indicatives et ne remplacent pas un examen. Les photos marquées « illustration » ou « provisoire » ne montrent ni des patients ni des équipements du cabinet.",
+   "en": "Information on this site is general and does not replace an exam. Photos marked “illustrative” or “placeholder” do not show the practice’s patients or equipment."
+  }
+ },
+ "products": [
+  {
+   "id": "exam",
+   "name": "الفحص والتشخيص",
+   "step": 0,
+   "img": "ph-scan-screen",
+   "ph": 1,
+   "i18n": {
+    "ar": {
+     "name": "الفحص والتشخيص",
+     "short": "نقطة البداية لكل علاج: نرى، نشرح، ثم تقرر.",
+     "long": "فحصٌ كامل للأسنان واللثة والإطباق، مع صورٍ تُريك ما نراه، ثم خطةٌ مكتوبة بالخيارات والمدة والتكلفة. لا نبدأ أي علاج قبل أن تفهمه وتوافق عليه.",
+     "signs": [
+      "لم تزر طبيب الأسنان منذ أكثر من سنة",
+      "ألمٌ أو تحسسٌ لا تعرف سببه",
+      "تريد رأيًا قبل علاجٍ مقترح"
+     ],
+     "steps": [
+      "حديثٌ عن ما يزعجك",
+      "فحصٌ وصور عند الحاجة",
+      "خطةٌ مكتوبة بالخيارات"
+     ],
+     "dur": "نحو 30 دقيقة"
+    },
+    "fr": {
+     "name": "Examen et diagnostic",
+     "short": "Le point de départ : on observe, on explique, vous décidez.",
+     "long": "Un bilan complet des dents, des gencives et de l’occlusion, avec des images pour vous montrer ce que nous voyons, puis un plan écrit avec options, durée et coût. Aucun soin ne commence sans votre accord.",
+     "signs": [
+      "Pas de contrôle depuis plus d’un an",
+      "Une douleur ou une sensibilité inexpliquée",
+      "Un second avis avant un traitement proposé"
+     ],
+     "steps": [
+      "Échange sur ce qui vous gêne",
+      "Examen et imagerie si besoin",
+      "Plan écrit avec les options"
+     ],
+     "dur": "Environ 30 minutes"
+    },
+    "en": {
+     "name": "Exam and diagnosis",
+     "short": "Where every treatment starts: we look, we explain, you decide.",
+     "long": "A full check of teeth, gums and bite, with images that show you what we see, then a written plan with options, time and cost. No treatment begins until you understand it and agree.",
+     "signs": [
+      "No check-up for over a year",
+      "Pain or sensitivity you can’t explain",
+      "You want a second opinion on a proposed treatment"
+     ],
+     "steps": [
+      "We talk about what bothers you",
+      "Exam, and images if needed",
+      "A written plan with options"
+     ],
+     "dur": "About 30 minutes"
+    }
+   },
+   "sizes": [
+    {
+     "l": "موعد",
+     "price": 0
+    }
+   ]
+  },
+  {
+   "id": "bonding",
+   "name": "الترميم التجميلي بالكومبوزيت",
+   "step": 1,
+   "img": "case2-after",
+   "ph": 0,
+   "i18n": {
+    "ar": {
+     "name": "الترميم التجميلي بالكومبوزيت",
+     "short": "إصلاح الكسر أو التسوّس بمادةٍ بلون السنّ، دون نحتٍ زائد.",
+     "long": "حين تنكسر حافة سنٍّ أمامية أو يصيبها التسوّس، نعيد بناءها طبقةً بعد طبقة بمادة الكومبوزيت المطابقة لِلونها وشفافيتها. نحافظ على أكبر قدرٍ من السنّ الطبيعية، وغالبًا ما تنتهي في جلسةٍ واحدة.",
+     "signs": [
+      "حافةٌ مكسورة أو متآكلة",
+      "تسوّسٌ صغير أو متوسط",
+      "فراغٌ بسيط بين الأسنان الأمامية"
+     ],
+     "steps": [
+      "اختيار اللون تحت ضوءٍ طبيعي",
+      "عزل السنّ وتنظيفها",
+      "البناء طبقةً بطبقة ثم التلميع"
+     ],
+     "dur": "جلسة واحدة غالبًا"
+    },
+    "fr": {
+     "name": "Restauration esthétique en composite",
+     "short": "Réparer une fracture ou une carie avec un matériau couleur dent, sans meulage inutile.",
+     "long": "Quand le bord d’une dent de devant se casse ou qu’une carie apparaît, nous la reconstruisons couche par couche en composite assorti à sa teinte et à sa translucidité. La dent naturelle est préservée au maximum, souvent en une seule séance.",
+     "signs": [
+      "Bord ébréché ou usé",
+      "Carie petite ou moyenne",
+      "Petit espace entre les dents de devant"
+     ],
+     "steps": [
+      "Choix de la teinte en lumière naturelle",
+      "Isolation et nettoyage de la dent",
+      "Stratification puis polissage"
+     ],
+     "dur": "Souvent une séance"
+    },
+    "en": {
+     "name": "Aesthetic composite bonding",
+     "short": "Repair a chip or a cavity with tooth-coloured material, without unnecessary drilling.",
+     "long": "When the edge of a front tooth chips or decay appears, we rebuild it layer by layer in composite matched to its shade and translucency. As much natural tooth as possible is kept, often in a single visit.",
+     "signs": [
+      "A chipped or worn edge",
+      "A small or medium cavity",
+      "A small gap between front teeth"
+     ],
+     "steps": [
+      "Shade matching in natural light",
+      "Isolating and cleaning the tooth",
+      "Layering, then polishing"
+     ],
+     "dur": "Usually one visit"
+    }
+   },
+   "sizes": [
+    {
+     "l": "موعد",
+     "price": 0
+    }
+   ]
+  },
+  {
+   "id": "crown",
+   "name": "التيجان الخزفية والوتد بالألياف",
+   "step": 2,
+   "img": "ph-crown",
+   "ph": 1,
+   "i18n": {
+    "ar": {
+     "name": "التيجان الخزفية والوتد بالألياف",
+     "short": "إنقاذ سنٍّ ضعيفة بتاجٍ من الخزف الكامل، متين وطبيعي المظهر.",
+     "long": "إذا انكسرت حشوةٌ قديمة أو ضعفت السنّ بعد علاج العصب، ندعّم الجذر بوتدٍ من الألياف الزجاجية، ثم نغطي السنّ بتاجٍ من الخزف الكامل يعيد لها قوتها ولونها، بدل خلعها.",
+     "signs": [
+      "حشوةٌ قديمة مكسورة",
+      "سنٌّ عولج عصبها وأصبحت هشّة",
+      "سنٌّ متشققة أو متآكلة بشدة"
+     ],
+     "steps": [
+      "تحضير السنّ وتدعيم الجذر",
+      "أخذ البصمة واختيار اللون",
+      "تثبيت التاج وضبط العضّة"
+     ],
+     "dur": "نحو يومين في الحالات المناسبة"
+    },
+    "fr": {
+     "name": "Couronnes céramiques et tenon fibré",
+     "short": "Sauver une dent fragilisée avec une couronne tout-céramique, solide et naturelle.",
+     "long": "Quand une ancienne obturation casse ou qu’une dent dévitalisée s’affaiblit, nous renforçons la racine par un tenon en fibre de verre, puis recouvrons la dent d’une couronne tout-céramique qui lui rend force et teinte, plutôt que de l’extraire.",
+     "signs": [
+      "Ancienne obturation cassée",
+      "Dent dévitalisée devenue fragile",
+      "Dent fêlée ou très usée"
+     ],
+     "steps": [
+      "Préparation et renfort de la racine",
+      "Empreinte et choix de la teinte",
+      "Pose de la couronne et réglage de l’occlusion"
+     ],
+     "dur": "Environ deux jours selon le cas"
+    },
+    "en": {
+     "name": "Ceramic crowns and fibre posts",
+     "short": "Save a weakened tooth with a strong, natural-looking all-ceramic crown.",
+     "long": "When an old filling breaks or a root-treated tooth becomes fragile, we reinforce the root with a glass-fibre post, then cover the tooth with an all-ceramic crown that restores its strength and colour, rather than removing it.",
+     "signs": [
+      "A broken old filling",
+      "A root-treated tooth that became fragile",
+      "A cracked or heavily worn tooth"
+     ],
+     "steps": [
+      "Preparing the tooth and reinforcing the root",
+      "Impression and shade selection",
+      "Fitting the crown and adjusting the bite"
+     ],
+     "dur": "About two days, depending on the case"
+    }
+   },
+   "sizes": [
+    {
+     "l": "موعد",
+     "price": 0
+    }
+   ]
+  },
+  {
+   "id": "endo",
+   "name": "علاج العصب (الجذور)",
+   "step": 3,
+   "img": "u-xmon",
+   "ph": 0,
+   "i18n": {
+    "ar": {
+     "name": "علاج العصب (الجذور)",
+     "short": "إزالة العدوى من داخل السنّ لإيقاف الألم والاحتفاظ بها.",
+     "long": "حين يصل التسوّس أو الكسر إلى اللبّ، ننظف قنوات الجذر ونعقّمها ونملؤها، تحت تخديرٍ موضعي. الهدف إيقاف الألم والإبقاء على سنّك بدل خلعها، ثم حمايتها بحشوةٍ أو تاج.",
+     "signs": [
+      "ألمٌ نابض يوقظك ليلًا",
+      "تحسسٌ للحرارة يدوم بعد الشرب",
+      "انتفاخٌ في اللثة قرب سنّ"
+     ],
+     "steps": [
+      "تخديرٌ موضعي وعزل السنّ",
+      "تنظيف القنوات وتعقيمها",
+      "ملؤها ثم حماية السنّ"
+     ],
+     "dur": "جلسة إلى جلستين"
+    },
+    "fr": {
+     "name": "Traitement de canal (endodontie)",
+     "short": "Éliminer l’infection à l’intérieur de la dent pour stopper la douleur et la garder.",
+     "long": "Quand la carie ou une fracture atteint la pulpe, nous nettoyons, désinfectons et obturons les canaux, sous anesthésie locale. Le but : arrêter la douleur et conserver votre dent au lieu de l’extraire, puis la protéger par une restauration ou une couronne.",
+     "signs": [
+      "Douleur lancinante qui réveille la nuit",
+      "Sensibilité au chaud qui persiste",
+      "Gonflement de la gencive près d’une dent"
+     ],
+     "steps": [
+      "Anesthésie locale et isolation",
+      "Nettoyage et désinfection des canaux",
+      "Obturation puis protection de la dent"
+     ],
+     "dur": "Une à deux séances"
+    },
+    "en": {
+     "name": "Root canal treatment",
+     "short": "Clear the infection inside the tooth to stop the pain and keep the tooth.",
+     "long": "When decay or a fracture reaches the pulp, we clean, disinfect and fill the root canals under local anaesthetic. The aim is to stop the pain and keep your tooth instead of removing it, then protect it with a filling or a crown.",
+     "signs": [
+      "Throbbing pain that wakes you at night",
+      "Heat sensitivity that lingers",
+      "Swollen gum near a tooth"
+     ],
+     "steps": [
+      "Local anaesthetic and isolation",
+      "Cleaning and disinfecting the canals",
+      "Filling, then protecting the tooth"
+     ],
+     "dur": "One to two visits"
+    }
+   },
+   "sizes": [
+    {
+     "l": "موعد",
+     "price": 0
+    }
+   ]
+  },
+  {
+   "id": "hygiene",
+   "name": "إزالة الجير والتنظيف",
+   "step": 4,
+   "img": "amb-tools",
+   "ph": 0,
+   "i18n": {
+    "ar": {
+     "name": "إزالة الجير والتنظيف",
+     "short": "لثةٌ صحية وأسنانٌ أنظف، مرةً أو مرتين في السنة.",
+     "long": "الجير لا يزول بالفرشاة، ويُهيّج اللثة فتنزف ثم تتراجع. التنظيف الدوري يزيله بلطف، مع تلميعٍ ونصائح بسيطة تناسب طريقة تنظيفك في البيت.",
+     "signs": [
+      "نزيفٌ عند تفريش الأسنان",
+      "رائحة فمٍ مستمرة",
+      "بقعٌ أو ترسباتٌ على الأسنان"
+     ],
+     "steps": [
+      "فحص اللثة",
+      "إزالة الجير بالموجات فوق الصوتية",
+      "تلميعٌ ونصائح"
+     ],
+     "dur": "نحو 45 دقيقة"
+    },
+    "fr": {
+     "name": "Détartrage et nettoyage",
+     "short": "Des gencives saines et des dents plus propres, une à deux fois par an.",
+     "long": "Le tartre ne part pas à la brosse et irrite la gencive, qui saigne puis se rétracte. Un détartrage régulier l’élimine en douceur, avec un polissage et des conseils adaptés à votre brossage.",
+     "signs": [
+      "Saignements au brossage",
+      "Mauvaise haleine persistante",
+      "Taches ou dépôts sur les dents"
+     ],
+     "steps": [
+      "Contrôle des gencives",
+      "Détartrage aux ultrasons",
+      "Polissage et conseils"
+     ],
+     "dur": "Environ 45 minutes"
+    },
+    "en": {
+     "name": "Scaling and cleaning",
+     "short": "Healthier gums and cleaner teeth, once or twice a year.",
+     "long": "Tartar does not come off with a toothbrush and irritates the gums, which bleed and then recede. A regular clean removes it gently, with polishing and simple advice that fits how you brush at home.",
+     "signs": [
+      "Bleeding when you brush",
+      "Persistent bad breath",
+      "Stains or deposits on teeth"
+     ],
+     "steps": [
+      "Gum check",
+      "Ultrasonic scaling",
+      "Polishing and advice"
+     ],
+     "dur": "About 45 minutes"
+    }
+   },
+   "sizes": [
+    {
+     "l": "موعد",
+     "price": 0
+    }
+   ]
+  },
+  {
+   "id": "kids",
+   "name": "أسنان الأطفال",
+   "step": 4,
+   "img": "reel-fairy",
+   "ph": 0,
+   "i18n": {
+    "ar": {
+     "name": "أسنان الأطفال",
+     "short": "زيارةٌ هادئة تجعل كرسيّ الطبيب مكانًا مألوفًا لا يخيف.",
+     "long": "نبدأ مع الطفل بالتعارف واللعب بالأدوات قبل أي علاج. فحصٌ دوري، وقاية من التسوّس، وعلاجٌ لطيف للأسنان اللبنية، مع شرحٍ للوالدين عن التفريش والغذاء.",
+     "signs": [
+      "أول سنٍّ ظهرت",
+      "بقعٌ بنية أو بيضاء على الأسنان",
+      "طفلٌ يخاف من الطبيب"
+     ],
+     "steps": [
+      "تعارفٌ بلا علاج",
+      "فحصٌ لطيف",
+      "نصائح للوالدين"
+     ],
+     "dur": "نحو 30 دقيقة"
+    },
+    "fr": {
+     "name": "Dentisterie pédiatrique",
+     "short": "Une visite douce pour que le fauteuil devienne un lieu familier.",
+     "long": "Avec l’enfant, on commence par faire connaissance et découvrir les instruments avant tout soin. Contrôles réguliers, prévention des caries et soins doux des dents de lait, avec des conseils aux parents sur le brossage et l’alimentation.",
+     "signs": [
+      "La première dent est sortie",
+      "Taches brunes ou blanches",
+      "Un enfant qui a peur du dentiste"
+     ],
+     "steps": [
+      "Découverte sans soin",
+      "Examen tout en douceur",
+      "Conseils aux parents"
+     ],
+     "dur": "Environ 30 minutes"
+    },
+    "en": {
+     "name": "Children’s dentistry",
+     "short": "A calm visit so the dental chair becomes familiar, not frightening.",
+     "long": "With children we start by getting to know each other and playing with the instruments before any treatment. Regular check-ups, decay prevention and gentle care for baby teeth, with advice for parents on brushing and food.",
+     "signs": [
+      "The first tooth has come through",
+      "Brown or white spots on teeth",
+      "A child who is afraid of the dentist"
+     ],
+     "steps": [
+      "A first meeting, no treatment",
+      "A gentle exam",
+      "Advice for parents"
+     ],
+     "dur": "About 30 minutes"
+    }
+   },
+   "sizes": [
+    {
+     "l": "موعد",
+     "price": 0
+    }
+   ]
+  }
+ ],
+ "tech": [
+  {
+   "img": "doctor",
+   "ph": 0,
+   "clinic": 1,
+   "ar": {
+    "t": "العدسات المكبّرة",
+    "d": "تكبيرٌ يسمح برؤية التفاصيل الدقيقة للسنّ، فيكون الترميم أدقّ ويُحفظ أكبر قدرٍ من النسيج السليم."
+   },
+   "fr": {
+    "t": "Loupes grossissantes",
+    "d": "Un grossissement qui révèle les moindres détails : des restaurations plus précises et plus de tissu sain préservé."
+   },
+   "en": {
+    "t": "Magnifying loupes",
+    "d": "Magnification that reveals fine detail, for more precise restorations and more healthy tooth kept."
+   }
+  },
+  {
+   "img": "u-pano",
+   "ph": 0,
+   "clinic": 0,
+   "ar": {
+    "t": "الأشعة الرقمية",
+    "d": "صورٌ فورية على الشاشة بجرعة إشعاعٍ أقل من الأفلام التقليدية، تُشرح لك بوضوح."
+   },
+   "fr": {
+    "t": "Radiographie numérique",
+    "d": "Des images immédiates à l’écran, avec une dose plus faible que les films argentiques, expliquées clairement."
+   },
+   "en": {
+    "t": "Digital X-rays",
+    "d": "Instant images on screen at a lower dose than film, explained to you clearly."
+   }
+  },
+  {
+   "img": "ph-scanner",
+   "ph": 1,
+   "clinic": 0,
+   "ar": {
+    "t": "البصمة الرقمية ثلاثية الأبعاد",
+    "d": "ماسحٌ صغير يصوّر الأسنان في ثلاثة أبعاد، بدل عجينة البصمة التي تزعج كثيرًا من المرضى."
+   },
+   "fr": {
+    "t": "Empreinte optique 3D",
+    "d": "Un petit scanner qui modélise les dents en 3D, à la place de la pâte d’empreinte que beaucoup redoutent."
+   },
+   "en": {
+    "t": "3D digital impressions",
+    "d": "A small scanner that captures your teeth in 3D, instead of the impression paste many patients dislike."
+   }
+  },
+  {
+   "img": "ph-iocam",
+   "ph": 1,
+   "clinic": 0,
+   "ar": {
+    "t": "الكاميرا داخل الفم",
+    "d": "ترى على الشاشة ما يراه الطبيب: الشقوق، الحشوات القديمة، وبداية التسوّس."
+   },
+   "fr": {
+    "t": "Caméra intra-buccale",
+    "d": "Vous voyez à l’écran ce que voit la docteure : fêlures, anciennes obturations, débuts de carie."
+   },
+   "en": {
+    "t": "Intra-oral camera",
+    "d": "You see on screen what the dentist sees: cracks, old fillings, early decay."
+   }
+  },
+  {
+   "img": "u-mill",
+   "ph": 0,
+   "clinic": 0,
+   "ar": {
+    "t": "تصميم التيجان رقميًا (CAD/CAM)",
+    "d": "يُصمَّم التاج على الحاسوب ويُنحت من كتلة خزفٍ بدقّة، لتناسبٍ أفضل ومظهرٍ طبيعي."
+   },
+   "fr": {
+    "t": "Couronnes conçues en CFAO",
+    "d": "La couronne est dessinée sur ordinateur et usinée dans un bloc de céramique, pour un ajustement précis et un rendu naturel."
+   },
+   "en": {
+    "t": "CAD/CAM crowns",
+    "d": "The crown is designed on a computer and milled from a ceramic block, for a precise fit and a natural look."
+   }
+  },
+  {
+   "img": "ph-laser",
+   "ph": 1,
+   "clinic": 0,
+   "ar": {
+    "t": "الليزر في طب الأسنان",
+    "d": "في بعض العلاجات يقلّل الاهتزاز والحاجة إلى التخدير، ويساعد على التئامٍ أسرع للأنسجة."
+   },
+   "fr": {
+    "t": "Laser dentaire",
+    "d": "Pour certains soins, il réduit les vibrations et le besoin d’anesthésie, et aide à une cicatrisation plus rapide."
+   },
+   "en": {
+    "t": "Dental laser",
+    "d": "For some treatments it reduces vibration and the need for anaesthetic, and helps tissue heal faster."
+   }
+  },
+  {
+   "img": "ph-anesth",
+   "ph": 1,
+   "clinic": 0,
+   "ar": {
+    "t": "تخديرٌ أهدأ",
+    "d": "جلٌّ مخدِّر قبل الحقنة، وإبرٌ رفيعة، وحقنٌ بطيء: تفاصيل صغيرة تجعل الوخز بالكاد يُحسّ."
+   },
+   "fr": {
+    "t": "Une anesthésie plus douce",
+    "d": "Gel anesthésiant avant l’injection, aiguilles fines, injection lente : de petits détails qui rendent la piqûre à peine perceptible."
+   },
+   "en": {
+    "t": "Gentler anaesthesia",
+    "d": "A numbing gel first, fine needles, slow injection: small details that make the prick barely felt."
+   }
+  },
+  {
+   "img": "amb-tray",
+   "ph": 0,
+   "clinic": 0,
+   "ar": {
+    "t": "التعقيم والتتبّع",
+    "d": "أدواتٌ تُعقَّم في أجهزةٍ خاصة وتُغلَّف لكل مريض، وتُفتح أمامك."
+   },
+   "fr": {
+    "t": "Stérilisation et traçabilité",
+    "d": "Des instruments stérilisés et emballés pour chaque patient, ouverts devant vous."
+   },
+   "en": {
+    "t": "Sterilisation and tracking",
+    "d": "Instruments sterilised and sealed for each patient, opened in front of you."
+   }
+  }
+ ],
+ "symptoms": [
+  {
+   "svc": "bonding",
+   "ar": "سنٌّ مكسورة أو مثلومة",
+   "fr": "Une dent ébréchée",
+   "en": "A chipped tooth"
+  },
+  {
+   "svc": "endo",
+   "ar": "ألمٌ يوقظني ليلًا",
+   "fr": "Une douleur la nuit",
+   "en": "Pain at night"
+  },
+  {
+   "svc": "crown",
+   "ar": "حشوةٌ قديمة سقطت",
+   "fr": "Un plombage est tombé",
+   "en": "An old filling fell out"
+  },
+  {
+   "svc": "hygiene",
+   "ar": "لثّتي تنزف",
+   "fr": "Mes gencives saignent",
+   "en": "My gums bleed"
+  },
+  {
+   "svc": "exam",
+   "ar": "تحسّسٌ للبارد أو الحلو",
+   "fr": "Sensible au froid, au sucré",
+   "en": "Sensitive to cold or sweets"
+  },
+  {
+   "svc": "kids",
+   "ar": "موعدٌ لطفلي",
+   "fr": "Un rendez-vous pour mon enfant",
+   "en": "A visit for my child"
+  },
+  {
+   "svc": "exam",
+   "ar": "لم أزر طبيبًا منذ مدة",
+   "fr": "Pas de contrôle depuis longtemps",
+   "en": "It’s been a while"
+  }
+ ],
+ "delay": [
+  {
+   "ar": {
+    "s": "سيؤلمني.",
+    "a": "أغلب العلاج يتم تحت تخديرٍ موضعي بعد جلٍّ مخدّر، وترفع يدك في أي لحظة فنتوقف."
+   },
+   "fr": {
+    "s": "Ça va faire mal.",
+    "a": "La plupart des soins se font sous anesthésie locale après un gel apaisant, et vous pouvez lever la main à tout moment."
+   },
+   "en": {
+    "s": "It will hurt.",
+    "a": "Most care is done under local anaesthetic after a numbing gel, and you can raise your hand at any moment."
+   }
+  },
+  {
+   "ar": {
+    "s": "لا يؤلمني الآن، إذن لا بأس.",
+    "a": "التسوّس يتقدّم بصمت. ما يُعالَج اليوم بحشوةٍ صغيرة قد يحتاج غدًا علاجًا للعصب أو تاجًا."
+   },
+   "fr": {
+    "s": "Ça ne fait pas mal, donc ça va.",
+    "a": "La carie progresse sans bruit. Ce qui se soigne aujourd’hui par une petite obturation peut demander demain un traitement de canal ou une couronne."
+   },
+   "en": {
+    "s": "It doesn’t hurt, so it’s fine.",
+    "a": "Decay progresses quietly. What a small filling fixes today may need a root canal or a crown later."
+   }
+  },
+  {
+   "ar": {
+    "s": "سيكلفني كثيرًا.",
+    "a": "العلاج المبكر أبسط وأقل تكلفة. وتحصل على خطةٍ وثمنٍ مكتوبين قبل أن نبدأ، فتقرر وأنت تعرف."
+   },
+   "fr": {
+    "s": "Ça va coûter cher.",
+    "a": "Un soin précoce est plus simple et moins coûteux. Vous recevez un plan et un devis écrits avant de commencer."
+   },
+   "en": {
+    "s": "It will cost a lot.",
+    "a": "Early care is simpler and costs less. You get a written plan and quote before we start, so you decide knowing."
+   }
+  },
+  {
+   "ar": {
+    "s": "ليس لديّ وقت.",
+    "a": "كثيرٌ من العلاجات تنتهي في جلسةٍ واحدة، والحجز هنا يأخذ أقل من دقيقة."
+   },
+   "fr": {
+    "s": "Je n’ai pas le temps.",
+    "a": "Beaucoup de soins se font en une séance, et la réservation ici prend moins d’une minute."
+   },
+   "en": {
+    "s": "I don’t have time.",
+    "a": "Many treatments take a single visit, and booking here takes under a minute."
+   }
+  },
+  {
+   "ar": {
+    "s": "أخجل من حالة أسناني.",
+    "a": "لا حكم ولا لوم. كل مريضٍ يبدأ من مكانٍ ما، ومهمّتنا أن نبدأ معك من حيث أنت."
+   },
+   "fr": {
+    "s": "J’ai honte de mes dents.",
+    "a": "Aucun jugement. Chacun part de quelque part ; notre rôle est de commencer avec vous, là où vous en êtes."
+   },
+   "en": {
+    "s": "I’m embarrassed about my teeth.",
+    "a": "No judgement. Everyone starts somewhere; our job is to start with you, from where you are."
+   }
+  }
+ ],
+ "journey": [
+  {
+   "ar": {
+    "t": "نستمع",
+    "d": "تحكي لنا ما يزعجك وما تريده من ابتسامتك."
+   },
+   "fr": {
+    "t": "Écoute",
+    "d": "Vous nous dites ce qui vous gêne et ce que vous attendez."
+   },
+   "en": {
+    "t": "We listen",
+    "d": "You tell us what bothers you and what you want."
+   }
+  },
+  {
+   "ar": {
+    "t": "نفحص",
+    "d": "فحصٌ دقيق، وصورٌ عند الحاجة، ونريك ما نراه."
+   },
+   "fr": {
+    "t": "Examen",
+    "d": "Un examen précis, des images si besoin, et on vous montre."
+   },
+   "en": {
+    "t": "We examine",
+    "d": "A precise exam, images if needed, and we show you."
+   }
+  },
+  {
+   "ar": {
+    "t": "نخطط",
+    "d": "الخيارات والمدة والتكلفة مكتوبة، والقرار لك."
+   },
+   "fr": {
+    "t": "Plan",
+    "d": "Options, durée et coût par écrit ; la décision vous appartient."
+   },
+   "en": {
+    "t": "We plan",
+    "d": "Options, time and cost in writing; the decision is yours."
+   }
+  },
+  {
+   "ar": {
+    "t": "نعالج ونتابع",
+    "d": "علاجٌ بهدوء، ثم موعد متابعة يطمئنك."
+   },
+   "fr": {
+    "t": "Soin et suivi",
+    "d": "Des soins sereins, puis un contrôle pour vous rassurer."
+   },
+   "en": {
+    "t": "Care and follow-up",
+    "d": "Calm treatment, then a check-up to reassure you."
+   }
+  }
+ ],
+ "faq": [
+  {
+   "ar": {
+    "q": "هل العلاج مؤلم؟",
+    "a": "يُجرى أغلب العلاج تحت تخديرٍ موضعي يسبقه جلٌّ مخدّر للّثة، فلا تشعر إلا بلمسٍ خفيف. إن شعرت بأي انزعاج فارفع يدك ونتوقف."
+   },
+   "fr": {
+    "q": "Les soins sont-ils douloureux ?",
+    "a": "La plupart se font sous anesthésie locale, précédée d’un gel sur la gencive : vous ne sentez qu’un léger contact. Au moindre inconfort, levez la main."
+   },
+   "en": {
+    "q": "Does treatment hurt?",
+    "a": "Most treatment is done under local anaesthetic, preceded by a gel on the gum, so you only feel light touch. If anything feels uncomfortable, raise your hand."
+   }
+  },
+  {
+   "ar": {
+    "q": "كم مرة يجب أن أزور طبيب الأسنان؟",
+    "a": "مرةً أو مرتين في السنة لمعظم الناس، وتحدد الطبيبة الوتيرة المناسبة لحالتك."
+   },
+   "fr": {
+    "q": "À quelle fréquence consulter ?",
+    "a": "Une à deux fois par an pour la plupart des gens ; la docteure adapte le rythme à votre cas."
+   },
+   "en": {
+    "q": "How often should I see a dentist?",
+    "a": "Once or twice a year for most people; the dentist sets the right rhythm for your case."
+   }
+  },
+  {
+   "ar": {
+    "q": "كم يستغرق الترميم التجميلي؟",
+    "a": "الترميم بالكومبوزيت يتم غالبًا في جلسةٍ واحدة، أما التاج الخزفي فيحتاج عادةً إلى يومين أو أكثر حسب الحالة."
+   },
+   "fr": {
+    "q": "Combien de temps dure une restauration ?",
+    "a": "Le composite se fait souvent en une séance ; une couronne céramique demande généralement deux jours ou plus selon le cas."
+   },
+   "en": {
+    "q": "How long does bonding take?",
+    "a": "Composite bonding is often one visit; a ceramic crown usually takes two days or more, depending on the case."
+   }
+  },
+  {
+   "ar": {
+    "q": "هل يمكن إنقاذ سنٍّ مكسورة بدل خلعها؟",
+    "a": "في كثيرٍ من الحالات نعم، بالترميم أو بوتدٍ وتاج. يحدد الفحص ما إذا كان الجذر قادرًا على حمل الترميم."
+   },
+   "fr": {
+    "q": "Peut-on sauver une dent cassée ?",
+    "a": "Souvent oui, par une restauration ou un tenon et une couronne. L’examen dit si la racine peut porter la restauration."
+   },
+   "en": {
+    "q": "Can a broken tooth be saved?",
+    "a": "Often yes, with bonding or a post and crown. The exam shows whether the root can support the restoration."
+   }
+  },
+  {
+   "ar": {
+    "q": "متى أحضر طفلي لأول مرة؟",
+    "a": "يُنصح بأول زيارة عند ظهور السنّ الأولى أو قبل إتمام السنة الأولى، ثم بزيارةٍ منتظمة تجعل الأمر مألوفًا."
+   },
+   "fr": {
+    "q": "Quand amener mon enfant ?",
+    "a": "On conseille une première visite à l’apparition de la première dent ou avant un an, puis des visites régulières."
+   },
+   "en": {
+    "q": "When should my child first come?",
+    "a": "A first visit is recommended when the first tooth appears or before age one, then regular visits."
+   }
+  },
+  {
+   "ar": {
+    "q": "كم تكلفة العلاج؟",
+    "a": "تختلف حسب الحالة، وتُحدَّد بعد الفحص في خطةٍ مكتوبة قبل البدء. لا مفاجآت."
+   },
+   "fr": {
+    "q": "Combien coûtent les soins ?",
+    "a": "Cela dépend du cas ; le coût est fixé après l’examen dans un devis écrit, avant de commencer."
+   },
+   "en": {
+    "q": "How much does treatment cost?",
+    "a": "It depends on the case; the cost is set after the exam in a written quote, before we start."
+   }
+  },
+  {
+   "ar": {
+    "q": "هل الحجز عبر الموقع نهائي؟",
+    "a": "تختار الوقت الذي يناسبك، ثم نتصل بك لتأكيد الموعد قبل الحضور."
+   },
+   "fr": {
+    "q": "La réservation en ligne est-elle définitive ?",
+    "a": "Vous choisissez un créneau, puis nous vous appelons pour le confirmer."
+   },
+   "en": {
+    "q": "Is an online booking final?",
+    "a": "You pick a time that suits you, then we call you to confirm it."
+   }
+  },
+  {
+   "ar": {
+    "q": "ماذا أفعل في حالة ألمٍ شديد؟",
+    "a": "احجز أقرب موعد واكتب «ألم» في الملاحظة، وسنحاول استقبالك في أقرب وقت. في حالة انتفاخٍ مع حرارة، توجّه إلى الطوارئ."
+   },
+   "fr": {
+    "q": "Que faire en cas de forte douleur ?",
+    "a": "Réservez le premier créneau en écrivant « douleur » dans la note ; nous essaierons de vous recevoir au plus vite. En cas de gonflement avec fièvre, allez aux urgences."
+   },
+   "en": {
+    "q": "What if I’m in severe pain?",
+    "a": "Book the earliest slot and write “pain” in the note; we will try to see you as soon as possible. With swelling and fever, go to the emergency department."
+   }
+  }
+ ],
+ "cases": [
+  {
+   "id": "c2",
+   "before": "case2-before",
+   "after": "case2-after",
+   "work": "case2-work",
+   "svc": "bonding",
+   "ratio": "4/5",
+   "ar": {
+    "t": "حافةٌ مكسورة في سنٍّ أمامية",
+    "d": "أُعيد بناء الحافة بالكومبوزيت بلون السنّ نفسه، فعادت الابتسامة متناسقة."
+   },
+   "fr": {
+    "t": "Bord cassé sur une incisive",
+    "d": "Le bord a été reconstruit en composite de la même teinte : le sourire retrouve son harmonie."
+   },
+   "en": {
+    "t": "A broken edge on a front tooth",
+    "d": "The edge was rebuilt in composite of the same shade, and the smile looks even again."
+   }
+  },
+  {
+   "id": "c1",
+   "before": "case1-before",
+   "after": "case1-after",
+   "work": "case1-work",
+   "svc": "crown",
+   "ratio": "1/1",
+   "ar": {
+    "t": "حشوةٌ قديمة منكسرة في ضرس",
+    "d": "دُعّم الجذر بوتدٍ من الألياف الزجاجية ووُضع تاجٌ من الخزف الكامل، في يومين."
+   },
+   "fr": {
+    "t": "Ancien amalgame fracturé sur une molaire",
+    "d": "Reconstitution par tenon en fibre de verre et couronne céramo-céramique, en deux jours."
+   },
+   "en": {
+    "t": "A broken old amalgam filling on a molar",
+    "d": "A glass-fibre post and an all-ceramic crown, done in two days."
+   }
+  }
+ ],
+ "reels": [
+  {
+   "key": "reel-fairy",
+   "ar": "جنيّة الأسنان في الخدمة",
+   "fr": "La petite souris est là",
+   "en": "Tooth fairy mode"
+  },
+  {
+   "key": "reel-brother",
+   "ar": "الطبيبة التي يثق بها أخوك",
+   "fr": "La dentiste en qui votre frère a confiance",
+   "en": "The dentist your brother trusts"
+  },
+  {
+   "key": "reel-peace",
+   "ar": "يومٌ هادئ في العيادة",
+   "fr": "Une journée calme au cabinet",
+   "en": "A calm day at the practice"
+  }
+ ],
+ "amb": [
+  "ph-room",
+  "u-lounge",
+  "amb-smile2"
+ ],
+ "who": "https://www.who.int/publications/i/item/9789240061484",
+ "slots": [
+  "10:00",
+  "11:00",
+  "12:00",
+  "14:30",
+  "15:30",
+  "16:30",
+  "17:30"
+ ],
+ "closed": [
+  0
+ ]
+}

@@ -72,7 +72,7 @@ function shell(s, title, body, o) {
 </div><p class="wrap ft-c">${esc(U(s, 'rights'))}</p></footer>
 ${waLink(s) ? `<a class="fab" href="${waLink(s)}" target="_blank" rel="noopener" aria-label="WhatsApp">${IC.wa}</a>` : ''}
 <script>window.FC=${JSON.stringify(cfg).replace(/</g, '\\u003c')}</script>
-${o.stage ? '<script src="/static/wakala/cars3d.js?v=3" defer></script>' : ''}<script src="/static/wakala/cars1.js?v=2" defer></script>
+${o.stage ? '<script src="/static/wakala/cars3d.js?v=4" defer></script>' : ''}<script src="/static/wakala/cars1.js?v=2" defer></script>
 ${o.extra || ''}</body></html>`;
 }
 

@@ -330,7 +330,7 @@ const { requireRole } = require('../auth');
 const { h, layout, table, csrfInput, redirectMsg } = require('../ui');
 const admin = express.Router();
 admin.use(requireRole('admin'));
-const KIND = { order: 'طلب', wholesale: 'جملة', subscription: 'اشتراك' };
+const KIND = { order: 'طلب', wholesale: 'جملة', subscription: 'اشتراك', booking: 'موعد' };
 const OST = { new: 'جديد', confirmed: 'تأكد', shipped: 'تصيفط', delivered: 'وصل', cancelled: 'تلغى' };
 admin.get('/:id', (req, res, next) => {
   const s = q.get('SELECT * FROM wakala_stores WHERE id = ?', Number(req.params.id) || 0);
@@ -472,4 +472,4 @@ async function fetchMedia(slug, m) {
   console.log('wakala media ready', slug, n, 'files');
 }
 
-module.exports = { router: r, admin, getStore, upsertStore, IMG, UI };
+module.exports = { router: r, admin, getStore, upsertStore, IMG, UI, fetchMedia };

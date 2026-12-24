@@ -27,6 +27,8 @@ app.use(require('./src/routes/landing').router);
 app.use(require('./src/routes/store').pub);
 app.use(require('./src/routes/agency').files);
 // ستورات الكليان ديال الوكالة (عمومية، الطلب بلا حساب)
+// مواقع الصالونات (data.kind === 'salon'): حجز موعد، قبل ستورات الوكالة
+app.use(require('./src/routes/wakala-salon').router);
 app.use(require('./src/routes/wakala-store').router);
 // Webhook واتساب من Meta (جسم خام للتحقق من التوقيع)
 app.use(require('./src/routes/wa').hook);

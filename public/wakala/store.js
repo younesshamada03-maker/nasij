@@ -35,7 +35,7 @@
       tot.innerHTML = `<div><span>${esc(u.ship)}</span><b>${esc(u.free)}</b></div><div class="t"><span>${esc(u.total)}</span><b>${money(W.sub.price)}</b></div>`; return; }
     const s = sub(), f = fee(s), left = W.free ? W.free - s : 0;
     tot.innerHTML = (W.free ? `<div class="freebar">${left > 0 ? esc(u.freeLeft.replace('{x}', money(left))) : esc(u.freeOk)}<i><b style="width:${Math.min(100, Math.round(s / W.free * 100))}%"></b></i></div>` : '')
-      + `<div><span>${esc(u.sub)}</span><b>${money(s)}</b></div><div><span>${esc(u.ship)}</span><b>${f ? money(f) : esc(u.free)}</b></div><div class="t"><span>${esc(u.total)}</span><b>${money(s + f)}</b></div>`;
+      + `<div><span>${esc(u.sub)}</span><b>${money(s)}</b></div><div><span>${esc(u.ship)}</span><b>${f ? money(f) : (W.feeNote && !cart.every(i => P[i.pid].pack) ? esc(W.feeNote) : esc(u.free))}</b></div><div class="t"><span>${esc(u.total)}</span><b>${money(s + f)}</b></div>`;
   }
   const sheet = $('#cart'); let lastFocus = null;
   function open() { if (!sheet) return; lastFocus = document.activeElement; sheet.hidden = false; document.body.style.overflow = 'hidden'; paint();

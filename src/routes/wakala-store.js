@@ -7,6 +7,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const { db, q, DATA_DIR } = require('../db');
+const V2 = require('../wakala/store-v2');
 
 db.exec(`
 CREATE TABLE IF NOT EXISTS wakala_stores (
@@ -202,9 +203,18 @@ r.get('/wakala/s/:slug/img/:file', (req, res) => {
   res.setHeader('Cache-Control', 'public, max-age=604800, immutable');
   res.type('image/jpeg').sendFile(fp);
 });
+// النسخة 2: التصاور والفيديوهات (mp4 كيدعم Range باش يخدم فالتليفون)
+r.get('/wakala/s/:slug/m/:file', (req, res) => {
+  const slug = path.basename(String(req.params.slug)), f = path.basename(String(req.params.file));
+  if (!/^[\w.-]+\.(jpg|mp4)$/.test(f)) return res.status(404).end();
+  const fp = path.join(IMG, slug, f);
+  if (!fs.existsSync(fp)) return res.status(404).end();
+  res.sendFile(fp, { maxAge: '7d', immutable: true });
+});
 r.get('/wakala/s/:slug', (req, res, next) => {
   const s = getStore(req.params.slug);
   if (!visible(req, s)) return next();
+  if (s.d.v === 2) { const c = s.d.cats.find(x => x.id === req.query.c); return res.send(V2.shell(s, `${s.d.brand.name} · ${s.d.hero.title}`, V2.home(s, c ? c.id : ''))); }
   const L = lang(req, s.d), t = x => (x && (x[L] || x.ar)) || '';
   res.send(page(s, L, `${t(s.d.brand.name)} · ${t(s.d.hero.title)}`, homeBody(s, L)));
 });
@@ -213,6 +223,10 @@ r.get('/wakala/s/:slug/p/:pid', (req, res, next) => {
   if (!visible(req, s)) return next();
   const p = s.d.products.find(x => x.id === req.params.pid);
   if (!p) return next();
+  if (s.d.v === 2) {
+    const vc = `window.WKVC=${JSON.stringify({ id: p.id, name: p.name, value: p.sizes[0].price })};`;
+    return res.send(V2.shell(s, `${p.name} · ${s.d.brand.name}`, V2.product(s, p), { js: vc.replace(/</g, '\\u003c') }));
+  }
   const L = lang(req, s.d), t = x => (x && (x[L] || x.ar)) || '';
   const vc = `window.WKVC=${JSON.stringify({ id: p.id, name: t(p.name), value: p.sizes[0].price })};`;
   res.send(page(s, L, `${t(p.name)} · ${t(s.d.brand.name)}`, productBody(s, L, p), { self: `/wakala/s/${s.slug}/p/${p.id}`, js: vc.replace(/</g, '\\u003c') }));
@@ -224,6 +238,7 @@ r.get('/wakala/s/:slug/merci/:token', (req, res, next) => {
   if (!o) return next();
   const L = LANGS[o.lang] && s.d.langs.includes(o.lang) ? o.lang : 'ar', u = UI[L], lq = L === 'ar' ? '' : '?l=' + L;
   const items = json(o.items, []);
+  if (s.d.v === 2) return res.send(V2.shell(s, V2.UI2.thanks, V2.merci(s, o, items), { js: `window.WKBUY=${JSON.stringify({ id: o.token, value: o.total, ids: items.map(i => i.pid) })};`.replace(/</g, '\\u003c') }));
   // Purchase: غير هنا، مرة وحدة لكل طلب (sessionStorage)
   const js = o.kind === 'order' ? `window.WKBUY=${JSON.stringify({ id: o.token, value: o.total, ids: items.map(i => i.pid) })};` : '';
   res.send(page(s, L, u.thanks, `<section class="merci wrap narrow"><div class="seal" aria-hidden="true"></div><h1>${esc(o.kind === 'order' ? u.thanks : u.wsok)}</h1>
@@ -245,7 +260,7 @@ r.post('/wakala/s/:slug/order', express.json({ limit: '20kb' }), (req, res) => {
   const now = Date.now(), h = (hits.get(ip) || []).filter(x => now - x < 3600e3);
   if (h.length >= 20) return res.status(429).json({ ok: false, error: 'too many' });
   h.push(now); hits.set(ip, h);
-  const L = s.d.langs.includes(b.lang) ? b.lang : 'ar', u = UI[L], t = x => (x && (x[L] || x.ar)) || '';
+  const L = s.d.langs.includes(b.lang) ? b.lang : 'ar', u = s.d.v === 2 ? V2.UI2 : UI[L], t = x => (x == null ? '' : typeof x === 'string' ? x : (x[L] || x.ar || ''));
   const kind = b.kind === 'wholesale' ? 'wholesale' : b.kind === 'subscription' ? 'subscription' : 'order';
   const name = clip(b.name, 80), phone = clip(b.phone, 20).replace(/[^\d+ ]/g, '');
   if (name.length < 2 || phone.replace(/\D/g, '').length < 8) return res.status(400).json({ ok: false, error: u.name + ' / ' + u.phone });
@@ -266,7 +281,8 @@ r.post('/wakala/s/:slug/order', express.json({ limit: '20kb' }), (req, res) => {
     if (!p || !sp.price) return res.status(400).json({ ok: false, error: u.err });
     items = [{ pid: p.id, size: t(p.sizes[0].l), si: 0, qty: 1, price: sp.price, name: t(p.name) + ' · ' + u.sub2 }]; sub = sp.price;
   }
-  const del = kind === 'order' ? (s.d.delivery.free_from && sub >= s.d.delivery.free_from ? 0 : (s.d.delivery.fee || 0)) : 0;
+  const allFree = items.length && items.every(i => (s.d.products.find(p => p.id === i.pid) || {}).free_ship);
+  const del = kind === 'order' && !allFree ? (s.d.delivery.free_from && sub >= s.d.delivery.free_from ? 0 : (s.d.delivery.fee || 0)) : 0;
   const token = crypto.randomBytes(12).toString('hex');
   q.run('INSERT INTO wakala_orders(store_id, kind, token, items, subtotal, delivery, total, name, phone, city, address, country, note, lang) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
     s.id, kind, token, JSON.stringify(items), sub, del, sub + del, name, phone, clip(b.city, 60), clip(b.address, 200), clip(b.country, 60), clip(b.note, 600), L);
@@ -291,7 +307,7 @@ admin.get('/:id', (req, res, next) => {
     h([o.city, o.country].filter(Boolean).join(' · ')), json(o.items, []).map(i => `${h(i.name)} · ${h(i.size)} × ${i.qty}`).join('<br>') + (o.note ? `<br><span class="wk-mute">${h(o.note)}</span>` : ''),
     o.total ? `${o.total} درهم` : '—',
     `<form method="post" action="/admin/wakala/store/${s.id}/order/${o.id}" style="display:flex;gap:4px">${csrfInput(req)}<select name="status">${Object.entries(OST).map(([k, v]) => `<option value="${k}"${o.status === k ? ' selected' : ''}>${v}</option>`).join('')}</select><button class="btn ghost sm">حفظ</button></form>`]);
-  res.send(layout(req, 'الستور ' + s.slug, `<p><a href="/admin/wakala/${s.project_id}">← المشروع</a></p><h1>الستور: ${h((d.brand && d.brand.name && d.brand.name.ar) || s.slug)}</h1>
+  res.send(layout(req, 'الستور ' + s.slug, `<p><a href="/admin/wakala/${s.project_id}">← المشروع</a></p><h1>الستور: ${h((d.brand && (typeof d.brand.name === 'string' ? d.brand.name : d.brand.name && d.brand.name.ar)) || s.slug)}</h1>
   <div class="card"><p><a href="/wakala/s/${h(s.slug)}" target="_blank" rel="noopener">/wakala/s/${h(s.slug)}</a> · ${s.status === 'live' ? 'منشور' : 'مخبي (غير الإدارة كتشوفو)'} · <span class="wk-mute">${h(s.source || '')}</span></p>
   <form method="post" action="/admin/wakala/store/${s.id}/settings" class="form" style="max-width:420px">${csrfInput(req)}
   <label>الحالة<select name="status"><option value="live"${s.status === 'live' ? ' selected' : ''}>منشور</option><option value="draft"${s.status !== 'live' ? ' selected' : ''}>مخبي</option></select></label>
@@ -327,7 +343,7 @@ setTimeout(() => {
       if (p) {
         setSetting('wakala_store_coop_1', 'done');
         const data = JSON.parse(fs.readFileSync(path.join(seedDir, 'argan-taroudant.json'), 'utf8'));
-        const st = upsertStore(p.id, data, 'claude-chat 2026-12-23', 'live');
+        const st = upsertStore(p.id, data, 'claude-chat 2026-12-23', 'draft');
         q.run("UPDATE wakala_projects SET stage = 'store' WHERE id = ? AND stage IN ('intake','questions','research')", p.id);
         console.log('wakala store seeded', st.slug, 'project', p.id);
       }
@@ -341,7 +357,56 @@ setTimeout(() => {
         if (!fs.existsSync(dst) || fs.statSync(dst).size !== fs.statSync(src).size) fs.copyFileSync(src, dst);
       }
     }
+    seedManahil(seedDir, setting, setSetting);
   } catch (e) { console.error('wakala store seed', e.message); }
 }, 7000);
+
+// أول كليان حقيقي: تعاونية مناحل المغرب. الستور (v2) والتصاور والفيديوهات ديالهم (من الإنستغرام والسيت ديالهم، بموافقتهم)
+function seedManahil(seedDir, setting, setSetting) {
+  const file = path.join(seedDir, 'manahil-almaghrib.json');
+  if (!fs.existsSync(file)) return;
+  const data = JSON.parse(fs.readFileSync(file, 'utf8'));
+  const ver = crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex').slice(0, 12);
+  if (setting('wakala_store_manahil') !== ver) {
+    let p = q.get("SELECT id FROM wakala_projects WHERE niche = 'coop' AND business_name = 'مناحل المغرب' ORDER BY id LIMIT 1");
+    if (!p) {
+      const adminU = q.get("SELECT id FROM users WHERE role = 'admin' ORDER BY id LIMIT 1");
+      if (!adminU) return;
+      q.run("INSERT INTO wakala_projects(user_id, niche, business_name, city, phone, description, stage) VALUES (?,?,?,?,?,?,'store')",
+        adminU.id, 'coop', 'مناحل المغرب', 'فم الجمعة، أزيلال', data.brand.phone || '',
+        'تعاونية مناحل المغرب، تأسست سنة 2016 بفم الجمعة (أزيلال): عسل حرّ، زعفران، أملو، زيوت الطعام والعناية، ولوازم النحّال. أول كليان حقيقي للوكالة (نسخة تجريبية).');
+      p = q.get("SELECT id FROM wakala_projects WHERE niche = 'coop' AND business_name = 'مناحل المغرب' ORDER BY id DESC LIMIT 1");
+    }
+    const ex = q.get('SELECT * FROM wakala_stores WHERE project_id = ?', p.id);
+    if (ex) { const old = json(ex.data, {}); data.brand.whatsapp = (old.brand || {}).whatsapp || data.brand.whatsapp; data.pixels = old.pixels || {}; }
+    const st = upsertStore(p.id, data, 'claude-chat 2026-12-24 (manahil v2)', 'live');
+    setSetting('wakala_store_manahil', ver);
+    console.log('wakala store seeded', st.slug, 'project', p.id, ver);
+  }
+  if (data.media && data.media.url) fetchMedia(data.slug, data.media).catch(e => console.error('wakala media', e.message));
+}
+
+// كنجيبو الميديا مرة وحدة (tar ustar) ونتأكدو من sha256، من بعد كيبقاو فالديسك ديال Render
+async function fetchMedia(slug, m) {
+  const dir = path.join(IMG, path.basename(slug)), mark = path.join(dir, '.media-' + String(m.sha256).slice(0, 12));
+  if (fs.existsSync(mark)) return;
+  const r = await fetch(m.url);
+  if (!r.ok) throw new Error('download ' + r.status);
+  const buf = Buffer.from(await r.arrayBuffer());
+  if (crypto.createHash('sha256').update(buf).digest('hex') !== m.sha256) throw new Error('sha256 mismatch');
+  fs.mkdirSync(dir, { recursive: true });
+  let off = 0, n = 0;
+  while (off + 512 <= buf.length) {
+    const hd = buf.subarray(off, off + 512);
+    if (hd.every(b => b === 0)) break;
+    const name = hd.toString('utf8', 0, 100).replace(/\0.*$/s, ''), size = parseInt(hd.toString('utf8', 124, 136).replace(/\0.*$/s, '').trim() || '0', 8), type = hd[156];
+    off += 512;
+    const base = path.basename(name);
+    if ((type === 48 || type === 0) && /^[\w.-]+\.(jpg|mp4)$/.test(base)) { fs.writeFileSync(path.join(dir, base), buf.subarray(off, off + size)); n++; }
+    off += Math.ceil(size / 512) * 512;
+  }
+  fs.writeFileSync(mark, String(n));
+  console.log('wakala media ready', slug, n, 'files');
+}
 
 module.exports = { router: r, admin, getStore, upsertStore, IMG, UI };

@@ -57,6 +57,20 @@
   });
 
   // الشرائط المتحركة: كيوقفو ملي كتحط صبعك، وكيرجعو يدورو من بعد شوية
+  // نعمرو كل شريط حتى يغطي العرض كامل، باش ما يبانش فراغ، ونخليو السرعة ثابتة
+  const fill = () => $$('[data-mq]').forEach(m => {
+    const t = $('.strip-t', m); if (!t) return;
+    const gs = $$('.strip-g', t); if (gs.length < 2) return;
+    if (!m._base) m._base = [...gs[0].children].map(n => n.cloneNode(true));
+    const need = Math.max(innerWidth, 900) * 1.15;
+    let guard = 0;
+    while (gs[0].scrollWidth < need && guard++ < 12) gs.forEach(g => m._base.forEach(n => g.appendChild(n.cloneNode(true))));
+    $$('video', m).forEach(v => vo.observe(v));
+    gs[1].querySelectorAll('a,button').forEach(n => n.setAttribute('tabindex', '-1'));
+    const sp = m.classList.contains('rv-strip') ? 38 : m.classList.contains('reel-strip') ? 42 : 46;
+    t.style.animationDuration = Math.max(18, gs[0].scrollWidth / sp) + 's';
+  });
+  fill(); addEventListener('load', fill); let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(fill, 300); });
   $$('[data-mq]').forEach(m => {
     let tm;
     m.addEventListener('touchstart', () => { clearTimeout(tm); m.classList.add('hold'); }, { passive: true });

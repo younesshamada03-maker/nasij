@@ -9,6 +9,8 @@ const crypto = require('node:crypto');
 const { db, q, DATA_DIR } = require('../db');
 const V2 = require('../wakala/store-v2');
 const V3 = require('../wakala/store-v3');
+const V4 = require('../wakala/store-v4');
+const is4 = s => s.d.v === 2 && s.d.theme === '4';
 // النسخة 3 (ديزاين 2030): ?t=3 للمعاينة، ولا data.theme === '3' باش تولي هي الأصلية
 const use3 = (req, s) => s.d.theme === '3' || req.query.t === '3';
 const q3 = (req, s) => (s.d.theme !== '3' && req.query.t === '3' ? '?t=3' : '');
@@ -218,6 +220,7 @@ r.get('/wakala/s/:slug/m/:file', (req, res) => {
 r.get('/wakala/s/:slug', (req, res, next) => {
   const s = getStore(req.params.slug);
   if (!visible(req, s)) return next();
+  if (is4(s)) { const c = s.d.cats.find(x => x.id === req.query.c); return res.send(V4.shell(s, `${s.d.brand.name} · ${s.d.hero.title}`, V4.home(s, c ? c.id : ''))); }
   if (s.d.v === 2 && use3(req, s)) { const c = s.d.cats.find(x => x.id === req.query.c), q = q3(req, s); return res.send(V3.shell(s, `${s.d.brand.name} · ${s.d.hero.title}`, V3.home(s, c ? c.id : '', q), q)); }
   if (s.d.v === 2) { const c = s.d.cats.find(x => x.id === req.query.c); return res.send(V2.shell(s, `${s.d.brand.name} · ${s.d.hero.title}`, V2.home(s, c ? c.id : ''))); }
   const L = lang(req, s.d), t = x => (x && (x[L] || x.ar)) || '';
@@ -228,6 +231,10 @@ r.get('/wakala/s/:slug/p/:pid', (req, res, next) => {
   if (!visible(req, s)) return next();
   const p = s.d.products.find(x => x.id === req.params.pid);
   if (!p) return next();
+  if (is4(s)) {
+    const vc = `window.WKVC=${JSON.stringify({ id: p.id, name: p.name, value: p.sizes[0].price })};`;
+    return res.send(V4.shell(s, `${p.name} · ${s.d.brand.name}`, V4.product(s, p), { js: vc.replace(/</g, '\\u003c') }));
+  }
   if (s.d.v === 2 && use3(req, s)) {
     const vc = `window.WKVC=${JSON.stringify({ id: p.id, name: p.name, value: p.sizes[0].price })};`, q = q3(req, s);
     return res.send(V3.shell(s, `${p.name} · ${s.d.brand.name}`, V3.product(s, p, q), q, { js: vc.replace(/</g, '\\u003c') }));
@@ -247,6 +254,7 @@ r.get('/wakala/s/:slug/merci/:token', (req, res, next) => {
   if (!o) return next();
   const L = LANGS[o.lang] && s.d.langs.includes(o.lang) ? o.lang : 'ar', u = UI[L], lq = L === 'ar' ? '' : '?l=' + L;
   const items = json(o.items, []);
+  if (is4(s)) return res.send(V4.shell(s, V2.UI2.thanks, V4.merci(s, o, items), { js: `window.WKBUY=${JSON.stringify({ id: o.token, value: o.total, ids: items.map(i => i.pid) })};`.replace(/</g, '\\u003c') }));
   if (s.d.v === 2 && use3(req, s)) return res.send(V3.shell(s, V2.UI2.thanks, V3.merci(s, o, items, q3(req, s)), q3(req, s), { js: `window.WKBUY=${JSON.stringify({ id: o.token, value: o.total, ids: items.map(i => i.pid) })};`.replace(/</g, '\\u003c') }));
   if (s.d.v === 2) return res.send(V2.shell(s, V2.UI2.thanks, V2.merci(s, o, items), { js: `window.WKBUY=${JSON.stringify({ id: o.token, value: o.total, ids: items.map(i => i.pid) })};`.replace(/</g, '\\u003c') }));
   // Purchase: غير هنا، مرة وحدة لكل طلب (sessionStorage)
@@ -368,6 +376,8 @@ setTimeout(() => {
       }
     }
     seedManahil(seedDir, setting, setSetting);
+    seedClient(seedDir, setting, setSetting, { file: 'argavie.json', key: 'wakala_store_argavie', name: 'أرغافي', city: 'الصويرة',
+      desc: 'تعاونية أرغافي (ArgaVie) النسائية بالصويرة: أملو، زيت الأركان الغذائي والتجميلي، زيت الزيتون من الشياظمة، وصناديق هدايا من خشب العرعار. ثاني كليان حقيقي للوكالة (نسخة تجريبية).', source: 'claude-chat 2026-12-24 (argavie v4)' });
   } catch (e) { console.error('wakala store seed', e.message); }
 }, 7000);
 
@@ -394,6 +404,29 @@ function seedManahil(seedDir, setting, setSetting) {
     console.log('wakala store seeded', st.slug, 'project', p.id, ver);
   }
   for (const m of [data.media, data.media2]) if (m && m.url) fetchMedia(data.slug, m).catch(e => console.error('wakala media', e.message));
+}
+
+// كليان جديد من ملف seed: كنصاوبو المشروع (إلا ما كاينش) والستور، وكنجيبو الميديا ديالو
+function seedClient(seedDir, setting, setSetting, o) {
+  const file = path.join(seedDir, o.file);
+  if (!fs.existsSync(file)) return;
+  const data = JSON.parse(fs.readFileSync(file, 'utf8'));
+  const ver = crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex').slice(0, 12);
+  if (setting(o.key) !== ver) {
+    let p = q.get("SELECT id FROM wakala_projects WHERE niche = 'coop' AND business_name = ? ORDER BY id LIMIT 1", o.name);
+    if (!p) {
+      const adminU = q.get("SELECT id FROM users WHERE role = 'admin' ORDER BY id LIMIT 1");
+      if (!adminU) return;
+      q.run("INSERT INTO wakala_projects(user_id, niche, business_name, city, phone, description, stage) VALUES (?,?,?,?,?,?,'store')", adminU.id, 'coop', o.name, o.city, data.brand.phone || '', o.desc);
+      p = q.get("SELECT id FROM wakala_projects WHERE niche = 'coop' AND business_name = ? ORDER BY id DESC LIMIT 1", o.name);
+    }
+    const ex = q.get('SELECT * FROM wakala_stores WHERE project_id = ?', p.id);
+    if (ex) { const old = json(ex.data, {}); data.brand.whatsapp = (old.brand || {}).whatsapp || data.brand.whatsapp; data.brand.phone = (old.brand || {}).phone || data.brand.phone; data.pixels = old.pixels || {}; }
+    const st = upsertStore(p.id, data, o.source, 'live');
+    setSetting(o.key, ver);
+    console.log('wakala store seeded', st.slug, 'project', p.id, ver);
+  }
+  for (const m of [data.media, data.media2]) if (m && m.url) fetchMedia(data.slug, m).catch(e => console.error('wakala media', data.slug, e.message));
 }
 
 // كنجيبو الميديا مرة وحدة (tar ustar) ونتأكدو من sha256، من بعد كيبقاو فالديسك ديال Render

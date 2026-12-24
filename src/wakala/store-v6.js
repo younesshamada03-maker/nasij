@@ -49,7 +49,7 @@ function shell(s, title, body, extra) {
 <title>${esc(title)}</title><meta name="robots" content="noindex"><meta name="theme-color" content="#06120c"><meta name="color-scheme" content="dark">
 <meta name="description" content="${esc(d.hero.sub)}"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(d.hero.sub)}">
 <link rel="preload" href="/static/wakala/fonts/ReemKufi-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/static/wakala/fonts/reemkufi.css?v=1"><link rel="stylesheet" href="/static/wakala/fonts/fonts.css?v=2">
-<link rel="stylesheet" href="/static/wakala/store6.css?v=2"></head>
+<link rel="stylesheet" href="/static/wakala/store6.css?v=3"></head>
 <body class="v5 v6">
 <canvas class="oil" aria-hidden="true"></canvas><div class="vign" aria-hidden="true"></div>
 <div class="prog" aria-hidden="true"><i></i></div>

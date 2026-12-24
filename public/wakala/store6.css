@@ -563,3 +563,5 @@ body.v5{overflow-x:clip}
 .th-big{height:64%;top:3%}
 .th-cap{bottom:11%}
 @media (max-width:780px){.th-big{top:1%;height:58%}.th-cap{bottom:15%}}
+.chp{display:block}
+.chp-cut{position:absolute;inset:0;width:100%;height:100%;max-height:none;object-fit:contain;object-position:50% 100%}

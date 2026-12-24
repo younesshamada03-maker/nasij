@@ -11,8 +11,9 @@ const V2 = require('../wakala/store-v2');
 const V3 = require('../wakala/store-v3');
 const V4 = require('../wakala/store-v4');
 const V5 = require('../wakala/store-v5');
-const is4 = s => s.d.v === 2 && (s.d.theme === '4' || s.d.theme === '5');
-const VX = s => (s.d.theme === '5' ? V5 : V4);
+const V6 = require('../wakala/store-v6');
+const is4 = s => s.d.v === 2 && ['4', '5', '6'].includes(s.d.theme);
+const VX = s => (s.d.theme === '6' ? V6 : s.d.theme === '5' ? V5 : V4);
 // النسخة 3 (ديزاين 2030): ?t=3 للمعاينة، ولا data.theme === '3' باش تولي هي الأصلية
 const use3 = (req, s) => s.d.theme === '3' || req.query.t === '3';
 const q3 = (req, s) => (s.d.theme !== '3' && req.query.t === '3' ? '?t=3' : '');

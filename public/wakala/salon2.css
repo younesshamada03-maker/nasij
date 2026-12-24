@@ -99,6 +99,7 @@ h2{font-size:clamp(1.75rem,4.2vw,2.9rem);font-weight:700}h3{font-size:1.45rem}
 
 /* السكاشن */
 .sec{position:relative;padding:clamp(56px,8vw,100px) 0}
+main>section,.pills{overflow-x:clip}
 .sh{text-align:center;max-width:720px;margin:0 auto 38px}.sh p{color:#6b4659;margin:10px 0 0}
 .eyebrow{display:inline-flex;align-items:center;gap:6px;margin:0 0 10px!important;font-size:.88rem;font-weight:600;color:var(--rose)!important;letter-spacing:.02em}
 [data-rv]{opacity:0;transform:translateY(26px);transition:opacity .9s var(--ease),transform .9s var(--ease);transition-delay:calc(var(--d,0)*.08s)}[data-rv].in{opacity:1;transform:none}
@@ -183,7 +184,7 @@ h2{font-size:clamp(1.75rem,4.2vw,2.9rem);font-weight:700}h3{font-size:1.45rem}
 
 /* العرائس: ليلكي */
 .bridal{background:linear-gradient(180deg,transparent,rgba(236,226,251,.75) 20%,rgba(236,226,251,.75) 80%,transparent)}
-.br-in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:center}
+.br-in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:64px;align-items:center}.br-tx{position:relative;z-index:7}
 .br-fan{position:relative;height:min(120vw,560px);perspective:1200px}
 .fan{position:absolute;margin:0;top:50%;left:50%;width:44%;aspect-ratio:3/4.3;border-radius:999px 999px 22px 22px;overflow:hidden;border:6px solid #fff;box-shadow:var(--sh2);transform:translate(-50%,-50%) translateX(calc((var(--i) - 1.5)*-36%)) rotate(calc((var(--i) - 1.5)*-7deg));transition:transform .9s var(--spring)}
 .fan-v{--i:1.5;z-index:5;width:48%;transform:translate(-50%,-52%) translateZ(40px)}
@@ -199,7 +200,7 @@ h2{font-size:clamp(1.75rem,4.2vw,2.9rem);font-weight:700}h3{font-size:1.45rem}
 .steps li{position:relative;display:flex;flex-direction:column;gap:4px;padding:24px 20px;border-radius:26px;background:#fff;box-shadow:var(--sh)}
 .steps .num{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font:700 1.25rem 'El Messiri',serif;color:#fff;background:linear-gradient(180deg,#f29bb6,var(--rose));box-shadow:inset 0 2px 0 rgba(255,255,255,.5);margin-bottom:8px}
 .steps b{color:var(--berry);font-size:1.08rem}.steps span:last-child{font-size:.92rem;color:#6b4659}
-@media (max-width:900px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}@media (max-width:520px){.steps{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:900px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}@media (max-width:520px){.steps{gap:10px}.steps li{padding:16px 14px}.steps .num{width:38px;height:38px;font-size:1.05rem}.steps span:last-child{font-size:.86rem}}
 
 /* بطاقة الوفاء */
 .ly-in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:center}

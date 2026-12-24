@@ -19,8 +19,8 @@ p{margin:0}.wrap{width:min(var(--w),100% - 40px);margin-inline:auto}.narrow{max-
 /* أزرار */
 .bt{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 24px;border-radius:99px;border:1px solid transparent;
  background:var(--ink);color:var(--on);text-decoration:none;font-weight:400;cursor:pointer;transition:background .25s,color .25s,border-color .25s}
-.bt:hover{background:var(--ink3)}.dark .bt{background:var(--glow);color:var(--ink)}.dark .bt:hover{background:#fff}
-.bt.ghost{background:transparent;border-color:var(--line);color:inherit}.dark .bt.ghost{border-color:var(--lineD);color:var(--on)}.bt.ghost:hover{border-color:currentColor}
+.bt:hover{background:var(--ink3)}.dark .bt,.stage .bt{background:var(--glow);color:var(--ink)}.dark .bt:hover{background:#fff}
+.bt.ghost{background:transparent;border-color:var(--line);color:inherit}.dark .bt.ghost,.stage .bt.ghost{background:transparent;border-color:var(--lineD);color:var(--on)}.bt.ghost:hover{border-color:currentColor}
 .bt.big{min-height:56px;padding:0 32px;font-size:1.05rem}.bt.sm{min-height:40px;padding:0 18px;font-size:.92rem}
 .ctas{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
 .lnk{display:inline-block;margin-top:16px;color:var(--glow);text-underline-offset:5px}
@@ -214,10 +214,10 @@ blockquote{margin:0 0 20px;font-size:clamp(1.4rem,2.6vw,2.1rem);font-weight:200;
 /* التليفون: السنّة فوق، الكتبة لتحت فوق خلفية */
 @media (max-width:820px){
  .hd-in{height:62px;gap:12px}.logo small{display:none}.hd .bt.sm{padding:0 14px}
- .st-cv{width:100%;height:58%;top:62px;bottom:auto}.st-dots{inset-inline-end:14px;top:38%}
+ .st-cv{width:100%;height:50%;top:62px;bottom:auto}.st-dots{inset-inline-end:14px;top:38%}
  .st-bg{background:radial-gradient(70% 40% at 50% 34%,rgba(191,230,255,.14),transparent 70%)}
  .sp{align-items:flex-end;padding-bottom:28px}.sp-in>*,.sp-hero .sp-in>*{max-width:none}
- .sp-in{padding:22px 20px 24px;border-radius:24px;background:linear-gradient(rgba(15,26,34,0),rgba(15,26,34,.86) 26%);width:100%}
+ .sp-in{padding:40px 20px 24px;background:linear-gradient(rgba(15,26,34,0),rgba(15,26,34,.9) 22%);width:100%}
  .sp h1{font-size:clamp(2.1rem,9vw,3rem);margin-bottom:14px}.sp h2{font-size:2.3rem;margin-bottom:10px}
  .sp .lead{font-size:1rem}.sp .mute{display:none}.ctas{margin-top:20px}.hint{margin-top:22px}
  .sy-in,.de-in,.dr-in,.fq-in,.bk-in,.svc-in{grid-template-columns:1fr}.sy-head{grid-row:auto}.de-head{position:static}

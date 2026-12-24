@@ -9,19 +9,21 @@ const crypto = require('node:crypto');
 const { q } = require('../db');
 const ST = require('./wakala-store');
 const S1 = require('../wakala/salon-v1');
+const S2 = require('../wakala/salon-v2');
+const TH = s => (s.d.theme === 's2' ? S2 : S1);
 
 const r = express.Router();
 const salonOf = req => { const s = ST.getStore(req.params.slug); return s && s.d.kind === 'salon' && s.status === 'live' ? s : null; };
 
 r.get('/wakala/s/:slug', (req, res, next) => {
   const s = salonOf(req); if (!s) return next();
-  res.send(S1.home(s, req.query.svc ? String(req.query.svc).slice(0, 40) : ''));
+  res.send(TH(s).home(s, req.query.svc ? String(req.query.svc).slice(0, 40) : ''));
 });
 r.get('/wakala/s/:slug/merci/:token', (req, res, next) => {
   const s = salonOf(req); if (!s) return next();
   const o = q.get("SELECT * FROM wakala_orders WHERE token = ? AND store_id = ? AND kind = 'booking'", String(req.params.token).slice(0, 40), s.id);
   if (!o) return next();
-  res.send(S1.merci(s, o));
+  res.send(TH(s).merci(s, o));
 });
 
 const clip = (v, n) => String(v == null ? '' : v).trim().slice(0, n);
@@ -50,33 +52,39 @@ r.post('/wakala/s/:slug/book', express.json({ limit: '10kb' }), (req, res, next)
   res.json({ ok: true, url: `/wakala/s/${s.slug}/merci/${token}` });
 });
 
-// البذرة: الملف src/wakala/seed/glams-bymeryama.json، كيتعاود يتسجل غير إلا تبدل (sha256)
+// البذور: كل ملف فـ src/wakala/seed كيتعاود يتسجل غير إلا تبدل (sha256). النسخة 2 مشروع بوحدها (لينك بوحدو) وكتستعمل نفس الميديا ديال النسخة 1 (media_slug)
+const SEEDS = [
+  { file: 'glams-bymeryama.json', key: 'wakala_salon_glams', name: 'Glams by Meryama', src: 'salon v1' },
+  { file: 'glams-bymeryama-v2.json', key: 'wakala_salon_glams_v2', name: 'Glams by Meryama (نسخة 2)', src: 'salon v2 (معاينة خاصة)' },
+];
 setTimeout(() => {
-  try {
-    const { setting, setSetting } = require('../db');
-    const file = path.join(__dirname, '..', 'wakala', 'seed', 'glams-bymeryama.json');
-    if (!fs.existsSync(file)) return;
-    const raw = fs.readFileSync(file), data = JSON.parse(raw);
-    const ver = crypto.createHash('sha256').update(raw).digest('hex').slice(0, 12), key = 'wakala_salon_glams';
-    if (setting(key) !== ver) {
-      const nm = 'Glams by Meryama';
-      let p = q.get('SELECT id FROM wakala_projects WHERE business_name = ? ORDER BY id LIMIT 1', nm);
-      if (!p) {
-        const adminU = q.get("SELECT id FROM users WHERE role = 'admin' ORDER BY id LIMIT 1");
-        if (!adminU) return;
-        q.run("INSERT INTO wakala_projects(user_id, niche, business_name, city, phone, description, stage) VALUES (?,?,?,?,?,?,'store')", adminU.id, 'serv', nm, 'فاس', data.brand.phone || '',
-          'صالون تجميل بفاس (champs de course): رموش، أظافر، ماكياج، شعر وعناية. رابع كليان حقيقي للوكالة (نسخة تجريبية).');
-        p = q.get('SELECT id FROM wakala_projects WHERE business_name = ? ORDER BY id DESC LIMIT 1', nm);
+  const { setting, setSetting } = require('../db');
+  for (const sd of SEEDS) {
+    try {
+      const file = path.join(__dirname, '..', 'wakala', 'seed', sd.file);
+      if (!fs.existsSync(file)) continue;
+      const raw = fs.readFileSync(file), data = JSON.parse(raw);
+      const ver = crypto.createHash('sha256').update(raw).digest('hex').slice(0, 12);
+      if (setting(sd.key) !== ver) {
+        let p = q.get('SELECT id FROM wakala_projects WHERE business_name = ? ORDER BY id LIMIT 1', sd.name);
+        if (!p) {
+          const adminU = q.get("SELECT id FROM users WHERE role = 'admin' ORDER BY id LIMIT 1");
+          if (!adminU) continue;
+          q.run("INSERT INTO wakala_projects(user_id, niche, business_name, city, phone, description, stage) VALUES (?,?,?,?,?,?,'store')", adminU.id, 'serv', sd.name, 'فاس', data.brand.phone || '',
+            'صالون تجميل بفاس (champs de course): رموش، أظافر، ماكياج، شعر وعناية. رابع كليان حقيقي للوكالة (نسخة تجريبية).');
+          p = q.get('SELECT id FROM wakala_projects WHERE business_name = ? ORDER BY id DESC LIMIT 1', sd.name);
+        }
+        const ex = q.get('SELECT * FROM wakala_stores WHERE project_id = ?', p.id);
+        if (ex) { try { const old = JSON.parse(ex.data); data.pixels = old.pixels || {}; if (old.brand && old.brand.whatsapp) data.brand.whatsapp = old.brand.whatsapp; } catch {} }
+        const st = ST.upsertStore(p.id, data, 'claude-chat 2026-12-24 (' + sd.src + ')', 'live');
+        q.run("UPDATE wakala_stores SET status = 'live' WHERE id = ?", st.id);
+        setSetting(sd.key, ver);
+        console.log('wakala salon seeded', st.slug, 'project', p.id, ver);
       }
-      const ex = q.get('SELECT * FROM wakala_stores WHERE project_id = ?', p.id);
-      if (ex) { try { const old = JSON.parse(ex.data); data.pixels = old.pixels || {}; if (old.brand && old.brand.whatsapp) data.brand.whatsapp = old.brand.whatsapp; } catch {} }
-      const st = ST.upsertStore(p.id, data, 'claude-chat 2026-12-24 (salon v1)', 'live');
-      q.run("UPDATE wakala_stores SET status = 'live' WHERE id = ?", st.id);
-      setSetting(key, ver);
-      console.log('wakala salon seeded', st.slug, 'project', p.id, ver);
-    }
-    for (const m of [data.media, data.media2]) if (m && m.url && ST.fetchMedia) ST.fetchMedia(data.slug, m).catch(e => console.error('wakala salon media', e.message));
-  } catch (e) { console.error('wakala salon seed', e.message); }
+      const into = data.media_slug || data.slug;
+      for (const m of [data.media, data.media2, data.media3]) if (m && m.url && ST.fetchMedia && !(data.media_slug && m !== data.media3)) ST.fetchMedia(into, m).catch(e => console.error('wakala salon media', e.message));
+    } catch (e) { console.error('wakala salon seed', sd.file, e.message); }
+  }
 }, 9000);
 
 module.exports = { router: r };

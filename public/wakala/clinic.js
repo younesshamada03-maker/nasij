@@ -28,7 +28,7 @@
     let tk = false; addEventListener('scroll', () => { if (!tk) { tk = true; requestAnimationFrame(() => { tk = false; upd(); }); } }, { passive: true }); addEventListener('resize', upd); upd();
     new IntersectionObserver((es, o) => {
       if (!es[0].isIntersecting) return; o.disconnect();
-      const sc = document.createElement('script'); sc.src = '/static/wakala/clinic3d.js?v=1'; sc.async = true;
+      const sc = document.createElement('script'); sc.src = '/static/wakala/clinic3d.js?v=2'; sc.async = true;
       sc.onload = () => { try { api = window.ClinicTooth.mount(cv); upd(); } catch (e) { sec.classList.add('no3d'); } };
       document.head.appendChild(sc);
     }, { rootMargin: '600px 0px' }).observe(sec);

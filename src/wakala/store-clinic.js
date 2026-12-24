@@ -54,7 +54,7 @@ function shell(s, title, body, extra) {
 </div><p class="wrap ft-note">المعلومات في هذا الموقع للتعريف، ولا تغني عن الفحص لدى الطبيبة. الصور المكتوب عليها «صورة توضيحية» ليست لمرضى العيادة.</p></footer>
 <script>window.WKC=${JSON.stringify({ slug: s.slug, svcs, slots: d.slots, closed: d.closed || [0] }).replace(/</g, '\\u003c')};</script>
 ${extra && extra.js ? `<script>${extra.js}</script>` : ''}
-<script src="/static/wakala/clinic.js?v=1" defer></script></body></html>`;
+<script src="/static/wakala/clinic.js?v=2" defer></script></body></html>`;
 }
 
 function hero(s) {

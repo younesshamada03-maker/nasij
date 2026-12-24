@@ -90,7 +90,7 @@ col*=1.-.32*length(uv-.5);gl_FragColor=vec4(col,1.);}`;
     const st = $('[data-orbit]'); if (!st) return;
     const ob = $('.orbit', st), it = $$('.orb', st), n = it.length; if (!n) return;
     let a = 0, v = .34, vt = .34, last = performance.now(), drag = null, tx = 0, tz = 0, gx = 0, gy = 0;
-    const R = () => { const w = st.clientWidth; return { x: Math.min(w * .4, 300), z: Math.min(w * .4, 300) * .85 }; };
+    const R = () => { const w = st.clientWidth, x = w < 600 ? Math.min(w * .34, 140) : Math.min(w * .36, 250); return { x, z: x * .7 }; };
     let rr = R(); addEventListener('resize', () => { rr = R(); });
     const vis = { on: true }; new IntersectionObserver(es => { vis.on = es[0].isIntersecting; }).observe(st);
     st.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') vt = .06; });
@@ -110,7 +110,7 @@ col*=1.-.32*length(uv-.5);gl_FragColor=vec4(col,1.);}`;
       ob.style.setProperty('--tx', tx.toFixed(2) + 'deg'); ob.style.setProperty('--tz', tz.toFixed(2) + 'deg');
       let fi = 0, fz = -1e9; const t = n2 / 1000;
       it.forEach((el, k) => {
-        const th = a + k * Math.PI * 2 / n, x = Math.sin(th) * rr.x, z = Math.cos(th) * rr.z, y = Math.sin(t * 1.2 + k * 1.7) * 9 - z * .1;
+        const th = a + k * Math.PI * 2 / n, x = Math.sin(th) * rr.x, z = Math.cos(th) * rr.z, y = Math.sin(t * 1.2 + k * 1.7) * 9 - z * .28;
         el.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,${z.toFixed(1)}px)`;
         el.style.zIndex = String(Math.round(z + 1000)); el.style.opacity = (.42 + .58 * (z / rr.z + 1) / 2).toFixed(3);
         if (z > fz) { fz = z; fi = k; }

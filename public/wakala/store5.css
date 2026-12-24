@@ -116,9 +116,9 @@ h2.split[data-rv]{transform:none;opacity:1}
 /* الحلقة ديال المنتوجات فـ 3D */
 .stage{position:relative;height:min(620px,78vh);perspective:1100px;perspective-origin:50% 30%;touch-action:pan-y}
 .orbit{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateX(var(--tx,0deg)) rotateZ(var(--tz,0deg))}
-.orb{position:absolute;left:50%;top:46%;width:var(--ow,210px);margin-left:calc(var(--ow,210px)/-2);transform-style:preserve-3d;will-change:transform;cursor:pointer}
+.orb{position:absolute;left:50%;top:40%;width:var(--ow,160px);margin-left:calc(var(--ow,160px)/-2);transform-style:preserve-3d;will-change:transform;cursor:pointer}
 .orb-in{display:block;transform-origin:50% 100%;transition:transform .6s var(--spring)}
-.orb-cut{width:100%;height:var(--oh,250px);object-fit:contain;filter:drop-shadow(0 30px 28px rgba(0,0,0,.55)) drop-shadow(0 0 22px rgba(239,181,71,.08));-webkit-box-reflect:below 0 linear-gradient(transparent 72%,rgba(255,255,255,.16))}
+.orb-cut{width:100%;height:var(--oh,200px);object-fit:contain;filter:drop-shadow(0 30px 28px rgba(0,0,0,.55)) drop-shadow(0 0 22px rgba(239,181,71,.08));-webkit-box-reflect:below 0 linear-gradient(transparent 72%,rgba(255,255,255,.16))}
 .orb:hover .orb-in,.orb:focus-visible .orb-in{transform:scale(1.1) translateY(-10px)}
 .orb-l{position:absolute;left:50%;bottom:-64px;transform:translateX(-50%);white-space:nowrap;font:500 .86rem var(--fd);color:var(--gold2);opacity:0;transition:opacity .4s}
 .orb.front .orb-l{opacity:1}
@@ -396,7 +396,7 @@ section{position:relative}
 /* الأحجام ديال الشاشة */
 @media (max-width:1060px){
   .hero-in{grid-template-columns:1fr;text-align:center}
-  .hero-t{order:2}.stage{order:1;height:440px}
+  .hero-t{order:2}.stage{order:1;height:420px}
   .kicker{margin-inline:auto}.lead{margin-inline:auto}.ctas{justify-content:center}.hero-p{margin-inline:auto}
   .hd-nav{display:none}.cartbtn{margin-inline-start:auto}
   .grid{grid-template-columns:repeat(3,1fr)}
@@ -411,8 +411,9 @@ section{position:relative}
   body.v5{font-size:15.5px}
   .hero{min-height:auto;padding:10px 0 60px}
   .stage{height:360px;perspective:800px}
-  .orb{--ow:150px;--oh:180px}
-  .orb-l{bottom:-46px;font-size:.78rem}
+  .orb{--ow:96px;--oh:128px}
+  .orb-l{display:none}
+  .pool{top:74%}
   .hero h1{margin-top:12px}
   .hero-p{grid-template-columns:repeat(2,1fr)}
   .grid{grid-template-columns:repeat(2,1fr);gap:12px}

@@ -132,14 +132,14 @@ function mapSvg(s) {
 }
 
 function home(s) {
-  const d = s.d, b = d.brand, hero = d.cars.filter(c => c.img), steps = U(s, 'steps'), why = U(s, 'why');
+  const d = s.d, b = d.brand, hero = d.cars.filter(c => c.img), steps = U(s, 'steps').map(x => tr(s, x)), why = U(s, 'why').map(x => tr(s, x));
   const stageCars = hero.map(c => ({ id: c.id, img: mu(s, c.img + '.webp'), h: c.h, name: c.name }));
   const info = hero.map((c, i) => `<div class="hi-c${i ? '' : ' on'}" data-hi="${i}"><span class="hi-trim">${esc(c.trim)}</span><h2>${esc(c.name)}</h2>
     <ul class="chips">${c.specs.map(x => `<li>${esc(tr(s, x))}</li>`).join('')}</ul>
     <div class="pr"><small>${esc(U(s, 'from'))}</small><b>${money(s, c.price)}</b><small>${esc(U(s, 'per_day'))}</small><em class="tmpchip">${esc(U(s, 'tmp_price'))}</em></div>
     <a class="btn" href="#book" data-pick="${c.id}">${esc(U(s, 'book_this'))}</a></div>`).join('');
   const dock = hero.map((c, i) => `<button type="button" class="dk${i ? '' : ' on'}" data-go="${i}" aria-label="${esc(c.name)}">${img(s, c.img, c.name, 'dk-i', i < 2)}<span>${esc(c.name.split(' ').slice(-1)[0])}</span></button>`).join('');
-  const trust = U(s, 'trust').map((t, i) => `<li>${TRUST_IC[i]}<span>${esc(t)}</span></li>`).join('');
+  const trust = U(s, 'trust').map((t, i) => `<li>${TRUST_IC[i]}<span>${esc(tr(s, t))}</span></li>`).join('');
   return `
 <section class="hero" aria-label="${esc(U(s, 'kicker'))}">
   <div class="stage" data-stage='${esc(JSON.stringify(stageCars))}'><canvas aria-hidden="true"></canvas><div class="stage-fb">${img(s, hero[0].img, hero[0].name, 'fb-i', true)}</div></div>
@@ -173,7 +173,7 @@ function home(s) {
 <section class="sec mre" id="mre"><div class="wrap mre-in">
   <figure class="mre-v rv">${img(s, 'x-hotel', '', 'mre-i')}${tmp(s, 'x-hotel')}</figure>
   <div class="rv"><p class="kick"><i></i>${esc(U(s, 'mre_k'))}</p><h2>${nl(U(s, 'mre_h'))}</h2><p>${esc(U(s, 'mre_p'))}</p>
-    <ul class="ticks">${U(s, 'mre_l').map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+    <ul class="ticks">${U(s, 'mre_l').map(x => `<li>${esc(tr(s, x))}</li>`).join('')}</ul>
     ${waLink(s) ? `<a class="btn lg wa" href="${waLink(s, s.d.brand.name)}" target="_blank" rel="noopener">${IC.wa}${esc(U(s, 'wa'))}</a>` : ''}</div>
 </div></section>
 

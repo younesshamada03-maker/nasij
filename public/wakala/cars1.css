@@ -94,6 +94,7 @@ p{margin:0}.wrap{width:min(1240px,100% - 36px);margin-inline:auto}
 .f-dt>div{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:6px}
 .est{display:flex;flex-wrap:wrap;align-items:baseline;gap:.4em .8em;padding:12px 14px;border-radius:14px;background:rgba(79,157,255,.06);border:1px solid rgba(79,157,255,.18)}
 .est span{font-size:.8rem;color:var(--mu)}.est b{font-size:1.25rem;color:#fff}.est small{flex-basis:100%;font-size:.72rem;color:var(--mu)}
+.bk-s[hidden],.f[hidden]{display:none}
 .bk-sum{font-size:.88rem;color:#d7dbe3;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.04)}
 .bk-np{font-size:.8rem;color:var(--mu)}
 .bk-act{display:flex;gap:10px;justify-content:space-between}.bk-act .btn.lg{flex:1}

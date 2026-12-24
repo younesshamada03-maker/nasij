@@ -54,7 +54,7 @@ function shell(s, title, body, o) {
 <title>${esc(title)}</title><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#06070a">
 <meta name="description" content="${esc(U(s, 'desc'))}">${logo ? `<link rel="icon" href="${logo}">` : ''}
 <link rel="preload" href="/static/wakala/fonts/Alexandria-${L === 'ar' ? 'arabic' : 'latin'}.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/static/wakala/fonts/alexandria.css?v=1">
-<link rel="stylesheet" href="/static/wakala/cars1.css?v=2">${pixelHead(d)}</head>
+<link rel="stylesheet" href="/static/wakala/cars1.css?v=3">${pixelHead(d)}</head>
 <body class="c1 ${dir}">
 <a class="skip" href="#main">${esc(nav[0])}</a>
 <header class="hd" id="hd"><div class="wrap hd-in">

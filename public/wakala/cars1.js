@@ -60,16 +60,20 @@
     });
   });
 
-  // الريلز: كيخدمو غير ملي كيبانو
+  // الريلز: كيخدمو غير ملي كيبانو، وحدة فالتيليفون (جوج فالـ PC)، والكونيكسيون الضعيفة كتبقى غير التصويرة
   var canMp4 = (function () { var v = document.createElement('video'); return !!(v.canPlayType && v.canPlayType('video/mp4; codecs="avc1.4D401E"')); })();
-  var vio = new IntersectionObserver(function (es) {
-    es.forEach(function (e) {
-      var v = e.target;
-      if (e.isIntersecting) { if (!v.src) v.src = (!canMp4 && v.dataset.webm) ? v.dataset.webm : v.dataset.src; var p = v.play(); if (p && p.catch) p.catch(function () {}); }
+  var cn = navigator.connection || {}, slow = !!(cn.saveData || /2g|3g/.test(cn.effectiveType || ''));
+  var seen = new Map();
+  var pick = function () {
+    var max = innerWidth < 760 ? 1 : 2;
+    var on = Array.from(seen.entries()).filter(function (x) { return x[1] > .5; }).sort(function (a, b) { return b[1] - a[1]; }).slice(0, max).map(function (x) { return x[0]; });
+    seen.forEach(function (r, v) {
+      if (on.indexOf(v) > -1) { if (!v.src) v.src = (!canMp4 && v.dataset.webm) ? v.dataset.webm : v.dataset.src; if (v.paused) { var p = v.play(); if (p && p.catch) p.catch(function () {}); } }
       else if (!v.paused) v.pause();
     });
-  }, { threshold: .35 });
-  if (!reduce) $$('video[data-src]').forEach(function (v) { vio.observe(v); });
+  };
+  var vio = new IntersectionObserver(function (es) { es.forEach(function (e) { seen.set(e.target, e.isIntersecting ? e.intersectionRatio : 0); }); pick(); }, { threshold: [0, .25, .5, .75, 1] });
+  if (!reduce && !slow) $$('video[data-src]').forEach(function (v) { vio.observe(v); });
 
   // الحجز
   var pad = function (n) { return (n < 10 ? '0' : '') + n; };

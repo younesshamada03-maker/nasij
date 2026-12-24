@@ -27,6 +27,9 @@ function vid(s, key, cls) {
   if (!v) return p ? `<img class="${cls}" src="${p}" alt="" loading="lazy">` : `<span class="${cls} ph"></span>`;
   return `<video class="${cls}" data-src="${v}"${w ? ` data-webm="${w}"` : ''}${p ? ` poster="${p}"` : ''} muted loop playsinline preload="none" aria-hidden="true"></video>`;
 }
+// صورة القسم: من الإنستغرام ديال الكليان إلا كانت فـ secimg، وإلا المؤقتة x-*
+const SI = (s, k) => (s.d.secimg && s.d.secimg[k]) || k;
+const media = (s, k, cls) => (/^r-/.test(k) ? vid(s, k, cls) : img(s, k, '', cls));
 const carImg = c => c.img || (c.photos && c.photos[0]) || '';
 const views = (s, n) => n >= 1e6 ? (n / 1e6).toLocaleString(s.L === 'en' ? 'en-US' : 'fr-MA', { maximumFractionDigits: 1 }) + (s.L === 'ar' ? ' مليون' : 'M') : n >= 1e3 ? Math.round(n / 1e3) + (s.L === 'ar' ? ' ألف' : 'k') : String(n);
 
@@ -54,7 +57,7 @@ function shell(s, title, body, o) {
 <title>${esc(title)}</title><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#06070a">
 <meta name="description" content="${esc(U(s, 'desc'))}">${logo ? `<link rel="icon" href="${logo}">` : ''}
 <link rel="preload" href="/static/wakala/fonts/Alexandria-${L === 'ar' ? 'arabic' : 'latin'}.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/static/wakala/fonts/alexandria.css?v=1">
-<link rel="stylesheet" href="/static/wakala/cars1.css?v=5">${pixelHead(d)}</head>
+<link rel="stylesheet" href="/static/wakala/cars1.css?v=6">${pixelHead(d)}</head>
 <body class="c1 ${dir}">
 <a class="skip" href="#main">${esc(nav[0])}</a>
 <header class="hd" id="hd"><div class="wrap hd-in">
@@ -72,7 +75,7 @@ function shell(s, title, body, o) {
 </div><p class="wrap ft-c">${esc(U(s, 'rights'))}</p></footer>
 ${waLink(s) ? `<a class="fab" href="${waLink(s)}" target="_blank" rel="noopener" aria-label="WhatsApp">${IC.wa}</a>` : ''}
 <script>window.FC=${JSON.stringify(cfg).replace(/</g, '\\u003c')}</script>
-${o.stage ? '<script src="/static/wakala/cars3d.js?v=7" defer></script>' : ''}<script src="/static/wakala/cars1.js?v=3" defer></script>
+${o.stage ? '<script src="/static/wakala/cars3d.js?v=7" defer></script>' : ''}<script src="/static/wakala/cars1.js?v=4" defer></script>
 ${o.extra || ''}</body></html>`;
 }
 
@@ -160,18 +163,18 @@ function home(s) {
 </div></section>
 
 <section class="sec how" id="how"><div class="wrap how-in">
-  <div class="how-v rv"><figure>${img(s, 'x-arrive', '', 'how-i')}${tmp(s, 'x-arrive')}</figure></div>
+  <div class="how-v rv"><figure>${media(s, SI(s, 'x-arrive'), 'how-i')}${tmp(s, SI(s, 'x-arrive'))}</figure></div>
   <div><h2 class="rv">${nl(U(s, 'st_h'))}</h2><ol class="steps">${steps.map((x, i) => `<li class="rv" style="--d:${i}"><span class="n">0${i + 1}</span><div><b>${esc(x[0])}</b><p>${esc(x[1])}</p></div></li>`).join('')}</ol></div>
 </div></section>
 
 <section class="sec airports" id="airports"><div class="wrap ap-in">
   <div class="rv"><h2>${nl(U(s, 'ap_h'))}</h2><p>${esc(U(s, 'ap_p'))}</p>
     <ul class="ap-l">${d.airports.map(a => `<li${a.home ? ' class="home"' : ''}><b>${a.code}</b><span>${esc(tr(s, a.n))}</span>${a.home ? `<em>${esc(U(s, 'home'))}</em>` : ''}</li>`).join('')}</ul></div>
-  <div class="ap-v rv">${mapSvg(s)}<figure class="ap-ph">${img(s, 'x-overhead', '', 'ap-i')}${tmp(s, 'x-overhead')}</figure></div>
+  <div class="ap-v rv">${mapSvg(s)}<figure class="ap-ph">${media(s, SI(s, 'x-overhead'), 'ap-i')}${tmp(s, SI(s, 'x-overhead'))}</figure></div>
 </div></section>
 
 <section class="sec mre" id="mre"><div class="wrap mre-in">
-  <figure class="mre-v rv">${img(s, 'x-hotel', '', 'mre-i')}${tmp(s, 'x-hotel')}</figure>
+  <figure class="mre-v rv">${media(s, SI(s, 'x-hotel'), 'mre-i')}${tmp(s, SI(s, 'x-hotel'))}</figure>
   <div class="rv"><p class="kick"><i></i>${esc(U(s, 'mre_k'))}</p><h2>${nl(U(s, 'mre_h'))}</h2><p>${esc(U(s, 'mre_p'))}</p>
     <ul class="ticks">${U(s, 'mre_l').map(x => `<li>${esc(tr(s, x))}</li>`).join('')}</ul>
     ${waLink(s) ? `<a class="btn lg wa" href="${waLink(s, s.d.brand.name)}" target="_blank" rel="noopener">${IC.wa}${esc(U(s, 'wa'))}</a>` : ''}</div>
@@ -190,7 +193,7 @@ function home(s) {
 
 <section class="sec why"><div class="wrap why-in">
   <div><h2 class="rv">${esc(U(s, 'why_h'))}</h2><div class="why-g">${why.map((x, i) => `<div class="why-c rv" style="--d:${i}"><span class="n">0${i + 1}</span><b>${esc(x[0])}</b><p>${esc(x[1])}</p></div>`).join('')}</div></div>
-  <figure class="why-v rv">${img(s, 'x-clean', '', 'why-i')}${tmp(s, 'x-clean')}</figure>
+  <figure class="why-v rv">${media(s, SI(s, 'x-clean'), 'why-i')}${tmp(s, SI(s, 'x-clean'))}</figure>
 </div></section>
 
 <section class="sec faq" id="faq"><div class="wrap faq-in"><h2 class="rv">${esc(U(s, 'fq_h'))}</h2>

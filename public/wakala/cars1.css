@@ -239,3 +239,4 @@ p{margin:0}.wrap{width:min(1240px,100% - 36px);margin-inline:auto}
 .hero h1,.hero .sub,.hero .kick,.hero-a{animation:up 1s cubic-bezier(.2,.7,.2,1) both}.hero .sub{animation-delay:.12s}.hero .hero-a{animation-delay:.22s}
 @keyframes up{from{opacity:0;transform:translateY(22px)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.js .rv{opacity:1;transform:none}}
+video.how-i,video.ap-i,video.mre-i,video.why-i{display:block;background:#0b0d12}

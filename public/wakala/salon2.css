@@ -7,8 +7,8 @@ h1,h2,h3{font-family:'El Messiri','IBM Plex Sans Arabic',serif;line-height:1.25;
 h2{font-size:clamp(1.75rem,4.2vw,2.9rem);font-weight:700}h3{font-size:1.45rem}
 .wrap{width:min(1180px,100% - 36px);margin:0 auto}.narrow{width:min(760px,100% - 36px)}
 .mute{color:var(--mute);font-size:.93rem}.ph{display:block;background:linear-gradient(135deg,var(--blush),var(--lilac))}
-.skip{position:absolute;inset-inline-start:-999px}.skip:focus{inset-inline-start:12px;top:12px;z-index:99;background:#fff;padding:8px 12px;border-radius:10px}
-.hp{position:absolute!important;left:-9999px!important;width:1px;height:1px;opacity:0}
+.skip{position:absolute;top:0;right:0;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.skip:focus{width:auto;height:auto;clip-path:none;right:12px;top:12px;z-index:99;background:#fff;padding:8px 12px;border-radius:10px}
+.hp{position:absolute!important;top:0;right:0;width:1px!important;height:1px!important;padding:0!important;border:0!important;overflow:hidden;clip-path:inset(50%);opacity:0}
 
 /* خلفية هادئة: بقع باستيل كتتحرك ببطء */
 .bg{position:fixed;inset:0;z-index:-1;overflow:hidden;background:linear-gradient(180deg,#fff9f7,#fff3f4 45%,#fbf3ff)}
@@ -117,6 +117,7 @@ main>section,.pills{overflow-x:clip}
 .fl-f b{font-family:'El Messiri',serif;font-size:1.4rem;color:var(--berry);line-height:1.35}.fl-f small{color:var(--mute);font-size:.95rem}
 .fl-f em{font-style:normal;margin-top:10px;font-size:.85rem;font-weight:600;color:var(--rose)}
 .fl-turn{position:absolute;inset:0;z-index:3;border:0;background:none;cursor:pointer;border-radius:30px}
+.flip.on .fl-f,.flip.on .fl-turn{pointer-events:none}.flip:not(.on) .fl-b{pointer-events:none}
 .fl-b{transform:rotateY(180deg);display:flex;flex-direction:column;background:#fff}
 .fl-m{position:relative;flex:1;min-height:0}.fl-i{width:100%;height:100%;object-fit:cover}
 .fl-t{display:flex;flex-direction:column;gap:6px;padding:16px 18px 18px}.fl-t b{font-family:'El Messiri',serif;font-size:1.2rem;color:var(--berry)}.fl-t span{font-size:.92rem;color:#6b4659;line-height:1.6}

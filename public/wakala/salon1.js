@@ -12,6 +12,8 @@
     else if (!v.paused) v.pause();
   }), { rootMargin: '200px 0px' });
   $$('video[data-src]').forEach(v => vo.observe(v));
+  // الهيرو: كيعاود قبل النهاية ديال الريل (بلا الكارطة ديال الاتصال اللي فالأخير)
+  $$('video[data-max]').forEach(v => v.addEventListener('timeupdate', () => { if (v.currentTime > Number(v.dataset.max)) v.currentTime = 0; }));
 
   // 1) الظهور مع السكرول
   const ro = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); ro.unobserve(e.target); } }), { threshold: .15 });

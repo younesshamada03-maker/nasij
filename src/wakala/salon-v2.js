@@ -42,7 +42,7 @@ function shell(s, title, body, js) {
 <title>${esc(title)}</title><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#fff6f7">
 <meta name="description" content="${esc(d.hero.sub)}">${logo ? `<link rel="icon" href="${logo}">` : ''}
 <link rel="preload" href="/static/wakala/fonts/ElMessiri-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/static/wakala/fonts/elmessiri.css?v=1"><link rel="stylesheet" href="/static/wakala/fonts/fonts.css?v=2">
-<link rel="stylesheet" href="/static/wakala/salon2.css?v=5"></head>
+<link rel="stylesheet" href="/static/wakala/salon2.css?v=6"></head>
 <body class="s2">
 <div class="bg" aria-hidden="true"><i class="b1"></i><i class="b2"></i><i class="b3"></i></div>
 <a class="skip" href="#main">انتقلي إلى المحتوى</a>

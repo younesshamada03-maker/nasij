@@ -50,7 +50,7 @@
     for (let i = 1, n = 0; n < 14 && i < 30; i++) {
       const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i), off = (C.closed || [0]).includes(d.getDay());
       const b = document.createElement('button'); b.type = 'button'; b.className = 'day'; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', 'false');
-      b.dataset.v = iso(d); b.disabled = off; b.innerHTML = `<small>${AR_D[d.getDay()]}</small><b>${d.getDate()}</b><small>${AR_M[d.getMonth()]}</small>`;
+      b.dataset.v = iso(d); b.dataset.l = `${AR_D[d.getDay()]} ${d.getDate()} ${AR_M[d.getMonth()]}`; b.disabled = off; b.innerHTML = `<small>${AR_D[d.getDay()]}</small><b>${d.getDate()}</b><small>${AR_M[d.getMonth()]}</small>`;
       b.addEventListener('click', () => { day = b.dataset.v; pick(days, b); }); days.appendChild(b); if (!off) n++;
     }
     (C.slots || []).forEach(t => { const b = document.createElement('button'); b.type = 'button'; b.className = 'slot'; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', 'false'); b.textContent = t; b.dir = 'ltr'; b.addEventListener('click', () => { slot = t; pick(slots, b); }); slots.appendChild(b); });
@@ -59,7 +59,7 @@
     const say = m => { err.textContent = m; err.hidden = !m; };
     const go = i => {
       step = i; panes.forEach((p, k) => { p.hidden = k !== i; p.classList.toggle('on', k === i); }); pills.forEach((p, k) => p.classList.toggle('on', k <= i)); say('');
-      if (i === 2) { const dd = days.querySelector(`[data-v="${day}"]`); $('[data-sum]', f).textContent = `${svcName(svc())} · ${dd ? dd.textContent.replace(/(\D)(\d)/, '$1 $2') : day} · الساعة ${slot}`; }
+      if (i === 2) { const dd = days.querySelector(`[data-v="${day}"]`); $('[data-sum]', f).textContent = `${svcName(svc())} · ${dd ? dd.dataset.l : day} · الساعة ${slot}`; }
       const fs = panes[i].querySelector('input:not([type=radio]),button,input'); if (fs && i) fs.focus({ preventScroll: true });
     };
     f.addEventListener('click', e => {

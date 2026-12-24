@@ -54,6 +54,9 @@ p{margin:0}.wrap{width:min(1240px,100% - 36px);margin-inline:auto}
 .stage-fb{position:absolute;inset:12% 6% 8%;display:grid;place-items:center;transition:opacity .6s}
 .stage-fb img{max-height:100%;object-fit:contain;filter:drop-shadow(0 30px 30px rgba(0,0,0,.7))}
 .stage.gl .stage-fb{opacity:0;pointer-events:none}
+.stage:not(.gl) canvas{opacity:0}
+.stage-fb::after{content:"";position:absolute;inset:auto 14% 2% 14%;height:16%;border-radius:50%;border:1.5px solid rgba(79,157,255,.6);box-shadow:0 0 30px rgba(79,157,255,.35);z-index:-1}
+.fb-i.sw{animation:fsw .7s cubic-bezier(.2,.7,.2,1)}@keyframes fsw{from{opacity:0;transform:translateX(30px)}}
 .hero-i{grid-area:i;position:relative;z-index:2;width:min(1240px,100% - 36px);margin:-10px auto 0;display:grid}
 .hi-c{grid-area:1/1;display:grid;gap:10px;justify-items:start;padding:18px;border-radius:var(--r);background:rgba(13,16,22,.62);border:1px solid var(--ln);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);opacity:0;transform:translateY(14px);transition:opacity .5s,transform .5s;pointer-events:none}
 .hi-c.on{opacity:1;transform:none;pointer-events:auto}
@@ -123,12 +126,12 @@ p{margin:0}.wrap{width:min(1240px,100% - 36px);margin-inline:auto}
 @media (min-width:640px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media (min-width:1040px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 
 /* كارت الطوموبيل */
-.cc{position:relative;border-radius:var(--r);background:linear-gradient(180deg,var(--p2),var(--p1));border:1px solid var(--ln);overflow:hidden;transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .4s cubic-bezier(.2,.7,.2,1),border-color .3s,opacity .4s;transform-style:preserve-3d}
+.cc{position:relative;border-radius:var(--r);background:linear-gradient(180deg,var(--p2),var(--p1));border:1px solid var(--ln);overflow:hidden;transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .4s cubic-bezier(.2,.7,.2,1),border-color .3s,opacity .4s}
 .cc:hover{border-color:rgba(79,157,255,.35)}
 .cc.hide{display:none}
 .cc-st{position:relative;height:200px;display:grid;place-items:end center;padding:16px 16px 26px;background:radial-gradient(60% 70% at 50% 85%,rgba(79,157,255,.16),transparent 70%)}
-.cc-ring{position:absolute;inset:auto 12% 14px;height:34px;border-radius:50%;border:1.5px solid rgba(79,157,255,.55);box-shadow:0 0 24px rgba(79,157,255,.25),inset 0 0 18px rgba(79,157,255,.15);transform:translateZ(10px)}
-.cc-cut{position:relative;max-height:150px;width:auto;object-fit:contain;filter:drop-shadow(0 18px 14px rgba(0,0,0,.7));transform:translateZ(40px) scale(var(--z,1));transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+.cc-ring{position:absolute;inset:auto 12% 14px;height:34px;border-radius:50%;border:1.5px solid rgba(79,157,255,.55);box-shadow:0 0 24px rgba(79,157,255,.25),inset 0 0 18px rgba(79,157,255,.15)}
+.cc-cut{position:relative;max-height:150px;width:auto;object-fit:contain;filter:drop-shadow(0 18px 14px rgba(0,0,0,.7));transform:scale(var(--z,1));transition:transform .5s cubic-bezier(.2,.7,.2,1)}
 .cc:hover .cc-cut{--z:1.06}
 .cc-ph{position:relative;height:200px;overflow:hidden}.cc-ph::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,var(--p2))}.cc-photo{width:100%;height:100%;object-fit:cover;transition:transform .8s}.cc:hover .cc-photo{transform:scale(1.05)}
 .cc-b{display:grid;gap:8px;padding:16px 18px 18px}

@@ -18,20 +18,32 @@
     $$('[data-hi]').forEach(function (el) { el.classList.toggle('on', +el.dataset.hi === i); });
     $$('.dk').forEach(function (el) { var on = +el.dataset.go === i; el.classList.toggle('on', on); el.setAttribute('aria-selected', on); if (on && st && st.dataset.ready) { var dk = el.parentNode; dk.scrollTo({ left: el.offsetLeft - (dk.clientWidth - el.clientWidth) / 2, behavior: 'smooth' }); } });
   }
+  var fbCars = st ? JSON.parse(st.dataset.stage || '[]') : [], fbI = 0;
+  function fbGo(i) { // بلا WebGL: التصويرة العادية كتبدل
+    i = (i + fbCars.length) % fbCars.length; fbI = i;
+    var im = $('.fb-i', st); if (im && fbCars[i]) { im.classList.remove('sw'); void im.offsetWidth; im.src = fbCars[i].img; im.alt = fbCars[i].name; im.classList.add('sw'); }
+    setInfo(i);
+  }
+  function noGl() { stage = null; st.classList.remove('gl'); st.dataset.ready = 1; }
   function startStage() {
-    if (!st || !window.CarsStage) return;
-    var cars = JSON.parse(st.dataset.stage || '[]');
-    try { stage = window.CarsStage.mount($('canvas', st), { cars: cars, tint: '#4f9dff', onChange: setInfo }); } catch (e) { stage = null; }
-    if (stage) { st.classList.add('gl'); st.dataset.ready = 1; }
+    if (!st || !window.CarsStage) return noGl();
+    var ok = false;
+    try { stage = window.CarsStage.mount($('canvas', st), { cars: fbCars, tint: '#4f9dff', onChange: setInfo,
+      onReady: function () { ok = true; st.classList.add('gl'); st.dataset.ready = 1; },
+      onFail: function () { noGl(); fbGo(fbI); } }); } catch (e) { stage = null; }
+    if (!stage) return noGl();
+    setTimeout(function () { if (!ok) noGl(); }, 6000);
   }
   if (st) {
     if (window.CarsStage) startStage(); else addEventListener('load', startStage);
-    $$('.dk').forEach(function (b) { b.addEventListener('click', function () { var i = +b.dataset.go; if (stage) stage.go(i); else setInfo(i); }); });
+    $$('.dk').forEach(function (b) { b.addEventListener('click', function () { var i = +b.dataset.go; if (stage && st.classList.contains('gl')) stage.go(i); else fbGo(i); }); });
+    // سحب على التصويرة العادية (بلا WebGL)
+    var sx = null; st.addEventListener('pointerdown', function (e) { sx = e.clientX; }); addEventListener('pointerup', function (e) { if (sx == null) return; var dx = e.clientX - sx; sx = null; if (!st.classList.contains('gl') && Math.abs(dx) > 50) fbGo(fbI + (dx < 0 ? 1 : -1)); });
     // تبديل أوتوماتيكي هادئ حتى يتحرك الكليان
     var idle = 0, touched = false;
     st.addEventListener('pointerdown', function () { touched = true; });
     $$('.dk').forEach(function (b) { b.addEventListener('click', function () { touched = true; }); });
-    if (!reduce) setInterval(function () { if (touched || !stage || document.hidden) return; if (st.getBoundingClientRect().bottom < 0) return; idle++; if (idle % 2 === 0) stage.go(stage.index + 1, 1); }, 4200);
+    if (!reduce) setInterval(function () { if (touched || document.hidden) return; if (st.getBoundingClientRect().bottom < 0) return; idle++; if (idle % 2 === 0) { if (st.classList.contains('gl')) stage.go(stage.index + 1, 1); else fbGo(fbI + 1); } }, 4200);
   }
 
   // تيلت ديال الكروت

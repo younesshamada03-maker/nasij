@@ -13,8 +13,9 @@ const V4 = require('../wakala/store-v4');
 const V5 = require('../wakala/store-v5');
 const V6 = require('../wakala/store-v6');
 const V7 = require('../wakala/store-v7');
-const is4 = s => s.d.v === 2 && ['4', '5', '6', '7'].includes(s.d.theme);
-const VX = s => (s.d.theme === '7' ? V7 : s.d.theme === '6' ? V6 : s.d.theme === '5' ? V5 : V4);
+const VC = require('../wakala/store-clinic'); // سيت العيادة (theme 'clinic'): حجز موعد بلاصة السلة
+const is4 = s => s.d.v === 2 && ['4', '5', '6', '7', 'clinic'].includes(s.d.theme);
+const VX = s => (s.d.theme === 'clinic' ? VC : s.d.theme === '7' ? V7 : s.d.theme === '6' ? V6 : s.d.theme === '5' ? V5 : V4);
 // النسخة 3 (ديزاين 2030): ?t=3 للمعاينة، ولا data.theme === '3' باش تولي هي الأصلية
 const use3 = (req, s) => s.d.theme === '3' || req.query.t === '3';
 const q3 = (req, s) => (s.d.theme !== '3' && req.query.t === '3' ? '?t=3' : '');
@@ -286,6 +287,17 @@ r.post('/wakala/s/:slug/order', express.json({ limit: '20kb' }), (req, res) => {
   const kind = b.kind === 'wholesale' ? 'wholesale' : b.kind === 'subscription' ? 'subscription' : 'order';
   const name = clip(b.name, 80), phone = clip(b.phone, 20).replace(/[^\d+ ]/g, '');
   if (name.length < 2 || phone.replace(/\D/g, '').length < 8) return res.status(400).json({ ok: false, error: u.name + ' / ' + u.phone });
+  // العيادة: طلب موعد (العلاج + النهار + الساعة)، بلا سلة ولا توصيل
+  if (b.kind === 'booking' && s.d.theme === 'clinic') {
+    const p = s.d.products.find(x => x.id === b.service), day = clip(b.day, 10), slot = clip(b.slot, 5);
+    if (!p || !/^\d{4}-\d{2}-\d{2}$/.test(day) || !/^\d{2}:\d{2}$/.test(slot)) return res.status(400).json({ ok: false, error: 'اختر العلاج واليوم والساعة.' });
+    const token = crypto.randomBytes(12).toString('hex'), when = `${day} ${slot}`;
+    q.run('INSERT INTO wakala_orders(store_id, kind, token, items, subtotal, delivery, total, name, phone, city, address, country, note, lang) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+      s.id, 'booking', token, JSON.stringify([{ pid: p.id, size: when, si: 0, qty: 1, price: 0, name: p.name }]), 0, 0, 0, name, phone, '', '', '', clip(`موعد: ${when}. ${clip(b.note, 300)}`, 600), 'ar');
+    try { require('../logic').notifyRole('admin', 'طلب موعد جديد فسيت العيادة', `${s.slug}: ${name} · ${p.name} · ${when}`, '/admin/wakala/store/' + s.id); } catch {}
+    console.log('wakala booking', JSON.stringify({ store: s.slug, svc: p.id, when }));
+    return res.json({ ok: true, url: `/wakala/s/${s.slug}/merci/${token}` });
+  }
   let items = [], sub = 0;
   if (kind !== 'wholesale') {
     for (const it of (Array.isArray(b.items) ? b.items : []).slice(0, 30)) {
@@ -384,6 +396,8 @@ setTimeout(() => {
       desc: 'تعاونية أرغافي (ArgaVie) النسائية بالصويرة: أملو، زيت الأركان الغذائي والتجميلي، زيت الزيتون من الشياظمة، وصناديق هدايا من خشب العرعار. ثاني كليان حقيقي للوكالة (نسخة تجريبية).', source: 'claude-chat 2026-12-24 (argavie v4)' });
     seedClient(seedDir, setting, setSetting, { file: 'argavie-v2.json', key: 'wakala_store_argavie_v2', name: 'أرغافي (نسخة 2)', city: 'الصويرة',
       desc: 'نسخة ثانية من ستور أرغافي بتصميم «أرجوان موكادور» للمقارنة. نفس المنتوجات والكتبة (نسخة تجريبية).', source: 'claude-chat 2026-12-24 (argavie v7)' });
+    seedClient(seedDir, setting, setSetting, { file: 'dr-techbibi.json', key: 'wakala_store_dr_techbibi', name: 'عيادة الدكتورة أحلام', city: 'الدار البيضاء', niche: 'doc',
+      desc: 'طبيبة الأسنان Dr. Techbibi Ahlame (إنستغرام dr.techbibi) بالدار البيضاء. سيت عيادة بحجز موعد، بالتصاور والريلز ديالها. ثالث كليان حقيقي للوكالة (نسخة تجريبية).', source: 'claude-chat 2026-12-24 (clinic v1)' });
   } catch (e) { console.error('wakala store seed', e.message); }
 }, 7000);
 
@@ -419,12 +433,12 @@ function seedClient(seedDir, setting, setSetting, o) {
   const data = JSON.parse(fs.readFileSync(file, 'utf8'));
   const ver = crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex').slice(0, 12);
   if (setting(o.key) !== ver) {
-    let p = q.get("SELECT id FROM wakala_projects WHERE niche = 'coop' AND business_name = ? ORDER BY id LIMIT 1", o.name);
+    let p = q.get("SELECT id FROM wakala_projects WHERE niche = ? AND business_name = ? ORDER BY id LIMIT 1", o.niche || 'coop', o.name);
     if (!p) {
       const adminU = q.get("SELECT id FROM users WHERE role = 'admin' ORDER BY id LIMIT 1");
       if (!adminU) return;
-      q.run("INSERT INTO wakala_projects(user_id, niche, business_name, city, phone, description, stage) VALUES (?,?,?,?,?,?,'store')", adminU.id, 'coop', o.name, o.city, data.brand.phone || '', o.desc);
-      p = q.get("SELECT id FROM wakala_projects WHERE niche = 'coop' AND business_name = ? ORDER BY id DESC LIMIT 1", o.name);
+      q.run("INSERT INTO wakala_projects(user_id, niche, business_name, city, phone, description, stage) VALUES (?,?,?,?,?,?,'store')", adminU.id, o.niche || 'coop', o.name, o.city, data.brand.phone || '', o.desc);
+      p = q.get("SELECT id FROM wakala_projects WHERE niche = ? AND business_name = ? ORDER BY id DESC LIMIT 1", o.niche || 'coop', o.name);
     }
     const ex = q.get('SELECT * FROM wakala_stores WHERE project_id = ?', p.id);
     if (ex) { const old = json(ex.data, {}); data.brand.whatsapp = (old.brand || {}).whatsapp || data.brand.whatsapp; data.brand.phone = (old.brand || {}).phone || data.brand.phone; data.pixels = old.pixels || {}; }

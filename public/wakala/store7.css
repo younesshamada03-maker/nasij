@@ -698,3 +698,10 @@ body.v7{background:var(--ink)}
   .trust{grid-template-columns:minmax(0,1fr)}
 }
 @media (prefers-reduced-motion:reduce){.gull,.wv,.door-g{animation:none!important}}
+
+/* v7.1 خلفية هادية: نوارس أقل وأبطأ، موج أبطأ وأقصر، الأشعة ديال الباب أبطأ */
+.gull{animation-duration:60s!important;opacity:.45}.gull.g1,.gull.g2{display:none}
+.waves .wv{animation-duration:16s}.waves .w2{animation-duration:12s}
+@keyframes wave{to{transform:translateX(-24px)}}
+.rays{animation-duration:90s!important;opacity:.5}
+.door .rays{opacity:.4}

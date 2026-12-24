@@ -51,7 +51,7 @@ function shell(s, title, body, extra) {
 <title>${esc(title)}</title><meta name="robots" content="noindex"><meta name="theme-color" content="#0d0610"><meta name="color-scheme" content="dark">
 <meta name="description" content="${esc(d.hero.sub)}"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(d.hero.sub)}">
 <link rel="preload" href="/static/wakala/fonts/ElMessiri-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/static/wakala/fonts/elmessiri.css?v=1"><link rel="stylesheet" href="/static/wakala/fonts/fonts.css?v=2">
-<link rel="stylesheet" href="/static/wakala/store7.css?v=2"></head>
+<link rel="stylesheet" href="/static/wakala/store7.css?v=3"></head>
 <body class="v5 v6 v7">
 <canvas class="oil" aria-hidden="true"></canvas><div class="vign" aria-hidden="true"></div>
 <div class="prog" aria-hidden="true"><i></i></div>
@@ -87,7 +87,7 @@ ${d.brand.whatsapp ? `<a class="wa mag" href="https://wa.me/${esc(d.brand.whatsa
 </div></div>
 <script>window.WK=${JSON.stringify({ slug: s.slug, L: 'ar', cur: U.cur, ui: U, free: 0, fee, feeNote: d.delivery.fee == null ? d.delivery.fee_note : '', sub: null, products: prods }).replace(/</g, '\\u003c')};window.WKNOTES=${JSON.stringify(Object.fromEntries(d.cats.map(c => [c.id, c.short]))).replace(/</g, '\\u003c')};</script>
 ${extra && extra.js ? `<script>${extra.js}</script>` : ''}
-<script src="/static/wakala/store.js?v=2" defer></script><script src="/static/wakala/store7.js?v=2" defer></script></body></html>`;
+<script src="/static/wakala/store.js?v=2" defer></script><script src="/static/wakala/store7.js?v=3" defer></script></body></html>`;
 }
 
 const priceH = (p, z) => `<span class="price">${p.sizes.length > 1 ? `<em>${esc(U.from)}</em>` : ''}${money(z.price)}${z.old > z.price ? `<s>${z.old}</s>` : ''}</span>`;

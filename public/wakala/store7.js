@@ -8,7 +8,7 @@
   let mx = .5, my = .4;
   addEventListener('pointermove', e => { mx = e.clientX / innerWidth; my = e.clientY / innerHeight; }, { passive: true });
 
-  // 1) الخلفية: زيت ذهبي سايل فوق خضرة الأركان، وحبات ضو كتطير بثلاث طبقات (كيتحركو مع السكرول)
+  // 1) الخلفية: أرجوان هادي وضو ذهبي خفيف، كيتحرك بشوية بزاف وما كيتبعش السكرول (باش ما يدوخش)
   (function oil() {
     const cv = $('canvas.oil'); if (!cv) return;
     const gl = cv.getContext('webgl', { antialias: false, alpha: false, powerPreference: 'low-power', preserveDrawingBuffer: false });
@@ -17,26 +17,13 @@
     const fs = `precision mediump float;uniform vec2 r;uniform float t;uniform vec2 m;uniform float s;uniform vec3 c;uniform float hh;
 float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
-float fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<5;i++){v+=a*n(p);p=p*2.03+vec2(1.7,9.2);a*=.5;}return v;}
-void main(){vec2 uv=gl_FragCoord.xy/r;vec2 p=(gl_FragCoord.xy-.5*r)/r.y;p.y+=s*.25;float T=t*.045;
-vec2 q=vec2(fbm(p*1.5+T),fbm(p*1.5+vec2(5.2,1.3)-T));
-vec2 w=vec2(fbm(p*1.3+2.*q+vec2(1.7,9.2)+T*1.4),fbm(p*1.3+2.*q+vec2(8.3,2.8)-T));
-float f=fbm(p*1.15+2.4*w);
-float vein=clamp(pow(1.-abs(f-.56)*3.,7.),0.,1.);
-vec3 bg=mix(vec3(.045,.014,.05),vec3(.2,.06,.19),smoothstep(.25,.95,f));
-vec2 mm=(m-.5)*vec2(r.x/r.y,1.);mm.y=-mm.y;float md=length(p-mm);float light=.22+.78*exp(-md*md*2.6);
-vec3 gold=mix(c*.6,mix(c,vec3(1.,.9,.65),.5),vein);
-vec3 col=mix(bg,gold,vein*.34*light);
-col+=vec3(1.,.82,.45)*pow(vein,5.)*.16*light;
-for(int L=0;L<3;L++){float z=1.+float(L)*.9;vec2 g=p*z*2.6+vec2(sin(t*.05+float(L))*.4,t*.03*z+s*float(L+1)*.55);
-vec2 id=floor(g);vec2 gv=fract(g)-.5;float rn=h(id+float(L)*13.1);
-if(rn>.84){vec2 o=vec2(h(id+3.),h(id+7.))-.5;float d=length(gv-o*.55);float sz=.035+.05*h(id+5.);
-col+=vec3(1.,.8,.42)*smoothstep(sz,0.,d)*(.22/z)*(.55+.45*sin(t*1.3+rn*50.));}}
-if(hh>.01){float fm=0.;vec2 gr=vec2(0.);vec2 q2=p;q2.y-=s*.9;
-for(int i=0;i<6;i++){float fi=float(i);vec2 cc=vec2(sin(t*.27+fi*1.9)*.62,.05+cos(t*.21+fi*2.3)*.32);float rr=.075+.035*sin(fi*3.1+t*.37);vec2 dd=q2-cc;float l2=max(dot(dd,dd),1e-4);fm+=rr*rr/l2;gr+=-2.*rr*rr*dd/(l2*l2);}
-float a=smoothstep(.85,1.05,fm);if(a>0.){vec3 nn=normalize(vec3(-gr*.06,1.));vec3 L=normalize(vec3(-.5,.6,.7));float df=clamp(dot(nn,L),0.,1.);float sp=pow(clamp(dot(reflect(-L,nn),vec3(0,0,1)),0.,1.),28.);float rim=pow(1.-nn.z,2.);
-vec3 g=c*(.35+.75*df)+vec3(1.,.95,.8)*sp*.9+vec3(.5,.15,.45)*rim*.6;col=mix(col,g,a*hh*.92);}}
-col*=1.-.32*length(uv-.5);gl_FragColor=vec4(col,1.);}`;
+float fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<4;i++){v+=a*n(p);p=p*2.03+vec2(1.7,9.2);a*=.5;}return v;}
+void main(){vec2 uv=gl_FragCoord.xy/r;vec2 p=(gl_FragCoord.xy-.5*r)/r.y;float T=t*.006;
+float f=fbm(p*.7+vec2(T,-T*.6));
+vec3 bg=mix(vec3(.05,.016,.055),vec3(.15,.045,.145),smoothstep(.3,.8,f));
+float glow=exp(-pow(length(p-vec2(0.,.35)),2.)*1.6);
+vec3 col=bg+c*glow*.07*(.6+.4*hh);
+col*=1.-.3*length(uv-.5);gl_FragColor=vec4(col,1.);}`;
     const sh = (type, src) => { const x = gl.createShader(type); gl.shaderSource(x, src); gl.compileShader(x); return gl.getShaderParameter(x, gl.COMPILE_STATUS) ? x : null; };
     const v = sh(gl.VERTEX_SHADER, vs), f = sh(gl.FRAGMENT_SHADER, fs); if (!v || !f) return;
     const pg = gl.createProgram(); gl.attachShader(pg, v); gl.attachShader(pg, f); gl.linkProgram(pg); if (!gl.getProgramParameter(pg, gl.LINK_STATUS)) return;
@@ -52,7 +39,7 @@ col*=1.-.32*length(uv-.5);gl_FragColor=vec4(col,1.);}`;
     let last = 0, sm = .5, smy = .4, ss = 0; const t0 = performance.now();
     const frame = n => {
       requestAnimationFrame(frame);
-      if (document.hidden || n - last < 33) return; last = n;
+      if (document.hidden || n - last < 66) return; last = n;
       sm += (mx - sm) * .05; smy += (my - smy) * .05; ss += (scrollY / innerHeight - ss) * .08;
       gl.uniform2f(uR, cv.width, cv.height); gl.uniform1f(uT, reduce ? 20 : (n - t0) / 1000); gl.uniform2f(uM, sm, smy); gl.uniform1f(uS, ss);
       const tt = hex(window.WKTINT); tc = tc.map((v, i) => v + (tt[i] - v) * .04); gl.uniform3f(uC, tc[0], tc[1], tc[2]); hv += ((scrollY < innerHeight * 1.1 && document.querySelector('[data-portal]') ? 1 : 0) - hv) * .05; gl.uniform1f(uH, hv);

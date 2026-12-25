@@ -245,3 +245,5 @@ video.how-i,video.ap-i,video.mre-i,video.why-i{display:block;background:#0b0d12}
 [dir=rtl] .st-tmp{transform:translateX(50%)}
 .stage.tf .st-tmp{opacity:1}
 .ft-cr{font-size:.68rem;color:#6f7786;margin-top:6px;line-height:1.5}
+
+@media (min-width:900px){.stage{background:radial-gradient(34% 46% at 50% 66%,#e1e4ea 0,#c4c9d2 40%,rgba(110,118,130,.3) 70%,transparent 88%)}.hero h1{filter:drop-shadow(0 3px 14px rgba(0,0,0,.75))}.hero .sub,.hero .kick{text-shadow:0 2px 12px rgba(0,0,0,.85)}}

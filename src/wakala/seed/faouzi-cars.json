@@ -23,9 +23,9 @@
   "home": "RBA"
  },
  "credits": {
-  "ar": "صور Hyundai Staria الإضافية: صور صحفية رسمية من Hyundai (hyundai.news)، مؤقتة إلى أن تُستبدل بصور الوكالة.",
-  "fr": "Vues supplémentaires du Hyundai Staria : photos officielles de presse Hyundai (hyundai.news), temporaires jusqu'aux photos de l'agence.",
-  "en": "Extra Hyundai Staria views: official Hyundai press photos (hyundai.news), temporary until the agency’s own photos."
+  "ar": "صور السيارات في المعرض: صور صحفية رسمية من Renault وHyundai وCupra وVolkswagen وAudi، مؤقتة إلى أن تُستبدل بصور الوكالة.",
+  "fr": "Photos du showroom : photos de presse officielles Renault, Hyundai, Cupra, Volkswagen et Audi, temporaires jusqu'aux photos de l'agence.",
+  "en": "Showroom photos: official press photos from Renault, Hyundai, Cupra, Volkswagen and Audi, temporary until the agency’s own photos."
  },
  "secimg": {
   "x-arrive": "p-DVWLRo2DHs6",
@@ -38,8 +38,8 @@
   "sha256": "7b373dfafd1ffe082f3293846c7684b780a521211416912ff1df352ce9f854a6"
  },
  "media2": {
-  "url": "https://d2ol7oe51mr4n9.cloudfront.net/user_3JSJb3mszUPFt8rSIDSGQIfJutO/ab0bf702-35ae-4a3b-b71a-6f1143fa8c35.tar",
-  "sha256": "2c5ceff4161af9af692bfa2ff370df1e1e326febd128ae68bf01e8973a0e10c7"
+  "url": "https://d2ol7oe51mr4n9.cloudfront.net/user_3JSJb3mszUPFt8rSIDSGQIfJutO/f7a397da-66e0-4c9f-bd56-fdf05d99bc4e.tar",
+  "sha256": "3ea600b48b531f16b477e7191c76fe238333f3d074835483925aefe2b8142e14"
  },
  "ui": {
   "nav": {
@@ -621,8 +621,11 @@
    "name": "Renault Arkana",
    "trim": "E-Tech Alpine · Hybrid",
    "cat": "suv",
-   "img": "cut-arkana",
+   "img": "cw-o-arkana-1",
    "h": 1.95,
+   "views": [
+    "cw-o-arkana-2"
+   ],
    "photos": [
     "p-DPGjmObiJFs",
     "p-DPGjmObiJFs-C3",
@@ -668,8 +671,13 @@
    "name": "Hyundai Tucson",
    "trim": "2025 · Full options",
    "cat": "suv",
-   "img": "cut-tucson",
+   "img": "cw-o-tucson-1",
    "h": 2.05,
+   "views": [
+    "cw-o-tucson-2",
+    "cw-o-tucson-3",
+    "cw-o-tucson-4"
+   ],
    "photos": [
     "p-DT7_J56DEHg",
     "p-DT7_J56DEHg-C1",
@@ -714,10 +722,9 @@
    "name": "Hyundai Staria",
    "trim": "9 places · Full options",
    "cat": "family",
-   "img": "cut-staria",
+   "img": "cw-o-staria-1",
    "h": 2.25,
    "views": [
-    "cw-o-staria-1",
     "cw-o-staria-5",
     "cw-o-staria-3",
     "cw-o-staria-2"
@@ -768,8 +775,11 @@
    "name": "Cupra León",
    "trim": "Automatique · Full options",
    "cat": "compact",
-   "img": "cut-cupra",
+   "img": "cw-o-cupra-1",
    "h": 1.75,
+   "views": [
+    "cw-o-cupra-3"
+   ],
    "photos": [
     "p-DCsZcpTIOuZ",
     "p-DCsZcpTIOuZ-C1",
@@ -815,8 +825,13 @@
    "name": "Volkswagen T-Roc",
    "trim": "SUV compact",
    "cat": "suv",
-   "img": "",
+   "img": "cw-o-troc-1",
    "h": 1.9,
+   "views": [
+    "cw-o-troc-2",
+    "cw-o-troc-3",
+    "cw-o-troc-4"
+   ],
    "photos": [
     "p-DCsXkVqoz9u"
    ],
@@ -854,8 +869,12 @@
    "name": "Audi A3 Sportback",
    "trim": "Sportback",
    "cat": "compact",
-   "img": "",
+   "img": "cw-o-a3-1",
    "h": 1.75,
+   "views": [
+    "cw-o-a3-2",
+    "cw-o-a3-3"
+   ],
    "photos": [
     "p-a3",
     "r-DV89yDxDGjA"

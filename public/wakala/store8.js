@@ -63,7 +63,7 @@ col*=1.-.3*length(uv-.5);gl_FragColor=vec4(col,1.);}`;
     if (e.isIntersecting) { if (v.dataset.src && !v.src) v.src = v.dataset.src; const p = v.play(); if (p && p.catch) p.catch(() => {}); } else v.pause(); }), { rootMargin: '160px' });
   // متصفح بلا H.264: كناخدو webm إلا كاين
   const noMp4 = !document.createElement('video').canPlayType('video/mp4; codecs="avc1.42E01E"');
-  if (noMp4) $$('video[data-src]').forEach(v => { v.dataset.src = v.dataset.src.replace(/\.mp4$/, '.webm'); });
+  if (noMp4) $$('video[data-src]').forEach(v => { v.dataset.src = v.dataset.src.replace(/\.mp4(\?|$)/, '.webm$1'); });
   $$('video').forEach(v => vo.observe(v));
 
   // 4) الهيدر، شريط التقدم، والكادرات كيدورو فـ 3D مع السكرول

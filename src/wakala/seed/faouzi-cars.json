@@ -23,9 +23,9 @@
   "home": "RBA"
  },
  "credits": {
-  "ar": "صور الزوايا المؤقتة لنفس الموديلات من Wikimedia Commons: Tokumeigakarinoaoshima، Dinkun Chen، Ethan Llamas، Charles from Port Chester (CC BY 2.0)، M 93 (CC BY-SA). ستُستبدل بصور الوكالة.",
-  "fr": "Vues temporaires des mêmes modèles, Wikimedia Commons : Tokumeigakarinoaoshima, Dinkun Chen, Ethan Llamas, Charles from Port Chester (CC BY 2.0), M 93 (CC BY-SA). Elles seront remplacées par les photos de l'agence.",
-  "en": "Temporary views of the same models from Wikimedia Commons: Tokumeigakarinoaoshima, Dinkun Chen, Ethan Llamas, Charles from Port Chester (CC BY 2.0), M 93 (CC BY-SA). To be replaced by the agency’s own photos."
+  "ar": "صور Hyundai Staria الإضافية: صور صحفية رسمية من Hyundai (hyundai.news)، مؤقتة إلى أن تُستبدل بصور الوكالة.",
+  "fr": "Vues supplémentaires du Hyundai Staria : photos officielles de presse Hyundai (hyundai.news), temporaires jusqu'aux photos de l'agence.",
+  "en": "Extra Hyundai Staria views: official Hyundai press photos (hyundai.news), temporary until the agency’s own photos."
  },
  "secimg": {
   "x-arrive": "p-DVWLRo2DHs6",
@@ -38,8 +38,8 @@
   "sha256": "7b373dfafd1ffe082f3293846c7684b780a521211416912ff1df352ce9f854a6"
  },
  "media2": {
-  "url": "https://d2ol7oe51mr4n9.cloudfront.net/user_3JSJb3mszUPFt8rSIDSGQIfJutO/4b88fefb-f1ac-47d7-ae7d-071576ba8498.tar",
-  "sha256": "e4d81feec96f78f5f40e9aa498aec9370b16f9ecf3f652a0fb66b7cc6e0bb410"
+  "url": "https://d2ol7oe51mr4n9.cloudfront.net/user_3JSJb3mszUPFt8rSIDSGQIfJutO/ab0bf702-35ae-4a3b-b71a-6f1143fa8c35.tar",
+  "sha256": "2c5ceff4161af9af692bfa2ff370df1e1e326febd128ae68bf01e8973a0e10c7"
  },
  "ui": {
   "nav": {
@@ -623,10 +623,6 @@
    "cat": "suv",
    "img": "cut-arkana",
    "h": 1.95,
-   "views": [
-    "cw-arkana-9",
-    "cw-arkana-10"
-   ],
    "photos": [
     "p-DPGjmObiJFs",
     "p-DPGjmObiJFs-C3",
@@ -674,9 +670,6 @@
    "cat": "suv",
    "img": "cut-tucson",
    "h": 2.05,
-   "views": [
-    "cw-tucson-11"
-   ],
    "photos": [
     "p-DT7_J56DEHg",
     "p-DT7_J56DEHg-C1",
@@ -724,8 +717,10 @@
    "img": "cut-staria",
    "h": 2.25,
    "views": [
-    "cw-staria-22",
-    "cw-staria-5"
+    "cw-o-staria-1",
+    "cw-o-staria-5",
+    "cw-o-staria-3",
+    "cw-o-staria-2"
    ],
    "photos": [
     "p-DVWLRo2DHs6",
@@ -775,10 +770,6 @@
    "cat": "compact",
    "img": "cut-cupra",
    "h": 1.75,
-   "views": [
-    "cw-cupra-14",
-    "cw-cupra-13"
-   ],
    "photos": [
     "p-DCsZcpTIOuZ",
     "p-DCsZcpTIOuZ-C1",
@@ -826,10 +817,6 @@
    "cat": "suv",
    "img": "",
    "h": 1.9,
-   "stage": "cw-troc-0",
-   "views": [
-    "cw-troc-1"
-   ],
    "photos": [
     "p-DCsXkVqoz9u"
    ],
@@ -869,10 +856,6 @@
    "cat": "compact",
    "img": "",
    "h": 1.75,
-   "stage": "cw-a3-17",
-   "views": [
-    "cw-a3-18"
-   ],
    "photos": [
     "p-a3",
     "r-DV89yDxDGjA"

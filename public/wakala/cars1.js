@@ -18,7 +18,7 @@
     $$('[data-hi]').forEach(function (el) { el.classList.toggle('on', +el.dataset.hi === i); });
     $$('.dk').forEach(function (el) { var on = +el.dataset.go === i; el.classList.toggle('on', on); el.setAttribute('aria-selected', on); if (on && st && st.dataset.ready) { var dk = el.parentNode; dk.scrollTo({ left: el.offsetLeft - (dk.clientWidth - el.clientWidth) / 2, behavior: 'smooth' }); } });
   }
-  var fbCars = st ? JSON.parse(st.dataset.stage || '[]') : [], fbI = 0, fbF = 0, touched = false;
+  var fbCars = st ? JSON.parse(st.dataset.stage || '[]') : [], fbI = 0, fbF = 0, fbN = 0, touched = false;
   var tmpOn = function (i, k) { var c = fbCars[i]; st.classList.toggle('tf', !!(c && c.tmp && c.tmp[k])); };
   function fbShow(i, k, anim) { // بلا WebGL: التصويرة العادية كتبدل (الطوموبيل والزاوية)
     var c = fbCars[i], fr = (c && c.frames && c.frames.length) ? c.frames : [c && c.img];
@@ -48,7 +48,7 @@
     if (!reduce) setInterval(function () {
       if (document.hidden || st.classList.contains('gl') || !st.dataset.ready) return; if (st.getBoundingClientRect().bottom < 0) return;
       var c = fbCars[fbI], n = (c && c.frames && c.frames.length) || 1;
-      if (fbF + 1 < n) fbShow(fbI, fbF + 1); else if (!touched) fbGo(fbI + 1); else fbShow(fbI, 0);
+      if (fbF + 1 < n) fbShow(fbI, fbF + 1); else if (n > 1) { if (!touched) fbGo(fbI + 1); else fbShow(fbI, 0); } else if (!touched && ++fbN % 3 === 0) fbGo(fbI + 1);
     }, 2600);
   }
 

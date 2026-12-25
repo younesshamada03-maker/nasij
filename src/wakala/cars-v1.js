@@ -75,7 +75,7 @@ function shell(s, title, body, o) {
 </div><p class="wrap ft-c">${esc(U(s, 'rights'))}</p>${s.d.credits ? `<p class="wrap ft-cr">${esc(tr(s, s.d.credits))}</p>` : ''}</footer>
 ${waLink(s) ? `<a class="fab" href="${waLink(s)}" target="_blank" rel="noopener" aria-label="WhatsApp">${IC.wa}</a>` : ''}
 <script>window.FC=${JSON.stringify(cfg).replace(/</g, '\\u003c')}</script>
-${o.stage ? '<script src="/static/wakala/cars3d.js?v=8" defer></script>' : ''}<script src="/static/wakala/cars1.js?v=5" defer></script>
+${o.stage ? '<script src="/static/wakala/cars3d.js?v=9" defer></script>' : ''}<script src="/static/wakala/cars1.js?v=6" defer></script>
 ${o.extra || ''}</body></html>`;
 }
 
@@ -138,7 +138,7 @@ function home(s) {
   const d = s.d, b = d.brand, hero = d.cars.filter(c => c.img || c.stage), steps = U(s, 'steps').map(x => tr(s, x)), why = U(s, 'why').map(x => tr(s, x));
   // الزاوية الأولى = الطوموبيل ديال الكليان (إلا كانت)، والزوايا الأخرين ديال نفس الموديل مؤقتين (cw-*)
   const keysOf = c => [c.img || c.stage].concat(c.views || []).filter(k => mu(s, k + '.webp'));
-  const stageCars = hero.map(c => { const ks = keysOf(c); return { id: c.id, img: mu(s, ks[0] + '.webp'), frames: ks.map(k => mu(s, k + '.webp')), tmp: ks.map(k => /^cw-/.test(k)), h: c.h, name: c.name }; });
+  const stageCars = hero.map(c => { const ks = keysOf(c); return { id: c.id, img: mu(s, ks[0] + '.webp'), frames: ks.map(k => mu(s, k + '.webp')), tmp: ks.map(k => /^cw-o-/.test(k)), h: c.h, name: c.name }; });
   const info = hero.map((c, i) => `<div class="hi-c${i ? '' : ' on'}" data-hi="${i}"><span class="hi-trim">${esc(c.trim)}</span><h2>${esc(c.name)}</h2>
     <ul class="chips">${c.specs.map(x => `<li>${esc(tr(s, x))}</li>`).join('')}</ul>
     <div class="pr"><small>${esc(U(s, 'from'))}</small><b>${money(s, c.price)}</b><small>${esc(U(s, 'per_day'))}</small><em class="tmpchip">${esc(U(s, 'tmp_price'))}</em></div>

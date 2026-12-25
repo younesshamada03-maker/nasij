@@ -818,3 +818,5 @@ body.v7{background:var(--ink)}
   .bee.b2,.bee.b4{display:none}
 }
 @media (prefers-reduced-motion:reduce){.bee,.atlas svg,.q-orb,.q-ring,.q-cut,.stars-bg,.fl{animation:none!important}}
+.v8 .gift-cut{width:auto;max-width:100%;max-height:340px;margin-inline:auto}
+@media (max-width:640px){.v8 .gift-cut{max-height:240px}}

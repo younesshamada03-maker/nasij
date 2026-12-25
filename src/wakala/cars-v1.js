@@ -57,7 +57,7 @@ function shell(s, title, body, o) {
 <title>${esc(title)}</title><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#06070a">
 <meta name="description" content="${esc(U(s, 'desc'))}">${logo ? `<link rel="icon" href="${logo}">` : ''}
 <link rel="preload" href="/static/wakala/fonts/Alexandria-${L === 'ar' ? 'arabic' : 'latin'}.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/static/wakala/fonts/alexandria.css?v=1">
-<link rel="stylesheet" href="/static/wakala/cars1.css?v=7">${pixelHead(d)}</head>
+<link rel="stylesheet" href="/static/wakala/cars1.css?v=8">${pixelHead(d)}</head>
 <body class="c1 ${dir}">
 <a class="skip" href="#main">${esc(nav[0])}</a>
 <header class="hd" id="hd"><div class="wrap hd-in">
@@ -75,7 +75,7 @@ function shell(s, title, body, o) {
 </div><p class="wrap ft-c">${esc(U(s, 'rights'))}</p>${s.d.credits ? `<p class="wrap ft-cr">${esc(tr(s, s.d.credits))}</p>` : ''}</footer>
 ${waLink(s) ? `<a class="fab" href="${waLink(s)}" target="_blank" rel="noopener" aria-label="WhatsApp">${IC.wa}</a>` : ''}
 <script>window.FC=${JSON.stringify(cfg).replace(/</g, '\\u003c')}</script>
-${o.stage ? '<script src="/static/wakala/cars3d.js?v=9" defer></script>' : ''}<script src="/static/wakala/cars1.js?v=6" defer></script>
+${o.stage ? '<script src="/static/wakala/cars3d.js?v=10" defer></script>' : ''}<script src="/static/wakala/cars1.js?v=6" defer></script>
 ${o.extra || ''}</body></html>`;
 }
 

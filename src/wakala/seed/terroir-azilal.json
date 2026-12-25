@@ -1,0 +1,2384 @@
+{
+ "v": 2,
+ "theme": "8",
+ "slug": "terroir-azilal",
+ "langs": [
+  "ar",
+  "fr"
+ ],
+ "media": {
+  "url": "https://d2ol7oe51mr4n9.cloudfront.net/user_3JSJb3mszUPFt8rSIDSGQIfJutO/ef003a6d-9016-4796-b33c-b97f726778e5.tar",
+  "sha256": "be3b58e537a06619e0658a3e8a553920bda4aa3824a32926df9bdee6fd891666"
+ },
+ "brand": {
+  "name": {
+   "ar": "تيروار أزيلال",
+   "fr": "Terroir Azilal"
+  },
+  "latin": "Terroir Azilal",
+  "kind": {
+   "ar": "تعاونية تغواغ أزيلال",
+   "fr": "Coopérative Terroir Azilal"
+  },
+  "place": {
+   "ar": "أزيلال، المغرب",
+   "fr": "Azilal, Maroc"
+  },
+  "phone": "0618420288",
+  "whatsapp": "212618420288",
+  "instagram": "terroirazilal",
+  "logo": "logo"
+ },
+ "topbar": {
+  "ar": "التوصيل إلى كل مدن المغرب · الدفع عند الاستلام · زعفران وعسل من جبال أزيلال",
+  "fr": "Livraison partout au Maroc · Paiement à la livraison · Safran et miel des montagnes d'Azilal"
+ },
+ "hero": {
+  "kicker": {
+   "ar": "تعاونية من جبال أزيلال",
+   "fr": "Une coopérative des montagnes d'Azilal"
+  },
+  "title": {
+   "ar": "خيرات الأطلس، من أزيلال إلى مائدتك",
+   "fr": "Les trésors de l'Atlas, d'Azilal à votre table"
+  },
+  "sub": {
+   "ar": "زعفران حرّ، وعسل الزعتر والأعشاب الجبلية، وخيرات النحل، ولوز وجوز وزيوت طبيعية. ولكل منتج صفحة تشرح ما فيه وما تقوله الدراسات عنه.",
+   "fr": "Safran pur, miels de thym et d'herbes de montagne, trésors de la ruche, amandes, noix et huiles naturelles. Chaque produit a sa page : ce qu'il contient et ce qu'en disent les études."
+  },
+  "video": "r-Df7Kuy0NOwq"
+ },
+ "ring": [
+  "safran",
+  "quadruple",
+  "miel-thym",
+  "amandes",
+  "miel-montagne",
+  "huile-amande",
+  "zaitra",
+  "panier"
+ ],
+ "tints": {
+  "safran": "#e0483a",
+  "quadruple": "#e8a33a",
+  "miel-thym": "#d98a2b",
+  "amandes": "#d9a06a",
+  "miel-montagne": "#f0b54a",
+  "huile-amande": "#e7c36a",
+  "zaitra": "#9fbf6a",
+  "panier": "#d8a865"
+ },
+ "proofs": [
+  {
+   "n": "14",
+   "t": {
+    "ar": "منتجًا من جبال أزيلال",
+    "fr": "produits des montagnes d'Azilal"
+   }
+  },
+  {
+   "n": "4",
+   "t": {
+    "ar": "خيرات النحل في التركيبة الرباعية",
+    "fr": "trésors de la ruche dans la quadruple"
+   }
+  },
+  {
+   "n": "18",
+   "t": {
+    "ar": "دراسة ومرجعًا علميًا في صفحات المنتجات",
+    "fr": "études et références dans les fiches produits"
+   }
+  },
+  {
+   "n": "3",
+   "t": {
+    "ar": "معارض جهوية شاركت فيها التعاونية هذا العام",
+    "fr": "salons régionaux cette année"
+   }
+  }
+ ],
+ "cats": [
+  {
+   "id": "saffron",
+   "name": {
+    "ar": "الزعفران",
+    "fr": "Safran"
+   },
+   "short": {
+    "ar": "خيوط زعفران كاملة من أزيلال، تُنقّى وتُوزن في التعاونية.",
+    "fr": "Des filaments entiers d'Azilal, triés et pesés à la coopérative."
+   }
+  },
+  {
+   "id": "honey",
+   "name": {
+    "ar": "العسل وخيرات النحل",
+    "fr": "Miels et ruche"
+   },
+   "short": {
+    "ar": "عسل الزعتر، عسل الأعشاب الجبلية، والتركيبة الرباعية.",
+    "fr": "Miel de thym, miel d'herbes de montagne et combinaison quadruple."
+   }
+  },
+  {
+   "id": "nuts",
+   "name": {
+    "ar": "اللوز والجوز",
+    "fr": "Amandes et noix"
+   },
+   "short": {
+    "ar": "لوز بلدي، لوز بالنكهات، وجوز الجبل.",
+    "fr": "Amandes beldi, amandes aromatisées et noix de montagne."
+   }
+  },
+  {
+   "id": "oils",
+   "name": {
+    "ar": "الزيوت",
+    "fr": "Huiles"
+   },
+   "short": {
+    "ar": "الأركان، الزيتون، الجوز، السمسم واللوز.",
+    "fr": "Argan, olive, noix, sésame et amande."
+   }
+  },
+  {
+   "id": "herbs",
+   "name": {
+    "ar": "الأعشاب",
+    "fr": "Plantes"
+   },
+   "short": {
+    "ar": "زعيترة زاوية أحنصال وزعتر الجبل.",
+    "fr": "Za'itra de Zaouit Ahansal et thym de montagne."
+   }
+  },
+  {
+   "id": "packs",
+   "name": {
+    "ar": "الباكات والهدايا",
+    "fr": "Coffrets et cadeaux"
+   },
+   "short": {
+    "ar": "باقات جاهزة وسلّة هدايا من الدوم تختار ما فيها.",
+    "fr": "Coffrets prêts et panier en doum à composer."
+   }
+  }
+ ],
+ "needs": [
+  {
+   "id": "energy",
+   "icon": "sun",
+   "t": {
+    "ar": "الطاقة والنشاط",
+    "fr": "Énergie"
+   },
+   "d": {
+    "ar": "لصباح يدوم حتى الظهر",
+    "fr": "Pour tenir toute la matinée"
+   },
+   "pids": [
+    "quadruple",
+    "amandes",
+    "noix"
+   ]
+  },
+  {
+   "id": "winter",
+   "icon": "snow",
+   "t": {
+    "ar": "أيام البرد",
+    "fr": "Jours froids"
+   },
+   "d": {
+    "ar": "للحلق والنوم الهادئ",
+    "fr": "Pour la gorge et le sommeil"
+   },
+   "pids": [
+    "miel-thym",
+    "quadruple",
+    "zaitra",
+    "pack-hiver"
+   ]
+  },
+  {
+   "id": "kitchen",
+   "icon": "pot",
+   "t": {
+    "ar": "المطبخ والنكهة",
+    "fr": "Cuisine et saveurs"
+   },
+   "d": {
+    "ar": "لطاجين يتذكّره الضيوف",
+    "fr": "Pour un tajine mémorable"
+   },
+   "pids": [
+    "safran",
+    "huiles",
+    "amandes-saveurs",
+    "thym"
+   ]
+  },
+  {
+   "id": "gift",
+   "icon": "gift",
+   "t": {
+    "ar": "الهدايا",
+    "fr": "Cadeaux"
+   },
+   "d": {
+    "ar": "لعرس أو عيد أو زيارة",
+    "fr": "Mariage, fête ou visite"
+   },
+   "pids": [
+    "panier",
+    "pack-cuisine",
+    "pack-hiver"
+   ]
+  }
+ ],
+ "features": [
+  {
+   "title": {
+    "ar": "زعفران أزيلال: الذهب الأحمر",
+    "fr": "Safran d'Azilal : l'or rouge"
+   },
+   "video": "r-Df7Kuy0NOwq",
+   "cta": "saffron",
+   "prod": "safran",
+   "body": {
+    "ar": "وراء كل خيط حكاية: زهرة بنفسجية تُقطف عند الفجر قبل أن تشتدّ الشمس، ثلاثة مياسم حمراء تُنزع باليد، ثم تجفيف ووزن وتعبئة. نحو 150 زهرة لكل غرام واحد.",
+    "fr": "Derrière chaque filament : une fleur violette cueillie à l'aube, trois stigmates retirés à la main, puis séchage, pesée et conditionnement. Environ 150 fleurs pour un seul gramme."
+   },
+   "facts": [
+    {
+     "t": {
+      "ar": "جمعت مراجعة منهجية (Journal of Integrative Medicine، 2013) خمس تجارب سريرية عشوائية، فوجدت أن مكمّلات الزعفران خفّضت أعراض الاكتئاب الخفيف إلى المتوسط بفارق واضح مقارنة بالدواء الوهمي، وبأثر مقارب لبعض مضادات الاكتئاب في التجارب التي قارنت بينهما.",
+      "fr": "Une méta-analyse de cinq essais randomisés (Journal of Integrative Medicine, 2013) montre que le safran réduit nettement les symptômes de dépression légère à modérée par rapport au placebo, avec un effet proche de certains antidépresseurs dans les essais comparatifs."
+     },
+     "r": "saf_dep"
+    },
+    {
+     "t": {
+      "ar": "في تجربة عشوائية على 60 امرأة (Nutrition Research، 2010)، قلّل مستخلص الزعفران عدد مرات الأكل بين الوجبات بنحو 55% خلال ثمانية أسابيع، وزاد الإحساس بالشبع.",
+      "fr": "Dans un essai randomisé sur 60 femmes (Nutrition Research, 2010), un extrait de safran a réduit d'environ 55 % les grignotages entre les repas en huit semaines et renforcé la satiété."
+     },
+     "r": "saf_sat"
+    }
+   ]
+  },
+  {
+   "title": {
+    "ar": "أربع خيرات من الخلية",
+    "fr": "Quatre trésors de la ruche"
+   },
+   "video": "r-DhApbSUxgGn",
+   "cta": "honey",
+   "prod": "quadruple",
+   "body": {
+    "ar": "العسل للطاقة، وحبوب اللقاح للبروتين والفيتامينات، والعكبر الذي يحمي به النحل خليته، وغذاء الملكات الذي لا تأكله إلا ملكة الخلية. أربعة في برطمان واحد.",
+    "fr": "Le miel pour l'énergie, le pollen pour les protéines et vitamines, la propolis qui protège la ruche, la gelée royale réservée à la reine. Quatre dans un seul pot."
+   },
+   "facts": [
+    {
+     "t": {
+      "ar": "تشير مراجعة شاملة (Oxidative Medicine and Cellular Longevity، 2017) إلى أن العسل والعكبر وغذاء الملكات غنية بالفلافونويدات والأحماض الفينولية ذات النشاط المضاد للأكسدة والمضاد للميكروبات.",
+      "fr": "Une revue complète (Oxidative Medicine and Cellular Longevity, 2017) montre que le miel, la propolis et la gelée royale sont riches en flavonoïdes et acides phénoliques aux propriétés antioxydantes et antimicrobiennes."
+     },
+     "r": "hive"
+    },
+    {
+     "t": {
+      "ar": "خلصت مراجعة منهجية لـ14 دراسة (BMJ Evidence-Based Medicine، 2021) إلى أن العسل خفّف شدّة السعال وتكراره في نزلات البرد أكثر من الرعاية المعتادة.",
+      "fr": "Une revue de 14 études (BMJ Evidence-Based Medicine, 2021) conclut que le miel soulage la fréquence et l'intensité de la toux du rhume mieux que les soins habituels."
+     },
+     "r": "honey_uri"
+    }
+   ]
+  },
+  {
+   "title": {
+    "ar": "لوز وجوز وزيوت من بساتين الجبل",
+    "fr": "Amandes, noix et huiles des vergers de montagne"
+   },
+   "video": "r-DgPnIezRew7",
+   "cta": "nuts",
+   "prod": "amandes",
+   "body": {
+    "ar": "في أودية أزيلال تعيش أشجار اللوز والجوز منذ أجيال، يسقيها ماء الجبل. ثمارها أصغر من المستورد، لكنها أغنى طعمًا وزيتًا.",
+    "fr": "Dans les vallées d'Azilal, amandiers et noyers vivent depuis des générations, arrosés par l'eau de la montagne. Des fruits plus petits que l'importé, mais plus riches en goût et en huile."
+   },
+   "facts": [
+    {
+     "t": {
+      "ar": "في تجربة عشوائية (Journal of the American Heart Association، 2015)، خفّض تناول 42 غرامًا من اللوز يوميًا لستة أسابيع الكوليسترول الضار LDL ودهون البطن، مقارنة بوجبة خفيفة بنفس السعرات.",
+      "fr": "Dans un essai randomisé (Journal of the American Heart Association, 2015), 42 g d'amandes par jour pendant six semaines ont baissé le LDL-cholestérol et la graisse abdominale, comparé à un en-cas de mêmes calories."
+     },
+     "r": "almond"
+    },
+    {
+     "t": {
+      "ar": "تابعت دراسة نُشرت في New England Journal of Medicine عام 2013 أكثر من 118 ألف شخص لنحو 30 عامًا، فكانت الوفيات أقل بنحو 20% لدى من يتناولون حفنة من المكسرات يوميًا.",
+      "fr": "Une étude du New England Journal of Medicine (2013) a suivi plus de 118 000 personnes pendant près de 30 ans : la mortalité était environ 20 % plus basse chez ceux qui mangeaient une poignée de fruits à coque par jour."
+     },
+     "r": "nuts"
+    }
+   ]
+  }
+ ],
+ "quad": {
+  "title": {
+   "ar": "ما في التركيبة الرباعية",
+   "fr": "Dans la combinaison quadruple"
+  },
+  "pid": "quadruple",
+  "items": [
+   {
+    "k": "honey",
+    "t": {
+     "ar": "العسل الحرّ",
+     "fr": "Miel pur"
+    },
+    "d": {
+     "ar": "سكّريات طبيعية وطاقة سريعة، وإنزيمات ومضادات أكسدة.",
+     "fr": "Sucres naturels, énergie, enzymes et antioxydants."
+    },
+    "r": "honey_uri"
+   },
+   {
+    "k": "pollen",
+    "t": {
+     "ar": "حبوب اللقاح",
+     "fr": "Pollen"
+    },
+    "d": {
+     "ar": "نحو 23% بروتين، مع أحماض أمينية وفيتامينات B.",
+     "fr": "Environ 23 % de protéines, acides aminés et vitamines B."
+    },
+    "r": "pollen"
+   },
+   {
+    "k": "propolis",
+    "t": {
+     "ar": "العكبر",
+     "fr": "Propolis"
+    },
+    "d": {
+     "ar": "الراتنج الذي يحمي به النحل خليته، غني بالفلافونويدات.",
+     "fr": "La résine qui protège la ruche, riche en flavonoïdes."
+    },
+    "r": "propolis"
+   },
+   {
+    "k": "jelly",
+    "t": {
+     "ar": "غذاء ملكات النحل",
+     "fr": "Gelée royale"
+    },
+    "d": {
+     "ar": "غذاء الملكة وحدها، بالبروتينات والفيتامينات والأحماض الدهنية الخاصة به.",
+     "fr": "La nourriture de la reine : protéines, vitamines et acides gras propres."
+    },
+    "r": "hive"
+   }
+  ]
+ },
+ "test": {
+  "title": {
+   "ar": "كيف تعرف الزعفران الحرّ في بيتك",
+   "fr": "Reconnaître le vrai safran chez vous"
+  },
+  "sub": {
+   "ar": "ثلاث تجارب بسيطة تقوم بها بنفسك، على زعفراننا أو على أي زعفران آخر.",
+   "fr": "Trois tests simples à faire vous-même, sur notre safran ou un autre."
+  },
+  "steps": [
+   {
+    "t": {
+     "ar": "الماء الدافئ",
+     "fr": "L'eau tiède"
+    },
+    "d": {
+     "ar": "ضع خيطًا في كأس ماء دافئ: الحرّ يُطلق لونًا أصفر ذهبيًا ببطء خلال دقائق ويبقى الخيط أحمر. المغشوش يصبغ الماء أحمر بسرعة ويبهت الخيط.",
+     "fr": "Un filament dans l'eau tiède : le vrai libère lentement une couleur jaune doré et reste rouge. Le faux colore vite en rouge et pâlit."
+    }
+   },
+   {
+    "t": {
+     "ar": "بين الأصابع",
+     "fr": "Entre les doigts"
+    },
+    "d": {
+     "ar": "الخيط الحرّ يابس وهشّ، ينكسر ولا يلتصق، ولا يترك أثرًا دهنيًا على الأصابع.",
+     "fr": "Le vrai filament est sec et cassant, ne colle pas et ne laisse pas de trace grasse."
+    }
+   },
+   {
+    "t": {
+     "ar": "الرائحة والطعم",
+     "fr": "Odeur et goût"
+    },
+    "d": {
+     "ar": "رائحة تشبه العسل والتبن، وطعم مُرّ خفيف على اللسان. الزعفران الحرّ ليس حلوًا.",
+     "fr": "Une odeur de miel et de foin, un goût légèrement amer. Le vrai safran n'est pas sucré."
+    }
+   }
+  ],
+  "note": {
+   "t": {
+    "ar": "تُقاس جودة الزعفران عالميًا بالمعيار ISO 3632 الذي يحدّد قوة اللون (الكروسين) والطعم (البيكروكروسين) والرائحة (السافرانال).",
+    "fr": "La qualité du safran se mesure selon la norme ISO 3632 : couleur (crocine), goût (picrocrocine) et arôme (safranal)."
+   },
+   "r": "iso"
+  },
+  "video": "r-DgKwUEQRPSa"
+ },
+ "fairs": {
+  "title": {
+   "ar": "تعاونية تُمثّل أزيلال",
+   "fr": "Une coopérative qui représente Azilal"
+  },
+  "items": [
+   {
+    "img": "fair-azilal",
+    "when": {
+     "ar": "ماي 2026",
+     "fr": "Mai 2026"
+    },
+    "t": {
+     "ar": "نظّمنا المعرض الإقليمي الرابع للاقتصاد الاجتماعي والتضامني بأزيلال",
+     "fr": "Nous avons organisé le 4e salon provincial de l'économie sociale et solidaire d'Azilal"
+    }
+   },
+   {
+    "img": "fair-amb",
+    "when": {
+     "ar": "أكتوبر 2026",
+     "fr": "Octobre 2026"
+    },
+    "t": {
+     "ar": "ضيف شرف في المعرض الإقليمي بتازة، وزيارة سفيرَي السنغال وكوت ديفوار",
+     "fr": "Invités d'honneur au salon de Taza, visite des ambassadeurs du Sénégal et de Côte d'Ivoire"
+    }
+   },
+   {
+    "img": "fair-mk",
+    "when": {
+     "ar": "أكتوبر 2026",
+     "fr": "Octobre 2026"
+    },
+    "t": {
+     "ar": "مشاركة ثانية في المعرض الجهوي لجهة مراكش آسفي، ممثّلين لجهة بني ملال خنيفرة",
+     "fr": "Deuxième participation au salon régional de Marrakech-Safi, pour la région Béni Mellal-Khénifra"
+    }
+   },
+   {
+    "img": "visit",
+    "when": {
+     "ar": "سبتمبر 2026",
+     "fr": "Septembre 2026"
+    },
+    "t": {
+     "ar": "استقبال جمعية دولية تذوّقت منتجاتنا في فضائنا",
+     "fr": "Accueil d'une association internationale qui a goûté nos produits"
+    }
+   }
+  ]
+ },
+ "crafts": {
+  "title": {
+   "ar": "من أيدي حرفيي أزيلال",
+   "fr": "Des mains des artisans d'Azilal"
+  },
+  "body": {
+   "ar": "حصير الدوم، سلال الشاطئ، أطباق الحلفاء والقفف المزيّنة. قطع يدوية تجدها في فضائنا، ونرسل صورها وأثمنتها عبر واتساب.",
+   "fr": "Nattes en doum, paniers de plage, plateaux en alfa et couffins décorés. Des pièces faites main dans notre espace ; photos et prix sur WhatsApp."
+  },
+  "items": [
+   {
+    "img": "craft-rug",
+    "t": {
+     "ar": "حصير الدوم",
+     "fr": "Natte en doum"
+    }
+   },
+   {
+    "img": "craft-bask",
+    "t": {
+     "ar": "سلال وقفف",
+     "fr": "Paniers et couffins"
+    }
+   },
+   {
+    "img": "craft-tagine",
+    "t": {
+     "ar": "أطباق مزيّنة",
+     "fr": "Plateaux décorés"
+    }
+   },
+   {
+    "img": "craft-rug2",
+    "t": {
+     "ar": "زرابي ومفروشات",
+     "fr": "Tapis et tissages"
+    }
+   }
+  ],
+  "wa": {
+   "ar": "السلام، بغيت نشوف الحرف اليدوية (الدوم والسلال) والأثمنة",
+   "fr": "Bonjour, je voudrais voir l'artisanat (doum, paniers) et les prix"
+  }
+ },
+ "story": {
+  "title": {
+   "ar": "من دار الاقتصاد التضامني في أزيلال",
+   "fr": "Depuis la Maison de l'économie solidaire d'Azilal"
+  },
+  "video": "r-DgX72zjxPXc",
+  "body": {
+   "ar": "تعاونية تغواغ أزيلال تجمع خيرات إقليم أزيلال: زعفران وعسل ولوز وجوز وأعشاب وزيوت، وحرفًا يدوية من الدوم والحلفاء. شعارنا ثلاث كلمات: الأصالة، الجودة، والمعرفة المتوارثة. ونستقبلكم في فضائنا بدار الاقتصاد التضامني في أزيلال.",
+   "fr": "La coopérative Terroir Azilal réunit les trésors de la province : safran, miels, amandes, noix, plantes et huiles, et l'artisanat du doum et de l'alfa. Notre devise : authenticité, qualité, savoir-faire. Nous vous accueillons à la Maison de l'économie solidaire d'Azilal."
+  }
+ },
+ "reels": [
+  "r-Df7Kuy0NOwq",
+  "r-DgKwUEQRPSa",
+  "r-DgcvHWJxMr6",
+  "r-DdbxbPsI8Ua",
+  "r-DgSc6tJRO8X",
+  "r-DgPnIezRew7",
+  "r-DfhptvtxLOJ",
+  "r-DgxzR8GxbG2",
+  "r-DaLffRVR9lp",
+  "r-DgqH-XlOQum",
+  "r-DgiPS-ZsDgm",
+  "r-DgX72zjxPXc"
+ ],
+ "delivery": {
+  "text": {
+   "ar": "نوصل إلى كل مدن المغرب، والدفع عند الاستلام.",
+   "fr": "Livraison partout au Maroc, paiement à la livraison."
+  },
+  "fee": null,
+  "fee_note": {
+   "ar": "يُحدَّد عند التأكيد",
+   "fr": "Fixé à la confirmation"
+  }
+ },
+ "faq": [
+  {
+   "q": {
+    "ar": "متى يصلني الطلب؟",
+    "fr": "Quand vais-je recevoir ma commande ?"
+   },
+   "a": {
+    "ar": "نتصل بك أولًا لتأكيد الطلب والعنوان، ثم نرسله إلى مدينتك. مدة التوصيل نؤكدها معك في المكالمة.",
+    "fr": "Nous vous appelons pour confirmer, puis nous expédions. Le délai vous est confirmé au téléphone."
+   }
+  },
+  {
+   "q": {
+    "ar": "هل أدفع قبل الاستلام؟",
+    "fr": "Dois-je payer avant ?"
+   },
+   "a": {
+    "ar": "لا. تدفع نقدًا عند استلام الطلب.",
+    "fr": "Non. Vous payez en espèces à la réception."
+   }
+  },
+  {
+   "q": {
+    "ar": "لماذا تبلور العسل؟",
+    "fr": "Pourquoi mon miel a cristallisé ?"
+   },
+   "a": {
+    "ar": "التبلور طبيعي في العسل الحرّ مع البرد، ولا يغيّر طعمه ولا قيمته. ضع البرطمان في ماء فاتر ليعود سائلًا.",
+    "fr": "C'est naturel pour un miel pur au froid, sans effet sur le goût. Un bain-marie tiède le rend liquide."
+   }
+  },
+  {
+   "q": {
+    "ar": "كيف أحفظ الزعفران؟",
+    "fr": "Comment conserver le safran ?"
+   },
+   "a": {
+    "ar": "في علبة محكمة، بعيدًا عن الضوء والرطوبة والحرارة، فيحتفظ بلونه ورائحته طويلًا.",
+    "fr": "Boîte fermée, à l'abri de la lumière, de l'humidité et de la chaleur."
+   }
+  },
+  {
+   "q": {
+    "ar": "هل يمكن زيارة التعاونية؟",
+    "fr": "Peut-on visiter la coopérative ?"
+   },
+   "a": {
+    "ar": "نعم، نستقبلكم في فضائنا بدار الاقتصاد التضامني في أزيلال.",
+    "fr": "Oui, à la Maison de l'économie solidaire d'Azilal."
+   }
+  },
+  {
+   "q": {
+    "ar": "هل تحضّرون سلالًا للمناسبات والشركات؟",
+    "fr": "Faites-vous des paniers pour événements et entreprises ?"
+   },
+   "a": {
+    "ar": "نعم، اطلب السلّة أو تواصل معنا عبر واتساب، ونرتّب معك العدد والمحتوى.",
+    "fr": "Oui, commandez ou écrivez-nous sur WhatsApp pour le nombre et le contenu."
+   }
+  }
+ ],
+ "sample": [
+  "كل الأثمنة",
+  "الأوزان والأحجام (500 غ مؤكد لعسل الأعشاب الجبلية فقط)",
+  "ثمن التوصيل ومدته",
+  "نكهات اللوز ومكوناتها",
+  "طريقة استخلاص الزيوت",
+  "رقم الواتساب (أخذناه من المنشورات)"
+ ],
+ "refs": {
+  "saf_dep": {
+   "t": "Hausenblas H.A. et al., Saffron (Crocus sativus L.) and major depressive disorder: a meta-analysis of randomized clinical trials, Journal of Integrative Medicine, 2013",
+   "url": "https://doi.org/10.3736/jintegrmed2013056"
+  },
+  "saf_pms": {
+   "t": "Agha-Hosseini M. et al., Crocus sativus L. (saffron) in the treatment of premenstrual syndrome: a double-blind, randomised and placebo-controlled trial, BJOG, 2008",
+   "url": "https://doi.org/10.1111/j.1471-0528.2007.01652.x"
+  },
+  "saf_sat": {
+   "t": "Gout B. et al., Satiereal, a Crocus sativus L extract, reduces snacking and increases satiety in a randomized placebo-controlled study of mildly overweight, healthy women, Nutrition Research, 2010",
+   "url": "https://doi.org/10.1016/j.nutres.2010.04.008"
+  },
+  "iso": {
+   "t": "ISO 3632-1:2011, Spices — Saffron (Crocus sativus L.) — Specification",
+   "url": "https://www.iso.org/standard/44526.html"
+  },
+  "honey_cough": {
+   "t": "Paul I.M. et al., Effect of honey, dextromethorphan, and no treatment on nocturnal cough and sleep quality for coughing children and their parents, Archives of Pediatrics & Adolescent Medicine, 2007",
+   "url": "https://doi.org/10.1001/archpedi.161.12.1140"
+  },
+  "honey_uri": {
+   "t": "Abuelgasim H. et al., Effectiveness of honey for symptomatic relief in upper respiratory tract infections: a systematic review and meta-analysis, BMJ Evidence-Based Medicine, 2021",
+   "url": "https://doi.org/10.1136/bmjebm-2020-111336"
+  },
+  "hive": {
+   "t": "Pasupuleti V.R. et al., Honey, Propolis, and Royal Jelly: A Comprehensive Review of Their Biological Actions and Health Benefits, Oxidative Medicine and Cellular Longevity, 2017",
+   "url": "https://doi.org/10.1155/2017/1259510"
+  },
+  "propolis": {
+   "t": "Braakhuis A., Evidence on the Health Benefits of Supplemental Propolis, Nutrients, 2019",
+   "url": "https://doi.org/10.3390/nu11112705"
+  },
+  "pollen": {
+   "t": "Komosinska-Vassev K. et al., Bee Pollen: Chemical Composition and Therapeutic Application, Evidence-Based Complementary and Alternative Medicine, 2015",
+   "url": "https://doi.org/10.1155/2015/297425"
+  },
+  "almond": {
+   "t": "Berryman C.E. et al., Effects of daily almond consumption on cardiometabolic risk and abdominal adiposity in healthy adults with elevated LDL-cholesterol, Journal of the American Heart Association, 2015",
+   "url": "https://doi.org/10.1161/JAHA.114.000993"
+  },
+  "nuts": {
+   "t": "Bao Y. et al., Association of nut consumption with total and cause-specific mortality, New England Journal of Medicine, 2013",
+   "url": "https://doi.org/10.1056/NEJMoa1307352"
+  },
+  "walnut": {
+   "t": "Rajaram S. et al., Effects of walnut consumption for 2 years on lipoprotein subclasses among healthy elders (WAHA trial), Circulation, 2021",
+   "url": "https://doi.org/10.1161/CIRCULATIONAHA.121.054051"
+  },
+  "predimed": {
+   "t": "Estruch R. et al. (PREDIMED), Primary prevention of cardiovascular disease with a Mediterranean diet supplemented with extra-virgin olive oil or nuts, New England Journal of Medicine, 2018",
+   "url": "https://doi.org/10.1056/NEJMoa1800389"
+  },
+  "argan": {
+   "t": "Drissi A. et al., Evidence of hypolipemiant and antioxidant properties of argan oil derived from the argan tree (Argania spinosa), Clinical Nutrition, 2004",
+   "url": "https://doi.org/10.1016/j.clnu.2004.03.003"
+  },
+  "sesame": {
+   "t": "Sankar D. et al., Sesame oil reduces blood pressure in mild hypertensive patients, Journal of Hypertension, 2004",
+   "url": "https://doi.org/10.1097/00004872-200402001-00787"
+  },
+  "almond_oil": {
+   "t": "Ahmad Z., The uses and properties of almond oil, Complementary Therapies in Clinical Practice, 2010",
+   "url": "https://doi.org/10.1016/j.ctcp.2009.06.015"
+  },
+  "origanum": {
+   "t": "Bouyahya A. et al., Origanum compactum Benth: A Review on Phytochemistry and Pharmacological Properties, Medicinal & Aromatic Plants, 2016",
+   "url": "https://doi.org/10.4172/2167-0412.1000252"
+  },
+  "eu": {
+   "t": "Règlement (UE) 432/2012, liste des allégations de santé autorisées portant sur les denrées alimentaires",
+   "url": "https://eur-lex.europa.eu/eli/reg/2012/432/oj"
+  }
+ },
+ "products": [
+  {
+   "id": "safran",
+   "cat": "saffron",
+   "best": true,
+   "name": {
+    "ar": "زعفران أزيلال الحرّ",
+    "fr": "Safran pur d'Azilal"
+   },
+   "latin": "Crocus sativus · Azilal",
+   "img": "saf-jars",
+   "gal": [
+    "saf-jars",
+    "saf-plate",
+    "saf-threads",
+    "saf-bowls",
+    "saf-box"
+   ],
+   "cut": "cut-saf-big",
+   "video": "r-DgKwUEQRPSa",
+   "sizes": [
+    {
+     "l": {
+      "ar": "1 غ",
+      "fr": "1 g"
+     },
+     "price": 45,
+     "old": null
+    },
+    {
+     "l": {
+      "ar": "2 غ",
+      "fr": "2 g"
+     },
+     "price": 85,
+     "old": null
+    },
+    {
+     "l": {
+      "ar": "4 غ",
+      "fr": "4 g"
+     },
+     "price": 160,
+     "old": null
+    }
+   ],
+   "short": {
+    "ar": "خيوط حمراء كاملة، تُقطف زهرةً زهرة وتُنقّى باليد ثم تُوزن وتُعبّأ في التعاونية.",
+    "fr": "Des filaments rouges entiers, cueillis fleur par fleur, triés à la main puis pesés et conditionnés à la coopérative."
+   },
+   "body": {
+    "ar": "تفتح العلبة فتصعد رائحة تشبه العسل والتبن الدافئ. خيط واحد في ماء دافئ يكفي ليصبغه ذهبًا، وثلاثة خيوط تحوّل طاجين الدجاج أو الأرز أو كأس الحليب إلى طبق يتذكّره الضيوف.",
+    "fr": "À l'ouverture, une odeur de miel et de foin chaud. Un seul filament colore l'eau tiède en or ; trois suffisent pour qu'un tajine, un riz ou un lait chaud devienne le plat dont on se souvient."
+   },
+   "angles": [
+    {
+     "t": {
+      "ar": "خيوط كاملة، لا مسحوق",
+      "fr": "Des filaments, pas de poudre"
+     },
+     "d": {
+      "ar": "المسحوق يسهل خلطه بأي شيء، أما الخيط الكامل فتراه بعينك: أحمر من أوله إلى آخره، يابس وهشّ بين الأصابع.",
+      "fr": "La poudre se mélange facilement ; le filament entier se voit : rouge d'un bout à l'autre, sec et cassant sous les doigts."
+     }
+    },
+    {
+     "t": {
+      "ar": "قليل منه يكفي",
+      "fr": "Un peu suffit"
+     },
+     "d": {
+      "ar": "تكفي بضعة خيوط لطبق عائلي كامل، فيدوم الغرام الواحد أسابيع في مطبخ البيت.",
+      "fr": "Quelques filaments parfument un plat familial entier : un gramme dure des semaines dans une cuisine."
+     }
+    },
+    {
+     "t": {
+      "ar": "من زهرة إلى علبة، أمام عينيك",
+      "fr": "De la fleur au flacon, sous vos yeux"
+     },
+     "d": {
+      "ar": "في فيديوهاتنا ترى الحقل، والقطف، وتنقية الخيوط، والوزن والتعبئة. لا شيء يأتي من مكان آخر.",
+      "fr": "Nos vidéos montrent le champ, la cueillette, le tri, la pesée et le conditionnement. Rien ne vient d'ailleurs."
+     }
+    }
+   ],
+   "science": [
+    {
+     "t": {
+      "ar": "جمعت مراجعة منهجية (Journal of Integrative Medicine، 2013) خمس تجارب سريرية عشوائية، فوجدت أن مكمّلات الزعفران خفّضت أعراض الاكتئاب الخفيف إلى المتوسط بفارق واضح مقارنة بالدواء الوهمي، وبأثر مقارب لبعض مضادات الاكتئاب في التجارب التي قارنت بينهما.",
+      "fr": "Une méta-analyse de cinq essais randomisés (Journal of Integrative Medicine, 2013) montre que le safran réduit nettement les symptômes de dépression légère à modérée par rapport au placebo, avec un effet proche de certains antidépresseurs dans les essais comparatifs."
+     },
+     "r": "saf_dep"
+    },
+    {
+     "t": {
+      "ar": "في تجربة مزدوجة التعمية على نساء يعانين من متلازمة ما قبل الحيض (BJOG، 2008)، خفّف تناول 30 ملغ من الزعفران يوميًا لدورتين شهريتين الأعراض الجسدية والنفسية بشكل أوضح من الدواء الوهمي.",
+      "fr": "Dans un essai en double aveugle (BJOG, 2008), 30 mg de safran par jour pendant deux cycles ont réduit plus nettement que le placebo les symptômes physiques et émotionnels du syndrome prémenstruel."
+     },
+     "r": "saf_pms"
+    },
+    {
+     "t": {
+      "ar": "في تجربة عشوائية على 60 امرأة (Nutrition Research، 2010)، قلّل مستخلص الزعفران عدد مرات الأكل بين الوجبات بنحو 55% خلال ثمانية أسابيع، وزاد الإحساس بالشبع.",
+      "fr": "Dans un essai randomisé sur 60 femmes (Nutrition Research, 2010), un extrait de safran a réduit d'environ 55 % les grignotages entre les repas en huit semaines et renforcé la satiété."
+     },
+     "r": "saf_sat"
+    }
+   ],
+   "comp": [
+    [
+     {
+      "ar": "المكوّن",
+      "fr": "Composition"
+     },
+     {
+      "ar": "مياسم زهرة الزعفران 100%",
+      "fr": "Stigmates de Crocus sativus, 100 %"
+     }
+    ],
+    [
+     {
+      "ar": "الشكل",
+      "fr": "Forme"
+     },
+     {
+      "ar": "خيوط كاملة",
+      "fr": "Filaments entiers"
+     }
+    ],
+    [
+     {
+      "ar": "المركّبات المميّزة",
+      "fr": "Composés clés"
+     },
+     {
+      "ar": "الكروسين (اللون)، البيكروكروسين (الطعم)، السافرانال (الرائحة)",
+      "fr": "Crocine (couleur), picrocrocine (goût), safranal (arôme)"
+     }
+    ],
+    [
+     {
+      "ar": "خالٍ من",
+      "fr": "Sans"
+     },
+     {
+      "ar": "السكر المضاف، الملونات، المواد الحافظة",
+      "fr": "sucre ajouté, colorants, conservateurs"
+     }
+    ]
+   ],
+   "use": [
+    {
+     "ar": "انقع 3 إلى 5 خيوط في ملعقتين من ماء أو حليب دافئ لعشر دقائق، ثم أضفها مع سائلها إلى الطبق.",
+     "fr": "Faites infuser 3 à 5 filaments dans deux cuillères d'eau ou de lait tiède 10 minutes, puis versez le tout dans le plat."
+    },
+    {
+     "ar": "في الطواجن والأرز والحساء والحلويات، وفي كأس حليب دافئ مساءً.",
+     "fr": "Tajines, riz, soupes, desserts, ou un lait chaud le soir."
+    },
+    {
+     "ar": "يُحفظ في علبة محكمة بعيدًا عن الضوء والرطوبة.",
+     "fr": "À garder dans une boîte fermée, à l'abri de la lumière et de l'humidité."
+    }
+   ]
+  },
+  {
+   "id": "quadruple",
+   "cat": "honey",
+   "best": true,
+   "name": {
+    "ar": "التركيبة الرباعية",
+    "fr": "Combinaison quadruple"
+   },
+   "latin": "Miel · Gelée royale · Pollen · Propolis",
+   "img": "quad-hand",
+   "gal": [
+    "quad-hand",
+    "quad-poster",
+    "quad-shop"
+   ],
+   "cut": "cut-quad-jar",
+   "video": "r-DhApbSUxgGn",
+   "sizes": [
+    {
+     "l": {
+      "ar": "برطمان",
+      "fr": "Pot"
+     },
+     "price": 220,
+     "old": null
+    }
+   ],
+   "short": {
+    "ar": "أربع خيرات من النحل في برطمان واحد: عسل حرّ، حبوب اللقاح، العكبر، وغذاء ملكات النحل.",
+    "fr": "Quatre trésors de la ruche dans un seul pot : miel pur, pollen, propolis et gelée royale."
+   },
+   "body": {
+    "ar": "ملعقة صغيرة كل صباح: حلاوة العسل أولًا، ثم حبيبات اللقاح الذهبية التي تتفتّت تحت اللسان، وطعم العكبر الراتنجي الخفيف في الأخير. فطور صغير يغنيك عن قهوة ثانية.",
+    "fr": "Une petite cuillère chaque matin : la douceur du miel, puis les grains dorés du pollen qui fondent sous la langue, et la note résineuse de la propolis. Un petit rituel qui remplace un deuxième café."
+   },
+   "angles": [
+    {
+     "t": {
+      "ar": "أربعة في واحد",
+      "fr": "Quatre en un"
+     },
+     "d": {
+      "ar": "بدل أن تشتري العسل واللقاح والعكبر وغذاء الملكات منفصلة، تجدها ممزوجة بنسبة مختارة في برطمان واحد.",
+      "fr": "Au lieu d'acheter miel, pollen, propolis et gelée royale séparément, vous les trouvez dosés dans un même pot."
+     }
+    },
+    {
+     "t": {
+      "ar": "طاقة بلا كافيين",
+      "fr": "De l'énergie sans caféine"
+     },
+     "d": {
+      "ar": "سكّريات العسل الطبيعية مع بروتين اللقاح وفيتاميناته تمنح الجسم وقودًا يدوم، دون رجفة القهوة.",
+      "fr": "Les sucres naturels du miel et les protéines du pollen donnent un carburant durable, sans l'agitation du café."
+     }
+    },
+    {
+     "t": {
+      "ar": "رفيق أيام البرد",
+      "fr": "Pour les jours froids"
+     },
+     "d": {
+      "ar": "كثير من زبائننا يبدؤون به مع أول برد في الخريف ويستمرّون طوال الشتاء.",
+      "fr": "Beaucoup de nos clients le commencent aux premiers froids et le gardent tout l'hiver."
+     }
+    }
+   ],
+   "science": [
+    {
+     "t": {
+      "ar": "تشير مراجعة شاملة (Oxidative Medicine and Cellular Longevity، 2017) إلى أن العسل والعكبر وغذاء الملكات غنية بالفلافونويدات والأحماض الفينولية ذات النشاط المضاد للأكسدة والمضاد للميكروبات.",
+      "fr": "Une revue complète (Oxidative Medicine and Cellular Longevity, 2017) montre que le miel, la propolis et la gelée royale sont riches en flavonoïdes et acides phénoliques aux propriétés antioxydantes et antimicrobiennes."
+     },
+     "r": "hive"
+    },
+    {
+     "t": {
+      "ar": "تخلص مراجعة في Nutrients (2019) إلى أن العكبر أظهر في التجارب البشرية آثارًا مفيدة على صحة الفم ومؤشرات سكر الدم والمناعة، مع الحاجة إلى مزيد من التجارب الكبيرة.",
+      "fr": "Une revue (Nutrients, 2019) rapporte que la propolis a montré chez l'humain des effets favorables sur la santé bucco-dentaire, la glycémie et l'immunité, à confirmer par de plus grands essais."
+     },
+     "r": "propolis"
+    },
+    {
+     "t": {
+      "ar": "حبوب اللقاح غنية بالبروتين (نحو 23% في المتوسط) والأحماض الأمينية الأساسية وفيتامينات المجموعة B، بحسب مراجعة في Evidence-Based Complementary and Alternative Medicine (2015).",
+      "fr": "Le pollen d'abeille contient en moyenne environ 23 % de protéines, des acides aminés essentiels et des vitamines B, selon une revue (Evid. Based Complement. Alternat. Med., 2015)."
+     },
+     "r": "pollen"
+    }
+   ],
+   "comp": [
+    [
+     {
+      "ar": "المكوّنات",
+      "fr": "Ingrédients"
+     },
+     {
+      "ar": "عسل حرّ، حبوب اللقاح، العكبر، غذاء ملكات النحل",
+      "fr": "Miel pur, pollen, propolis, gelée royale"
+     }
+    ],
+    [
+     {
+      "ar": "خالٍ من",
+      "fr": "Sans"
+     },
+     {
+      "ar": "السكر المضاف، الملونات، المواد الحافظة",
+      "fr": "sucre ajouté, colorants, conservateurs"
+     }
+    ],
+    [
+     {
+      "ar": "مسببات الحساسية",
+      "fr": "Allergènes"
+     },
+     {
+      "ar": "منتجات النحل",
+      "fr": "Produits de la ruche"
+     }
+    ]
+   ],
+   "use": [
+    {
+     "ar": "ملعقة صغيرة صباحًا على الريق، تُترك لتذوب في الفم أو تُؤخذ مع ماء فاتر.",
+     "fr": "Une cuillère à café le matin à jeun, à laisser fondre ou avec de l'eau tiède."
+    },
+    {
+     "ar": "لا تُقدَّم للرضّع دون سنة واحدة، ولا لمن لديه حساسية من منتجات النحل.",
+     "fr": "Pas pour les bébés de moins d'un an ni en cas d'allergie aux produits de la ruche."
+    },
+    {
+     "ar": "تُحفظ في مكان بارد وجاف، وبملعقة جافة.",
+     "fr": "À conserver au frais et au sec, avec une cuillère sèche."
+    }
+   ]
+  },
+  {
+   "id": "miel-thym",
+   "cat": "honey",
+   "best": true,
+   "name": {
+    "ar": "عسل الزعتر",
+    "fr": "Miel de thym"
+   },
+   "latin": "Thymus · Miel pur",
+   "img": "thym-1",
+   "gal": [
+    "thym-1",
+    "thym-3",
+    "thym-4",
+    "thym-2"
+   ],
+   "cut": "cut-thym-2",
+   "video": "r-DgcvHWJxMr6",
+   "sizes": [
+    {
+     "l": {
+      "ar": "250 غ",
+      "fr": "250 g"
+     },
+     "price": 120,
+     "old": null
+    },
+    {
+     "l": {
+      "ar": "500 غ",
+      "fr": "500 g"
+     },
+     "price": 220,
+     "old": null
+    }
+   ],
+   "short": {
+    "ar": "عسل داكن قوي الرائحة من زهور الزعتر البري في جبال أزيلال، كما يخرج من الخلية.",
+    "fr": "Un miel ambré au parfum puissant, issu des fleurs de thym sauvage des montagnes d'Azilal, tel qu'il sort de la ruche."
+   },
+   "body": {
+    "ar": "حين تغمس الملعقة يتمدّد العسل خيطًا ذهبيًا طويلًا، وتصل رائحة الزعتر قبل الطعم. حلاوته عميقة بنهاية عشبية دافئة، تُكمل كأس الشاي أو شريحة الخبز المحمّص.",
+    "fr": "La cuillère tire un long fil doré, et le parfum du thym arrive avant le goût. Une douceur profonde, une finale herbacée et chaude, parfaite avec un thé ou une tartine grillée."
+   },
+   "angles": [
+    {
+     "t": {
+      "ar": "من زهرة واحدة تقريبًا",
+      "fr": "Presque d'une seule fleur"
+     },
+     "d": {
+      "ar": "يأتي من مراعي الزعتر البري، فيحمل طعمه ورائحته بوضوح لا تجده في عسل الأزهار المختلطة.",
+      "fr": "Il vient des pâturages de thym sauvage : son goût est net, loin des miels toutes fleurs."
+     }
+    },
+    {
+     "t": {
+      "ar": "للحلق في ليالي البرد",
+      "fr": "Pour la gorge les soirs froids"
+     },
+     "d": {
+      "ar": "ملعقة قبل النوم عادة قديمة في البيوت المغربية، وتدعمها اليوم دراسات حديثة.",
+      "fr": "Une cuillère au coucher : une habitude des maisons marocaines, aujourd'hui appuyée par des études."
+     }
+    },
+    {
+     "t": {
+      "ar": "حرّ كما هو",
+      "fr": "Pur, tel quel"
+     },
+     "d": {
+      "ar": "لا يُسخَّن ولا يُخلط بسكر، ولذلك قد يتبلور مع البرد: علامة على أنه طبيعي.",
+      "fr": "Ni chauffé ni mélangé : il peut cristalliser au froid, signe qu'il est naturel."
+     }
+    }
+   ],
+   "science": [
+    {
+     "t": {
+      "ar": "خلصت مراجعة منهجية لـ14 دراسة (BMJ Evidence-Based Medicine، 2021) إلى أن العسل خفّف شدّة السعال وتكراره في نزلات البرد أكثر من الرعاية المعتادة.",
+      "fr": "Une revue de 14 études (BMJ Evidence-Based Medicine, 2021) conclut que le miel soulage la fréquence et l'intensité de la toux du rhume mieux que les soins habituels."
+     },
+     "r": "honey_uri"
+    },
+    {
+     "t": {
+      "ar": "في تجربة على 105 أطفال مصابين بسعال ليلي (Archives of Pediatrics & Adolescent Medicine، 2007)، أدّت ملعقة عسل قبل النوم إلى تحسّن أكبر في السعال وفي نوم الطفل ووالديه، مقارنة بعدم العلاج.",
+      "fr": "Chez 105 enfants qui toussaient la nuit (Archives of Pediatrics & Adolescent Medicine, 2007), une cuillère de miel au coucher a mieux amélioré la toux et le sommeil de l'enfant et des parents que l'absence de traitement."
+     },
+     "r": "honey_cough"
+    },
+    {
+     "t": {
+      "ar": "تشير مراجعة شاملة (Oxidative Medicine and Cellular Longevity، 2017) إلى أن العسل والعكبر وغذاء الملكات غنية بالفلافونويدات والأحماض الفينولية ذات النشاط المضاد للأكسدة والمضاد للميكروبات.",
+      "fr": "Une revue complète (Oxidative Medicine and Cellular Longevity, 2017) montre que le miel, la propolis et la gelée royale sont riches en flavonoïdes et acides phénoliques aux propriétés antioxydantes et antimicrobiennes."
+     },
+     "r": "hive"
+    }
+   ],
+   "comp": [
+    [
+     {
+      "ar": "المكوّن",
+      "fr": "Composition"
+     },
+     {
+      "ar": "عسل زعتر حرّ 100%",
+      "fr": "Miel de thym 100 % pur"
+     }
+    ],
+    [
+     {
+      "ar": "الأصل",
+      "fr": "Origine"
+     },
+     {
+      "ar": "جبال إقليم أزيلال",
+      "fr": "Montagnes de la province d'Azilal"
+     }
+    ],
+    [
+     {
+      "ar": "خالٍ من",
+      "fr": "Sans"
+     },
+     {
+      "ar": "السكر المضاف، الملونات، المواد الحافظة",
+      "fr": "sucre ajouté, colorants, conservateurs"
+     }
+    ]
+   ],
+   "use": [
+    {
+     "ar": "ملعقة صغيرة صباحًا على الريق، أو في كوب ماء دافئ (لا يُضاف إلى الماء المغلي حتى لا تضيع إنزيماته).",
+     "fr": "Une cuillère à café le matin à jeun, ou dans un verre d'eau tiède (pas bouillante, pour garder ses enzymes)."
+    },
+    {
+     "ar": "مع الخبز والزبدة، أو فوق الياغورت والفواكه.",
+     "fr": "Sur du pain beurré, un yaourt ou des fruits."
+    },
+    {
+     "ar": "لا يُقدَّم العسل للرضّع دون سنة واحدة.",
+     "fr": "Le miel ne se donne pas aux bébés de moins d'un an."
+    },
+    {
+     "ar": "يُحفظ بعيدًا عن الشمس والرطوبة. التبلور طبيعي في العسل الحرّ، ويعود سائلًا في حمّام ماء فاتر.",
+     "fr": "À conserver à l'abri du soleil et de l'humidité. La cristallisation est naturelle ; un bain-marie tiède le rend liquide."
+    }
+   ]
+  },
+  {
+   "id": "miel-montagne",
+   "cat": "honey",
+   "name": {
+    "ar": "عسل الأعشاب الجبلية",
+    "fr": "Miel des herbes de montagne"
+   },
+   "latin": "Miel de montagne · Azilal",
+   "img": "mont-poster",
+   "gal": [
+    "mont-poster",
+    "bask-2",
+    "shop-honey"
+   ],
+   "cut": "cut-mont-jar",
+   "video": "r-DfR8P5Mx36W",
+   "sizes": [
+    {
+     "l": {
+      "ar": "500 غ",
+      "fr": "500 g"
+     },
+     "price": 180,
+     "old": null
+    }
+   ],
+   "short": {
+    "ar": "عسل من أزهار الأعشاب البرية التي تنمو على سفوح جبال أزيلال، بطعم متوازن يحبه الكبار والصغار.",
+    "fr": "Un miel des fleurs sauvages des pentes d'Azilal, au goût équilibré qui plaît aux grands comme aux petits."
+   },
+   "body": {
+    "ar": "لون عنبري فاتح، ورائحة زهور مختلطة: إكليل، زعتر، خزامى وأزهار لا أسماء لها في المدن. على الإسفنج أو البغرير يذوب ببطء ويترك طعم الجبل.",
+    "fr": "Couleur ambre clair, parfum de fleurs mêlées : romarin, thym, lavande, et des fleurs sans nom en ville. Sur un beghrir, il fond lentement et laisse le goût de la montagne."
+   },
+   "angles": [
+    {
+     "t": {
+      "ar": "تنوّع زهور الجبل",
+      "fr": "La diversité des fleurs de montagne"
+     },
+     "d": {
+      "ar": "كل موسم يترك بصمته على الطعم، لأن النحل يجمع من عشرات الأعشاب البرية.",
+      "fr": "Chaque saison marque le goût : les abeilles butinent des dizaines d'herbes sauvages."
+     }
+    },
+    {
+     "t": {
+      "ar": "الأنسب للعائلة",
+      "fr": "Le plus familial"
+     },
+     "d": {
+      "ar": "أخفّ من عسل الزعتر وأقل حدّة، فيناسب فطور الأطفال وحلويات البيت.",
+      "fr": "Plus doux que le miel de thym, idéal pour le petit-déjeuner des enfants et les pâtisseries."
+     }
+    },
+    {
+     "t": {
+      "ar": "500 غرام في برطمان زجاجي",
+      "fr": "500 g en bocal de verre"
+     },
+     "d": {
+      "ar": "الزجاج يحفظ الطعم ولا ينقل إليه شيئًا.",
+      "fr": "Le verre garde le goût intact."
+     }
+    }
+   ],
+   "science": [
+    {
+     "t": {
+      "ar": "خلصت مراجعة منهجية لـ14 دراسة (BMJ Evidence-Based Medicine، 2021) إلى أن العسل خفّف شدّة السعال وتكراره في نزلات البرد أكثر من الرعاية المعتادة.",
+      "fr": "Une revue de 14 études (BMJ Evidence-Based Medicine, 2021) conclut que le miel soulage la fréquence et l'intensité de la toux du rhume mieux que les soins habituels."
+     },
+     "r": "honey_uri"
+    },
+    {
+     "t": {
+      "ar": "تشير مراجعة شاملة (Oxidative Medicine and Cellular Longevity، 2017) إلى أن العسل والعكبر وغذاء الملكات غنية بالفلافونويدات والأحماض الفينولية ذات النشاط المضاد للأكسدة والمضاد للميكروبات.",
+      "fr": "Une revue complète (Oxidative Medicine and Cellular Longevity, 2017) montre que le miel, la propolis et la gelée royale sont riches en flavonoïdes et acides phénoliques aux propriétés antioxydantes et antimicrobiennes."
+     },
+     "r": "hive"
+    }
+   ],
+   "comp": [
+    [
+     {
+      "ar": "المكوّن",
+      "fr": "Composition"
+     },
+     {
+      "ar": "عسل حرّ متعدد الأزهار 100%",
+      "fr": "Miel pur toutes fleurs de montagne"
+     }
+    ],
+    [
+     {
+      "ar": "الوزن",
+      "fr": "Poids"
+     },
+     {
+      "ar": "500 غ",
+      "fr": "500 g"
+     }
+    ],
+    [
+     {
+      "ar": "خالٍ من",
+      "fr": "Sans"
+     },
+     {
+      "ar": "السكر المضاف، الملونات، المواد الحافظة",
+      "fr": "sucre ajouté, colorants, conservateurs"
+     }
+    ]
+   ],
+   "use": [
+    {
+     "ar": "ملعقة صغيرة صباحًا على الريق، أو في كوب ماء دافئ (لا يُضاف إلى الماء المغلي حتى لا تضيع إنزيماته).",
+     "fr": "Une cuillère à café le matin à jeun, ou dans un verre d'eau tiède (pas bouillante, pour garder ses enzymes)."
+    },
+    {
+     "ar": "مع الخبز والزبدة، أو فوق الياغورت والفواكه.",
+     "fr": "Sur du pain beurré, un yaourt ou des fruits."
+    },
+    {
+     "ar": "لا يُقدَّم العسل للرضّع دون سنة واحدة.",
+     "fr": "Le miel ne se donne pas aux bébés de moins d'un an."
+    },
+    {
+     "ar": "يُحفظ بعيدًا عن الشمس والرطوبة. التبلور طبيعي في العسل الحرّ، ويعود سائلًا في حمّام ماء فاتر.",
+     "fr": "À conserver à l'abri du soleil et de l'humidité. La cristallisation est naturelle ; un bain-marie tiède le rend liquide."
+    }
+   ]
+  },
+  {
+   "id": "amandes",
+   "cat": "nuts",
+   "best": true,
+   "name": {
+    "ar": "لوز بلدي طبيعي",
+    "fr": "Amandes beldi naturelles"
+   },
+   "latin": "Prunus dulcis · Azilal",
+   "img": "alm-bag",
+   "gal": [
+    "alm-bag",
+    "alm-shelf",
+    "alm-shelf2"
+   ],
+   "cut": "cut-alm-bag",
+   "video": "r-DfnFdLrs_Zx",
+   "sizes": [
+    {
+     "l": {
+      "ar": "250 غ",
+      "fr": "250 g"
+     },
+     "price": 60,
+     "old": null
+    },
+    {
+     "l": {
+      "ar": "500 غ",
+      "fr": "500 g"
+     },
+     "price": 110,
+     "old": null
+    }
+   ],
+   "short": {
+    "ar": "لوز بلدي صغير الحبّة، أطيب طعمًا من اللوز المستورد، من بساتين إقليم أزيلال.",
+    "fr": "Des amandes beldi à petits grains, plus parfumées que l'importé, des vergers de la province d'Azilal."
+   },
+   "body": {
+    "ar": "حبّة صغيرة، قشرة رقيقة، وطعم فيه مرارة خفيفة جميلة تعرفها من لوز الجدّات. نيئة مع كأس الشاي، أو محمّصة مع رشّة ملح، أو مطحونة في السلّو والحلويات.",
+    "fr": "Petit grain, peau fine, une légère amertume qu'on reconnaît des amandes de grand-mère. Crues avec le thé, grillées avec une pincée de sel, ou moulues dans le sellou."
+   },
+   "angles": [
+    {
+     "t": {
+      "ar": "لوز بلدي، لا مستورد",
+      "fr": "Beldi, pas importé"
+     },
+     "d": {
+      "ar": "اللوز البلدي أصغر حجمًا وأغنى زيتًا وأقوى رائحة، ولهذا تطلبه البيوت في الأعياد.",
+      "fr": "Plus petite, plus riche en huile et en parfum : c'est l'amande des fêtes."
+     }
+    },
+    {
+     "t": {
+      "ar": "وجبة خفيفة تُشبع",
+      "fr": "Un en-cas rassasiant"
+     },
+     "d": {
+      "ar": "البروتين والألياف والدهون الجيدة تُهضم ببطء، فتبقى شبعانًا حتى الوجبة التالية.",
+      "fr": "Protéines, fibres et bonnes graisses se digèrent lentement : on tient jusqu'au repas suivant."
+     }
+    },
+    {
+     "t": {
+      "ar": "للحلويات المغربية",
+      "fr": "Pour les pâtisseries marocaines"
+     },
+     "d": {
+      "ar": "كعب الغزال، السلّو، البريوات: الطعم يبدأ من جودة اللوز.",
+      "fr": "Cornes de gazelle, sellou, briouates : le goût commence par l'amande."
+     }
+    }
+   ],
+   "science": [
+    {
+     "t": {
+      "ar": "في تجربة عشوائية (Journal of the American Heart Association، 2015)، خفّض تناول 42 غرامًا من اللوز يوميًا لستة أسابيع الكوليسترول الضار LDL ودهون البطن، مقارنة بوجبة خفيفة بنفس السعرات.",
+      "fr": "Dans un essai randomisé (Journal of the American Heart Association, 2015), 42 g d'amandes par jour pendant six semaines ont baissé le LDL-cholestérol et la graisse abdominale, comparé à un en-cas de mêmes calories."
+     },
+     "r": "almond"
+    },
+    {
+     "t": {
+      "ar": "يحتوي اللوز على نحو 25 ملغ من فيتامين E و270 ملغ من المغنيسيوم في كل 100 غرام، وتقرّ اللائحة الأوروبية بأن فيتامين E يسهم في حماية الخلايا من الإجهاد التأكسدي، وبأن المغنيسيوم يسهم في تقليل التعب.",
+      "fr": "L'amande apporte environ 25 mg de vitamine E et 270 mg de magnésium pour 100 g. Le règlement européen reconnaît que la vitamine E contribue à protéger les cellules du stress oxydatif et que le magnésium contribue à réduire la fatigue."
+     },
+     "r": "eu"
+    },
+    {
+     "t": {
+      "ar": "تابعت دراسة نُشرت في New England Journal of Medicine عام 2013 أكثر من 118 ألف شخص لنحو 30 عامًا، فكانت الوفيات أقل بنحو 20% لدى من يتناولون حفنة من المكسرات يوميًا.",
+      "fr": "Une étude du New England Journal of Medicine (2013) a suivi plus de 118 000 personnes pendant près de 30 ans : la mortalité était environ 20 % plus basse chez ceux qui mangeaient une poignée de fruits à coque par jour."
+     },
+     "r": "nuts"
+    }
+   ],
+   "comp": [
+    [
+     {
+      "ar": "المكوّن",
+      "fr": "Composition"
+     },
+     {
+      "ar": "لوز بلدي 100%",
+      "fr": "Amandes beldi 100 %"
+     }
+    ],
+    [
+     {
+      "ar": "البروتين",
+      "fr": "Protéines"
+     },
+     {
+      "ar": "نحو 21 غ لكل 100 غ",
+      "fr": "environ 21 g / 100 g"
+     }
+    ],
+    [
+     {
+      "ar": "مسببات الحساسية",
+      "fr": "Allergènes"
+     },
+     {
+      "ar": "لوز",
+      "fr": "Amande"
+     }
+    ]
+   ],
+   "use": [
+    {
+     "ar": "حفنة صغيرة (نحو 25 حبة) في اليوم مع الشاي أو بين الوجبات.",
+     "fr": "Une petite poignée (environ 25 amandes) par jour."
+    },
+    {
+     "ar": "يُحفظ في علبة محكمة في مكان بارد، أو في الثلاجة صيفًا.",
+     "fr": "Dans une boîte fermée au frais, ou au réfrigérateur l'été."
+    }
+   ]
+  },
+  {
+   "id": "amandes-saveurs",
+   "cat": "nuts",
+   "name": {
+    "ar": "لوز بالنكهات",
+    "fr": "Amandes aromatisées"
+   },
+   "latin": "Amandes · Saveurs",
+   "img": "falm-1",
+   "gal": [
+    "falm-1",
+    "falm-2",
+    "falm-3"
+   ],
+   "cut": "cut-falm-1",
+   "video": "r-DgSc6tJRO8X",
+   "sizes": [
+    {
+     "l": {
+      "ar": "كيس",
+      "fr": "Sachet"
+     },
+     "price": 45,
+     "old": null
+    }
+   ],
+   "short": {
+    "ar": "لوز محمّص بنكهات مختارة: قرمشة اللوز مع لذّة النكهة، لكل ذوق كيسه.",
+    "fr": "Des amandes grillées aux saveurs choisies : le croquant de l'amande et le goût de l'épice, un sachet pour chaque envie."
+   },
+   "body": {
+    "ar": "تفتح الكيس فيسبقك صوت القرمشة. نكهة على السطح، وطعم اللوز المحمّص في القلب. رفيق السهرات، والسفر، وصحن الضيوف.",
+    "fr": "On ouvre le sachet et le croquant s'entend déjà. La saveur en surface, l'amande grillée au cœur. Pour les soirées, les voyages, et le plateau des invités."
+   },
+   "angles": [
+    {
+     "t": {
+      "ar": "بديل طبيعي للمقرمشات",
+      "fr": "Une alternative aux chips"
+     },
+     "d": {
+      "ar": "قرمشة وطعم، لكن مع بروتين اللوز وأليافه بدل الزيوت المقلية.",
+      "fr": "Le croquant et le goût, avec les protéines et les fibres de l'amande."
+     }
+    },
+    {
+     "t": {
+      "ar": "عدة نكهات",
+      "fr": "Plusieurs saveurs"
+     },
+     "d": {
+      "ar": "اختر نكهتك المفضلة، أو اجمع عدة أكياس لصحن الضيوف.",
+      "fr": "Choisissez votre saveur ou mélangez-les pour les invités."
+     }
+    },
+    {
+     "t": {
+      "ar": "كيس يُغلق",
+      "fr": "Sachet refermable"
+     },
+     "d": {
+      "ar": "يبقى اللوز مقرمشًا بعد فتح الكيس.",
+      "fr": "L'amande reste croquante après ouverture."
+     }
+    }
+   ],
+   "science": [
+    {
+     "t": {
+      "ar": "تابعت دراسة نُشرت في New England Journal of Medicine عام 2013 أكثر من 118 ألف شخص لنحو 30 عامًا، فكانت الوفيات أقل بنحو 20% لدى من يتناولون حفنة من المكسرات يوميًا.",
+      "fr": "Une étude du New England Journal of Medicine (2013) a suivi plus de 118 000 personnes pendant près de 30 ans : la mortalité était environ 20 % plus basse chez ceux qui mangeaient une poignée de fruits à coque par jour."
+     },
+     "r": "nuts"
+    },
+    {
+     "t": {
+      "ar": "في تجربة عشوائية (Journal of the American Heart Association، 2015)، خفّض تناول 42 غرامًا من اللوز يوميًا لستة أسابيع الكوليسترول الضار LDL ودهون البطن، مقارنة بوجبة خفيفة بنفس السعرات.",
+      "fr": "Dans un essai randomisé (Journal of the American Heart Association, 2015), 42 g d'amandes par jour pendant six semaines ont baissé le LDL-cholestérol et la graisse abdominale, comparé à un en-cas de mêmes calories."
+     },
+     "r": "almond"
+    }
+   ],
+   "comp": [
+    [
+     {
+      "ar": "المكوّنات",
+      "fr": "Ingrédients"
+     },
+     {
+      "ar": "لوز محمّص، توابل ونكهات حسب النوع (تؤكدها التعاونية)",
+      "fr": "Amandes grillées, épices selon la saveur (à confirmer par la coopérative)"
+     }
+    ],
+    [
+     {
+      "ar": "مسببات الحساسية",
+      "fr": "Allergènes"
+     },
+     {
+      "ar": "لوز",
+      "fr": "Amande"
+     }
+    ]
+   ],
+   "use": [
+    {
+     "ar": "مع الشاي، في السهرات، أو فوق السلطة.",
+     "fr": "Avec le thé, en soirée ou sur une salade."
+    },
+    {
+     "ar": "يُحفظ الكيس مغلقًا في مكان جاف.",
+     "fr": "Gardez le sachet fermé au sec."
+    }
+   ]
+  },
+  {
+   "id": "noix",
+   "cat": "nuts",
+   "name": {
+    "ar": "جوز بلدي",
+    "fr": "Noix beldi"
+   },
+   "latin": "Juglans regia · Azilal",
+   "img": "wal-1",
+   "gal": [
+    "wal-1",
+    "wal-2"
+   ],
+   "video": "r-DgPnIezRew7",
+   "sizes": [
+    {
+     "l": {
+      "ar": "500 غ",
+      "fr": "500 g"
+     },
+     "price": 70,
+     "old": null
+    }
+   ],
+   "short": {
+    "ar": "جوز من أشجار الجبل في أزيلال، لبّ فاتح وطعم زبدي، يُكسَر بسهولة.",
+    "fr": "Des noix des arbres de montagne d'Azilal : cerneaux clairs, goût beurré, faciles à casser."
+   },
+   "body": {
+    "ar": "صوت الجوزة حين تنكسر، ثم اللبّ الفاتح بطعم زبدي ونهاية خفيفة المرارة. مع التمر والحليب، أو فوق العصيدة، أو في الكيك بالجوز.",
+    "fr": "Le craquement de la coque, puis le cerneau clair au goût beurré et légèrement amer. Avec des dattes et du lait, sur une assida ou dans un gâteau aux noix."
+   },
+   "angles": [
+    {
+     "t": {
+      "ar": "من شجر الجبل",
+      "fr": "Des arbres de montagne"
+     },
+     "d": {
+      "ar": "أشجار الجوز في أودية أزيلال قديمة ومعروفة، وجوزها مطلوب في الأسواق الأسبوعية.",
+      "fr": "Les noyers des vallées d'Azilal sont anciens et leurs noix recherchées aux souks."
+     }
+    },
+    {
+     "t": {
+      "ar": "الأوميغا 3 النباتية",
+      "fr": "Des oméga-3 végétaux"
+     },
+     "d": {
+      "ar": "الجوز من أغنى المكسرات بحمض ألفا لينولينيك، وهو من أحماض أوميغا 3.",
+      "fr": "La noix est l'un des fruits à coque les plus riches en acide alpha-linolénique (oméga-3)."
+     }
+    },
+    {
+     "t": {
+      "ar": "في القشرة، طازج أطول",
+      "fr": "En coque, plus frais"
+     },
+     "d": {
+      "ar": "القشرة تحمي اللبّ من الضوء والهواء، فيبقى طعمه طازجًا.",
+      "fr": "La coque protège le cerneau de l'air et de la lumière."
+     }
+    }
+   ],
+   "science": [
+    {
+     "t": {
+      "ar": "في تجربة WAHA على أكثر من 600 مسنّ (Circulation، 2021)، خفّض تناول نحو 30 إلى 60 غرامًا من الجوز يوميًا لعامين الكوليسترول الضار LDL وعدد جزيئاته الصغيرة.",
+      "fr": "Dans l'essai WAHA (plus de 600 seniors, Circulation 2021), 30 à 60 g de noix par jour pendant deux ans ont réduit le LDL-cholestérol et ses petites particules."
+     },
+     "r": "walnut"
+    },
+    {
+     "t": {
+      "ar": "تابعت دراسة نُشرت في New England Journal of Medicine عام 2013 أكثر من 118 ألف شخص لنحو 30 عامًا، فكانت الوفيات أقل بنحو 20% لدى من يتناولون حفنة من المكسرات يوميًا.",
+      "fr": "Une étude du New England Journal of Medicine (2013) a suivi plus de 118 000 personnes pendant près de 30 ans : la mortalité était environ 20 % plus basse chez ceux qui mangeaient une poignée de fruits à coque par jour."
+     },
+     "r": "nuts"
+    }
+   ],
+   "comp": [
+    [
+     {
+      "ar": "المكوّن",
+      "fr": "Composition"
+     },
+     {
+      "ar": "جوز بلدي 100%",
+      "fr": "Noix beldi 100 %"
+     }
+    ],
+    [
+     {
+      "ar": "مسببات الحساسية",
+      "fr": "Allergènes"
+     },
+     {
+      "ar": "جوز",
+      "fr": "Noix"
+     }
+    ]
+   ],
+   "use": [
+    {
+     "ar": "حفنة صغيرة في اليوم، مع التمر أو الحليب أو فوق الفطور.",
+     "fr": "Une petite poignée par jour."
+    },
+    {
+     "ar": "يُحفظ في مكان بارد وجاف.",
+     "fr": "Au frais et au sec."
+    }
+   ]
+  },
+  {
+   "id": "huiles",
+   "cat": "oils",
+   "best": true,
+   "name": {
+    "ar": "زيوت الطعام الطبيعية",
+    "fr": "Huiles alimentaires naturelles"
+   },
+   "latin": "Argan · Olive · Noix · Sésame · Amande",
+   "img": "oils-2",
+   "gal": [
+    "oils-2",
+    "oils-1",
+    "oils-3",
+    "oils-4",
+    "oils-5"
+   ],
+   "cut": "cut-oils-2",
+   "video": "r-DfhptvtxLOJ",
+   "sizes": [
+    {
+     "l": {
+      "ar": "زيت الأركان الغذائي",
+      "fr": "Huile d'argan alimentaire"
+     },
+     "price": 160,
+     "old": null
+    },
+    {
+     "l": {
+      "ar": "زيت الزيتون البكر",
+      "fr": "Huile d'olive vierge"
+     },
+     "price": 90,
+     "old": null
+    },
+    {
+     "l": {
+      "ar": "زيت الجوز",
+      "fr": "Huile de noix"
+     },
+     "price": 120,
+     "old": null
+    },
+    {
+     "l": {
+      "ar": "زيت السمسم",
+      "fr": "Huile de sésame"
+     },
+     "price": 80,
+     "old": null
+    },
+    {
+     "l": {
+      "ar": "زيت اللوز",
+      "fr": "Huile d'amande"
+     },
+     "price": 90,
+     "old": null
+    }
+   ],
+   "short": {
+    "ar": "خمسة زيوت طبيعية تختار منها: الأركان، الزيتون، الجوز، السمسم، واللوز. لكل طبق زيته.",
+    "fr": "Cinq huiles naturelles au choix : argan, olive, noix, sésame et amande. À chaque plat son huile."
+   },
+   "body": {
+    "ar": "قطرات من زيت الأركان على الأملو أو الكسكس، زيت زيتون أخضر على الخبز الساخن، زيت جوز على سلطة الشتاء، وزيت سمسم في المقلاة. خزانة مطبخ كاملة من أرض واحدة.",
+    "fr": "Un filet d'argan sur le couscous, une huile d'olive verte sur le pain chaud, l'huile de noix sur une salade d'hiver, le sésame à la poêle. Tout un placard de cuisine, d'une seule terre."
+   },
+   "angles": [
+    {
+     "t": {
+      "ar": "الأركان: تركيب لا يتكرّر",
+      "fr": "L'argan, une composition unique"
+     },
+     "d": {
+      "ar": "يجمع حمض الأوليك واللينوليك مع فيتامين E والسكوالين، وشجرته لا تنمو طبيعيًا إلا في المغرب.",
+      "fr": "Acides oléique et linoléique, vitamine E et squalène : l'arganier ne pousse naturellement qu'au Maroc."
+     }
+    },
+    {
+     "t": {
+      "ar": "الزيتون: ركيزة الأكل المتوسطي",
+      "fr": "Olive : la base méditerranéenne"
+     },
+     "d": {
+      "ar": "بوليفينولات ورائحة خضراء، يُستعمل نيئًا ليحتفظ بكل ما فيه.",
+      "fr": "Polyphénols et arôme vert : à utiliser cru pour tout garder."
+     }
+    },
+    {
+     "t": {
+      "ar": "الجوز والسمسم: نكهة مختلفة",
+      "fr": "Noix et sésame : un autre goût"
+     },
+     "d": {
+      "ar": "زيت الجوز للسلطات، وزيت السمسم للطبخ والتحمير، وكلاهما يعطي الطبق طعمًا مميّزًا.",
+      "fr": "Noix pour les salades, sésame pour la cuisson : deux goûts qui changent un plat."
+     }
+    }
+   ],
+   "science": [
+    {
+     "t": {
+      "ar": "في دراسة على 96 رجلًا مغربيًا (Clinical Nutrition، 2004)، كان لدى من يتناولون زيت الأركان بانتظام كوليسترول LDL أقل ومستوى أعلى من فيتامين E في الدم.",
+      "fr": "Chez 96 hommes marocains (Clinical Nutrition, 2004), les consommateurs réguliers d'huile d'argan avaient moins de LDL et plus de vitamine E dans le sang."
+     },
+     "r": "argan"
+    },
+    {
+     "t": {
+      "ar": "في تجربة PREDIMED على 7447 شخصًا (NEJM، 2018)، انخفض خطر الأحداث القلبية الكبرى بنحو 30% لدى من اتبعوا نظامًا متوسطيًا غنيًا بزيت الزيتون البكر الممتاز أو بالمكسرات.",
+      "fr": "Dans l'essai PREDIMED (7 447 personnes, NEJM 2018), le risque d'accidents cardiovasculaires majeurs a baissé d'environ 30 % avec une alimentation méditerranéenne riche en huile d'olive vierge extra ou en fruits à coque."
+     },
+     "r": "predimed"
+    },
+    {
+     "t": {
+      "ar": "في دراسة على مرضى بارتفاع خفيف في ضغط الدم (Journal of Hypertension، 2004)، ارتبط استعمال زيت السمسم في الطبخ بانخفاض ضغط الدم.",
+      "fr": "Chez des patients légèrement hypertendus (Journal of Hypertension, 2004), cuisiner à l'huile de sésame a été associé à une baisse de la tension."
+     },
+     "r": "sesame"
+    }
+   ],
+   "comp": [
+    [
+     {
+      "ar": "النوع",
+      "fr": "Type"
+     },
+     {
+      "ar": "زيوت غذائية طبيعية (الحجم تؤكده التعاونية)",
+      "fr": "Huiles alimentaires naturelles (contenance à confirmer)"
+     }
+    ],
+    [
+     {
+      "ar": "الاستخلاص",
+      "fr": "Extraction"
+     },
+     {
+      "ar": "تؤكده التعاونية لكل زيت",
+      "fr": "À confirmer pour chaque huile"
+     }
+    ],
+    [
+     {
+      "ar": "خالٍ من",
+      "fr": "Sans"
+     },
+     {
+      "ar": "السكر المضاف، الملونات، المواد الحافظة",
+      "fr": "sucre ajouté, colorants, conservateurs"
+     }
+    ]
+   ],
+   "use": [
+    {
+     "ar": "الأركان والزيتون والجوز: نيئة على الأطباق والسلطات والخبز.",
+     "fr": "Argan, olive, noix : crues sur les plats, salades et pain."
+    },
+    {
+     "ar": "السمسم: للطبخ والتحمير الخفيف.",
+     "fr": "Sésame : cuisson et poêlée légère."
+    },
+    {
+     "ar": "تُحفظ القارورة مغلقة بعيدًا عن الضوء والحرارة.",
+     "fr": "Bouteille fermée, à l'abri de la lumière et de la chaleur."
+    }
+   ]
+  },
+  {
+   "id": "huile-amande",
+   "cat": "oils",
+   "name": {
+    "ar": "زيت اللوز الطبيعي",
+    "fr": "Huile d'amande naturelle"
+   },
+   "latin": "Prunus dulcis · Huile",
+   "img": "aoil-1",
+   "gal": [
+    "aoil-1",
+    "oils-3"
+   ],
+   "cut": "cut-aoil-1",
+   "video": "r-DfkQS5isoRN",
+   "sizes": [
+    {
+     "l": {
+      "ar": "قارورة",
+      "fr": "Flacon"
+     },
+     "price": 90,
+     "old": null
+    }
+   ],
+   "short": {
+    "ar": "زيت واحد بوجهين: للطعام بطعمه اللطيف، وللبشرة والشعر بقوامه الخفيف.",
+    "fr": "Une huile, deux usages : en cuisine pour son goût doux, sur la peau et les cheveux pour sa texture légère."
+   },
+   "body": {
+    "ar": "قوام خفيف يمتصّه الجلد بسرعة دون لمعة دهنية، ورائحة لوز خفيفة. قطرات على اليدين بعد الوضوء، أو على أطراف الشعر قبل النوم، أو في صحن الحلويات.",
+    "fr": "Une texture légère qui pénètre vite, sans film gras, et un parfum discret d'amande. Quelques gouttes sur les mains, sur les pointes avant la nuit, ou dans une pâtisserie."
+   },
+   "angles": [
+    {
+     "t": {
+      "ar": "للبشرة الجافة",
+      "fr": "Pour la peau sèche"
+     },
+     "d": {
+      "ar": "زيت اللوز من أقدم الزيوت المستعملة لتليين الجلد، ويناسب أغلب أنواع البشرة.",
+      "fr": "L'une des huiles les plus anciennes pour adoucir la peau, adaptée à la plupart des peaux."
+     }
+    },
+    {
+     "t": {
+      "ar": "للشعر وأطرافه",
+      "fr": "Pour les cheveux"
+     },
+     "d": {
+      "ar": "بضع قطرات على الأطراف تجعل الشعر أنعم وأسهل في التسريح.",
+      "fr": "Quelques gouttes sur les pointes : cheveux plus doux et faciles à démêler."
+     }
+    },
+    {
+     "t": {
+      "ar": "وللمطبخ أيضًا",
+      "fr": "Et en cuisine"
+     },
+     "d": {
+      "ar": "طعمه اللطيف يناسب الحلويات والسلطات.",
+      "fr": "Son goût doux convient aux pâtisseries et salades."
+     }
+    }
+   ],
+   "science": [
+    {
+     "t": {
+      "ar": "تشير مراجعة في Complementary Therapies in Clinical Practice (2010) إلى أن زيت اللوز مليّن للجلد ويحسّن لونه وملمسه، ويُستعمل تقليديًا للبشرة الجافة.",
+      "fr": "Une revue (Complementary Therapies in Clinical Practice, 2010) décrit l'huile d'amande comme émolliente, améliorant le teint et la texture de la peau, utilisée traditionnellement pour les peaux sèches."
+     },
+     "r": "almond_oil"
+    },
+    {
+     "t": {
+      "ar": "يحتوي اللوز على نحو 25 ملغ من فيتامين E و270 ملغ من المغنيسيوم في كل 100 غرام، وتقرّ اللائحة الأوروبية بأن فيتامين E يسهم في حماية الخلايا من الإجهاد التأكسدي، وبأن المغنيسيوم يسهم في تقليل التعب.",
+      "fr": "L'amande apporte environ 25 mg de vitamine E et 270 mg de magnésium pour 100 g. Le règlement européen reconnaît que la vitamine E contribue à protéger les cellules du stress oxydatif et que le magnésium contribue à réduire la fatigue."
+     },
+     "r": "eu"
+    }
+   ],
+   "comp": [
+    [
+     {
+      "ar": "المكوّن",
+      "fr": "Composition"
+     },
+     {
+      "ar": "زيت لوز 100%",
+      "fr": "Huile d'amande 100 %"
+     }
+    ],
+    [
+     {
+      "ar": "مسببات الحساسية",
+      "fr": "Allergènes"
+     },
+     {
+      "ar": "لوز",
+      "fr": "Amande"
+     }
+    ]
+   ],
+   "use": [
+    {
+     "ar": "للبشرة: قطرات على جلد نظيف ورطب، مع تدليك خفيف.",
+     "fr": "Peau : quelques gouttes sur peau propre et humide, en massant."
+    },
+    {
+     "ar": "للشعر: على الأطراف مساءً، ويُغسل صباحًا.",
+     "fr": "Cheveux : sur les pointes le soir, rincer le matin."
+    },
+    {
+     "ar": "يُجرَّب أولًا على مساحة صغيرة من الجلد.",
+     "fr": "Faites d'abord un essai sur une petite zone."
+    }
+   ]
+  },
+  {
+   "id": "zaitra",
+   "cat": "herbs",
+   "name": {
+    "ar": "شاي الزعيترة من زاوية أحنصال",
+    "fr": "Thé de za'itra de Zaouit Ahansal"
+   },
+   "latin": "Origanum compactum · Ahansal",
+   "img": "zait-1",
+   "gal": [
+    "zait-1",
+    "zait-2",
+    "zait-3",
+    "zait-4"
+   ],
+   "cut": "cut-zait-1",
+   "video": "r-Ddwp6QVsDL3",
+   "sizes": [
+    {
+     "l": {
+      "ar": "كيس",
+      "fr": "Sachet"
+     },
+     "price": 35,
+     "old": null
+    }
+   ],
+   "short": {
+    "ar": "زعيترة برّية من جبال زاوية أحنصال، تُشرب وحدها أو مع الشاي المغربي.",
+    "fr": "La za'itra sauvage des montagnes de Zaouit Ahansal, en infusion ou avec le thé marocain."
+   },
+   "body": {
+    "ar": "ورقة صغيرة رمادية الخضرة، وحين يلامسها الماء الساخن تفوح رائحة جبلية حادّة ودافئة. كأس في صباح بارد، أو بعد طعام ثقيل، أو مع النعناع في البرّاد.",
+    "fr": "De petites feuilles gris-vert ; au contact de l'eau chaude, un parfum de montagne vif et chaud. Un verre un matin froid, après un repas copieux, ou avec la menthe dans la théière."
+   },
+   "angles": [
+    {
+     "t": {
+      "ar": "عشبة الجبل",
+      "fr": "Une herbe de montagne"
+     },
+     "d": {
+      "ar": "تنمو الزعيترة برّية على سفوح الأطلس، وتُجمع وتُجفّف في الظلّ.",
+      "fr": "La za'itra pousse à l'état sauvage sur les pentes de l'Atlas, cueillie et séchée à l'ombre."
+     }
+    },
+    {
+     "t": {
+      "ar": "رفيقة البرّاد",
+      "fr": "Pour la théière"
+     },
+     "d": {
+      "ar": "غصن منها مع الشاي الأخضر يغيّر طعم الكأس كله.",
+      "fr": "Un brin avec le thé vert change tout le verre."
+     }
+    },
+    {
+     "t": {
+      "ar": "من زاوية أحنصال",
+      "fr": "De Zaouit Ahansal"
+     },
+     "d": {
+      "ar": "منطقة جبلية عالية في إقليم أزيلال، معروفة بأعشابها العطرية.",
+      "fr": "Un haut pays de la province d'Azilal, connu pour ses plantes aromatiques."
+     }
+    }
+   ],
+   "science": [
+    {
+     "t": {
+      "ar": "تجمع مراجعة (Medicinal & Aromatic Plants، 2016) الدراسات على الزعيترة المغربية Origanum compactum: زيتها غني بالكارفاكرول والثيمول، وأظهر في المختبر نشاطًا مضادًا للأكسدة والميكروبات.",
+      "fr": "Une revue (Medicinal & Aromatic Plants, 2016) sur l'origan marocain Origanum compactum : son huile, riche en carvacrol et thymol, a montré en laboratoire une activité antioxydante et antimicrobienne."
+     },
+     "r": "origanum"
+    }
+   ],
+   "comp": [
+    [
+     {
+      "ar": "المكوّن",
+      "fr": "Composition"
+     },
+     {
+      "ar": "زعيترة برّية مجفّفة",
+      "fr": "Za'itra sauvage séchée"
+     }
+    ],
+    [
+     {
+      "ar": "الأصل",
+      "fr": "Origine"
+     },
+     {
+      "ar": "زاوية أحنصال، أزيلال",
+      "fr": "Zaouit Ahansal, Azilal"
+     }
+    ]
+   ],
+   "use": [
+    {
+     "ar": "ملعقة صغيرة لكل كأس ماء ساخن، تُترك 5 دقائق.",
+     "fr": "Une cuillère à café par tasse d'eau chaude, infuser 5 minutes."
+    },
+    {
+     "ar": "أو غصن صغير مع الشاي الأخضر والنعناع.",
+     "fr": "Ou un brin avec le thé vert et la menthe."
+    },
+    {
+     "ar": "الحوامل والمرضعات يستشرن الطبيب قبل الإكثار من الأعشاب.",
+     "fr": "Femmes enceintes ou allaitantes : demandez l'avis du médecin avant un usage régulier."
+    }
+   ]
+  },
+  {
+   "id": "thym",
+   "cat": "herbs",
+   "name": {
+    "ar": "زعتر جبلي مجفّف",
+    "fr": "Thym de montagne séché"
+   },
+   "latin": "Thymus · Azilal",
+   "img": "herb-1",
+   "gal": [
+    "herb-1",
+    "herb-2",
+    "herb-3"
+   ],
+   "cut": "cut-herb-1",
+   "video": "r-DfzmQmaNaK3",
+   "sizes": [
+    {
+     "l": {
+      "ar": "كيس",
+      "fr": "Sachet"
+     },
+     "price": 30,
+     "old": null
+    }
+   ],
+   "short": {
+    "ar": "زعتر برّي مقطوف من الجبل ومجفّف بعناية، للطبخ والمنقوع.",
+    "fr": "Du thym sauvage cueilli en montagne et séché avec soin, pour la cuisine et les infusions."
+   },
+   "body": {
+    "ar": "رشّة على الزيتون والطماطم، أو على البيض في المقلاة، أو في كأس ماء ساخن مع العسل. رائحته تملأ المطبخ قبل أن يصل إلى الصحن.",
+    "fr": "Une pincée sur les olives et les tomates, sur les œufs à la poêle, ou dans une eau chaude avec du miel. Le parfum remplit la cuisine avant d'arriver dans l'assiette."
+   },
+   "angles": [
+    {
+     "t": {
+      "ar": "برّي، لا مزروع",
+      "fr": "Sauvage"
+     },
+     "d": {
+      "ar": "الزعتر البرّي أقوى رائحة من المزروع في الحقول.",
+      "fr": "Le thym sauvage est plus parfumé que le thym cultivé."
+     }
+    },
+    {
+     "t": {
+      "ar": "في الطبخ والمنقوع",
+      "fr": "Cuisine et infusion"
+     },
+     "d": {
+      "ar": "من الشواء والطواجن إلى كأس الزعتر بالعسل.",
+      "fr": "Des grillades et tajines à l'infusion au miel."
+     }
+    },
+    {
+     "t": {
+      "ar": "مع عسل الزعتر",
+      "fr": "Avec le miel de thym"
+     },
+     "d": {
+      "ar": "زعتر وعسل من نفس الجبل في كأس واحد.",
+      "fr": "Le thym et le miel de la même montagne dans une tasse."
+     }
+    }
+   ],
+   "science": [],
+   "comp": [
+    [
+     {
+      "ar": "المكوّن",
+      "fr": "Composition"
+     },
+     {
+      "ar": "زعتر برّي مجفّف",
+      "fr": "Thym sauvage séché"
+     }
+    ]
+   ],
+   "use": [
+    {
+     "ar": "ملعقة صغيرة لكل كأس ماء ساخن، تُترك 5 دقائق، ويُضاف العسل بعد أن يبرد قليلًا.",
+     "fr": "Une cuillère par tasse, 5 minutes, et le miel une fois tiède."
+    },
+    {
+     "ar": "رشّة على الأطباق في آخر الطبخ.",
+     "fr": "Une pincée en fin de cuisson."
+    }
+   ]
+  },
+  {
+   "id": "pack-hiver",
+   "cat": "packs",
+   "name": {
+    "ar": "باقة الشتاء",
+    "fr": "Coffret de l'hiver"
+   },
+   "latin": "Quadruple · Miel de thym · Za'itra",
+   "img": "shop-honey",
+   "gal": [
+    "shop-honey",
+    "thym-3",
+    "zait-2"
+   ],
+   "cut": "cut-thym-2",
+   "includes": [
+    "quadruple",
+    "miel-thym",
+    "zaitra"
+   ],
+   "sizes": [
+    {
+     "l": {
+      "ar": "الباقة",
+      "fr": "Coffret"
+     },
+     "price": 340,
+     "old": 375
+    }
+   ],
+   "contents": [
+    {
+     "ar": "التركيبة الرباعية",
+     "fr": "Combinaison quadruple"
+    },
+    {
+     "ar": "عسل الزعتر 250 غ",
+     "fr": "Miel de thym 250 g"
+    },
+    {
+     "ar": "شاي الزعيترة",
+     "fr": "Thé de za'itra"
+    }
+   ],
+   "short": {
+    "ar": "ثلاثة منتجات لأيام البرد: التركيبة الرباعية صباحًا، وعسل الزعتر مساءً، وشاي الزعيترة بينهما.",
+    "fr": "Trois produits pour les jours froids : la quadruple le matin, le miel de thym le soir, la za'itra entre les deux."
+   },
+   "body": {
+    "ar": "صباح بملعقة من التركيبة الرباعية، وعصر بكأس زعيترة ساخن، وليل بملعقة عسل زعتر قبل النوم. هكذا تمرّ أيام الشتاء في بيوت الجبل.",
+    "fr": "Le matin une cuillère de quadruple, l'après-midi un verre de za'itra, le soir le miel de thym. C'est ainsi que passent les jours d'hiver dans les maisons de montagne."
+   },
+   "angles": [],
+   "science": [
+    {
+     "t": {
+      "ar": "خلصت مراجعة منهجية لـ14 دراسة (BMJ Evidence-Based Medicine، 2021) إلى أن العسل خفّف شدّة السعال وتكراره في نزلات البرد أكثر من الرعاية المعتادة.",
+      "fr": "Une revue de 14 études (BMJ Evidence-Based Medicine, 2021) conclut que le miel soulage la fréquence et l'intensité de la toux du rhume mieux que les soins habituels."
+     },
+     "r": "honey_uri"
+    },
+    {
+     "t": {
+      "ar": "تشير مراجعة شاملة (Oxidative Medicine and Cellular Longevity، 2017) إلى أن العسل والعكبر وغذاء الملكات غنية بالفلافونويدات والأحماض الفينولية ذات النشاط المضاد للأكسدة والمضاد للميكروبات.",
+      "fr": "Une revue complète (Oxidative Medicine and Cellular Longevity, 2017) montre que le miel, la propolis et la gelée royale sont riches en flavonoïdes et acides phénoliques aux propriétés antioxydantes et antimicrobiennes."
+     },
+     "r": "hive"
+    }
+   ],
+   "comp": [],
+   "use": []
+  },
+  {
+   "id": "pack-cuisine",
+   "cat": "packs",
+   "name": {
+    "ar": "باقة المطبخ المغربي",
+    "fr": "Coffret cuisine marocaine"
+   },
+   "latin": "Safran · Huile · Amandes",
+   "img": "saf-plate",
+   "gal": [
+    "saf-plate",
+    "oils-2",
+    "alm-bag"
+   ],
+   "cut": "cut-saf-big",
+   "includes": [
+    "safran",
+    "huiles",
+    "amandes"
+   ],
+   "sizes": [
+    {
+     "l": {
+      "ar": "الباقة",
+      "fr": "Coffret"
+     },
+     "price": 240,
+     "old": 265
+    }
+   ],
+   "contents": [
+    {
+     "ar": "زعفران أزيلال 1 غ",
+     "fr": "Safran d'Azilal 1 g"
+    },
+    {
+     "ar": "زيت الأركان الغذائي",
+     "fr": "Huile d'argan alimentaire"
+    },
+    {
+     "ar": "لوز بلدي 250 غ",
+     "fr": "Amandes beldi 250 g"
+    }
+   ],
+   "short": {
+    "ar": "الزعفران والأركان واللوز: الثلاثة التي تصنع طعم الطاجين والكسكس وحلويات العيد.",
+    "fr": "Safran, argan et amandes : le trio du tajine, du couscous et des pâtisseries de fête."
+   },
+   "body": {
+    "ar": "خيوط زعفران تصبغ المرق ذهبًا، وقطرات أركان على الكسكس قبل التقديم، ولوز محمّص فوق الطاجين الحلو. مائدة كاملة من جبل واحد.",
+    "fr": "Du safran qui dore la sauce, de l'argan sur le couscous, des amandes grillées sur le tajine sucré. Une table entière, d'une seule montagne."
+   },
+   "angles": [],
+   "science": [],
+   "comp": [],
+   "use": []
+  },
+  {
+   "id": "panier",
+   "cat": "packs",
+   "best": true,
+   "name": {
+    "ar": "سلّة الهدايا من الدوم",
+    "fr": "Panier cadeau en doum"
+   },
+   "latin": "Panier personnalisé",
+   "img": "bask-1",
+   "gal": [
+    "bask-1",
+    "bask-2",
+    "crate-1",
+    "gift-box"
+   ],
+   "cut": "cut-bask-1",
+   "video": "r-DgxzR8GxbG2",
+   "sizes": [
+    {
+     "l": {
+      "ar": "سلّة متوسطة",
+      "fr": "Panier moyen"
+     },
+     "price": 450,
+     "old": null
+    },
+    {
+     "l": {
+      "ar": "سلّة كبيرة",
+      "fr": "Grand panier"
+     },
+     "price": 750,
+     "old": null
+    }
+   ],
+   "contents": [
+    {
+     "ar": "تختار منتجاتها معنا عبر الهاتف بعد الطلب",
+     "fr": "Vous composez le contenu avec nous par téléphone après la commande"
+    },
+    {
+     "ar": "سلّة من الدوم مصنوعة يدويًا",
+     "fr": "Panier en doum fait main"
+    },
+    {
+     "ar": "تغليف هدية",
+     "fr": "Emballage cadeau"
+    }
+   ],
+   "short": {
+    "ar": "سلّة من الدوم منسوجة يدويًا، نملؤها بما تختار من عسل وزعفران ولوز وزيوت، لهدية تُفرح.",
+    "fr": "Un panier en doum tressé main, rempli selon votre choix de miel, safran, amandes et huiles : un cadeau qui fait plaisir."
+   },
+   "body": {
+    "ar": "عسل في برطمانات زجاجية، علبة زعفران، أكياس لوز، وقارورة زيت، كلها في سلّة دوم منسوجة في أزيلال. هدية لعرس، أو عيد، أو زيارة، وتبقى السلّة في البيت بعد أن يُؤكل ما فيها.",
+    "fr": "Des pots de miel, une boîte de safran, des sachets d'amandes et une huile, dans un panier en doum tressé à Azilal. Pour un mariage, une fête ou une visite ; le panier reste à la maison."
+   },
+   "angles": [
+    {
+     "t": {
+      "ar": "تختار ما فيها",
+      "fr": "Vous choisissez"
+     },
+     "d": {
+      "ar": "بعد الطلب نتصل بك ونرتّب معك محتوى السلّة حسب الميزانية والمناسبة.",
+      "fr": "Après la commande, on vous appelle pour composer le panier selon le budget et l'occasion."
+     }
+    },
+    {
+     "t": {
+      "ar": "سلّة تبقى",
+      "fr": "Un panier qui reste"
+     },
+     "d": {
+      "ar": "الدوم متين، فتعيش السلّة سنوات في المطبخ أو الحمّام.",
+      "fr": "Le doum est solide : le panier vit des années."
+     }
+    },
+    {
+     "t": {
+      "ar": "للمناسبات والشركات",
+      "fr": "Pour les fêtes et les entreprises"
+     },
+     "d": {
+      "ar": "نُعدّ عدة سلال للأعراس والأعياد وهدايا الشركات.",
+      "fr": "Plusieurs paniers pour mariages, fêtes et cadeaux d'entreprise."
+     }
+    }
+   ],
+   "science": [],
+   "comp": [],
+   "use": []
+  }
+ ]
+}

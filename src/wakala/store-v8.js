@@ -104,7 +104,7 @@ ${d.brand.whatsapp ? `<a class="wa mag" href="${waHref(d)}" target="_blank" rel=
 </div></div>
 <script>window.WK=${JSON.stringify({ slug: s.slug, L, cur: U.cur, ui, free: 0, fee, feeNote: d.delivery.fee == null ? t(d.delivery.fee_note) : '', sub: null, products: prods }).replace(/</g, '\\u003c')};window.WKNOTES=${JSON.stringify(Object.fromEntries(d.cats.map(c => [c.id, t(c.short)]))).replace(/</g, '\\u003c')};</script>
 ${extra && extra.js ? `<script>${extra.js}</script>` : ''}
-<script src="/static/wakala/store.js?v=2" defer></script><script src="/static/wakala/store8.js?v=1" defer></script></body></html>`;
+<script src="/static/wakala/store.js?v=2" defer></script><script src="/static/wakala/store8.js?v=2" defer></script></body></html>`;
 }
 
 const priceH = (p, z) => `<span class="price">${p.sizes.length > 1 ? `<em>${esc(U.from)}</em>` : ''}${money(z.price)}${z.old > z.price ? `<s>${z.old}</s>` : ''}</span>`;

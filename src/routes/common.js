@@ -67,7 +67,7 @@ r.post('/login', (req, res) => {
   if (req.user) destroySession(req, res);
   createSession(res, u.id, req.secure);
   const next = String(req.body.next || '');
-  res.redirect(next.startsWith('/') && !next.startsWith('//') ? next : HOME[u.role]);
+  res.redirect(next.startsWith('/') && !next.startsWith('//') ? next : u.role === 'marketer' && u.wing === 'beauty' ? '/beauty/app' : HOME[u.role]);
 });
 r.post('/logout', (req, res) => { destroySession(req, res); res.redirect('/login'); });
 

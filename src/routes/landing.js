@@ -9,6 +9,7 @@ const { q, setting } = require('../db');
 const L = require('../logic');
 const S = require('../storage');
 const LP = require('../lp');
+const B = require('../beauty');
 
 const r = express.Router();
 const form = express.urlencoded({ extended: false, limit: '50kb' });
@@ -166,6 +167,7 @@ function handleLead(found, req, res) {
   res.status(204).end();
 }
 function handleOrder(found, req, res, base) {
+  if (found.lp.style === 'beauty') return handleBeautyOrder(found, req, res, base);
   const { lp, product } = found;
   const b = req.body || {};
   const data = pageData(lp, product, req);
@@ -208,17 +210,75 @@ function handleOrder(found, req, res, base) {
   serverEvents({ pixels: data.pixels, order, lp, product, req }).catch(() => {});
   res.redirect(303, `${base}/thanks/${order.ref}?k=${thanksSig(order.ref)}`);
 }
+// ───────── طلب الكوسميتيك (fetch من الصفحة، ولا فورم عادي) ─────────
+function handleBeautyOrder(found, req, res, base) {
+  const { lp, product } = found, b = req.body || {};
+  const ajax = String(req.headers.accept || '').includes('application/json');
+  const fail = (msg, code = 400) => ajax ? res.status(code).json({ error: msg }) : res.status(code).send(`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><p style="font-family:sans-serif;text-align:center;margin-top:20vh">${msg}<br><a href="${base}">رجوع</a></p>`);
+  const done = ref => { const go = `${base}/thanks/${ref}?k=${thanksSig(ref)}`; return ajax ? res.json({ ok: true, go }) : res.redirect(303, go); };
+  if (lp.status !== 'published' || product.status !== 'active') return fail('هاد العرض ما بقاش متوفر', 404);
+  if (b.website) return ajax ? res.json({ ok: true, go: base }) : res.redirect(303, base);
+  if (!rateOk(req.ip)) return fail('عدد كبير من الطلبات من نفس الجهاز، حاول من بعد.', 429);
+  const name = String(b.name || '').trim().slice(0, 80);
+  const phone = L.normPhone(b.phone);
+  const city = String(b.city || '').trim().slice(0, 60);
+  if (name.length < 2) return fail('كتب الاسم الكامل');
+  if (!/^\d{6,}$/.test(phone)) return fail('كتب رقم الهاتف (غير الأرقام)');
+  if (!city) return fail('اختار المدينة');
+  const dup = q.get("SELECT ref FROM orders WHERE lp_id = ? AND phone = ? AND created_at > datetime('now','-30 minutes')", lp.id, phone);
+  if (dup) return done(dup.ref);
+  const it = B.orderItems(lp, product, b.offer);
+  if (!it.items.length) return fail('هاد العرض ما بقاش متوفر', 404);
+  const o = L.createOrder({
+    marketer_id: lp.marketer_id, source: 'landing', customer_name: name, phone, city, address: String(b.address || city).trim().slice(0, 200),
+    notes: `صفحة الكوسميتيك: ${lp.slug}`, total_price: it.total, items: it.items,
+    raw_payload: JSON.stringify({ lp: lp.slug, offer: parseInt(b.offer) || 0, utm: String(b.utm || '').slice(0, 500), ip: req.ip, ua: (req.get('user-agent') || '').slice(0, 300) }),
+  });
+  rateHit(req.ip);
+  q.run('UPDATE orders SET lp_id = ? WHERE id = ?', lp.id, o.id);
+  q.run('UPDATE landing_pages SET orders_count = orders_count + 1 WHERE id = ?', lp.id);
+  const order = q.get('SELECT * FROM orders WHERE id = ?', o.id);
+  serverEvents({ pixels: q.all('SELECT * FROM pixels WHERE marketer_id = ? AND active = 1', lp.marketer_id), order, lp, product, req }).catch(() => {});
+  // الشيت: كيتصيفط من بعد 3 دقايق (باش المنتج الزايد فصفحة الشكر يدخل فنفس السطر)
+  done(order.ref);
+}
+// المنتج الزايد فصفحة الشكر: كيتزاد لنفس الطلب إلا باقي ما تأكدش
+function handleBeautyUpsell(found, req, res) {
+  const ref = String(req.params.ref);
+  if (req.query.k !== thanksSig(ref)) return res.status(403).json({ error: 'no' });
+  const order = q.get('SELECT * FROM orders WHERE ref = ? AND lp_id = ?', ref, found.lp.id);
+  if (!order) return res.status(404).json({ error: 'no' });
+  if (/"upsell":1/.test(order.raw_payload || '')) return res.json({ ok: true });
+  if (!['new', 'no_answer', 'postponed'].includes(order.status)) return res.status(409).json({ error: 'الطلب تأكد، عيط لينا باش نزيدوه' });
+  const u = B.upsellItem(found.lp, found.product);
+  if (!u) return res.status(404).json({ error: 'no' });
+  const pr = u.pair;
+  const ni = q.run(`INSERT INTO order_items(order_id, product_id, variant_id, raw_sku, raw_title, qty, unit_price, wholesale_price, factory_price, service_fee) VALUES (?,?,?,?,?,?,?,?,?,0)`,
+    order.id, pr.id, u.variant_id, pr.code, pr.name, 1, u.unit_price, pr.wholesale_price, pr.factory_price);
+  let raw = {}; try { raw = JSON.parse(order.raw_payload || '{}'); } catch {}
+  raw.upsell = 1;
+  q.run("UPDATE orders SET total_price = total_price + ?, raw_payload = ?, updated_at = datetime('now') WHERE id = ?", u.unit_price, JSON.stringify(raw), order.id);
+  L.event(order.id, order.status, `تزاد للطلب: ${pr.name} (${u.unit_price} د) من صفحة الشكر`);
+  if (order.sheet_sent) B.pushSheet(order.id, Number(ni.lastInsertRowid)).catch(() => {});
+  res.json({ ok: true, total: order.total_price + u.unit_price });
+}
 function handleThanks(found, req, res, base) {
   const ref = String(req.params.ref);
   if (req.query.k !== thanksSig(ref)) return res.redirect(base);
   const order = q.get('SELECT * FROM orders WHERE ref = ? AND lp_id = ?', ref, found.lp.id);
   if (!order) return res.redirect(base);
+  if (found.lp.style === 'beauty') {
+    const up = q.get('SELECT COUNT(*) c FROM order_items WHERE order_id = ?', order.id).c;
+    return sendPage(res, B.lpPage({ lp: found.lp, product: found.product, pixels: q.all('SELECT * FROM pixels WHERE marketer_id = ? AND active = 1', found.lp.marketer_id), base,
+      thanks: { ref: order.ref, name: order.customer_name, phone: order.phone, total: order.total_price, upsell: `${base}/upsell/${order.ref}?k=${thanksSig(order.ref)}`, upDone: !!order.raw_payload && /"upsell":1/.test(order.raw_payload), items: up } }));
+  }
   sendPage(res, LP.renderThanks({ lp: found.lp, product: found.product, order, pixels: q.all('SELECT * FROM pixels WHERE marketer_id = ? AND active = 1', found.lp.marketer_id), backPath: base }));
 }
 function handleView(found, req, res, base) {
   const { lp, product } = found;
   if (lp.status !== 'published') return res.status(404).send('<!doctype html><meta charset="utf-8"><p style="font-family:sans-serif;text-align:center;margin-top:20vh">هذه الصفحة غير متاحة حالياً</p>');
   q.run('UPDATE landing_pages SET views = views + 1 WHERE id = ?', lp.id);
+  if (lp.style === 'beauty') return sendPage(res, B.lpPage({ lp, product, pixels: q.all('SELECT * FROM pixels WHERE marketer_id = ? AND active = 1', lp.marketer_id), base }));
   sendPage(res, LP.renderLp({ ...pageData(lp, product, req), actionPath: `${base}/order` }));
 }
 
@@ -243,6 +303,7 @@ r.use((req, res, next) => {
   if (parts.length === 1 && req.method === 'GET') return handleView(found, req, res, base);
   if (parts[1] === 'order' && req.method === 'POST') return form(req, res, () => handleOrder(found, req, res, base));
   if (parts[1] === 'lead' && req.method === 'POST') return form(req, res, () => handleLead(found, req, res));
+  if (parts[1] === 'upsell' && parts[2] && req.method === 'POST' && found.lp.style === 'beauty') { req.params = { ref: parts[2] }; return handleBeautyUpsell(found, req, res); }
   if (parts[1] === 'thanks' && parts[2] && req.method === 'GET') { req.params = { ref: parts[2] }; return handleThanks(found, req, res, base); }
   res.status(404).end();
 });
@@ -262,6 +323,11 @@ r.post('/p/:slug/order', form, (req, res) => {
   const found = loadLp('slug = ?', req.params.slug);
   if (!found) return res.status(404).end();
   handleOrder(found, req, res, `/p/${found.lp.slug}`);
+});
+r.post('/p/:slug/upsell/:ref', (req, res) => {
+  const found = loadLp("slug = ? AND style = 'beauty'", req.params.slug);
+  if (!found) return res.status(404).end();
+  handleBeautyUpsell(found, req, res);
 });
 r.get('/p/:slug/thanks/:ref', (req, res) => {
   const found = loadLp('slug = ?', req.params.slug);

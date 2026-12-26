@@ -34,7 +34,7 @@ function switchTo(req, res, user, to) {
   res.append('Set-Cookie', ck(req, COOKIE, token, 86400));
   if (!backAdmin(req)) res.append('Set-Cookie', ck(req, BACK, cur, 86400));
   audit(req.user.id, 'view_as', { user: user.id, role: user.role });
-  res.redirect(to || HOME[user.role] || '/');
+  res.redirect(to || (user.role === 'marketer' && user.wing === 'beauty' ? '/beauty/app' : HOME[user.role]) || '/');
 }
 
 // مساحة المسوّق ديال الإدارة (حساب مسوّق مربوط بالمدير)

@@ -61,6 +61,10 @@ if (process.env.WINGS !== 'all') {
   });
 }
 // وكالة AI: واجهة بوحدها فـ /wakala، والإدارة ديالها فـ /admin/wakala
+// جناح الكوسميتيك: /beauty، /beauty/app و /admin/beauty
+require('./src/beauty').init();
+require('./src/beauty').start();
+app.use(require('./src/routes/beauty'));
 app.use(require('./src/routes/wakala').router);
 app.use(require('./src/routes/hub').router);
 app.use(require('./src/routes/runs'));

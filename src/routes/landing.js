@@ -235,7 +235,8 @@ function handleBeautyOrder(found, req, res, base) {
     raw_payload: JSON.stringify({ lp: lp.slug, offer: parseInt(b.offer) || 0, utm: String(b.utm || '').slice(0, 500), ip: req.ip, ua: (req.get('user-agent') || '').slice(0, 300) }),
   });
   rateHit(req.ip);
-  q.run('UPDATE orders SET lp_id = ? WHERE id = ?', lp.id, o.id);
+  // التوصيل ديال المورد + ثمن الطلب: نفس الحساب فالداشبورد وفالفلوس
+  q.run('UPDATE orders SET lp_id = ?, delivery_fee = ? WHERE id = ?', lp.id, B.num('beauty_del') + B.num('beauty_lead'), o.id);
   q.run('UPDATE landing_pages SET orders_count = orders_count + 1 WHERE id = ?', lp.id);
   const order = q.get('SELECT * FROM orders WHERE id = ?', o.id);
   serverEvents({ pixels: q.all('SELECT * FROM pixels WHERE marketer_id = ? AND active = 1', lp.marketer_id), order, lp, product, req }).catch(() => {});

@@ -181,7 +181,7 @@ r.get('/wallet', requireRole('marketer', 'factory'), (req, res) => {
   const open = q.get("SELECT * FROM payouts WHERE user_id = ? AND status = 'requested'", u.id);
   const ledger = q.all('SELECT l.*, o.ref FROM ledger l LEFT JOIN orders o ON o.id = l.order_id WHERE l.user_id = ? ORDER BY l.id DESC LIMIT 100', u.id);
   const payouts = q.all('SELECT * FROM payouts WHERE user_id = ? ORDER BY id DESC', u.id);
-  const KIND = { sale_profit: 'ربح طلبية', factory_sale: 'بيع', reversal: 'تصحيح', payout: 'سحب', adjustment: 'تعديل من الإدارة' };
+  const KIND = { sale_profit: 'ربح طلبية', factory_sale: 'بيع', reversal: 'تصحيح', lead_fee: 'ثمن الطلب (الكوسميتيك)', payout: 'سحب', adjustment: 'تعديل من الإدارة' };
   res.send(layout(req, 'الفلوس', `
   <div class="stats">${stat('الرصيد القابل للسحب', money(bal), '', 'brand')}${u.role === 'marketer' ? stat('أرباح متوقعة (قيد التوصيل)', money(pending)) : ''}
     ${stat('السحب', `كل ${num('payout_interval_days')} أيام`, next ? `السحب الجاي: ${date(next.toISOString())}` : 'تقدر تسحب دابا')}</div>

@@ -94,7 +94,7 @@ const DAYS = ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربع�
 function orderProfit(o) {
   if (o.status !== 'delivered') return 0;
   const buy = q.get('SELECT COALESCE(SUM(qty * wholesale_price), 0) s FROM order_items WHERE order_id = ?', o.id).s;
-  return Math.round(o.total_price - buy - (Number(o.delivery_fee) || num('beauty_del') + num('beauty_lead')));
+  return Math.round(o.total_price - buy - (Number(o.delivery_fee) || num('beauty_del')) - num('beauty_lead'));
 }
 function sellerState(user) {
   const lps = q.all("SELECT * FROM landing_pages WHERE marketer_id = ? AND style = 'beauty' ORDER BY id DESC", user.id);

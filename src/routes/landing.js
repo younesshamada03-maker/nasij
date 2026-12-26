@@ -235,8 +235,9 @@ function handleBeautyOrder(found, req, res, base) {
     raw_payload: JSON.stringify({ lp: lp.slug, offer: parseInt(b.offer) || 0, utm: String(b.utm || '').slice(0, 500), ip: req.ip, ua: (req.get('user-agent') || '').slice(0, 300) }),
   });
   rateHit(req.ip);
-  // التوصيل ديال المورد + ثمن الطلب: نفس الحساب فالداشبورد وفالفلوس
-  q.run('UPDATE orders SET lp_id = ?, delivery_fee = ? WHERE id = ?', lp.id, B.num('beauty_del') + B.num('beauty_lead'), o.id);
+  // التوصيل ديال المورد كيتنقص ملي توصل، وثمن الطلب كيتنقص على كل طلب (حتى اللي ما توصلش): نفس الحساب فالداشبورد وفـ «الفلوس»
+  q.run('UPDATE orders SET lp_id = ?, delivery_fee = ? WHERE id = ?', lp.id, B.num('beauty_del'), o.id);
+  if (B.num('beauty_lead')) q.run("INSERT INTO ledger(user_id, order_id, kind, amount, gross, fees, note) VALUES (?,?,'lead_fee',?,0,?,?)", lp.marketer_id, o.id, -B.num('beauty_lead'), B.num('beauty_lead'), `ثمن الطلب ${o.ref}`);
   q.run('UPDATE landing_pages SET orders_count = orders_count + 1 WHERE id = ?', lp.id);
   const order = q.get('SELECT * FROM orders WHERE id = ?', o.id);
   serverEvents({ pixels: q.all('SELECT * FROM pixels WHERE marketer_id = ? AND active = 1', lp.marketer_id), order, lp, product, req }).catch(() => {});

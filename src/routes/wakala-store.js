@@ -211,7 +211,16 @@ function productBody(s, L, p) {
 
 const r = express.Router();
 const lang = (req, d) => (d.langs.includes(req.query.l) && LANGS[req.query.l]) ? req.query.l : 'ar';
-const visible = (req, s) => s && (s.status === 'live' || (req.user && req.user.role === 'admin'));
+// السيت اللي مازال ماشي «live» كيبان غير للإدارة وللكليان مول المشروع (من الداشبورد ديالو)
+function visible(req, s) {
+  if (!s) return false;
+  if (s.status === 'live') return true;
+  if (!req.user && req.headers.cookie) { try { require('../auth').sessionMiddleware(req, {}, () => {}); } catch {} }
+  const u = req.user;
+  if (!u) return false;
+  if (u.role === 'admin') return true;
+  try { return !!q.get('SELECT 1 FROM wakala_access WHERE project_id = ? AND user_id = ?', s.project_id, u.id); } catch { return false; }
+}
 
 r.get('/wakala/s/:slug/img/:file', (req, res) => {
   const slug = path.basename(String(req.params.slug)), f = path.basename(String(req.params.file));
@@ -501,4 +510,4 @@ async function fetchMedia(slug, m) {
   console.log('wakala media ready', slug, n, 'files');
 }
 
-module.exports = { router: r, admin, getStore, upsertStore, IMG, UI, fetchMedia };
+module.exports = { router: r, admin, getStore, upsertStore, IMG, UI, fetchMedia, visible };

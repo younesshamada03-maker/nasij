@@ -13,7 +13,7 @@ const S2 = require('../wakala/salon-v2');
 const TH = s => (s.d.theme === 's2' ? S2 : S1);
 
 const r = express.Router();
-const salonOf = req => { const s = ST.getStore(req.params.slug); return s && s.d.kind === 'salon' && s.status === 'live' ? s : null; };
+const salonOf = req => { const s = ST.getStore(req.params.slug); return s && s.d.kind === 'salon' && ST.visible(req, s) ? s : null; };
 
 r.get('/wakala/s/:slug', (req, res, next) => {
   const s = salonOf(req); if (!s) return next();

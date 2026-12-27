@@ -15,7 +15,7 @@ const LANGS = ['ar', 'fr', 'en'];
 const carsOf = req => {
   const s = ST.getStore(req.params.slug);
   if (!s || s.d.kind !== 'cars') return null;
-  if (s.status !== 'live' && !(req.user && req.user.role === 'admin')) return null;
+  if (!ST.visible(req, s)) return null;
   s.L = s.d.langs.includes(req.query.l) && LANGS.includes(req.query.l) ? req.query.l : 'ar';
   return s;
 };

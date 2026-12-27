@@ -46,7 +46,8 @@ function productsView(c, L) {
     ${C.phas(p, 'short', L) ? `<label class="f">الوصف القصير<textarea data-k="short" rows="2" maxlength="600">${h(C.pget(p, 'short', L))}</textarea></label>` : ''}
     ${(() => { const k = ['body', 'desc', 'long'].find(x => C.phas(p, x, L)); return k ? `<label class="f">الوصف الكامل<textarea data-k="${k}" rows="4" maxlength="4000">${h(C.pget(p, k, L))}</textarea></label>` : ''; })()}
     <fieldset class="sizes"><legend>الأحجام والأسعار (بالدرهم)</legend>
-      ${(p.sizes || []).map((z, j) => `<div class="szr" data-si="${j}"><input aria-label="الحجم" data-z="l" maxlength="60" value="${h(C.tget(z.l, L))}"><input aria-label="السعر" data-z="price" type="number" min="0" step="1" dir="ltr" value="${h(z.price ?? '')}"><input aria-label="السعر قبل التخفيض" data-z="old" type="number" min="0" step="1" dir="ltr" placeholder="قبل التخفيض" value="${h(z.old ?? '')}"><button type="button" class="btn line sm" data-z-del aria-label="حذف هذا الحجم">×</button></div>`).join('')}
+      <div class="szr szh" aria-hidden="true"><span>الحجم</span><span>السعر</span><span>قبل التخفيض</span><span></span></div>
+      ${(p.sizes || []).map((z, j) => `<div class="szr" data-si="${j}"><input aria-label="الحجم" data-z="l" dir="auto" maxlength="60" value="${h(C.tget(z.l, L))}"><input aria-label="السعر" data-z="price" type="number" min="0" step="1" dir="ltr" value="${h(z.price ?? '')}"><input aria-label="السعر قبل التخفيض" data-z="old" type="number" min="0" step="1" dir="ltr" placeholder="—" value="${h(z.old ?? '')}"><button type="button" class="btn line sm" data-z-del aria-label="حذف هذا الحجم">×</button></div>`).join('')}
       <button type="button" class="btn line sm" data-z-add>+ إضافة حجم</button>
     </fieldset>
     <div class="row"><button type="button" class="btn sm" data-save-prod>حفظ التعديلات</button>

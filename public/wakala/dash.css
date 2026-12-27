@@ -115,6 +115,7 @@ section.grid2{gap:14px}section.grid2>.card{margin:0}
 .sizes{border:1px solid var(--line);border-radius:14px;padding:10px;margin:14px 0 10px;display:flex;flex-direction:column;gap:8px}
 .sizes legend{font-size:14px;font-weight:600;padding:0 6px}
 .szr{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr) auto;gap:6px}
+.szh span{font-size:12px;color:var(--mute);font-weight:600;padding:0 4px}
 .szr input{border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-height:42px;background:var(--bg);font-size:15px;width:100%}
 .addp .btn{margin-top:16px}
 .tgrp{margin-top:10px!important}

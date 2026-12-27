@@ -78,7 +78,7 @@ const hasDash = u => !!(u && u.role === 'client' && q.get('SELECT 1 FROM wakala_
 const storeOf = pid => { try { return q.get('SELECT id, slug, status FROM wakala_stores WHERE project_id = ?', pid); } catch { return null; } };
 
 // ═════════ الصفحات ديال الكليان ═════════
-const VER = '8';
+const VER = '9';
 const LOGO = '<svg viewBox="0 0 16 26" aria-hidden="true"><rect x="0" y="9" width="3" height="8" rx="1.5"/><rect x="4.3" y="4" width="3" height="18" rx="1.5"/><rect x="8.6" y="0" width="3" height="26" rx="1.5"/><rect x="12.9" y="7" width="3" height="12" rx="1.5"/></svg>';
 function shell(req, title, inner, end = '') {
   return `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">

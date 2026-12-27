@@ -75,7 +75,7 @@
       if (e.target.closest('[data-z-add]')) {
         const box = e.target.closest('.sizes'), row = document.createElement('div');
         row.className = 'szr';
-        row.innerHTML = '<input aria-label="الحجم" data-z="l" maxlength="60"><input aria-label="السعر" data-z="price" type="number" min="0" step="1" dir="ltr"><input aria-label="السعر قبل التخفيض" data-z="old" type="number" min="0" step="1" dir="ltr" placeholder="قبل التخفيض"><button type="button" class="btn line sm" data-z-del aria-label="حذف هذا الحجم">×</button>';
+        row.innerHTML = '<input aria-label="الحجم" data-z="l" dir="auto" maxlength="60"><input aria-label="السعر" data-z="price" type="number" min="0" step="1" dir="ltr"><input aria-label="السعر قبل التخفيض" data-z="old" type="number" min="0" step="1" dir="ltr" placeholder="—"><button type="button" class="btn line sm" data-z-del aria-label="حذف هذا الحجم">×</button>';
         box.insertBefore(row, e.target.closest('[data-z-add]'));
         $('input', row).focus(); return;
       }
@@ -84,7 +84,7 @@
       if (save) {
         const body = { pid, L };
         $$('[data-k]', card).forEach(i => { body[i.dataset.k] = i.value; });
-        body.sizes = $$('.szr', card).map(r => ({ l: $('[data-z="l"]', r).value, price: $('[data-z="price"]', r).value, old: $('[data-z="old"]', r).value }));
+        body.sizes = $$('.szr:not(.szh)', card).map(r => ({ l: $('[data-z="l"]', r).value, price: $('[data-z="price"]', r).value, old: $('[data-z="old"]', r).value }));
         return act(save, () => api('/wakala/dash/api/site/product', body), 'تم حفظ المنتج');
       }
       const mv = e.target.closest('[data-move]');

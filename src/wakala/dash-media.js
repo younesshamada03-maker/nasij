@@ -44,7 +44,7 @@ async function estimate(kind, input) {
   let v = pick(j); if (v == null) v = pick(j.data); if (v == null) v = pick(j.estimate); if (v == null && typeof j === 'number') v = j;
   if (v && typeof v === 'object') v = pick(v);
   const usd = Number(v);
-  if (!r.ok || !Number.isFinite(usd)) console.log('wakala hf estimate', kind, r.status, JSON.stringify(j).slice(0, 400));
+  if (!r.ok || !Number.isFinite(usd)) console.log('wakala hf estimate', kind, r.status, JSON.stringify(j).slice(0, 3000));
   if (!r.ok || !Number.isFinite(usd)) throw new Error('Higgsfield ما عطاش الثمن' + (j.detail ? ': ' + String(typeof j.detail === 'string' ? j.detail : JSON.stringify(j.detail)).slice(0, 160) : ` (${r.status})`));
   return usd;
 }

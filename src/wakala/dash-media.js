@@ -31,7 +31,7 @@ let W = null;
 function base(req) { try { return require('../storage').publicBase(req); } catch { return `${req.protocol}://${req.get('host')}`; } }
 const absUrl = (req, u) => (u ? base(req) + u.replace(/\?.*$/, '') : '');
 function inputFor(kind, b, srcUrl) {
-  if (kind === 'image') return { prompt: C.clip(b.prompt, 2000), image_urls: srcUrl ? [srcUrl] : [], aspect_ratio: IMG_AR.includes(b.ar) ? b.ar : '1:1', resolution: '2k', quality: 'high' };
+  if (kind === 'image') return { prompt: C.clip(b.prompt, 2000), image_urls: srcUrl ? [srcUrl] : [], aspect_ratio: IMG_AR.includes(b.ar) ? b.ar : '1:1', resolution: '2k', quality: b.quality === 'high' ? 'high' : 'medium' };
   return { prompt: C.clip(b.prompt, 2000), image_url: srcUrl, duration: Number(b.duration) === 10 ? 10 : 5, aspect_ratio: VID_AR.includes(b.ar) ? b.ar : '9:16', sound: b.sound === 'on' ? 'on' : 'off' };
 }
 async function estimate(kind, input) {
@@ -41,9 +41,20 @@ async function estimate(kind, input) {
   const r = await fetch(`${b}/estimate/${EP[kind]}`, { method: 'POST', headers: { Authorization: `Key ${creds}`, 'Content-Type': 'application/json' }, body: JSON.stringify(input) });
   const j = await r.json().catch(() => ({}));
   const pick = o => o && typeof o === 'object' ? (o.usd ?? o.cost_usd ?? o.price_usd ?? o.estimated_cost ?? o.cost ?? o.price ?? o.amount) : undefined;
-  let v = pick(j); if (v == null) v = pick(j.data); if (v == null) v = pick(j.estimate); if (v == null && typeof j === 'number') v = j;
-  if (v && typeof v === 'object') v = pick(v);
-  const usd = Number(v);
+  let v = pick(j); if (v == null) v = pick(j.data);
+  let usd = Number(v);
+  if (r.ok && !Number.isFinite(usd) && j.type === 'description') {
+    // Higgsfield كيعطي غير الوصف ديال الثمن: كنحسبوه حنا من الأثمنة اللي فيه
+    const t = String(j.pricing_description || '');
+    if (kind === 'video') {
+      const off = /sound=off\)?\s*:?\s*\$(\d+(?:\.\d+)?)/.exec(t), on = /sound=on\)?\s*:?\s*\$(\d+(?:\.\d+)?)/.exec(t);
+      const rate = input.sound === 'on' ? (on ? Number(on[1]) : 0.1332) : (off ? Number(off[1]) : 0.0666);
+      usd = rate * (Number(input.duration) || 5);
+    } else {
+      // الصورة كتحسب بالـtokens: تقدير محافظ (الإدارة تقدر تبدلو فالإعدادات)
+      usd = input.quality === 'high' ? (Number(setting('wakala_hf_img_hi_usd')) || 0.4) : (Number(setting('wakala_hf_img_med_usd')) || 0.12);
+    }
+  }
   if (!r.ok || !Number.isFinite(usd)) console.log('wakala hf estimate', kind, r.status, JSON.stringify(j).slice(0, 3000));
   if (!r.ok || !Number.isFinite(usd)) throw new Error('Higgsfield ما عطاش الثمن' + (j.detail ? ': ' + String(typeof j.detail === 'string' ? j.detail : JSON.stringify(j.detail)).slice(0, 160) : ` (${r.status})`));
   return usd;
@@ -89,7 +100,7 @@ ${!c.st ? '<p class="card mute">مازال ما عندكش سيت.</p>' : !ready
   <label class="f">شنو بغيتي؟<textarea name="prompt" rows="3" maxlength="2000" required placeholder="${h(tips)}"></textarea></label>
   <div class="grid2">
     <label class="f">الشكل<select name="ar">${(isImg ? [['1:1', 'مربع 1:1 (بوست)'], ['3:4', 'عمودي 3:4'], ['9:16', 'ستوري 9:16'], ['16:9', 'عريض 16:9']] : [['9:16', 'عمودي 9:16 (ريلز/تيكتوك)'], ['1:1', 'مربع 1:1'], ['16:9', 'عريض 16:9']]).map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}</select></label>
-    ${isImg ? '' : `<label class="f">المدة<select name="duration"><option value="5">5 ثواني</option><option value="10">10 ثواني</option></select></label>
+    ${isImg ? `<label class="f">الجودة<select name="quality"><option value="medium">عادية (للبوستات والسيت)</option><option value="high">عالية (تفاصيل أكثر، أغلى)</option></select></label>` : `<label class="f">المدة<select name="duration"><option value="5">5 ثواني</option><option value="10">10 ثواني</option></select></label>
     <label class="f">الصوت<select name="sound"><option value="off">بلا صوت</option><option value="on">بالصوت (كيتصاوب مع الفيديو)</option></select></label>`}
   </div>
   <div class="row"><button type="button" class="btn ghost" data-est>شحال غادي يكلف؟</button><span class="price" data-price aria-live="polite"></span>

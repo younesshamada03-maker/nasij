@@ -163,7 +163,7 @@ function designStyle(d) {
 }
 
 // ═════════ الصفحة ديال الداشبورد بالتابات ═════════
-const VER = '5';
+const VER = '6';
 const LOGO = '<svg viewBox="0 0 16 26" aria-hidden="true"><rect x="0" y="9" width="3" height="8" rx="1.5"/><rect x="4.3" y="4" width="3" height="18" rx="1.5"/><rect x="8.6" y="0" width="3" height="26" rx="1.5"/><rect x="12.9" y="7" width="3" height="12" rx="1.5"/></svg>';
 const TABS = [['home', 'الرئيسية', ''], ['orders', 'الطلبات', '/orders'], ['site', 'السيت', '/site'], ['agent', 'المساعد', '/agent'], ['photos', 'التصاور', '/photos'], ['videos', 'الفيديوهات', '/videos'], ['ads', 'الإعلانات', '/ads']];
 function page(req, c, tab, title, inner, opts = {}) {

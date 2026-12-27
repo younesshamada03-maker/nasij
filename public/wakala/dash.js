@@ -228,7 +228,7 @@
   if (gen) {
     const kind = gen.dataset.gen, priceEl = $('[data-price]', gen), go = $('[data-go]', gen), est = $('[data-est]', gen);
     let quoted = 0;
-    const body = () => { const fd = new FormData(gen); return { kind, prompt: fd.get('prompt'), src: fd.get('src') || '', ar: fd.get('ar'), duration: fd.get('duration'), sound: fd.get('sound') }; };
+    const body = () => { const fd = new FormData(gen); return { kind, prompt: fd.get('prompt'), src: fd.get('src') || '', ar: fd.get('ar'), duration: fd.get('duration'), sound: fd.get('sound'), quality: fd.get('quality') }; };
     gen.addEventListener('input', () => { go.hidden = true; priceEl.textContent = ''; quoted = 0; });
     $('[data-gen-up]', gen).addEventListener('change', async e => {
       const inp = e.target, f = inp.files[0]; if (!f) return;

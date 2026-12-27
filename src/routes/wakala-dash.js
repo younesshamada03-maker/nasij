@@ -78,7 +78,7 @@ const hasDash = u => !!(u && u.role === 'client' && q.get('SELECT 1 FROM wakala_
 const storeOf = pid => { try { return q.get('SELECT id, slug, status FROM wakala_stores WHERE project_id = ?', pid); } catch { return null; } };
 
 // ═════════ الصفحات ديال الكليان ═════════
-const VER = '5';
+const VER = '6';
 const LOGO = '<svg viewBox="0 0 16 26" aria-hidden="true"><rect x="0" y="9" width="3" height="8" rx="1.5"/><rect x="4.3" y="4" width="3" height="18" rx="1.5"/><rect x="8.6" y="0" width="3" height="26" rx="1.5"/><rect x="12.9" y="7" width="3" height="12" rx="1.5"/></svg>';
 function shell(req, title, inner, end = '') {
   return `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -255,6 +255,8 @@ function adminSettingsCard(req) {
   <form method="post" action="/admin/wakala/dash/settings" class="form" style="max-width:420px">${csrfInput(req)}
   <label>سعر الدولار بالدرهم<input name="rate" type="number" step="0.01" min="1" max="100" value="${h(rate())}" dir="ltr"></label>
   <label>النسبة ديال الوكالة (الثمن = التكلفة × هاد الرقم)<input name="markup" type="number" step="0.1" min="1" max="20" value="${h(markup())}" dir="ltr"></label>
+  <label>تقدير التكلفة ديال تصويرة Higgsfield بجودة عادية ($)<input name="img_med" type="number" step="0.001" min="0.001" max="5" value="${h(Number(setting('wakala_hf_img_med_usd')) || 0.12)}" dir="ltr"></label>
+  <label>تقدير التكلفة ديال تصويرة بجودة عالية ($)<input name="img_hi" type="number" step="0.001" min="0.001" max="5" value="${h(Number(setting('wakala_hf_img_hi_usd')) || 0.4)}" dir="ltr"></label>
   <label>واتساب الوكالة (للشحن)<input name="wa" dir="ltr" inputmode="tel" maxlength="20" value="${h(setting('wakala_agency_whatsapp') || '')}" placeholder="2126XXXXXXXX"></label>
   <button class="btn">حفظ</button></form></div>`;
 }
@@ -269,6 +271,7 @@ admin.post('/settings', (req, res) => {
   const rt = Number(b.rate), mk = Number(b.markup);
   if (!(rt >= 1 && rt <= 100) || !(mk >= 1 && mk <= 20)) return redirectMsg(res, '/admin/wakala', 'الأرقام ماشي صحيحين', true);
   setSetting('wakala_usd_mad', rt); setSetting('wakala_markup', mk);
+  for (const [k, f] of [['img_med', 'wakala_hf_img_med_usd'], ['img_hi', 'wakala_hf_img_hi_usd']]) { const v = Number(b[k]); if (v > 0 && v <= 5) setSetting(f, v); }
   setSetting('wakala_agency_whatsapp', String(b.wa || '').replace(/\D/g, '').slice(0, 15));
   audit(req.user.id, 'wakala_prices', { rate: rt, markup: mk });
   redirectMsg(res, '/admin/wakala', 'تحفظو الأثمنة');

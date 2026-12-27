@@ -537,3 +537,30 @@ html[dir=rtl] .ch-ph .small{inset-inline-end:auto;inset-inline-start:0}
   .rx-h{border-radius:999px 999px 20px 20px;flex-basis:calc((100% - 18px)/2)}
 }
 @media (max-width:600px){.rx-h{flex-basis:100%}}
+/* صفحة كتبيع (هوك، مقارنة، اختبار، دعوة) */
+#buy{scroll-margin-top:110px}
+.sx-hook{padding:56px 0 30px;text-align:center}
+.sx-k{justify-content:center}
+.sx-h{font-size:clamp(1.9rem,4.6vw,3.2rem);line-height:1.25;color:var(--ink);margin:0 0 14px}
+.sx-sub{font-size:clamp(1.05rem,1.9vw,1.25rem);color:var(--ink2);max-width:46ch;margin:0 auto 26px;line-height:1.8}
+.sx-pts{list-style:none;margin:0 auto;padding:0;display:grid;gap:10px;max-width:560px;text-align:start}
+.sx-pts li{display:flex;gap:12px;align-items:center;background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:13px 16px;font-weight:600;font-size:1rem}
+.sx-ck{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--saf);color:#fff;font-size:.8rem;font-weight:700}
+.sx-x{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:#e8e4ec;color:var(--mute);font-size:.75rem;font-weight:700}
+.sx-vs{padding:46px 0}
+.sx-vs-in{display:grid;grid-template-columns:1fr 1fr;gap:18px;max-width:900px;margin:0 auto}
+.sx-bad,.sx-good{border-radius:24px;padding:24px 22px}
+.sx-bad{background:#efecf1;color:var(--ink2)}
+.sx-good{background:var(--paper);border:2px solid var(--saf);box-shadow:0 24px 50px -30px rgba(176,30,26,.45)}
+.sx-bad h3,.sx-good h3{font-size:1.15rem;margin-bottom:14px}
+.sx-good h3{color:var(--saf)}
+.sx-bad ul,.sx-good ul{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.sx-bad li,.sx-good li{display:flex;gap:10px;align-items:flex-start;font-size:.96rem;line-height:1.6}
+.sx-proof{padding:50px 0;background:var(--cro2)}
+.sx-steps{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.sx-steps li{display:flex;gap:14px;align-items:center;background:var(--paper);border-radius:18px;padding:16px 18px;font-size:1rem}
+.sx-steps b{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--cro);color:#fff;font-family:var(--fd)}
+.sx-cta{padding:56px 0 70px;text-align:center}
+.sx-cta h2{font-size:clamp(1.5rem,3.4vw,2.3rem)}
+.sx-cta p{color:var(--ink2);margin:0 0 22px}
+@media (max-width:760px){.sx-vs-in{grid-template-columns:1fr}.sx-hook{padding-top:40px}}

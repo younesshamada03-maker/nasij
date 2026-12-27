@@ -89,7 +89,7 @@ function shell(s, title, body, extra) {
 <meta name="description" content="${esc(t(d.hero.sub))}"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(t(d.hero.sub))}">${pic(s, d.hero.img) ? `<meta property="og:image" content="${pic(s, d.hero.img)}">` : ''}
 ${(d.langs || []).map(x => `<link rel="alternate" hreflang="${x}" href="${base}${self}${x === 'ar' ? '' : '?l=' + x}">`).join('')}
 <link rel="preload" href="/static/wakala/fonts/ReemKufi-700-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/static/wakala/fonts/reemkufi.css?v=1"><link rel="stylesheet" href="/static/wakala/fonts/fonts.css?v=2"><link rel="stylesheet" href="/static/wakala/fonts/instrument.css?v=1">
-<link rel="stylesheet" href="/static/wakala/store10.css?v=4"></head>
+<link rel="stylesheet" href="/static/wakala/store10.css?v=5"></head>
 <body class="v10" data-l="${L}">
 <canvas class="snow" aria-hidden="true"></canvas>
 <a class="skip" href="#main">${esc(U.skip)}</a>
@@ -280,6 +280,26 @@ ${story(s, d)}
 <details class="refs"><summary>${esc(U.sources)} (${Object.keys(d.refs).length})</summary><ol dir="ltr">${Object.values(d.refs).map(r => `<li><a href="${esc(r.url)}" target="_blank" rel="noopener nofollow">${esc(r.t)}</a></li>`).join('')}</ol></details></div></section>`;
 }
 
+// صفحة كتبيع (النسخة 3، الدفعة 2): هوك، مقارنة، اختبار، أسئلة، دعوة للطلب. كتبان غير إلا كانت p.hook.
+function sellTop(s, p) {
+  if (!p.hook) return '';
+  const h = p.hook;
+  return `<section class="sx-hook"><div class="wrap narrow">
+  ${h.k ? `<p class="kicker sx-k">${CROCUS}<span>${esc(t(h.k))}</span></p>` : ''}<h2 class="sx-h" data-rv>${esc(t(h.h))}</h2>
+  ${h.sub ? `<p class="sx-sub" data-rv>${esc(t(h.sub))}</p>` : ''}
+  ${h.pts && h.pts.length ? `<ul class="sx-pts">${h.pts.map((x, i) => `<li data-rv style="--d:${i}"><span class="sx-ck">✓</span><span>${esc(t(x))}</span></li>`).join('')}</ul>` : ''}
+</div></section>
+${p.vs ? `<section class="sx-vs"><div class="wrap">${sec('', '', t(p.vs.h), '')}<div class="sx-vs-in">
+  <div class="sx-bad" data-rv><h3>${esc(t(p.vs.badH))}</h3><ul>${p.vs.bad.map(x => `<li><span class="sx-x">✕</span>${esc(t(x))}</li>`).join('')}</ul></div>
+  <div class="sx-good" data-rv><h3>${esc(t(p.vs.goodH))}</h3><ul>${p.vs.good.map(x => `<li><span class="sx-ck">✓</span>${esc(t(x))}</li>`).join('')}</ul></div>
+</div></div></section>` : ''}`;
+}
+function sellEnd(s, p) {
+  if (!p.hook) return '';
+  return `${p.proof ? `<section class="sx-proof"><div class="wrap narrow">${sec('', t(p.proof.k), t(p.proof.h), '')}<ol class="sx-steps">${p.proof.steps.map((x, i) => `<li data-rv style="--d:${i}"><b>${i + 1}</b><span>${esc(t(x))}</span></li>`).join('')}</ol></div></section>` : ''}
+${p.pfaq && p.pfaq.length ? `<section class="faq sx-faq"><div class="wrap narrow">${sec('', '', U.faq, '')}${p.pfaq.map((x, i) => `<details data-rv style="--d:${i}"${i ? '' : ' open'}><summary>${esc(t(x.q))}</summary><p>${esc(t(x.a))}</p></details>`).join('')}</div></section>` : ''}
+${p.cta ? `<section class="sx-cta"><div class="wrap narrow"><h2 data-rv>${esc(t(p.cta.h))}</h2>${p.cta.sub ? `<p data-rv>${esc(t(p.cta.sub))}</p>` : ''}<a class="bt big" href="#buy"><span>${esc(U.now)}</span></a></div></section>` : ''}`;
+}
 // صفحة المنتج الغنية (النسخة 3): المذاق، شنو كيدير ف الجسم، المواد والفيتامينات، لمن كيصلح.
 // كتبان غير إلا كانت هاد الحقول فالمنتج، النسخة 1 ما فيهاش وكتبقى كيف هيا.
 function rich(s, p) {
@@ -320,7 +340,7 @@ function product(s, p) {
   </div>
   <div class="pd-b"><p class="lat" dir="ltr">${esc(p.latin || '')}</p><h1>${esc(t(p.name))}</h1>${stars(p.rating)}<p class="lead">${esc(t(p.short))}</p>
   ${p.contents && p.contents.length ? `<ul class="contents">${p.contents.map(x => `<li>${icon('gift')}${esc(t(x))}</li>`).join('')}</ul>` : ''}
-  <form class="buy" data-buy="${p.id}">
+  <form class="buy" id="buy" data-buy="${p.id}">
     ${p.sizes.length > 1 ? `<fieldset class="sizes"><legend>${esc(U.size)}</legend>${p.sizes.map((z, i) => `<label><input type="radio" name="size" value="${i}"${i ? '' : ' checked'}><span><em>${esc(t(z.l))}</em><b>${money(z.price)}</b>${z.old > z.price ? `<s>${z.old}</s>` : ''}</span></label>`).join('')}</fieldset>`
       : `<p class="price big">${money(z0.price)}${z0.old > z0.price ? ` <s>${z0.old}</s> <span class="off" dir="ltr">−${pct(z0)}%</span>` : ''}</p><p class="mute size-l">${esc(t(z0.l))}</p><input type="hidden" name="size" value="0">`}
     <div class="qty"><span>${esc(U.qty)}</span><button type="button" data-q="-1" aria-label="−">−</button><input name="qty" value="1" inputmode="numeric" aria-label="${esc(U.qty)}"><button type="button" data-q="1" aria-label="+">+</button></div>
@@ -329,12 +349,14 @@ function product(s, p) {
   </form>
   </div>
 </div></div></section>
-${p.body ? `<section class="crave"><div class="wrap narrow"><p data-rv>${esc(t(p.body))}</p></div></section>` : ''}
+${p.body && !p.hook ? `<section class="crave"><div class="wrap narrow"><p data-rv>${esc(t(p.body))}</p></div></section>` : ''}
+${sellTop(s, p)}
 ${rich(s, p)}
-${p.angles && p.angles.length ? `<section class="angles-s"><div class="wrap">${sec('', '', U.whyIt, '')}<div class="angles">${p.angles.map((a, i) => `<article class="ang" data-rv style="--d:${i}">${icon(a.icon || 'leaf')}<h3>${esc(t(a.t))}</h3>${a.d ? `<p>${esc(t(a.d))}</p>` : ''}</article>`).join('')}</div></div></section>` : ''}
+${sellEnd(s, p)}
+${!p.hook && p.angles && p.angles.length ? `<section class="angles-s"><div class="wrap">${sec('', '', U.whyIt, '')}<div class="angles">${p.angles.map((a, i) => `<article class="ang" data-rv style="--d:${i}">${icon(a.icon || 'leaf')}<h3>${esc(t(a.t))}</h3>${a.d ? `<p>${esc(t(a.d))}</p>` : ''}</article>`).join('')}</div></div></section>` : ''}
 <section class="pd-more"><div class="wrap pd-more-in">
   ${inc.length ? `<div><h2 data-rv>${esc(U.box)}</h2><ul class="inc">${inc.map(x => `<li><a href="${href(s, x)}">${cut(s, x, 'inc-cut', false, t(x.name))}<span>${esc(t(x.name))}</span></a></li>`).join('')}</ul></div>` : ''}
-  ${p.science && p.science.length ? `<div><h2 data-rv>${esc(U.science)}</h2>${facts(d, p.science)}</div>` : ''}
+  ${!p.hook && p.science && p.science.length ? `<div><h2 data-rv>${esc(U.science)}</h2>${facts(d, p.science)}</div>` : ''}
   ${p.comp && p.comp.length ? `<div><h2 data-rv>${esc(U.comp)}</h2><dl class="comp" data-rv>${p.comp.map(([k, v]) => `<div><dt>${esc(t(k))}</dt><dd>${esc(t(v))}</dd></div>`).join('')}</dl></div>` : ''}
   ${p.use && p.use.length ? `<div><h2 data-rv>${esc(U.use)}</h2><ul class="use">${p.use.map((x, i) => `<li data-rv style="--d:${i}">${icon('sun')}<span>${esc(t(x))}</span></li>`).join('')}</ul></div>` : ''}
 </div></section>

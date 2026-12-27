@@ -89,7 +89,7 @@ function shell(s, title, body, extra) {
 <meta name="description" content="${esc(t(d.hero.sub))}"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(t(d.hero.sub))}">${pic(s, d.hero.img) ? `<meta property="og:image" content="${pic(s, d.hero.img)}">` : ''}
 ${(d.langs || []).map(x => `<link rel="alternate" hreflang="${x}" href="${base}${self}${x === 'ar' ? '' : '?l=' + x}">`).join('')}
 <link rel="preload" href="/static/wakala/fonts/ReemKufi-700-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/static/wakala/fonts/reemkufi.css?v=1"><link rel="stylesheet" href="/static/wakala/fonts/fonts.css?v=2"><link rel="stylesheet" href="/static/wakala/fonts/instrument.css?v=1">
-<link rel="stylesheet" href="/static/wakala/store10.css?v=5">${d.lp ? '<link rel="stylesheet" href="/static/wakala/fonts/alexandria.css?v=1"><link rel="stylesheet" href="/static/wakala/store10lp.css?v=3">' : ''}</head>
+<link rel="stylesheet" href="/static/wakala/store10.css?v=5">${d.lp ? '<link rel="stylesheet" href="/static/wakala/fonts/alexandria.css?v=1"><link rel="stylesheet" href="/static/wakala/store10lp.css?v=4">' : ''}</head>
 <body class="v10" data-l="${L}"${d.lp ? ' data-lp' : ''}>
 <canvas class="snow" aria-hidden="true"></canvas>
 <a class="skip" href="#main">${esc(U.skip)}</a>
@@ -369,7 +369,7 @@ ${p.vs ? `<section class="lp-vs"><div class="wrap"><div class="lp-hd"><h2 class=
   <div class="lp-good" data-rv><h3>${esc(t(p.vs.goodH))}</h3><ul>${p.vs.good.map(x => `<li><i>✓</i>${esc(t(x))}</li>`).join('')}</ul></div>
 </div></div></section>` : ''}
 ${p.nutrients && p.nutrients.length ? `<section class="lp-nu"><div class="wrap"><div class="lp-hd"><h2 class="lp-h2" data-rv>${esc(U.nutriH)}</h2>${p.per ? `<p class="lp-per">${esc(t(p.per))}</p>` : ''}</div>
-<ul class="lp-nu-g">${p.nutrients.map((n, i) => `<li data-rv style="--d:${i}"><b dir="ltr">${esc(t(n.v) || '•')}</b><span>${esc(t(n.k))}</span><small>${esc(t(n.d))}</small></li>`).join('')}</ul></div></section>` : ''}
+<ul class="lp-nu-g">${p.nutrients.map((n, i) => `<li data-rv style="--d:${i}"><b dir="auto"${/\d/.test(t(n.v) || '') ? '' : ' class="w"'}>${esc(t(n.v) || '•')}</b><span>${esc(t(n.k))}</span><small>${esc(t(n.d))}</small></li>`).join('')}</ul></div></section>` : ''}
 ${p.suits && p.suits.length ? `<section class="lp-su"><div class="wrap"><div class="lp-hd"><h2 class="lp-h2" data-rv>${esc(U.suitsH)}</h2></div><ul class="lp-su-l">${p.suits.map((x, i) => `<li data-rv style="--d:${i}">${icon('heart')}<span>${esc(t(x))}</span></li>`).join('')}</ul></div></section>` : ''}
 ${p.proof ? `<section class="lp-proof"><div class="wrap"><div class="lp-hd"><p class="lp-chip">${CROCUS}<span>${esc(t(p.proof.k))}</span></p><h2 class="lp-h2" data-rv>${esc(t(p.proof.h))}</h2></div><ol>${p.proof.steps.map((x, i) => `<li data-rv style="--d:${i}"><b>${i + 1}</b><span>${esc(t(x))}</span></li>`).join('')}</ol></div></section>` : ''}
 ${p.pfaq && p.pfaq.length ? `<section class="lp-faq"><div class="wrap narrow"><div class="lp-hd"><h2 class="lp-h2" data-rv>${esc(U.faq)}</h2></div>${p.pfaq.map((x, i) => `<details data-rv style="--d:${i}"${i ? '' : ' open'}><summary>${esc(t(x.q))}</summary><p>${esc(t(x.a))}</p></details>`).join('')}</div></section>` : ''}

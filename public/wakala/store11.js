@@ -1,16 +1,10 @@
-// النسخة 11 (آيت بوولي، نسخة 2، «2030»): الأفلام مع السكرول، 3D tilt، الكتبة كلمة بكلمة، الغبرة الذهبية. السلة والطلب فـ store.js.
+// النسخة 11 (آيت بوولي، نسخة 2، «زعفران الليل»): حركة هادية، الفيديوهات كيخدمو غير ملي كيبانو. السلة والطلب فـ store.js.
 (function () {
   'use strict';
   const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
   const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const W = window.WK || {};
 
-  // الكتبة الكبيرة: كل كلمة كتطلع بوحدها (كلمات ماشي حروف باش العربية تبقى مربوطة)
-  document.querySelectorAll('[data-split]').forEach(el => {
-    const words = el.textContent.trim().split(/\s+/);
-    el.innerHTML = words.map((w, i) => `<span class="w"><span style="--w:${i}">${w.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]))}</span></span>`).join(' ');
-    if (!el.hasAttribute('data-rv')) el.setAttribute('data-rv', '');
-  });
   // الظهور مع السكرول
   const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' }) : null;
   $$('[data-rv]').forEach(el => io ? io.observe(el) : el.classList.add('in'));
@@ -31,46 +25,6 @@
     } else if (v.src) v.pause();
   }), { rootMargin: '120px' }) : null;
   $$('video[data-src]').forEach(v => { const d = v.dataset; if (d.poster && !v.poster) v.poster = MOB ? (d.posterM || d.poster) : d.poster; vio ? vio.observe(v) : (v.src = d.src); });
-
-  // الأفلام: التقدم ديال السكرول (--p من 0 حتى 1) كيحرك الفيديو والعنوان والمنتوجات
-  const films = $$('[data-film], .hero');
-  if (films.length && !RM) {
-    let tick = false;
-    const upd = () => {
-      tick = false; const H = innerHeight;
-      films.forEach(f => { const r = f.getBoundingClientRect(); if (r.bottom < -50 || r.top > H + 50) return; const span = Math.max(1, r.height - H * .35); const p = Math.min(1, Math.max(0, (H * .65 - r.top) / span)); f.style.setProperty('--p', p.toFixed(3)); });
-    };
-    addEventListener('scroll', () => { if (!tick) { tick = true; requestAnimationFrame(upd); } }, { passive: true });
-    addEventListener('resize', upd); upd();
-  }
-
-  // 3D: المنتوجات كيميلو مع الماوس (فالحاسوب)، وفالتيليفون كيتحركو بشوية مع السكرول
-  const fine = matchMedia('(hover:hover) and (pointer:fine)').matches;
-  if (!RM && fine) {
-    $$('.tilt').forEach(el => {
-      el.addEventListener('pointermove', e => { const r = el.getBoundingClientRect(); const x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5; el.style.setProperty('--rx', (-y * 14).toFixed(2) + 'deg'); el.style.setProperty('--ry', (x * 18).toFixed(2) + 'deg'); el.style.setProperty('--mx', ((x + .5) * 100).toFixed(1) + '%'); el.style.setProperty('--my', ((y + .5) * 100).toFixed(1) + '%'); });
-      el.addEventListener('pointerleave', () => { el.style.setProperty('--rx', '0deg'); el.style.setProperty('--ry', '0deg'); });
-    });
-    const gl = $('.glow');
-    if (gl) addEventListener('pointermove', e => { gl.style.transform = `translate3d(${e.clientX - 260}px,${e.clientY - 260}px,0)`; gl.style.opacity = '1'; }, { passive: true });
-  }
-
-  // الغبرة الذهبية (خفيفة، كتوقف ملي الصفحة مخبية)
-  const cv = $('canvas.dust');
-  if (cv && !RM) {
-    const ctx = cv.getContext('2d'); let w, h, ps = [];
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-    const size = () => { w = cv.width = innerWidth * dpr; h = cv.height = innerHeight * dpr; const n = Math.round(Math.min(MOB ? 22 : 48, innerWidth / 28)); ps = Array.from({ length: n }, () => ({ x: Math.random() * w, y: Math.random() * h, r: (Math.random() * 1.4 + .5) * dpr, s: (Math.random() * .25 + .08) * dpr, a: Math.random() * 6.3, o: Math.random() * .5 + .25 })); };
-    size(); addEventListener('resize', size);
-    const draw = () => {
-      if (!document.hidden) {
-        ctx.clearRect(0, 0, w, h);
-        for (const q of ps) { q.y -= q.s; q.a += .012; q.x += Math.sin(q.a) * .3 * dpr; if (q.y < -6) { q.y = h + 6; q.x = Math.random() * w; } const g = .5 + .5 * Math.sin(q.a * 2); ctx.beginPath(); ctx.arc(q.x, q.y, q.r, 0, 7); ctx.fillStyle = `rgba(233,187,102,${(q.o * g).toFixed(3)})`; ctx.fill(); }
-      }
-      requestAnimationFrame(draw);
-    };
-    requestAnimationFrame(draw);
-  }
 
   // اللغات
   const lang = $('[data-lang]');
@@ -169,40 +123,4 @@
     }, true);
   }
 
-  // الفيديو ديال الخلفية: كل قسم عندو مشهد (data-bg)، كيتبدل بشوية ملي كتوصل للقسم
-  const bgv = $('[data-bgv]');
-  if (bgv) {
-    const sc = {}; $$('.bgv-s', bgv).forEach(el => { sc[el.dataset.k] = el; });
-    const mob = matchMedia('(max-width:760px)').matches;
-    const cn = navigator.connection || {};
-    const lite = RM || cn.saveData || /(^|-)2g$/.test(cn.effectiveType || '');
-    let cur = null, tmo = null;
-    const load = el => {
-      if (!el || el.dataset.ready) return;
-      el.dataset.ready = '1';
-      const v = $('video', el), p = mob ? v.dataset.posterM : v.dataset.poster;
-      if (p) el.style.backgroundImage = `url("${p}")`;
-      if (!lite) { const wb = !h264 && v.dataset.webm; v.src = wb ? ((mob ? v.dataset.webmM : v.dataset.webm) || v.dataset.webm) : ((mob ? v.dataset.srcM : v.dataset.src) || v.dataset.src); v.load(); }
-    };
-    const on = k => {
-      const el = sc[k]; if (!el || k === cur) return;
-      load(el);
-      Object.values(sc).forEach(x => x.classList.toggle('on', x === el));
-      const v = $('video', el);
-      if (!lite && v.src) { const pr = v.play(); if (pr && pr.catch) pr.catch(() => {}); }
-      clearTimeout(tmo);
-      tmo = setTimeout(() => Object.values(sc).forEach(x => { if (x !== el) { const o = $('video', x); if (o && !o.paused) o.pause(); } }), 1800);
-      cur = k;
-    };
-    const parts = $$('[data-bg]');
-    const first = parts[0] ? parts[0].dataset.bg : Object.keys(sc)[0];
-    on(sc[first] ? first : Object.keys(sc)[0]);
-    if ('IntersectionObserver' in window) {
-      const bio = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) on(e.target.dataset.bg); }), { rootMargin: '-48% 0px -48% 0px' });
-      parts.forEach(p => bio.observe(p));
-    }
-    // المشهد الجاي كيتحمّل من قبل باش ما يبانش فراغ
-    if (!lite) setTimeout(() => { const ks = [...new Set(parts.map(p => p.dataset.bg))]; ks.slice(0, 3).forEach(k => load(sc[k])); }, 2500);
-    document.addEventListener('visibilitychange', () => { const el = sc[cur]; const v = el && $('video', el); if (!v || lite) return; if (document.hidden) v.pause(); else { const pr = v.play(); if (pr && pr.catch) pr.catch(() => {}); } });
-  }
 })();

@@ -427,6 +427,8 @@ setTimeout(() => {
       desc: 'التعاونية الفلاحية آيت بوولي متعددة الخدمات (إقليم أزيلال، شريك جيوبارك مكون): زعفران بيو، جوز ولوز، زيوت، عسل بجميع أنواعه، أملو، أعشاب وتيزانات، طواجن وأواني الطين. سابع كليان للوكالة، 8 لغات، الأثمنة تقديرية.', source: 'claude-chat 2026-12-27 (ait-bououlli v10)' });
     seedClient(seedDir, setting, setSetting, { file: 'ait-bououlli-v2.json', key: 'wakala_store_ait_bououlli_v2', name: 'تعاونية آيت بوولي (نسخة 2)', city: 'آيت بوولي، أزيلال',
       desc: 'تعاونية آيت بوولي، النسخة 2: ثيم «ليل الأطلس» غامق بفيديو كيتحرك فالخلفية وكيتبدل مع كل قسم (حقل الزعفران، ثلج الأطلس، العسل، الجوز، الطين). نفس المنتوجات والأثمنة ديال النسخة 1.', source: 'claude-chat 2026-12-27 (ait-bououlli v11)' });
+    seedClient(seedDir, setting, setSetting, { file: 'ait-bououlli-v3.json', key: 'wakala_store_ait_bououlli_v3', name: 'تعاونية آيت بوولي (نسخة 3)', city: 'آيت بوولي، أزيلال',
+      desc: 'تعاونية آيت بوولي، النسخة 3: نفس تصميم النسخة 1، وكل منتج عندو صفحة كاملة: المذاق، شنو كيدير ف الجسم مع الدراسات، المواد والفيتامينات، ولمن كيصلح، ب 8 لغات.', source: 'claude-chat 2026-12-27 (ait-bououlli v3 rich copy)' });
     seedClient(seedDir, setting, setSetting, { file: 'terroir-azilal-v2.json', key: 'wakala_store_terroir_azilal_v2', name: 'تيروار أزيلال (نسخة 2)', city: 'أزيلال',
       desc: 'تيروار أزيلال، النسخة 2: ديزاين «متحف الجوراسي» مستوحى من متحف أزيلال وجيوبارك مكون (الديناصورات، الآثار، طبقات الزمن، خريطة المواقع، مناظر الإقليم). نفس المنتوجات، الأثمنة مؤقتة.', source: 'claude-chat 2026-12-25 (terroir v9)' });
   } catch (e) { console.error('wakala store seed', e.message); }

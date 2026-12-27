@@ -89,7 +89,7 @@ function shell(s, title, body, extra) {
 <meta name="description" content="${esc(t(d.hero.sub))}"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(t(d.hero.sub))}">${pic(s, d.hero.img) ? `<meta property="og:image" content="${pic(s, d.hero.img)}">` : ''}
 ${(d.langs || []).map(x => `<link rel="alternate" hreflang="${x}" href="${base}${self}${x === 'ar' ? '' : '?l=' + x}">`).join('')}
 <link rel="preload" href="/static/wakala/fonts/ReemKufi-700-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/static/wakala/fonts/reemkufi.css?v=1"><link rel="stylesheet" href="/static/wakala/fonts/fonts.css?v=2"><link rel="stylesheet" href="/static/wakala/fonts/instrument.css?v=1">
-<link rel="stylesheet" href="/static/wakala/store10.css?v=2"></head>
+<link rel="stylesheet" href="/static/wakala/store10.css?v=3"></head>
 <body class="v10" data-l="${L}">
 <canvas class="snow" aria-hidden="true"></canvas>
 <a class="skip" href="#main">${esc(U.skip)}</a>
@@ -280,6 +280,25 @@ ${story(s, d)}
 <details class="refs"><summary>${esc(U.sources)} (${Object.keys(d.refs).length})</summary><ol dir="ltr">${Object.values(d.refs).map(r => `<li><a href="${esc(r.url)}" target="_blank" rel="noopener nofollow">${esc(r.t)}</a></li>`).join('')}</ol></details></div></section>`;
 }
 
+// صفحة المنتج الغنية (النسخة 3): المذاق، شنو كيدير ف الجسم، المواد والفيتامينات، لمن كيصلح.
+// كتبان غير إلا كانت هاد الحقول فالمنتج، النسخة 1 ما فيهاش وكتبقى كيف هيا.
+function rich(s, p) {
+  if (!(p.taste || (p.helps && p.helps.length) || (p.nutrients && p.nutrients.length) || (p.suits && p.suits.length))) return '';
+  const d = s.d, gal = (p.gal && p.gal.length ? p.gal : [p.img]).filter(k => pic(s, k));
+  const ph = gal[1] || gal[0] || p.img;
+  const ref = r => (r && d.refs[r] ? `<a class="rx-ref" href="${esc(d.refs[r].url)}" target="_blank" rel="noopener nofollow">${icon('seal')}<span>${esc(U.study)}</span></a>` : '');
+  return `${p.taste ? `<section class="rx-taste"><div class="wrap rx-taste-in">
+  <div class="rx-tf" data-rv><div class="arch rx-arch">${img(s, ph, '', 'im')}</div>${cutU(s, p) ? cut(s, p, 'rx-cut', false, '') : ''}</div>
+  <div class="rx-tt">${sec('', U.tasteK, U.tasteH, '')}<p class="rx-lead" data-rv>${esc(t(p.taste))}</p>
+  ${p.notes && p.notes.length ? `<ul class="rx-notes" data-rv>${p.notes.map(x => `<li>${esc(t(x))}</li>`).join('')}</ul>` : ''}</div>
+</div></section>` : ''}
+${p.helps && p.helps.length ? `<section class="rx-helps"><div class="wrap">${sec('', U.helpsK, U.helpsH, U.helpsSub)}<div class="rx-hg">${p.helps.map((h, i) => `<article class="rx-h" data-rv style="--d:${i}"><div class="rx-hi">${icon(h.icon || 'leaf')}</div><h3>${esc(t(h.t))}</h3><p>${esc(t(h.d))}</p>${ref(h.r)}</article>`).join('')}</div></div></section>` : ''}
+${(p.nutrients && p.nutrients.length) || (p.suits && p.suits.length) ? `<section class="rx-ns"><div class="wrap rx-ns-in">
+  ${p.nutrients && p.nutrients.length ? `<div class="rx-nu"><h2 data-rv>${esc(U.nutriH)}</h2>${p.per ? `<p class="mute rx-per">${esc(t(p.per))}</p>` : ''}<ul class="rx-nl">${p.nutrients.map((n, i) => `<li data-rv style="--d:${i}"><div class="rx-nk"><b>${esc(t(n.k))}</b>${n.v ? `<span dir="ltr">${esc(t(n.v))}</span>` : ''}</div><p>${esc(t(n.d))}</p></li>`).join('')}</ul></div>` : ''}
+  ${p.suits && p.suits.length ? `<div class="rx-su"><h2 data-rv>${esc(U.suitsH)}</h2><ul class="rx-sl">${p.suits.map((x, i) => `<li data-rv style="--d:${i}">${icon('heart')}<span>${esc(t(x))}</span></li>`).join('')}</ul></div>` : ''}
+</div></section>` : ''}`;
+}
+
 function product(s, p) {
   setL(s);
   const d = s.d, base = `/wakala/s/${s.slug}`, c = d.cats.find(x => x.id === p.cat) || {};
@@ -311,6 +330,7 @@ function product(s, p) {
   </div>
 </div></div></section>
 ${p.body ? `<section class="crave"><div class="wrap narrow"><p data-rv>${esc(t(p.body))}</p></div></section>` : ''}
+${rich(s, p)}
 ${p.angles && p.angles.length ? `<section class="angles-s"><div class="wrap">${sec('', '', U.whyIt, '')}<div class="angles">${p.angles.map((a, i) => `<article class="ang" data-rv style="--d:${i}">${icon(a.icon || 'leaf')}<h3>${esc(t(a.t))}</h3>${a.d ? `<p>${esc(t(a.d))}</p>` : ''}</article>`).join('')}</div></div></section>` : ''}
 <section class="pd-more"><div class="wrap pd-more-in">
   ${inc.length ? `<div><h2 data-rv>${esc(U.box)}</h2><ul class="inc">${inc.map(x => `<li><a href="${href(s, x)}">${cut(s, x, 'inc-cut', false, t(x.name))}<span>${esc(t(x.name))}</span></a></li>`).join('')}</ul></div>` : ''}

@@ -11,6 +11,7 @@ const { db, q, DATA_DIR, audit } = require('../db');
 const { hashPassword, verifyPassword, createSession, destroySession, requireRole } = require('../auth');
 const { h, layout, table, csrfInput, redirectMsg } = require('../ui');
 const L = require('../logic');
+const DASH = () => require('./wakala-dash');
 
 db.exec(SCHEMA());
 function SCHEMA() {
@@ -332,7 +333,7 @@ r.post('/wakala/join', (req, res) => {
 });
 
 r.get('/wakala/login', (req, res) => {
-  if (isWakala(req.user)) return res.redirect('/wakala#app');
+  if (isWakala(req.user)) return res.redirect(DASH().hasDash(req.user) ? '/wakala/dashboard' : '/wakala#app');
   res.send(shell(req, 'دخول', `<section class="card authc"><h1>دخل للحساب ديالك</h1><p class="sub">تابع المشروع ديالك وطلب التعديلات.</p>${msg(req)}
 <form method="post" action="/wakala/login">${csrfInput(req)}
 <label class="f">التليفون ولا الإيميل<input name="login" required dir="ltr" autocomplete="username"></label>
@@ -353,7 +354,7 @@ r.post('/wakala/login', (req, res) => {
   tries.delete(req.ip);
   if (req.user) destroySession(req, res);
   createSession(res, u.id, req.secure);
-  res.redirect(303, u.role === 'client' ? '/wakala#app' : u.role === 'admin' ? '/admin/wakala' : '/');
+  res.redirect(303, u.role === 'client' ? (DASH().hasDash(u) ? '/wakala/dashboard' : '/wakala#app') : u.role === 'admin' ? '/admin/wakala' : '/');
 });
 r.post('/wakala/logout', (req, res) => { destroySession(req, res); res.redirect(303, '/wakala'); });
 
@@ -464,7 +465,7 @@ admin.get('/', (req, res) => {
     h(NICHES[p.niche] || '—'), h(STAGES[p.stage] || p.stage), p.nch, `<span class="wk-mute">${h(p.created_at)}</span>`]);
   res.send(layout(req, 'الوكالة', `${CSS}<h1>الوكالة</h1><p class="wk-mute">الكليان اللي تسجلو من <a href="/wakala" target="_blank" rel="noopener">واجهة الوكالة</a> والمشاريع ديالهم.</p>
   <div class="wk-st"><div class="card"><b>${clients}</b>حسابات</div><div class="card"><b>${list.length}</b>مشاريع</div><div class="card"><b>${list.reduce((a, p) => a + p.nch, 0)}</b>طلبات تعديل</div></div>
-  <div class="card">${table(['المشروع', 'المجال', 'فين وصل', 'تعديلات', 'تسجل'], rows, 'مازال حتى مشروع.')}</div>`));
+  <div class="card">${table(['المشروع', 'المجال', 'فين وصل', 'تعديلات', 'تسجل'], rows, 'مازال حتى مشروع.')}</div>${DASH().adminSettingsCard(req)}`));
 });
 admin.get('/:id', (req, res, next) => {
   const p = q.get('SELECT p.*, u.name uname, u.phone uphone, u.email uemail FROM wakala_projects p JOIN users u ON u.id = p.user_id WHERE p.id = ?', Number(req.params.id) || 0);
@@ -481,6 +482,7 @@ admin.get('/:id', (req, res, next) => {
   ${(() => { const a = json(p.analysis, null); return a ? `<div class="card"><h3>شنو فهم الـ AI</h3><p>${h(a.understood)}</p><p class="wk-mute">${h(a.business_type)}${a.sells && a.sells.length ? ' · ' + h(a.sells.join('، ')) : ''}${a.goal ? ' · ' + h(a.goal) : ''}</p></div>` : `<div class="card"><h3>شنو فهم الـ AI</h3><p class="wk-mute">${h({ pending: 'كيخدم…', failed: 'ما خدمش: ' + (p.analysis_error || ''), nokey: 'خاص ANTHROPIC_API_KEY' }[p.analysis_status] || 'مازال')}</p></div>`; })()}
   ${(() => { const r = json(p.research, null); return r ? `<div class="card"><h3>البحث على المنافسين</h3><p>${h(r.summary)}</p><ol class="wk-ol">${r.competitors.map(c => `<li><a href="${h(c.url)}" target="_blank" rel="noopener noreferrer">${h(c.name)}</a> <span class="wk-mute">${h(c.country)}</span><br>${h(c.strong)}</li>`).join('')}</ol></div>` : `<div class="card"><h3>البحث على المنافسين</h3><p class="wk-mute">${h({ pending: 'كيخدم…', failed: 'ما خدمش: ' + (p.research_error || ''), off: 'مسدود حتى توافق على الثمن' }[p.research_status] || 'مازال')}</p><form method="post" action="/admin/wakala/${p.id}/research">${csrfInput(req)}<button class="btn ghost">دير البحث</button></form></div>`; })()}
   ${(() => { const st = q.get('SELECT id, slug, status FROM wakala_stores WHERE project_id = ?', p.id); return st ? `<div class="card"><h3>الستور</h3><p><a href="/wakala/s/${h(st.slug)}" target="_blank" rel="noopener">/wakala/s/${h(st.slug)}</a> · ${st.status === 'live' ? 'منشور' : 'مخبي'} · ${q.get('SELECT COUNT(*) n FROM wakala_orders WHERE store_id = ?', st.id).n} طلبات</p><p><a class="btn ghost" href="/admin/wakala/store/${st.id}">التحكم فالستور والطلبات</a></p></div>` : ''; })()}
+  ${DASH().adminCard(req, p)}
   ${p.description ? `<div class="card"><h3>الكتبة</h3><p>${h(p.description)}</p></div>` : ''}
   ${p.transcript ? `<div class="card"><h3>الأوديو بالكتبة</h3><p>${h(p.transcript)}</p></div>` : ''}
   ${aud.length ? `<div class="card"><h3>الأوديو</h3>${aud.map(f => `<audio controls preload="none" src="/wakala/file/${f.id}"></audio>`).join('')}</div>` : ''}

@@ -1,0 +1,47 @@
+/* الداشبورد ديال كليان الوكالة: تيليفون أولا، ومن بعد PC */
+.dashp .dash{padding-top:28px;padding-bottom:60px}
+.dash .card{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:var(--sh);padding:20px}
+.dash .mute{color:var(--mute);font-size:15px}
+.dash .alert,.dash .okmsg{margin:0 0 16px}
+.dash .note{text-align:start;padding:0 0 12px}
+.dhead{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px;margin-bottom:18px}
+.dhead .kick{color:var(--mute);font-size:14px;margin-bottom:4px}
+.dhead h1{font-size:clamp(26px,5vw,40px)}
+.dhead .links{margin-top:8px}
+.dhead .links a{color:var(--blue2);font-weight:600;font-size:15px}
+.dhead .pick{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mute)}
+.dhead .pick select{min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:0 12px;color:var(--ink)}
+
+.dash .grid{display:grid;grid-template-columns:1fr;gap:14px}
+@media (min-width:860px){.dash .grid{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}}
+.wallet h2,.hist h2{font-size:17px;color:var(--mute);font-weight:600}
+.wallet .big{font-family:"DM Sans",sans-serif;font-size:clamp(36px,8vw,52px);font-weight:700;margin:10px 0 8px;text-align:start;letter-spacing:-.02em}
+.wallet .row{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px}
+.wallet .warnline{color:var(--wait);font-weight:600;font-size:15px}
+.wallet.low{border-color:color-mix(in srgb,var(--wait) 55%,var(--line))}
+.wallet.zero{border-color:color-mix(in srgb,#d93025 55%,var(--line))}
+.wallet.zero .big{color:light-dark(#b3261e,#ff8a80)}
+.wallet.zero .warnline{color:light-dark(#b3261e,#ff8a80)}
+
+.moves{list-style:none;margin:10px 0 0;padding:0;max-height:340px;overflow:auto}
+.moves li{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.moves li:first-child{border-top:0}
+.moves .k{font-size:12px;font-weight:600;border-radius:8px;padding:2px 8px;background:var(--soft);color:var(--mute)}
+.moves .k.topup{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
+.moves .what{font-size:15px;overflow-wrap:anywhere}
+.moves .what small{display:block;color:var(--mute);font-size:12px}
+.moves b{font-family:"DM Sans",sans-serif;font-size:15px;white-space:nowrap}
+.moves b.pos{color:var(--ok)}
+
+.sech{font-size:20px;margin:28px 0 12px}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (min-width:860px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.tile{position:relative;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:var(--sh);display:flex;flex-direction:column;gap:6px}
+.tile svg{width:28px;height:28px;fill:none;stroke:var(--blue2);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tile h3{font-size:16px}
+.tile p{font-size:14px;color:var(--mute);line-height:1.45}
+.tile.soon{opacity:.72}
+.tile .tag{position:absolute;top:12px;inset-inline-end:12px;font-size:11px;font-weight:600;background:var(--soft);color:var(--mute);border-radius:8px;padding:2px 8px}
+@media (max-width:420px){.tile{padding:13px}.tile p{font-size:13px}}
+.dash .authc{margin:30px auto}
+.dash .grid .card,.dash .tiles .tile{margin-top:0}

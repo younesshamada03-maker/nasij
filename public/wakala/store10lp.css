@@ -181,7 +181,15 @@ body[data-lp] .bt{border-radius:var(--r)}
   .lp-gal figure{flex-basis:62%}
   .lp-badge{font-size:.74rem;padding:8px 12px}
   .lp-badge.b1{inset-inline-end:-10%}
-  .lp-ben-g,.lp-vs-in,.lp-proof ol{grid-template-columns:1fr}
+  .lp-vs-in,.lp-proof ol{grid-template-columns:1fr}
+  .lp-ben-g{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+  .lp-b{padding:20px 12px;border-radius:24px}
+  .lp-bi{width:52px;height:52px;margin-bottom:10px}
+  .lp-bi .ic{width:22px;height:22px}
+  .lp-b h3{font-size:.98rem}
+  .lp-bs{font-size:.84rem;margin-bottom:10px}
+  .lp-b summary{padding:7px 12px;font-size:.76rem}
+  .lp-b details p{font-size:.84rem}
   .lp-pts li{padding:18px 10px;font-size:.85rem}
   .lp-nu-g{grid-template-columns:repeat(2,1fr);gap:10px}
   .lp-nu-g li{padding:16px 10px;border-radius:22px}

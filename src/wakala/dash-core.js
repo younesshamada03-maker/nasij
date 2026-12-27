@@ -128,10 +128,11 @@ const FIELD = { t: 'العنوان', title: 'العنوان', d: 'الوصف', d
 function fieldLabel(path) {
   const parts = String(path).split('.').slice(1);
   const out = [];
+  let pend = 0;
   for (let i = 0; i < parts.length; i++) {
     const x = parts[i];
-    if (/^\d+$/.test(x)) { if (out.length) out[out.length - 1] += ' ' + (Number(x) + 1); else out.push('العنصر ' + (Number(x) + 1)); }
-    else out.push(FIELD[x] || x);
+    if (/^\d+$/.test(x)) { if (i === parts.length - 1) out.push('العنصر ' + (Number(x) + 1)); else pend = Number(x) + 1; }
+    else { out.push((FIELD[x] || x) + (pend ? ' ' + pend : '')); pend = 0; }
   }
   return out.join(' · ') || secName(String(path).split('.')[0]);
 }

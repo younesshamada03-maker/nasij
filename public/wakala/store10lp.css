@@ -69,7 +69,8 @@ body[data-lp] .bt{border-radius:var(--r)}
 
 /* التصاور */
 .lp-gal{padding:20px 0 50px}
-.lp-gal-in{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 2px 14px;scrollbar-width:thin}
+.lp-gal-in{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 2px 14px;scrollbar-width:none}
+.lp-gal-in::-webkit-scrollbar{display:none}
 .lp-gal figure{flex:0 0 clamp(200px,26vw,300px);aspect-ratio:3/4;margin:0;border-radius:var(--r) var(--r) 26px 26px;overflow:hidden;scroll-snap-align:center;background:var(--cro2);box-shadow:0 20px 40px -28px rgba(29,25,34,.5)}
 .lp-gal .im{width:100%;height:100%;object-fit:cover;transition:transform 1s var(--ease)}
 .lp-gal figure:hover .im{transform:scale(1.07)}
@@ -175,6 +176,9 @@ body[data-lp] .bt{border-radius:var(--r)}
 @media (max-width:600px){
   .lp-hero{padding-top:12px}
   .lp-vis{max-width:290px}
+  .lp-arch2{max-width:270px}
+  .lp-taste{padding:30px 0}
+  .lp-gal figure{flex-basis:62%}
   .lp-badge{font-size:.74rem;padding:8px 12px}
   .lp-badge.b1{inset-inline-end:-10%}
   .lp-ben-g,.lp-vs-in,.lp-proof ol{grid-template-columns:1fr}

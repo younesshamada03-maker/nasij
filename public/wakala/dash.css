@@ -1,4 +1,5 @@
 /* الداشبورد ديال كليان الوكالة: تيليفون أولا، ومن بعد PC */
+.dashp [hidden]{display:none!important}
 .dashp .dash{padding-top:28px;padding-bottom:60px}
 .dash .card{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:var(--sh);padding:20px}
 .dash .mute{color:var(--mute);font-size:15px}

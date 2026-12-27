@@ -603,3 +603,16 @@ html[dir=rtl] .door{left:50%;right:auto}
   .sp .price{font-size:.86rem}
 }
 @media (prefers-reduced-motion:reduce){.sp{transition:none}}
+/* الحاسوب: النص على جنب والباب على جنب، كلشي باين فالشاشة الأولى */
+@media (min-width:1000px){
+  .hero{display:flex;align-items:center;text-align:start;padding:20px 0 50px}
+  .hero::before{left:28%;top:50%}
+  html[dir=ltr] .hero::before{left:72%}
+  .hero-c{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"chip pt" "h1 pt" "lead pt" "ctas pt" "marks pt";column-gap:40px;align-items:center;justify-items:start;align-content:center}
+  .hero-c>.chip{grid-area:chip;margin-bottom:6px;align-self:end}
+  .hero-c>h1{grid-area:h1;margin:0 0 .3em;max-width:13ch;font-size:clamp(2.6rem,4.4vw,4.2rem)}
+  .hero-c>.lead{grid-area:lead;margin:0}
+  .hero-c>.ctas{grid-area:ctas;justify-content:flex-start;margin:1.2em 0 .6em}
+  .hero-c>.hero-m{grid-area:marks;justify-content:flex-start;align-self:start}
+  .hero-c>.pt{grid-area:pt;height:min(600px,70vh);margin:0}
+}

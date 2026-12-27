@@ -40,7 +40,11 @@ async function estimate(kind, input) {
   const b = (setting('hf_api_base') || 'https://api.higgsfield.ai').replace(/\/$/, '');
   const r = await fetch(`${b}/estimate/${EP[kind]}`, { method: 'POST', headers: { Authorization: `Key ${creds}`, 'Content-Type': 'application/json' }, body: JSON.stringify(input) });
   const j = await r.json().catch(() => ({}));
-  const usd = Number(j.usd);
+  const pick = o => o && typeof o === 'object' ? (o.usd ?? o.cost_usd ?? o.price_usd ?? o.estimated_cost ?? o.cost ?? o.price ?? o.amount) : undefined;
+  let v = pick(j); if (v == null) v = pick(j.data); if (v == null) v = pick(j.estimate); if (v == null && typeof j === 'number') v = j;
+  if (v && typeof v === 'object') v = pick(v);
+  const usd = Number(v);
+  if (!r.ok || !Number.isFinite(usd)) console.log('wakala hf estimate', kind, r.status, JSON.stringify(j).slice(0, 400));
   if (!r.ok || !Number.isFinite(usd)) throw new Error('Higgsfield ما عطاش الثمن' + (j.detail ? ': ' + String(typeof j.detail === 'string' ? j.detail : JSON.stringify(j.detail)).slice(0, 160) : ` (${r.status})`));
   return usd;
 }

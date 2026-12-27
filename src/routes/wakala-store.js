@@ -468,7 +468,7 @@ function seedClient(seedDir, setting, setSetting, o) {
     setSetting(o.key, ver);
     console.log('wakala store seeded', st.slug, 'project', p.id, ver);
   }
-  for (const m of [data.media, data.media2, data.media3, data.media4, data.media5]) if (m && m.url) fetchMedia(data.slug, m).catch(e => console.error("wakala media", data.slug, e.message));
+  for (const m of [data.media, data.media2, data.media3, data.media4, data.media5, data.media6]) if (m && m.url) fetchMedia(data.slug, m).catch(e => console.error("wakala media", data.slug, e.message));
 }
 
 // كنجيبو الميديا مرة وحدة (tar ustar) ونتأكدو من sha256، من بعد كيبقاو فالديسك ديال Render

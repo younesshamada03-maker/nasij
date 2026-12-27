@@ -131,7 +131,7 @@
       el.dataset.ready = '1';
       const v = $('video', el), p = mob ? v.dataset.posterM : v.dataset.poster;
       if (p) el.style.backgroundImage = `url("${p}")`;
-      if (!lite) { v.src = (mob ? v.dataset.srcM : v.dataset.src) || v.dataset.src; v.load(); }
+      if (!lite) { const wb = !h264 && v.dataset.webm; v.src = wb ? ((mob ? v.dataset.webmM : v.dataset.webm) || v.dataset.webm) : ((mob ? v.dataset.srcM : v.dataset.src) || v.dataset.src); v.load(); }
     };
     const on = k => {
       const el = sc[k]; if (!el || k === cur) return;

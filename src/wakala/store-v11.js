@@ -56,7 +56,8 @@ const CAT_BG = { saffron: 'flower', honey: 'honey', nuts: 'nuts', oils: 'oil', h
 const bg = k => ` data-bg="${k}"`;
 function bgLayer(s) {
   const one = k => { const v = V2.mediaUrl(s, 'b-' + k + '.mp4'); if (!v) return ''; const m = V2.mediaUrl(s, 'b-' + k + '-m.mp4') || v, p = V2.imgOf(s, 'b-' + k), pm = V2.imgOf(s, 'b-' + k + '-m') || p;
-    return `<div class="bgv-s" data-k="${k}"><video class="bgv-v" data-src="${v}" data-src-m="${m}" data-poster="${p}" data-poster-m="${pm}" muted loop playsinline preload="none" disablepictureinpicture></video></div>`; };
+    const w = V2.mediaUrl(s, 'b-' + k + '.webm'), wm = V2.mediaUrl(s, 'b-' + k + '-m.webm') || w;
+    return `<div class="bgv-s" data-k="${k}"><video class="bgv-v" data-src="${v}" data-src-m="${m}"${w ? ` data-webm="${w}" data-webm-m="${wm}"` : ''} data-poster="${p}" data-poster-m="${pm}" muted loop playsinline preload="none" disablepictureinpicture></video></div>`; };
   return `<div class="bgv" data-bgv aria-hidden="true">${SCENES.map(one).join('')}<span class="bgv-sh"></span><span class="bgv-vg"></span></div>`;
 }
 const stars = r => r ? `<span class="stars" aria-label="${esc(String(r[0]))}/5"><i style="--r:${r[0] / 5}"></i><em>${esc(String(r[0]))} · ${esc(String(r[1]))} ${esc(U.rate)}</em></span>` : '';
@@ -137,7 +138,7 @@ ${d.brand.whatsapp ? `<a class="wa" href="${waHref(d)}" target="_blank" rel="noo
 </div></div>
 <script>window.WK=${JSON.stringify({ slug: s.slug, L, cur: U.cur, ui, free: 0, fee: d.delivery.fee || 0, feeMa: d.delivery.fee || 0, feeNote: '', abroadNote: t(d.delivery.abroad_fee), sub: null, products: prods }).replace(/</g, '\\u003c')};</script>
 ${extra && extra.js ? `<script>${extra.js}</script>` : ''}
-<script src="/static/wakala/store.js?v=3" defer></script><script src="/static/wakala/store11.js?v=1" defer></script></body></html>`;
+<script src="/static/wakala/store.js?v=3" defer></script><script src="/static/wakala/store11.js?v=2" defer></script></body></html>`;
 }
 
 function card(s, p, i) {

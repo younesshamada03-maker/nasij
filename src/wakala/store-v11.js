@@ -122,7 +122,7 @@ function shell(s, title, body, extra) {
 <meta name="description" content="${esc(t(d.hero.sub))}"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(t(d.hero.sub))}">${pic(s, d.hero.img) ? `<meta property="og:image" content="${pic(s, d.hero.img)}">` : ''}
 ${(d.langs || []).map(x => `<link rel="alternate" hreflang="${x}" href="${base}${self}${x === 'ar' ? '' : '?l=' + x}">`).join('')}
 <link rel="preload" href="/static/wakala/fonts/ReemKufi-700-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/static/wakala/fonts/reemkufi.css?v=1"><link rel="stylesheet" href="/static/wakala/fonts/fonts.css?v=2"><link rel="stylesheet" href="/static/wakala/fonts/instrument.css?v=1">
-<link rel="stylesheet" href="/static/wakala/store11.css?v=4"></head>
+<link rel="stylesheet" href="/static/wakala/store11.css?v=5"></head>
 <body class="v11" data-l="${L}">
 <div class="aur" aria-hidden="true"><i></i><i></i><i></i></div><canvas class="dust" aria-hidden="true"></canvas><span class="glow" aria-hidden="true"></span>
 <a class="skip" href="#main">${esc(U.skip)}</a>

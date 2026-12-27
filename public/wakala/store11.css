@@ -639,3 +639,5 @@ body[data-l=fr] .film-h,body[data-l=en] .film-h,body[data-l=de] .film-h,body[dat
   .hero-sh,html[dir=ltr] .hero-sh{background:linear-gradient(180deg,rgba(11,9,16,.55) 0%,rgba(11,9,16,.7) 45%,rgba(11,9,16,.92) 80%,#0b0910 100%)}
   .glow{display:none}
 }
+.fp .as-cut{width:100%;aspect-ratio:4/5;height:auto;max-height:none;object-fit:cover;border-radius:999px 999px 20px 20px;box-shadow:0 30px 60px -20px rgba(0,0,0,.8),0 0 0 1px rgba(233,187,102,.45);filter:none}
+@media (max-width:900px){.fp .as-cut{max-height:26vh;width:auto;margin-inline:auto}}

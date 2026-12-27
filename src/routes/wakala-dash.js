@@ -50,17 +50,26 @@ const lastTopup = pid => q.get("SELECT amount FROM wakala_ledger WHERE project_i
 // باقي أقل من 20% ديال آخر شحن
 function low(pid) { const t = lastTopup(pid); const b = balance(pid); return !!t && b > 0 && b < t.amount * 0.2; }
 // الثمن اللي غادي يبان للكليان قبل ما يضغط (بالسنتيم)
-const priceFor = realUsd => Math.ceil((Number(realUsd) || 0) * rate() * markup() * 100);
+const priceFor = realUsd => Math.ceil(Math.round((Number(realUsd) || 0) * rate() * markup() * 100 * 1e6) / 1e6);
 const canAfford = (pid, cents) => balance(pid) >= cents;
 // كتنقص الخدمة من الرصيد. كترجع false إلا الرصيد ما كافيش (الخدمة ما خاصهاش تخدم)
-function charge(pid, { service, realUsd, cents, by }) {
+// force: الخدمة تسالات ديجا (مثلا الإيجنت) والتكلفة الحقيقية كتطلع شوية فوق التقدير: كتنقص ولو يولي الرصيد تحت الصفر
+function charge(pid, { service, realUsd, cents, by, force }) {
   const price = cents != null ? Math.ceil(cents) : priceFor(realUsd);
   return tx(() => {
-    if (balance(pid) < price) return false;
+    if (!force && balance(pid) < price) return false;
     q.run("INSERT INTO wakala_ledger(project_id, kind, amount, real_usd, real_mad, service, by_user) VALUES (?, 'charge', ?, ?, ?, ?, ?)",
       pid, -price, Number(realUsd) || 0, Math.round((Number(realUsd) || 0) * rate() * 100), String(service || '').slice(0, 120), by || null);
     return true;
   });
+}
+
+// كترجع الفلوس ديال خدمة ما خدماتش
+// realUsd: التكلفة اللي تسجلات مع الخدمة، كتنقص من التكلفة الحقيقية (Higgsfield ما كيحسبش اللي فشل)
+function refund(pid, cents, service, realUsd = 0) {
+  const c = Math.round(Number(cents) || 0); if (c <= 0) return;
+  const u = Number(realUsd) || 0;
+  q.run("INSERT INTO wakala_ledger(project_id, kind, amount, real_usd, real_mad, service) VALUES (?, 'refund', ?, ?, ?, ?)", pid, c, -u, -Math.round(u * rate() * 100), String(service || '').slice(0, 120));
 }
 
 // ═════════ شكون عندو الحق ═════════
@@ -69,7 +78,7 @@ const hasDash = u => !!(u && u.role === 'client' && q.get('SELECT 1 FROM wakala_
 const storeOf = pid => { try { return q.get('SELECT id, slug, status FROM wakala_stores WHERE project_id = ?', pid); } catch { return null; } };
 
 // ═════════ الصفحات ديال الكليان ═════════
-const VER = '2';
+const VER = '4';
 const LOGO = '<svg viewBox="0 0 16 26" aria-hidden="true"><rect x="0" y="9" width="3" height="8" rx="1.5"/><rect x="4.3" y="4" width="3" height="18" rx="1.5"/><rect x="8.6" y="0" width="3" height="26" rx="1.5"/><rect x="12.9" y="7" width="3" height="12" rx="1.5"/></svg>';
 function shell(req, title, inner, end = '') {
   return `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -149,30 +158,32 @@ const icon = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[k] || ''}
 
 r.get('/wakala/dashboard', (req, res) => {
   if (!req.user) return res.redirect('/wakala/login');
-  const isAdmin = req.user.role === 'admin';
-  const mine = isAdmin ? q.all('SELECT p.* FROM wakala_projects p WHERE p.id = ?', Number(req.query.p) || 0) : projectsOf(req.user.id);
-  if (!mine.length) {
-    if (isAdmin) return res.redirect('/admin/wakala');
+  const C = require('../wakala/dash-core');
+  const c = C.ctxFor(req);
+  if (!c) {
+    if (req.user.role === 'admin') return res.redirect('/admin/wakala');
     return res.send(shell(req, 'الداشبورد', `<section class="card authc"><h1>مازال ما عندكش داشبورد</h1><p class="sub">ملي الوكالة تربط المشروع ديالك بالحساب، غادي يبان ليك هنا.</p><p><a class="btn block line" href="/wakala#app">رجع للمشروع ديالك</a></p></section>`, logoutBtn(req)));
   }
-  const p = mine.find(x => x.id === Number(req.query.p)) || mine[0];
-  const st = storeOf(p.id);
+  const { p, st } = c;
   const bal = balance(p.id), isLow = low(p.id), zero = bal <= 0;
   const moves = q.all('SELECT id, kind, amount, service, method, note, created_at FROM wakala_ledger WHERE project_id = ? ORDER BY id DESC LIMIT 30', p.id);
   const wa = String(setting('wakala_agency_whatsapp') || '').replace(/\D/g, '');
   const topupHow = wa
     ? `<a class="btn ghost sm" href="https://wa.me/${h(wa)}?text=${encodeURIComponent('بغيت نشارجي الرصيد ديال ' + p.business_name)}" target="_blank" rel="noopener">شارجي الرصيد عبر واتساب</a>`
     : '<span class="mute">باش تشارجي، تواصل مع الوكالة.</span>';
-  const pick = mine.length > 1 ? `<label class="pick">المشروع<select onchange="location='/wakala/dashboard?p='+this.value">${mine.map(x => `<option value="${x.id}"${x.id === p.id ? ' selected' : ''}>${h(x.business_name)}</option>`).join('')}</select></label>` : '';
   const kindName = { topup: 'شحن', charge: 'خدمة', refund: 'رجوع' };
-  res.setHeader('Cache-Control', 'no-store');
-  res.send(shell(req, p.business_name, `${msg(req)}
+  let kp = '';
+  if (st) {
+    const S7 = require('../wakala/dash-orders').stats(st, 7);
+    kp = `<section class="kpis"><a class="kpi" href="/wakala/dashboard/orders?p=${p.id}"><b>${S7.n}</b><span>طلبات (7 أيام)</span></a><a class="kpi" href="/wakala/dashboard/orders?p=${p.id}&f=pending"><b>${S7.pending}</b><span>كيتسناو التأكيد</span></a><div class="kpi"><b>${S7.confRate == null ? '—' : S7.confRate + '%'}</b><span>نسبة التأكيد</span></div><div class="kpi"><b dir="ltr">${Math.round(S7.revenue).toLocaleString('fr-MA')} DH</b><span>تليفرات (7 أيام)</span></div></section>`;
+  }
+  C.noStore(res);
+  res.send(C.page(req, c, 'home', 'الداشبورد', `
 <section class="dhead">
   <div><p class="kick">الداشبورد ديال</p><h1>${h(p.business_name)}</h1>
   ${st ? `<p class="links"><a href="/wakala/s/${h(st.slug)}" target="_blank" rel="noopener">شوف السيت ديالك ↗</a></p>` : ''}</div>
-  ${pick}
 </section>
-${isAdmin ? '<p class="note">كتشوف هاد الداشبورد بحال الكليان (حساب الإدارة).</p>' : ''}
+${kp}
 <section class="grid">
   <article class="card wallet${zero ? ' zero' : isLow ? ' low' : ''}" aria-labelledby="w-t">
     <h2 id="w-t">الرصيد ديالك</h2>
@@ -188,9 +199,16 @@ ${isAdmin ? '<p class="note">كتشوف هاد الداشبورد بحال ال�
   </article>
 </section>
 <h2 class="sech">الخدمات ديالك</h2>
-<section class="tiles">${SECTIONS.map(([k, t, d]) => `<article class="tile soon" aria-disabled="true">${icon(k)}<h3>${h(t)}</h3><p>${h(d)}</p><span class="tag">قريبا</span></article>`).join('')}</section>`,
-  logoutBtn(req)));
+<section class="tiles">${SECTIONS.map(([k, t, d]) => `<a class="tile" href="/wakala/dashboard/${k}?p=${p.id}">${icon(k)}<h3>${h(t)}</h3><p>${h(d)}</p></a>`).join('')}</section>`));
 });
+// الأجزاء 2 حتى 7
+const WALLET = { balance, priceFor, canAfford, charge: (...a) => charge(...a), refund: (...a) => refund(...a), low, dh };
+require('../wakala/dash-orders')(r);
+require('../wakala/dash-site')(r);
+require('../wakala/dash-agent')(r, WALLET);
+require('../wakala/dash-media')(r, WALLET);
+require('../wakala/dash-ads')(r);
+
 function logoutBtn(req) {
   return `<form method="post" action="/wakala/logout" style="margin:0">${csrfInput(req)}<button class="btn ghost sm">خروج</button></form>`;
 }
@@ -203,8 +221,8 @@ function adminCard(req, p) {
   const base = (req.protocol + '://' + req.get('host'));
   const bal = balance(p.id);
   const led = q.all('SELECT l.*, u.name byname FROM wakala_ledger l LEFT JOIN users u ON u.id = l.by_user WHERE l.project_id = ? ORDER BY l.id DESC LIMIT 100', p.id);
-  const tot = q.get(`SELECT COALESCE(SUM(CASE WHEN kind='topup' THEN amount END),0) top, COALESCE(-SUM(CASE WHEN kind='charge' THEN amount END),0) spent,
-    COALESCE(SUM(CASE WHEN kind='charge' THEN real_mad END),0) real FROM wakala_ledger WHERE project_id = ?`, p.id);
+  const tot = q.get(`SELECT COALESCE(SUM(CASE WHEN kind='topup' THEN amount END),0) top, COALESCE(-SUM(CASE WHEN kind IN ('charge','refund') THEN amount END),0) spent,
+    COALESCE(SUM(CASE WHEN kind IN ('charge','refund') THEN real_mad END),0) real FROM wakala_ledger WHERE project_id = ?`, p.id);
   const kindName = { topup: 'شحن', charge: 'خدمة', refund: 'رجوع' };
   const rows = led.map(l => [h(String(l.created_at).slice(0, 16)), h(kindName[l.kind] || l.kind), h([l.service, l.method, l.note].filter(Boolean).join(' · ')),
     `<span dir="ltr">${l.amount < 0 ? '−' : '+'}${dh(Math.abs(l.amount))}</span>`,
@@ -291,4 +309,19 @@ admin.post('/:id/topup', (req, res) => {
   toDash(res, p.id, 'تزاد الرصيد: ' + dh(amt));
 });
 
-module.exports = { router: r, admin, adminCard, adminSettingsCard, hasDash, balance, priceFor, canAfford, charge, low, dh };
+// الألوان والـCSS اللي بدل الكليان: كيتزادو فالصفحات ديال السيت قبل </head>
+function designInject(req, res, next) {
+  if (req.method !== 'GET') return next();
+  const m = /^\/wakala\/s\/([\w-]+)(\/(?!img\/|m\/).*)?$/.exec(req.path);
+  if (!m) return next();
+  let st; try { st = q.get('SELECT data FROM wakala_stores WHERE slug = ? AND client_edited = 1', m[1]); } catch { return next(); }
+  if (!st) return next();
+  let style = '';
+  try { style = require('../wakala/dash-core').designStyle(JSON.parse(st.data)); } catch {}
+  if (!style) return next();
+  const send = res.send.bind(res);
+  res.send = body => send(res.statusCode === 200 && typeof body === 'string' && body.includes('</head>') ? body.replace('</head>', style + '</head>') : body);
+  next();
+}
+
+module.exports = { designInject, router: r, admin, adminCard, adminSettingsCard, hasDash, balance, priceFor, canAfford, charge, refund, low, dh };

@@ -38,4 +38,4 @@ async function run(endpoint, input) {
 const SEEDANCE_TEST = { endpoint: 'bytedance/seedance-2.5/text-to-video', input: { prompt: 'A cinematic scene at sunset', duration: 5, resolution: '720p', aspect_ratio: '16:9' } };
 const seedanceTest = () => run(SEEDANCE_TEST.endpoint, SEEDANCE_TEST.input);
 
-module.exports = { ready, run, seedanceTest, SEEDANCE_TEST };
+module.exports = { ready, run, credentials, seedanceTest, SEEDANCE_TEST };

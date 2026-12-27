@@ -343,7 +343,7 @@ const { h, layout, table, csrfInput, redirectMsg } = require('../ui');
 const admin = express.Router();
 admin.use(requireRole('admin'));
 const KIND = { order: 'طلب', wholesale: 'جملة', subscription: 'اشتراك', booking: 'موعد' };
-const OST = { new: 'جديد', confirmed: 'تأكد', shipped: 'تصيفط', delivered: 'وصل', cancelled: 'تلغى' };
+const OST = { new: 'جديد', progress: 'في طور', confirmed: 'تأكد', shipped: 'تصيفط', delivered: 'وصل', returned: 'رجع', cancelled: 'تلغى' };
 admin.get('/:id', (req, res, next) => {
   const s = q.get('SELECT * FROM wakala_stores WHERE id = ?', Number(req.params.id) || 0);
   if (!s) return next();
@@ -440,10 +440,14 @@ function seedManahil(seedDir, setting, setSetting) {
       p = q.get("SELECT id FROM wakala_projects WHERE niche = 'coop' AND business_name = 'مناحل المغرب' ORDER BY id DESC LIMIT 1");
     }
     const ex = q.get('SELECT * FROM wakala_stores WHERE project_id = ?', p.id);
+    // الكليان بدل فالسيت من الداشبورد: ما نمسحوش التبديلات ديالو
+    if (ex && ex.client_edited) { setSetting('wakala_store_manahil', ver); console.log('wakala store seed skipped (client edited)', ex.slug); }
+    else {
     if (ex) { const old = json(ex.data, {}); data.brand.whatsapp = (old.brand || {}).whatsapp || data.brand.whatsapp; data.pixels = old.pixels || {}; }
     const st = upsertStore(p.id, data, 'claude-chat 2026-12-24 (manahil v2)', 'live');
     setSetting('wakala_store_manahil', ver);
     console.log('wakala store seeded', st.slug, 'project', p.id, ver);
+    }
   }
   for (const m of [data.media, data.media2]) if (m && m.url) fetchMedia(data.slug, m).catch(e => console.error('wakala media', e.message));
 }
@@ -463,10 +467,13 @@ function seedClient(seedDir, setting, setSetting, o) {
       p = q.get("SELECT id FROM wakala_projects WHERE niche = ? AND business_name = ? ORDER BY id DESC LIMIT 1", o.niche || 'coop', o.name);
     }
     const ex = q.get('SELECT * FROM wakala_stores WHERE project_id = ?', p.id);
+    if (ex && ex.client_edited) { setSetting(o.key, ver); console.log('wakala store seed skipped (client edited)', ex.slug); }
+    else {
     if (ex) { const old = json(ex.data, {}); data.brand.whatsapp = (old.brand || {}).whatsapp || data.brand.whatsapp; data.brand.phone = (old.brand || {}).phone || data.brand.phone; data.pixels = old.pixels || {}; }
     const st = upsertStore(p.id, data, o.source, 'live');
     setSetting(o.key, ver);
     console.log('wakala store seeded', st.slug, 'project', p.id, ver);
+    }
   }
   for (const m of [data.media, data.media2, data.media3, data.media4, data.media5, data.media6, data.media7]) if (m && m.url) fetchMedia(data.slug, m).catch(e => console.error("wakala media", data.slug, e.message));
 }

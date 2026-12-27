@@ -400,4 +400,4 @@ router.post('/:id/delete', (req, res) => {
   redirectMsg(res, '/m/ads', 'حُذفت الحملة من المنصة');
 });
 
-module.exports = { router, metaEnabled, tiktokEnabled, encrypt, decrypt, metaReady, createPausedMeta, agencyFor };
+module.exports = { router, metaEnabled, tiktokEnabled, encrypt, decrypt, metaReady, createPausedMeta, agencyFor, graph, gv };

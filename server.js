@@ -9,6 +9,21 @@ const app = express();
 app.disable('x-powered-by');
 app.set('trust proxy', 1);
 
+// أي ملف كيخرج من مجلد الرفع: ما كيتنفذ فيه حتى كود، وإلا ماشي تصويرة/فيديو/صوت كيتحمل بلا ما يتفتح
+const UPLOADS_DIR = path.join(require('./src/db').DATA_DIR, 'uploads');
+const { SAFE_EXT } = require('./src/safefile');
+app.use((req, res, next) => {
+  const sendFile = res.sendFile.bind(res);
+  res.sendFile = function (fp, ...rest) {
+    const abs = path.resolve(String(fp));
+    if (abs.startsWith(UPLOADS_DIR + path.sep)) {
+      res.setHeader('Content-Security-Policy', "sandbox; default-src 'none'; img-src 'self' data:; media-src 'self'; style-src 'unsafe-inline'");
+      if (!SAFE_EXT.has(path.extname(abs).toLowerCase())) { res.setHeader('Content-Type', 'application/octet-stream'); res.setHeader('Content-Disposition', 'attachment'); }
+    }
+    return sendFile(fp, ...rest);
+  };
+  next();
+});
 app.use((req, res, next) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Referrer-Policy', 'same-origin');

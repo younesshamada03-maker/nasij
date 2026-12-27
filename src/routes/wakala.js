@@ -57,10 +57,10 @@ const MIME_OK = /^(image|audio)\/|^video\/webm$/;
 const upload = multer({
   storage: multer.diskStorage({
     destination: UP,
-    filename: (r_, f, cb) => cb(null, `${Date.now()}-${crypto.randomBytes(6).toString('hex')}${(path.extname(f.originalname) || '').toLowerCase().replace(/[^.\w]/g, '').slice(0, 6)}`),
+    filename: (r_, f, cb) => cb(null, `${Date.now()}-${crypto.randomBytes(6).toString('hex')}${require('../safefile').extFor(f.mimetype)}`),
   }),
   limits: { fileSize: 25 * 1024 * 1024, files: 13 },
-  fileFilter: (r_, f, cb) => cb(null, MIME_OK.test(f.mimetype)),
+  fileFilter: (r_, f, cb) => cb(null, MIME_OK.test(f.mimetype) && require('../safefile').okMime(f.mimetype)),
 });
 const STAGES = { intake: 'عرّف بمشروعك', questions: 'أسئلة الـ AI', research: 'البحث على الأقوى', store: 'الستور', pages: 'الصفحات والتصاور', posts: 'بوسطات إنستغرام', videos: 'فيديوهات فيرال', done: 'سالا' };
 const NICHES = { shop: 'محل تجاري ولا متجر', doc: 'طبيب ولا عيادة', cafe: 'مقهى ولا مطعم', hotel: 'أوطيل ولا رياض', serv: 'شركة خدمات', coop: 'تعاونية' };

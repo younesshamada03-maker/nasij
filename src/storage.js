@@ -44,8 +44,10 @@ async function s3Put(key, body, contentType) {
 
 function extFor(mime, name) {
   const fromName = path.extname(name || '').toLowerCase();
-  if (/^\.[a-z0-9]{2,5}$/.test(fromName)) return fromName;
-  return ({ 'image/jpeg': '.jpg', 'image/png': '.png', 'image/webp': '.webp', 'image/gif': '.gif', 'video/mp4': '.mp4', 'video/quicktime': '.mov', 'video/webm': '.webm' })[mime] || '';
+  const fromMime = require('./safefile').extFor(mime);
+  if (fromMime) return fromMime;
+  if (require('./safefile').SAFE_EXT.has(fromName)) return fromName;
+  return '';
 }
 
 // يحفظ ملفاً ويُرجع سجل asset. body: Buffer أو مسار ملف محلي

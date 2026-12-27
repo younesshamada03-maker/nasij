@@ -484,7 +484,7 @@ const fs = require('node:fs');
 const talentUpload = require('multer')({
   storage: require('multer').diskStorage({ destination: S.UP, filename: (req, f, cb) => cb(null, `tmp-${Date.now()}-${L.genToken(6)}`) }),
   limits: { fileSize: 25 * 1024 * 1024, files: 31 },
-  fileFilter: (req, f, cb) => cb(null, f.fieldname === 'consent_file' ? /^(image\/|application\/pdf)/.test(f.mimetype) : /^image\//.test(f.mimetype)),
+  fileFilter: (req, f, cb) => cb(null, require('../safefile').okMime(f.mimetype, f.fieldname === 'consent_file' ? /^(image\/|application\/pdf)/ : /^image\//)),
 });
 r.get('/talent', (req, res) => {
   const rows = q.all('SELECT t.*, a.key, a.url FROM talent_photos t JOIN assets a ON a.id = t.asset_id ORDER BY t.id DESC');

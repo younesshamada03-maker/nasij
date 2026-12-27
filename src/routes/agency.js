@@ -18,9 +18,9 @@ const POST_STAT = { draft: ['مسودة', 'gray'], to_approve: ['كيتسنى م
 const SERVICES = { website: 'موقع', photos: 'صور', videos: 'فيديوهات', editing: 'مونتاج', instagram: 'إنستغرام', ads: 'إعلانات' };
 
 const upload = require('multer')({
-  storage: require('multer').diskStorage({ destination: S.UP, filename: (r_, f, cb) => cb(null, `ag-${Date.now()}-${crypto.randomBytes(4).toString('hex')}${(path.extname(f.originalname) || '').toLowerCase().replace(/[^.\w]/g, '').slice(0, 6)}`) }),
+  storage: require('multer').diskStorage({ destination: S.UP, filename: (r_, f, cb) => cb(null, `ag-${Date.now()}-${crypto.randomBytes(4).toString('hex')}${require('../safefile').extFor(f.mimetype)}`) }),
   limits: { fileSize: 300 * 1024 * 1024, files: 20 },
-  fileFilter: (r_, f, cb) => cb(null, /^(image|video)\//.test(f.mimetype)),
+  fileFilter: (r_, f, cb) => cb(null, require('../safefile').okMime(f.mimetype, /^(image|video)\//)),
 });
 const fileUrl = f => `/agency/file/${f.id}/${S.sign('ag' + f.id)}`;
 const profileOf = uid => q.get('SELECT * FROM biz_profiles WHERE user_id = ?', uid);

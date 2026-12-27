@@ -22,7 +22,7 @@ r.use(requireRole('marketer'));
 const upload = multer({
   storage: multer.diskStorage({ destination: S.UP, filename: (req, f, cb) => cb(null, `tmp-${Date.now()}-${L.genToken(6)}`) }),
   limits: { fileSize: 300 * 1024 * 1024, files: 20 },
-  fileFilter: (req, f, cb) => cb(null, /^(image|video)\//.test(f.mimetype)),
+  fileFilter: (req, f, cb) => cb(null, require('../safefile').okMime(f.mimetype, /^(image|video)\//)),
 });
 const csrfQuery = (req, res, next) => (req.query._csrf === req.csrf ? next() : res.status(403).send('انتهت صلاحية الصفحة'));
 

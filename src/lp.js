@@ -2,6 +2,8 @@
 // عرض صفحة الهبوط العامة (4 أساليب) + أكواد البيكسلات
 const { h } = require('./ui');
 const { setting, q } = require('./db');
+// JSON داخل <script>: حتى نص ديال المعمل (لون، مقاس) ما يقدرش يخرج من السكريبت
+const JS = v => JSON.stringify(v === undefined ? null : v).replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
 const { FIXED } = require('./lpcontent');
 
 const STYLES = {
@@ -58,12 +60,12 @@ function pixelHead(pixels) {
   const gtagIds = [];
   for (const p of pixels) {
     const id = safeId(p.pixel_id); if (!id) continue;
-    if (p.platform === 'meta') out.push(`<script>!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init',${JSON.stringify(id)});fbq('track','PageView');</script>`);
-    if (p.platform === 'tiktok') out.push(`<script>!function(w,d,t){w.TiktokAnalyticsObject=t;var ttq=w[t]=w[t]||[];ttq.methods=["page","track","identify","instances","debug","on","off","once","ready","alias","group","enableCookie","disableCookie","holdConsent","revokeConsent","grantConsent"],ttq.setAndDefer=function(t,e){t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}};for(var i=0;i<ttq.methods.length;i++)ttq.setAndDefer(ttq,ttq.methods[i]);ttq.instance=function(t){for(var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n]);return e},ttq.load=function(e,n){var r="https://analytics.tiktok.com/i18n/pixel/events.js";ttq._i=ttq._i||{},ttq._i[e]=[],ttq._i[e]._u=r,ttq._t=ttq._t||{},ttq._t[e]=+new Date,ttq._o=ttq._o||{},ttq._o[e]=n||{};var o=d.createElement("script");o.type="text/javascript",o.async=!0,o.src=r+"?sdkid="+e+"&lib="+t;var a=d.getElementsByTagName("script")[0];a.parentNode.insertBefore(o,a)};ttq.load(${JSON.stringify(id)});ttq.page();}(window,document,'ttq');</script>`);
-    if (p.platform === 'snapchat') out.push(`<script>(function(e,t,n){if(e.snaptr)return;var a=e.snaptr=function(){a.handleRequest?a.handleRequest.apply(a,arguments):a.queue.push(arguments)};a.queue=[];var s='script';var r=t.createElement(s);r.async=!0;r.src=n;var u=t.getElementsByTagName(s)[0];u.parentNode.insertBefore(r,u);})(window,document,'https://sc-static.net/scevent.min.js');snaptr('init',${JSON.stringify(id)},{});snaptr('track','PAGE_VIEW');</script>`);
+    if (p.platform === 'meta') out.push(`<script>!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init',${JS(id)});fbq('track','PageView');</script>`);
+    if (p.platform === 'tiktok') out.push(`<script>!function(w,d,t){w.TiktokAnalyticsObject=t;var ttq=w[t]=w[t]||[];ttq.methods=["page","track","identify","instances","debug","on","off","once","ready","alias","group","enableCookie","disableCookie","holdConsent","revokeConsent","grantConsent"],ttq.setAndDefer=function(t,e){t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}};for(var i=0;i<ttq.methods.length;i++)ttq.setAndDefer(ttq,ttq.methods[i]);ttq.instance=function(t){for(var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n]);return e},ttq.load=function(e,n){var r="https://analytics.tiktok.com/i18n/pixel/events.js";ttq._i=ttq._i||{},ttq._i[e]=[],ttq._i[e]._u=r,ttq._t=ttq._t||{},ttq._t[e]=+new Date,ttq._o=ttq._o||{},ttq._o[e]=n||{};var o=d.createElement("script");o.type="text/javascript",o.async=!0,o.src=r+"?sdkid="+e+"&lib="+t;var a=d.getElementsByTagName("script")[0];a.parentNode.insertBefore(o,a)};ttq.load(${JS(id)});ttq.page();}(window,document,'ttq');</script>`);
+    if (p.platform === 'snapchat') out.push(`<script>(function(e,t,n){if(e.snaptr)return;var a=e.snaptr=function(){a.handleRequest?a.handleRequest.apply(a,arguments):a.queue.push(arguments)};a.queue=[];var s='script';var r=t.createElement(s);r.async=!0;r.src=n;var u=t.getElementsByTagName(s)[0];u.parentNode.insertBefore(r,u);})(window,document,'https://sc-static.net/scevent.min.js');snaptr('init',${JS(id)},{});snaptr('track','PAGE_VIEW');</script>`);
     if (p.platform === 'google_ads' || p.platform === 'ga4') gtagIds.push(id);
   }
-  if (gtagIds.length) out.push(`<script async src="https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(gtagIds[0])}"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());${gtagIds.map(i => `gtag('config',${JSON.stringify(i)});`).join('')}</script>`);
+  if (gtagIds.length) out.push(`<script async src="https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(gtagIds[0])}"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());${gtagIds.map(i => `gtag('config',${JS(i)});`).join('')}</script>`);
   return out.join('\n');
 }
 // حدث من الصفحة: view | checkout | purchase
@@ -75,20 +77,20 @@ function pixelEvent(pixels, ev, { value = 0, currency = 'MAD', eventId = '', con
     const lead = p.event === 'lead';
     if (p.platform === 'meta') {
       const name = ev === 'view' ? 'ViewContent' : ev === 'checkout' ? 'InitiateCheckout' : lead ? 'Lead' : 'Purchase';
-      js.push(`fbq('track',${JSON.stringify(name)},{value:${v},currency:${JSON.stringify(currency)},content_ids:[${JSON.stringify(String(contentId))}],content_type:'product'}${eventId ? `,{eventID:${JSON.stringify(eventId)}}` : ''});`);
+      js.push(`fbq('track',${JS(name)},{value:${v},currency:${JS(currency)},content_ids:[${JS(String(contentId))}],content_type:'product'}${eventId ? `,{eventID:${JS(eventId)}}` : ''});`);
     }
     if (p.platform === 'tiktok') {
       const name = ev === 'view' ? 'ViewContent' : ev === 'checkout' ? 'InitiateCheckout' : lead ? 'SubmitForm' : 'CompletePayment';
-      js.push(`ttq.track(${JSON.stringify(name)},{value:${v},currency:${JSON.stringify(currency)},contents:[{content_id:${JSON.stringify(String(contentId))},content_type:'product'}]}${eventId ? `,{event_id:${JSON.stringify(eventId)}}` : ''});`);
+      js.push(`ttq.track(${JS(name)},{value:${v},currency:${JS(currency)},contents:[{content_id:${JS(String(contentId))},content_type:'product'}]}${eventId ? `,{event_id:${JS(eventId)}}` : ''});`);
     }
     if (p.platform === 'snapchat') {
       const name = ev === 'view' ? 'VIEW_CONTENT' : ev === 'checkout' ? 'START_CHECKOUT' : lead ? 'SIGN_UP' : 'PURCHASE';
-      js.push(`snaptr('track',${JSON.stringify(name)},{price:${v},currency:${JSON.stringify(currency)}${eventId ? `,client_dedup_id:${JSON.stringify(eventId)}${ev === 'purchase' ? `,transaction_id:${JSON.stringify(eventId)}` : ''}` : ''}});`);
+      js.push(`snaptr('track',${JS(name)},{price:${v},currency:${JS(currency)}${eventId ? `,client_dedup_id:${JS(eventId)}${ev === 'purchase' ? `,transaction_id:${JS(eventId)}` : ''}` : ''}});`);
     }
-    if (p.platform === 'google_ads' && ev === 'purchase' && safeId(p.label)) js.push(`gtag('event','conversion',{send_to:${JSON.stringify(id + '/' + p.label)},value:${v},currency:${JSON.stringify(currency)},transaction_id:${JSON.stringify(eventId)}});`);
+    if (p.platform === 'google_ads' && ev === 'purchase' && safeId(p.label)) js.push(`gtag('event','conversion',{send_to:${JS(id + '/' + p.label)},value:${v},currency:${JS(currency)},transaction_id:${JS(eventId)}});`);
     if (p.platform === 'ga4') {
       const name = ev === 'view' ? 'view_item' : ev === 'checkout' ? 'begin_checkout' : lead ? 'generate_lead' : 'purchase';
-      js.push(`gtag('event',${JSON.stringify(name)},{value:${v},currency:${JSON.stringify(currency)}${eventId ? `,transaction_id:${JSON.stringify(eventId)}` : ''}});`);
+      js.push(`gtag('event',${JS(name)},{value:${v},currency:${JS(currency)}${eventId ? `,transaction_id:${JS(eventId)}` : ''}});`);
     }
   }
   return js.map(s => `try{${s}}catch(e){}`).join('');
@@ -403,7 +405,7 @@ function renderLp({ lp, product, content, media, variants, cities, pixels, actio
     ${gulf ? `<label class="fi">${ico('🏙️')}<select name="city" required aria-label="${h(lp.lang === 'fr' ? 'Ville' : 'المدينة')}"><option value="">${h(lp.lang === 'fr' ? 'Ville' : 'المدينة')}…</option>${require('./markets').cities(MK.code).map(ci => `<option${form.city === ci.name ? ' selected' : ''}>${h(ci.name)}</option>`).join('')}</select></label>${fe('city')}` : ''}
     <label class="fi">${ico('📍')}<input name="address" required maxlength="200" autocomplete="street-address" placeholder="${h(gulf ? (lp.lang === 'fr' ? 'Quartier, rue, bâtiment' : 'المنطقة، الشارع، رقم المبنى') : t.addrPh)}" aria-label="${h(t.cityAddr)}" value="${h(form.address || '')}"></label>${fe('address')}
     ${waLead && !gulf ? `<label class="walead"><input type="checkbox" name="wa_ok" value="1" id="waok"> ${h(lp.lang === 'fr' ? 'Recevoir un message WhatsApp si je ne termine pas ma commande' : lp.lang === 'darija' ? 'صيفطو ليا رسالة فواتساب إلا ما كملتش الطلب' : 'أرسلوا لي رسالة واتساب إن لم أكمل الطلب')}</label>
-    <script>(function(){var f=document.getElementById('order'),c=document.getElementById('waok'),sent=0;function go(){if(sent||!c.checked)return;var E=f.elements,p=E.phone.value.replace(/\\D/g,'');if(p.length<10)return;sent=1;var d=new URLSearchParams({name:E.name.value,phone:E.phone.value,variant:(E.variant||{}).value||''});fetch(${JSON.stringify(String(actionPath).replace(/\/order$/, '/lead'))},{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:d,keepalive:true}).catch(function(){})}f.elements.phone.addEventListener('blur',go);c.addEventListener('change',go)})()</script>` : ''}
+    <script>(function(){var f=document.getElementById('order'),c=document.getElementById('waok'),sent=0;function go(){if(sent||!c.checked)return;var E=f.elements,p=E.phone.value.replace(/\\D/g,'');if(p.length<10)return;sent=1;var d=new URLSearchParams({name:E.name.value,phone:E.phone.value,variant:(E.variant||{}).value||''});fetch(${JS(String(actionPath).replace(/\/order$/, '/lead'))},{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:d,keepalive:true}).catch(function(){})}f.elements.phone.addEventListener('blur',go);c.addEventListener('change',go)})()</script>` : ''}
     <div class="gbox2"><span aria-hidden="true">🛡️</span><p><b>${h(t.cod)}</b>${h(F.guarantee)}</p></div>
     <p class="avail"><i aria-hidden="true"></i>${h(E.avail)} · ${h(t.ship)}</p>
     <button class="btn go" type="submit"><span>${h(c.cta || t.order)} ←</span><span class="bt" id="tot">${pick2 ? lp.offer2_price : lp.price} ${h(cur)}</span></button>
@@ -503,13 +505,13 @@ ${sticky ? `<div class="sticky" id="stk" aria-hidden="true"><div class="sk-t"><b
     if(io){new IntersectionObserver(function(es){formIn=es[0].isIntersecting;past=past||(!formIn&&window.scrollY>200);upd()},{threshold:0}).observe(of)}
     window.addEventListener('scroll',function(){if(window.scrollY>200)past=true;upd()},{passive:true});
   }
-  var cur=${JSON.stringify(' ' + cur)},p1=${Number(lp.price)},p2=${Number(lp.offer2_price) || 0};
+  var cur=${JS(' ' + cur)},p1=${Number(lp.price)},p2=${Number(lp.offer2_price) || 0};
   document.querySelectorAll('.thumbs button').forEach(function(b){b.onclick=function(){var m=document.getElementById('mainImg');if(m)m.src=b.dataset.src;document.querySelectorAll('.thumbs button').forEach(function(x){x.classList.remove('on')});b.classList.add('on')}});
   var f=of;if(!f)return;
   var u=document.getElementById('utm');if(u&&!u.value)u.value=location.search.slice(1,500);
   function tot(){var q=(f.querySelector('input[name=qty]:checked')||f.querySelector('input[name=qty]'));document.getElementById('tot').textContent=((q&&q.value==='2'&&p2)?p2:p1)+cur}
   f.addEventListener('change',tot);tot();
-  var VS=${JSON.stringify(inStock.map(v => ({ id: v.id, s: W(v.size || ''), c: v.color || '' })))},TX=${JSON.stringify({ res: t.sizeRes, note: t.sizeNote, one: t.sizeOne, out: t.sizeOut, ask: t.sizeAsk, bad: t.sizeBad, gone: t.sizeGone, inm: t.sizeIn })};
+  var VS=${JS(inStock.map(v => ({ id: v.id, s: W(v.size || ''), c: v.color || '' })))},TX=${JS({ res: t.sizeRes, note: t.sizeNote, one: t.sizeOne, out: t.sizeOut, ask: t.sizeAsk, bad: t.sizeBad, gone: t.sizeGone, inm: t.sizeIn })};
   var szq=document.getElementById('szq');if(szq){szq.onclick=function(){var p=document.getElementById('szp');p.hidden=!p.hidden};
     document.getElementById('szc').onclick=function(){var hh=+document.getElementById('szh').value,ww=+document.getElementById('szw').value,r=document.getElementById('szr');
       if(!(hh>=120&&hh<=210&&ww>=30&&ww<=200)){r.textContent=TX.bad;return}
@@ -526,7 +528,7 @@ ${sticky ? `<div class="sticky" id="stk" aria-hidden="true"><div class="sk-t"><b
         out(up(pick)!==lt&&pick!==String(eu)?pick:'',ri&&ri.disabled?TX.gone:TX.note)}
       else out('',labels.length?TX.out:TX.note)}}
   var started=false;f.addEventListener('focusin',function(){if(started)return;started=true;${preview ? '' : pixelEvent(pixels, 'checkout', { value: lp.price, currency: MK.currency, contentId: product.code || product.id })}});
-  var TE=${JSON.stringify({ name: E.nameE, ph: E.phE, ad: E.adE, v: E.vE, city: E.cityE, all: E.fixE })},GULF=${gulf ? 1 : 0},PV=${preview && actionPath === '#' ? 1 : 0};
+  var TE=${JS({ name: E.nameE, ph: E.phE, ad: E.adE, v: E.vE, city: E.cityE, all: E.fixE })},GULF=${gulf ? 1 : 0},PV=${preview && actionPath === '#' ? 1 : 0};
   function setE(n,msg){var i=f.querySelector('[name='+n+']'),s=f.querySelector('[data-e='+n+']');if(i)i.classList.toggle('bad',!!msg);if(s)s.textContent=msg||''}
   f.addEventListener('input',function(ev){if(ev.target.name==='phone'){var x=ev.target,v=x.value.replace(/[\u0660-\u0669]/g,function(d){return d.charCodeAt(0)-1632}).replace(/[\u06f0-\u06f9]/g,function(d){return d.charCodeAt(0)-1776}).replace(/[^0-9]/g,'');if(v!==x.value)x.value=v}if(ev.target.name)setE(ev.target.name,'')});
   f.addEventListener('change',function(ev){if(/^v/.test(ev.target.name||'')){var vs=f.querySelector('[data-e=variant]');if(vs)vs.textContent='';var vp=document.getElementById('vpick');if(vp)vp.classList.remove('bad')}});
@@ -540,7 +542,7 @@ ${sticky ? `<div class="sticky" id="stk" aria-hidden="true"><div class="sk-t"><b
     var vp=document.getElementById('vpick'),vid=document.getElementById('vid');if(vp&&vid&&!vid.value){var vs=f.querySelector('[data-e=variant]');if(vs)vs.textContent=TE.v;vp.classList.add('bad');bad.unshift(vp)}
     var fa=f.querySelector('[data-e=all]');if(fa)fa.textContent=bad.length?TE.all:'';
     if(bad.length){e.preventDefault();if(bad[0]&&bad[0].scrollIntoView)bad[0].scrollIntoView({behavior:'smooth',block:'center'});return}
-    if(PV){e.preventDefault();if(fa)fa.textContent=${JSON.stringify(E.prevNote)};return}
+    if(PV){e.preventDefault();if(fa)fa.textContent=${JS(E.prevNote)};return}
     var sb=f.querySelector('button[type=submit]');sb.disabled=true;sb.classList.add('wait')});
   window.addEventListener('pageshow',function(){var sb=f.querySelector('button[type=submit]');if(sb){sb.disabled=false;sb.classList.remove('wait')}});
 })();

@@ -18,10 +18,10 @@ const UP = path.join(DATA_DIR, 'uploads');
 const upload = multer({
   storage: multer.diskStorage({
     destination: UP,
-    filename: (req, f, cb) => cb(null, `${Date.now()}-${L.genToken(6)}${path.extname(f.originalname).toLowerCase().replace(/[^.\w]/g, '')}`),
+    filename: (req, f, cb) => cb(null, `${Date.now()}-${L.genToken(6)}${require('../safefile').extFor(f.mimetype)}`),
   }),
   limits: { fileSize: 200 * 1024 * 1024, files: 30 },
-  fileFilter: (req, f, cb) => cb(null, /^(image|video)\//.test(f.mimetype)),
+  fileFilter: (req, f, cb) => cb(null, require('../safefile').okMime(f.mimetype, /^(image|video)\//)),
 });
 
 const HOME = { admin: '/admin', marketer: '/m/catalog', factory: '/f/products', agent: '/agent', warehouse: '/warehouse', client: '/c' };

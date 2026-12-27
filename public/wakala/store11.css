@@ -505,7 +505,7 @@ html[dir=rtl] .ch-ph .small{inset-inline-end:auto;inset-inline-start:0}
 .bgv-s.on .bgv-v{transform:scale(1.12)}
 .bgv-sh{position:absolute;inset:0;background:linear-gradient(180deg,rgba(13,11,18,.55) 0%,rgba(13,11,18,.38) 30%,rgba(13,11,18,.6) 75%,rgba(13,11,18,.86) 100%)}
 .bgv-vg{position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 40%,transparent 40%,rgba(0,0,0,.55) 100%)}
-main,.ft,.topbar,.hd{position:relative}
+main,.ft,.topbar{position:relative}
 main{z-index:2}
 section{background:none}
 /* اللوحات الزجاجية */

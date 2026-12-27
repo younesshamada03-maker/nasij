@@ -83,11 +83,22 @@ function photosView(c) {
   <label class="btn ghost sm up">بدل<input type="file" accept="${x.ext === 'webp' ? 'image/webp' : 'image/jpeg,image/png'}" data-replace-photo hidden></label></figcaption></figure>`).join('')}</section>`;
 }
 
+// أسماء واضحة للألوان بلاصة أسماء المتغيرات التقنية
+const CLR = { bg: 'خلفية الصفحة', paper: 'خلفية البطاقات', card: 'خلفية البطاقات', solid: 'اللون الثابت', ink: 'لون النص الرئيسي', tx: 'لون النص الرئيسي', mute: 'لون النص الثانوي', txm: 'لون النص الثانوي', mu: 'لون النص الثانوي', onm: 'النص الثانوي فوق الألوان', on: 'النص فوق الألوان', line: 'لون الحدود', white: 'الأبيض', snow: 'الأبيض الدافئ', cream: 'الكريمي', bone: 'العاجي', pearl: 'اللؤلؤي', sand: 'الرملي', deep: 'اللون الداكن', glow: 'لون التوهج', ac: 'لون الإبراز', p: 'اللون الأساسي', xe: 'لون إضافي',
+  saf: 'لون الزعفران', saffron: 'لون الزعفران', cro: 'البنفسجي (زهرة الزعفران)', gold: 'الذهبي', kernel: 'لون لب الجوز', clay: 'لون الطين', oil: 'لون الزيت', leaf: 'الأخضر', moss: 'أخضر الطحالب', sage: 'الأخضر الهادئ', amber: 'الكهرماني', por: 'لون البورسلين', rose: 'الوردي', pink: 'الوردي', blush: 'الوردي الفاتح', berry: 'لون التوت', lilac: 'الليلكي', lav: 'الخزامي', mauve: 'البنفسجي الفاتح', rg: 'الذهبي الوردي', steel: 'الرمادي الفولاذي', slate: 'الرمادي الداكن', mint: 'النعناعي', teal: 'الأزرق المخضر', cedar: 'لون خشب الأرز', honey: 'لون العسل', rock: 'لون الصخر' };
+function clrLabel(n) {
+  const k = String(n).replace(/^--/, ''), m = k.match(/^([a-z]+?)-?(\d*)$/);
+  const base = m ? m[1] : k, num = m && m[2] ? Number(m[2]) : 0;
+  const t = CLR[base] || CLR[k];
+  if (!t) return k;
+  return num > 1 ? t + ' (درجة ' + num + ')' : t;
+}
+
 function designView(c) {
   const vars = C.colorVars(c.d), cur = (c.d.design && c.d.design.vars) || {};
   if (!vars.length) return '<p class="card mute">لا يتيح هذا التصميم تعديل الألوان من هنا. يمكنك طلب التعديل من المساعد Claude.</p>';
   return `<section class="card"><p class="mute">اختر الألوان ثم اضغط «حفظ الألوان»، وستظهر النتيجة مباشرة في الموقع.</p>
-  <form data-design class="cgrid">${vars.map(v => `<label class="cv"><input type="color" name="${h(v.name)}" value="${h(cur[v.name] || v.def)}" data-def="${h(v.def)}"><span dir="ltr">${h(v.name.replace(/^--/, ''))}</span></label>`).join('')}
+  <form data-design class="cgrid">${vars.map(v => `<label class="cv"><input type="color" name="${h(v.name)}" value="${h(cur[v.name] || v.def)}" data-def="${h(v.def)}"><span title="${h(v.name)}">${h(clrLabel(v.name))}</span></label>`).join('')}
   <div class="row full"><button class="btn">حفظ الألوان</button><button type="button" class="btn line" data-design-reset>استعادة الألوان الأصلية</button><a class="btn line" href="/wakala/s/${h(c.st.slug)}" target="_blank" rel="noopener">معاينة الموقع</a></div></form></section>`;
 }
 

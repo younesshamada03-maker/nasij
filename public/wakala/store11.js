@@ -1,25 +1,76 @@
-// النسخة 11 (آيت بوولي، نسخة 2): الحركة ديال الصفحة والفيديو ديال الخلفية. السلة والطلب فـ store.js.
+// النسخة 11 (آيت بوولي، نسخة 2، «2030»): الأفلام مع السكرول، 3D tilt، الكتبة كلمة بكلمة، الغبرة الذهبية. السلة والطلب فـ store.js.
 (function () {
   'use strict';
   const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
   const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const W = window.WK || {};
 
+  // الكتبة الكبيرة: كل كلمة كتطلع بوحدها (كلمات ماشي حروف باش العربية تبقى مربوطة)
+  document.querySelectorAll('[data-split]').forEach(el => {
+    const words = el.textContent.trim().split(/\s+/);
+    el.innerHTML = words.map((w, i) => `<span class="w"><span style="--w:${i}">${w.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]))}</span></span>`).join(' ');
+    if (!el.hasAttribute('data-rv')) el.setAttribute('data-rv', '');
+  });
   // الظهور مع السكرول
   const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' }) : null;
   $$('[data-rv]').forEach(el => io ? io.observe(el) : el.classList.add('in'));
 
   // الفيديوهات: كتخدم غير ملي كتبان، وwebm إلا المتصفح ما كيقراش mp4
+  const MOB = matchMedia('(max-width:760px)').matches;
   const probe = document.createElement('video');
   const h264 = !!(probe.canPlayType && probe.canPlayType('video/mp4; codecs="avc1.42E01E"'));
   const vio = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => {
     const v = e.target;
     if (e.isIntersecting) {
-      if (!v.src) v.src = (!h264 && v.dataset.webm) ? v.dataset.webm : v.dataset.src;
+      if (!v.src) {
+        const d = v.dataset, wb = !h264 && d.webm;
+        if (d.poster && !v.poster) v.poster = MOB ? (d.posterM || d.poster) : d.poster;
+        v.src = wb ? ((MOB && d.webmM) || d.webm) : ((MOB && d.srcM) || d.src);
+      }
       if (!RM) { const p = v.play(); if (p && p.catch) p.catch(() => {}); }
     } else if (v.src) v.pause();
   }), { rootMargin: '120px' }) : null;
-  $$('video[data-src]').forEach(v => vio ? vio.observe(v) : (v.src = v.dataset.src));
+  $$('video[data-src]').forEach(v => { const d = v.dataset; if (d.poster && !v.poster) v.poster = MOB ? (d.posterM || d.poster) : d.poster; vio ? vio.observe(v) : (v.src = d.src); });
+
+  // الأفلام: التقدم ديال السكرول (--p من 0 حتى 1) كيحرك الفيديو والعنوان والمنتوجات
+  const films = $$('[data-film], .hero');
+  if (films.length && !RM) {
+    let tick = false;
+    const upd = () => {
+      tick = false; const H = innerHeight;
+      films.forEach(f => { const r = f.getBoundingClientRect(); if (r.bottom < -50 || r.top > H + 50) return; const span = Math.max(1, r.height - H * .35); const p = Math.min(1, Math.max(0, (H * .65 - r.top) / span)); f.style.setProperty('--p', p.toFixed(3)); });
+    };
+    addEventListener('scroll', () => { if (!tick) { tick = true; requestAnimationFrame(upd); } }, { passive: true });
+    addEventListener('resize', upd); upd();
+  }
+
+  // 3D: المنتوجات كيميلو مع الماوس (فالحاسوب)، وفالتيليفون كيتحركو بشوية مع السكرول
+  const fine = matchMedia('(hover:hover) and (pointer:fine)').matches;
+  if (!RM && fine) {
+    $$('.tilt').forEach(el => {
+      el.addEventListener('pointermove', e => { const r = el.getBoundingClientRect(); const x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5; el.style.setProperty('--rx', (-y * 14).toFixed(2) + 'deg'); el.style.setProperty('--ry', (x * 18).toFixed(2) + 'deg'); el.style.setProperty('--mx', ((x + .5) * 100).toFixed(1) + '%'); el.style.setProperty('--my', ((y + .5) * 100).toFixed(1) + '%'); });
+      el.addEventListener('pointerleave', () => { el.style.setProperty('--rx', '0deg'); el.style.setProperty('--ry', '0deg'); });
+    });
+    const gl = $('.glow');
+    if (gl) addEventListener('pointermove', e => { gl.style.transform = `translate3d(${e.clientX - 260}px,${e.clientY - 260}px,0)`; gl.style.opacity = '1'; }, { passive: true });
+  }
+
+  // الغبرة الذهبية (خفيفة، كتوقف ملي الصفحة مخبية)
+  const cv = $('canvas.dust');
+  if (cv && !RM) {
+    const ctx = cv.getContext('2d'); let w, h, ps = [];
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    const size = () => { w = cv.width = innerWidth * dpr; h = cv.height = innerHeight * dpr; const n = Math.round(Math.min(MOB ? 22 : 48, innerWidth / 28)); ps = Array.from({ length: n }, () => ({ x: Math.random() * w, y: Math.random() * h, r: (Math.random() * 1.4 + .5) * dpr, s: (Math.random() * .25 + .08) * dpr, a: Math.random() * 6.3, o: Math.random() * .5 + .25 })); };
+    size(); addEventListener('resize', size);
+    const draw = () => {
+      if (!document.hidden) {
+        ctx.clearRect(0, 0, w, h);
+        for (const q of ps) { q.y -= q.s; q.a += .012; q.x += Math.sin(q.a) * .3 * dpr; if (q.y < -6) { q.y = h + 6; q.x = Math.random() * w; } const g = .5 + .5 * Math.sin(q.a * 2); ctx.beginPath(); ctx.arc(q.x, q.y, q.r, 0, 7); ctx.fillStyle = `rgba(233,187,102,${(q.o * g).toFixed(3)})`; ctx.fill(); }
+      }
+      requestAnimationFrame(draw);
+    };
+    requestAnimationFrame(draw);
+  }
 
   // اللغات
   const lang = $('[data-lang]');

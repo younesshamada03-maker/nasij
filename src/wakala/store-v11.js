@@ -1,6 +1,7 @@
 'use strict';
-// النسخة 11 ديال ستورات الوكالة (تعاونية آيت بوولي، نسخة 2): «ليل الأطلس».
-// خلفية فيديو كتتحرك وكتبدل مع كل قسم (حقل الزعفران، الثلج، العسل، الجوز، الطين...)، لوحات زجاجية غامقة، 8 لغات.
+// النسخة 11 ديال ستورات الوكالة (تعاونية آيت بوولي، نسخة 2): «ليل الأطلس 2030».
+// هيرو بفيديو كامل واضح، «أفلام» بالشاشة كاملة كتتحرك مع السكرول (الدرون، الجوز، العسل، الطين، الأطلس)،
+// منتوجات 3D كيميلو مع الماوس، كتبة كبيرة كتبان كلمة بكلمة، غبرة ذهبية، لوحات زجاجية غامقة، 8 لغات.
 // نفس الـ seed ديال النسخة 10 (d.theme = '11'). السلة والطلب هوما store.js.
 // الكتبة كاملة فالـ seed: d.ui[L] للواجهة و{ar, fr, en, de, es, ko, zh, ru} لكل نص. السلة والطلب هوما store.js.
 const V2 = require('./store-v2');
@@ -52,13 +53,34 @@ function vid(s, key, cls) {
 }
 // المشاهد ديال الخلفية: كل قسم كيقول data-bg، والفيديو كيتبدل بشوية (store11.js)
 const SCENES = ['hero', 'flower', 'snow', 'valley', 'honey', 'oil', 'nuts', 'almond', 'clay'];
-const CAT_BG = { saffron: 'flower', honey: 'honey', nuts: 'nuts', oils: 'oil', herbs: 'valley', clay: 'clay', gifts: 'snow' };
+const CAT_V = { saffron: 'b-flower', honey: 'b-honey', nuts: 'b-walnut', oils: 'b-oil', herbs: 'b-valley', clay: 'b-clay', gifts: 'b-snow' };
+const CAT_BG = { saffron: 'flower', honey: 'honey', nuts: 'walnut', oils: 'oil', herbs: 'valley', clay: 'clay', gifts: 'snow' };
 const bg = k => ` data-bg="${k}"`;
 function bgLayer(s) {
   const one = k => { const v = V2.mediaUrl(s, 'b-' + k + '.mp4'); if (!v) return ''; const m = V2.mediaUrl(s, 'b-' + k + '-m.mp4') || v, p = V2.imgOf(s, 'b-' + k), pm = V2.imgOf(s, 'b-' + k + '-m') || p;
     const w = V2.mediaUrl(s, 'b-' + k + '.webm'), wm = V2.mediaUrl(s, 'b-' + k + '-m.webm') || w;
     return `<div class="bgv-s" data-k="${k}"><video class="bgv-v" data-src="${v}" data-src-m="${m}"${w ? ` data-webm="${w}" data-webm-m="${wm}"` : ''} data-poster="${p}" data-poster-m="${pm}" muted loop playsinline preload="none" disablepictureinpicture></video></div>`; };
   return `<div class="bgv" data-bgv aria-hidden="true">${SCENES.map(one).join('')}<span class="bgv-sh"></span><span class="bgv-vg"></span></div>`;
+}
+// فيديو بجوج نسخ: عريضة للحاسوب وطويلة للتيليفون (store11.js كيختار)
+function fvid(s, key, cls) {
+  const v = V2.mediaUrl(s, key + '.mp4'); const p = V2.imgOf(s, key);
+  if (!v) return p ? `<img class="${cls}" src="${p}" alt="" loading="lazy">` : `<span class="${cls} ph"></span>`;
+  const m = V2.mediaUrl(s, key + '-m.mp4') || v, w = V2.mediaUrl(s, key + '.webm'), wm = V2.mediaUrl(s, key + '-m.webm') || w, pm = V2.imgOf(s, key + '-m') || p;
+  return `<video class="${cls}" data-src="${v}" data-src-m="${m}"${w ? ` data-webm="${w}" data-webm-m="${wm}"` : ''} data-poster="${p}" data-poster-m="${pm}" muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true"></video>`;
+}
+// فيلم: شاشة كاملة، الفيديو واضح، العنوان كبير كيتحرك مع السكرول، والمنتوجات طايرين بـ 3D
+function film(s, d, id) {
+  const f = (d.films || []).find(x => x.id === id); if (!f) return '';
+  const list = f.pids.map(x => d.products.find(p => p.id === x)).filter(Boolean);
+  return `<section class="film" data-film id="film-${esc(f.id)}"><div class="film-in">
+  <div class="film-v">${fvid(s, f.v, 'fv')}<span class="film-sh" aria-hidden="true"></span></div>
+  <div class="wrap film-c">
+    <div class="film-t"><p class="kicker">${CROCUS}<span>${esc(t(f.k))}</span></p><h2 class="film-h" data-split>${esc(t(f.t))}</h2><p class="film-s">${esc(t(f.s))}</p></div>
+    <div class="film-p">${list.map((p, i) => { const z = minZ(p); return `<a class="fp tilt" href="${href(s, p)}" style="--i:${i}" draggable="false"><span class="fp-glow" aria-hidden="true"></span>${cut(s, p, 'fp-cut', false, t(p.name))}<span class="fp-b"><b>${esc(t(p.name))}</b>${priceH(p, z)}</span></a>`; }).join('')}</div>
+  </div>
+  <div class="film-bar" aria-hidden="true"><i></i></div>
+</div></section>`;
 }
 const stars = r => r ? `<span class="stars" aria-label="${esc(String(r[0]))}/5"><i style="--r:${r[0] / 5}"></i><em>${esc(String(r[0]))} · ${esc(String(r[1]))} ${esc(U.rate)}</em></span>` : '';
 // زهرة الزعفران: 6 ورقات بنفسجية و3 خيوط حمر
@@ -84,7 +106,7 @@ const waHref = (d, msg) => d.brand.whatsapp ? `https://wa.me/${esc(d.brand.whats
 const href = (s, p) => `/wakala/s/${s.slug}/p/${p.id}${lq()}`;
 const priceH = (p, z) => `<span class="price">${p.sizes.length > 1 ? `<em>${esc(U.from)}</em>` : ''}${money(z.price)}${z.old > z.price ? `<s>${z.old}</s>` : ''}</span>`;
 const addB = (p, z, cls) => `<button class="bt sm${cls ? ' ' + cls : ''}" type="button" data-add="${p.id}" data-size="${p.sizes.indexOf(z)}"><span>${esc(U.add)}</span></button>`;
-const sec = (cls, kicker, title, sub) => `<div class="sec-hd ${cls || ''}">${kicker ? `<p class="kicker">${CROCUS}<span>${esc(kicker)}</span></p>` : ''}<h2 data-rv>${esc(title)}</h2>${sub ? `<p class="sub" data-rv>${esc(sub)}</p>` : ''}</div>`;
+const sec = (cls, kicker, title, sub) => `<div class="sec-hd ${cls || ''}">${kicker ? `<p class="kicker">${CROCUS}<span>${esc(kicker)}</span></p>` : ''}<h2 data-rv data-split>${esc(title)}</h2>${sub ? `<p class="sub" data-rv>${esc(sub)}</p>` : ''}</div>`;
 
 function shell(s, title, body, extra) {
   setL(s);
@@ -100,9 +122,9 @@ function shell(s, title, body, extra) {
 <meta name="description" content="${esc(t(d.hero.sub))}"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(t(d.hero.sub))}">${pic(s, d.hero.img) ? `<meta property="og:image" content="${pic(s, d.hero.img)}">` : ''}
 ${(d.langs || []).map(x => `<link rel="alternate" hreflang="${x}" href="${base}${self}${x === 'ar' ? '' : '?l=' + x}">`).join('')}
 <link rel="preload" href="/static/wakala/fonts/ReemKufi-700-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/static/wakala/fonts/reemkufi.css?v=1"><link rel="stylesheet" href="/static/wakala/fonts/fonts.css?v=2"><link rel="stylesheet" href="/static/wakala/fonts/instrument.css?v=1">
-<link rel="stylesheet" href="/static/wakala/store11.css?v=2"></head>
+<link rel="stylesheet" href="/static/wakala/store11.css?v=3"></head>
 <body class="v11" data-l="${L}">
-${bgLayer(s)}
+<div class="aur" aria-hidden="true"><i></i><i></i><i></i></div><canvas class="dust" aria-hidden="true"></canvas><span class="glow" aria-hidden="true"></span>
 <a class="skip" href="#main">${esc(U.skip)}</a>
 <div class="topbar"><div class="mq" aria-hidden="true"><div class="mq-t" dir="ltr">${Array.from({ length: 4 }, () => top.map(x => `<span dir="${dir}">${esc(x)}</span><i>✻</i>`).join('')).join('')}</div></div><p class="sr">${esc(t(d.topbar))}</p></div>
 <header class="hd"><div class="wrap hd-in">
@@ -138,7 +160,7 @@ ${d.brand.whatsapp ? `<a class="wa" href="${waHref(d)}" target="_blank" rel="noo
 </div></div>
 <script>window.WK=${JSON.stringify({ slug: s.slug, L, cur: U.cur, ui, free: 0, fee: d.delivery.fee || 0, feeMa: d.delivery.fee || 0, feeNote: '', abroadNote: t(d.delivery.abroad_fee), sub: null, products: prods }).replace(/</g, '\\u003c')};</script>
 ${extra && extra.js ? `<script>${extra.js}</script>` : ''}
-<script src="/static/wakala/store.js?v=3" defer></script><script src="/static/wakala/store11.js?v=2" defer></script></body></html>`;
+<script src="/static/wakala/store.js?v=3" defer></script><script src="/static/wakala/store11.js?v=3" defer></script></body></html>`;
 }
 
 function card(s, p, i) {
@@ -154,7 +176,7 @@ function flow(s, list) {
 }
 // الباب: حقل الزعفران تحت الجبال الحمرين، والمنتوجات كيدورو قدامو كبار
 function portal(s, d, list) {
-  return `<div class="pt" data-portal>
+  return `<div class="pt tilt" data-portal>
   <div class="door"><span class="door-ph">${d.process && d.process.video ? vid(s, d.process.video, 'im fv') : img(s, d.hero.img, '', 'im', true)}</span><span class="door-fade" aria-hidden="true"></span><span class="door-rim" aria-hidden="true"></span></div>
   <div class="pt-track">${list.map((p, i) => `<a class="pt-it" href="${href(s, p)}" data-i="${i}" aria-label="${esc(t(p.name))}" draggable="false">${cut(s, p, 'pt-cut', i < 2, '')}</a>`).join('')}</div>
   <div class="pt-caps">${list.map((p, i) => { const z = minZ(p); return `<div class="pt-cap${i ? '' : ' on'}" data-i="${i}"><b>${esc(t(p.name))}</b><span class="pt-pr">${priceH(p, z)}${addB(p, z)}</span></div>`; }).join('')}</div>
@@ -260,10 +282,10 @@ function home(s, cat) {
   const ring = (d.ring || []).map(byId).filter(Boolean);
   const best = d.products.filter(p => p.best);
   return `
-<section class="hero"${bg('hero')}><div class="wrap hero-in">
+<section class="hero"${bg('hero')}><div class="hero-v">${fvid(s, 'b-hero', 'fv')}<span class="hero-sh" aria-hidden="true"></span></div><div class="wrap hero-in">
   <div class="hero-t">
     <p class="kicker">${CROCUS}<span>${esc(t(h.kicker))}</span></p>
-    <h1>${esc(t(h.title))}</h1>
+    <h1 data-split>${esc(t(h.title))}</h1>
     <p class="lead">${esc(t(h.sub))}</p>
     <div class="ctas"><a class="bt big" href="#shop"><span>${esc(U.shop)}</span></a><a class="bt ghost" href="#flower"><span>${esc(U.process)}</span></a></div>
     <ul class="hero-m">${(h.marks || []).map(m => `<li>${icon(m.icon)}<span>${esc(t(m.t))}</span></li>`).join('')}</ul>
@@ -272,17 +294,22 @@ function home(s, cat) {
 </div><a class="cue" href="#best" aria-label="${esc(U.shop)}"><span></span></a></section>
 ${trust(d)}
 <section class="best" id="best"${bg('snow')}><div class="wrap">${sec('row', '', U.best, '')}</div>${flow(s, best.length >= 3 ? best : d.products.slice(0, 8))}</section>
+${film(s, d, 'drone')}
 ${process(s, d)}
+${film(s, d, 'walnut')}
 ${needs(s, d)}
 <section class="shop" id="shop"${bg('snow')}><div class="wrap">
   ${sec('', '', U.shop, U.count.replace('{n}', d.products.length))}
   <div class="tabs" role="tablist" aria-label="${esc(U.cats)}"><button role="tab" type="button" data-tab="" aria-selected="${cat ? 'false' : 'true'}">${esc(U.all)} <i>${d.products.length}</i></button>${d.cats.map(c => `<button role="tab" type="button" data-tab="${esc(c.id)}" aria-selected="${cat === c.id ? 'true' : 'false'}">${esc(t(c.name))} <i>${counts[c.id]}</i></button>`).join('')}</div>
   <div class="grid" data-grid data-cur="${esc(cat)}">${d.products.map((p, i) => card(s, p, i)).join('')}</div>
 </div></section>
+${film(s, d, 'honey')}
 ${honey(s, d)}
 ${compare(d)}
 ${chapters(s, d)}
+${film(s, d, 'clay')}
 ${clay(s, d)}
+${film(s, d, 'snow')}
 ${gifts(s, d)}
 ${tour(s, d)}
 ${certs(s, d)}
@@ -303,11 +330,11 @@ function product(s, p) {
   const frames = [hasCut ? `<figure class="gal-f stagef on" data-i="0">${cut(s, p, 'big-cut', true)}</figure>` : '']
     .concat(gal.map((k, i) => `<figure class="gal-f${!hasCut && !i ? ' on' : ''}" data-i="${i + (hasCut ? 1 : 0)}">${img(s, k, '', 'im', !hasCut && !i)}</figure>`)).filter(Boolean);
   const thumbs = [hasCut ? cut(s, p, 'th-cut', false, '') : ''].concat(gal.map(k => img(s, k, '', 'im'))).filter(Boolean);
-  return `<section class="pd"${bg(CAT_BG[p.cat] || 'snow')}><div class="wrap">
+  return `<section class="pd"${bg(CAT_BG[p.cat] || 'snow')}><div class="pd-film" aria-hidden="true">${fvid(s, CAT_V[p.cat] || 'b-snow', 'fv')}<span class="pd-sh"></span></div><div class="wrap">
 <nav class="crumbs" aria-label="${esc(U.crumbs)}"><a href="${base}${lq()}#shop">${esc(U.shop)}</a><span aria-hidden="true">/</span><a href="${base}?c=${esc(p.cat)}${lqa()}#shop">${esc(t(c.name))}</a></nav>
 <div class="pd-in">
   <div class="gal" data-gal>
-    <div class="gal-main">${frames.join('')}</div>
+    <div class="gal-main tilt">${frames.join('')}</div>
     ${thumbs.length > 1 ? `<div class="gal-th" role="tablist" aria-label="${esc(U.pics)}">${thumbs.map((th, i) => `<button type="button" role="tab" data-g="${i}" aria-selected="${i ? 'false' : 'true'}" aria-label="${esc(U.pic)} ${i + 1}">${th}</button>`).join('')}</div>` : ''}
   </div>
   <div class="pd-b"><p class="lat" dir="ltr">${esc(p.latin || '')}</p><h1>${esc(t(p.name))}</h1>${stars(p.rating)}<p class="lead">${esc(t(p.short))}</p>

@@ -39,8 +39,21 @@ function init() {
       VALUES (?, 'factory', ?, ?, ?, ?, ?, ?, ?, 'active', 'beauty', 'MA', 'cosmetics', ?)`, lab.id, x.n, code, x.p, x.d, x.buy, x.buy, x.sell, JSON.stringify(meta));
     q.run("INSERT INTO variants(product_id, size, color, sku, stock) VALUES (?, '', '', ?, 100000)", Number(r.lastInsertRowid), code);
   }
+  ensureDemo();
 }
 
+// صفحة تجريبية واحدة باسم «بائع تجريبي» (حساب داخلي ما كيدخلش بيه حتى واحد)، باش الإدارة تشوف وتوري صفحة كاملة
+const DEMO = { slug: 'safa-skin', pid: 'acneserum', price: 199, tpl: 'pdp', id: { name: 'Safa', tag: 'بشرة صافية كل نهار', pal: 6, font: 0, lay: 1, pat: 1, pkc: 0, seed: 'demo-safa' },
+  ph: { problem: 'acneserum', use: 'acneserum', result: 'acneserum', ba: 'acneserum' } };
+function ensureDemo() {
+  if (q.get('SELECT 1 FROM landing_pages WHERE slug = ?', DEMO.slug)) return;
+  const p = byKey(DEMO.pid); if (!p) return;
+  let u = q.get("SELECT id FROM users WHERE role = 'marketer' AND email = 'demo-beauty@tajer.local'");
+  if (!u) u = { id: Number(q.run("INSERT INTO users(role, name, email, password_hash, status, wing) VALUES ('marketer', 'بائع تجريبي', 'demo-beauty@tajer.local', ?, 'active', 'beauty')", 'x$' + crypto.randomBytes(24).toString('hex')).lastInsertRowid) };
+  const two = Math.round(DEMO.price * 1.6 / 10) * 10 - 1;
+  q.run(`INSERT INTO landing_pages(marketer_id, product_id, slug, style, lang, title, content_json, media_json, price, compare_price, offer2_price, status)
+    VALUES (?,?,?,?,?,?,?,?,?,?,?,'published')`, u.id, p.id, DEMO.slug, 'beauty', 'ar', `${DEMO.id.name} · ${p.name}`, JSON.stringify({ beauty: 1, pid: DEMO.pid, id: DEMO.id, tpl: DEMO.tpl, ph: DEMO.ph }), '[]', DEMO.price, two, two);
+}
 const num = k => Number(setting(k)) || 0;
 const meta = p => { try { return JSON.parse(p.beauty_json || '{}'); } catch { return {}; } };
 function rows(all = false) {

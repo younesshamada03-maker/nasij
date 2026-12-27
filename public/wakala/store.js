@@ -94,5 +94,6 @@
   if (window.WKVC) ev('ViewContent', { content_ids: [WKVC.id], content_name: WKVC.name, content_type: 'product', value: WKVC.value, currency: 'MAD' });
   // Purchase: غير فصفحة الشكر، ومرة وحدة لكل طلب
   if (window.WKBUY) { const k = 'wk-buy-' + WKBUY.id; try { if (!sessionStorage.getItem(k)) { ev('Purchase', { value: WKBUY.value, currency: 'MAD', content_ids: WKBUY.ids, content_type: 'product' }); sessionStorage.setItem(k, '1'); } } catch (e) { ev('Purchase', { value: WKBUY.value, currency: 'MAD' }); } }
+  W.repaint = paint;
   paint();
 })();

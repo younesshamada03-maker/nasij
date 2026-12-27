@@ -15,10 +15,11 @@ const V6 = require('../wakala/store-v6');
 const V7 = require('../wakala/store-v7');
 const VC = require('../wakala/store-clinic'); // سيت العيادة (theme 'clinic'): حجز موعد بلاصة السلة
 const VC2 = require('../wakala/store-clinic2');
-const V8 = require('../wakala/store-v8'); const V9 = require('../wakala/store-v9'); // تيروار أزيلال النسخة 2 (theme '9'): «متحف الجوراسي»، الجيوبارك والديناصورات، عربية + فرنسية
+const V8 = require('../wakala/store-v8'); const V10 = require('../wakala/store-v10'); // آيت بوولي (theme '10'): «ثلج وزعفران»، 8 لغات
+ const V9 = require('../wakala/store-v9'); // تيروار أزيلال النسخة 2 (theme '9'): «متحف الجوراسي»، الجيوبارك والديناصورات، عربية + فرنسية
 // // تيروار أزيلال (theme '8'): «ليل الأطلس»، عربية + فرنسية، الكتبة {ar, fr} // العيادة، النسخة 2 (theme 'clinic2'): 3 لغات، s.L هي اللغة
-const is4 = s => s.d.v === 2 && ['4', '5', '6', '7', '8', '9', 'clinic', 'clinic2'].includes(s.d.theme);
-const VX = s => (s.d.theme === '9' ? V9 : s.d.theme === '8' ? V8 : s.d.theme === 'clinic2' ? VC2 : s.d.theme === 'clinic' ? VC : s.d.theme === '7' ? V7 : s.d.theme === '6' ? V6 : s.d.theme === '5' ? V5 : V4);
+const is4 = s => s.d.v === 2 && ['4', '5', '6', '7', '8', '9', '10', 'clinic', 'clinic2'].includes(s.d.theme);
+const VX = s => (s.d.theme === '10' ? V10 : s.d.theme === '9' ? V9 : s.d.theme === '8' ? V8 : s.d.theme === 'clinic2' ? VC2 : s.d.theme === 'clinic' ? VC : s.d.theme === '7' ? V7 : s.d.theme === '6' ? V6 : s.d.theme === '5' ? V5 : V4);
 // النسخة 3 (ديزاين 2030): ?t=3 للمعاينة، ولا data.theme === '3' باش تولي هي الأصلية
 // الكتبة ممكن تكون نص ولا {ar, fr} (النسخة 8)
 const ttl = (s, x) => (x == null ? '' : typeof x === 'string' ? x : (x[s.L] || x.ar || ''));
@@ -56,7 +57,7 @@ fs.mkdirSync(IMG, { recursive: true });
 
 const json = (s, d) => { try { return JSON.parse(s); } catch { return d; } };
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const LANGS = { ar: { dir: 'rtl', n: 'العربية', s: 'ع' }, fr: { dir: 'ltr', n: 'Français', s: 'FR' }, en: { dir: 'ltr', n: 'English', s: 'EN' } };
+const LANGS = { ar: { dir: 'rtl', n: 'العربية', s: 'ع' }, fr: { dir: 'ltr', n: 'Français', s: 'FR' }, en: { dir: 'ltr', n: 'English', s: 'EN' }, de: { dir: 'ltr', n: 'Deutsch', s: 'DE' }, es: { dir: 'ltr', n: 'Español', s: 'ES' }, ko: { dir: 'ltr', n: '한국어', s: 'KO' }, zh: { dir: 'ltr', n: '中文', s: 'ZH' }, ru: { dir: 'ltr', n: 'Русский', s: 'RU' } };
 const UI = {
   ar: { from: 'من', add: 'زيد للطلب', added: 'تزاد', order: 'طلبي', now: 'اطلب دابا', cur: 'درهم', products: 'المنتوجات', packs: 'الباكات', size: 'الحجم', qty: 'الكمية', benefits: 'علاش غادي يعجبك', use: 'كيفاش تستعملو', includes: 'شنو فالباك', maker: 'صاوباتو', batch: 'الدفعة', origin: 'الأصل', faq: 'أسئلة', delivery: 'التوصيل والخلاص', ma: 'فالمغرب', abroad: 'برا المغرب', empty: 'الطلب ديالك خاوي', sub: 'المجموع', ship: 'التوصيل', free: 'فابور', total: 'الكل', name: 'السمية الكاملة', phone: 'رقم التليفون', city: 'المدينة', address: 'العنوان', country: 'البلاد (إلا كنتي برا المغرب)', note: 'ملاحظة (اختياري)', confirm: 'أكد الطلب', cod: 'كتخلص ملي توصلك الطلبية', thanks: 'شكرا، الطلب ديالك وصلنا', thanksSub: 'غادي نعيطو ليك باش نأكدو معاك قبل ما نصيفطو.', num: 'رقم الطلب', back: 'رجع للستور', wa: 'طلب عبر واتساب', ws: 'طلب الجملة', qtyq: 'الكمية والمنتوجات', company: 'الشركة ولا الحانوت', send: 'صيفط الطلب', wsok: 'وصلنا الطلب ديالك، غادي نرجعو ليك بالثمن.', err: 'شي حاجة ما خدماتش، عاود جرب', story: 'القصة ديالنا', freeLeft: 'زيد {x} والتوصيل يولي فابور', freeOk: 'التوصيل فابور', close: 'سد', sample: 'ستور تجربة: الأثمنة والمعلومات مثال حتى تأكدهم التعاونية', menu: 'القائمة', save: 'كتربح', all: 'كاع المنتوجات', sub2: 'الاشتراك الشهري', subBtn: 'بغيت نشترك' },
   fr: { from: 'dès', add: 'Ajouter', added: 'Ajouté', order: 'Ma commande', now: 'Commander', cur: 'DH', products: 'Produits', packs: 'Packs', size: 'Format', qty: 'Quantité', benefits: 'Pourquoi vous allez l\'aimer', use: 'Utilisation', includes: 'Dans le pack', maker: 'Préparé par', batch: 'Lot', origin: 'Origine', faq: 'Questions', delivery: 'Livraison et paiement', ma: 'Au Maroc', abroad: 'Hors du Maroc', empty: 'Votre commande est vide', sub: 'Sous-total', ship: 'Livraison', free: 'Offerte', total: 'Total', name: 'Nom complet', phone: 'Téléphone', city: 'Ville', address: 'Adresse', country: 'Pays (hors Maroc)', note: 'Note (facultatif)', confirm: 'Confirmer la commande', cod: 'Paiement à la livraison', thanks: 'Merci, votre commande est bien reçue', thanksSub: 'Nous vous appelons pour la confirmer avant l\'envoi.', num: 'Commande n°', back: 'Retour à la boutique', wa: 'Commander sur WhatsApp', ws: 'Demande de gros', qtyq: 'Produits et quantités', company: 'Société ou boutique', send: 'Envoyer la demande', wsok: 'Demande reçue, nous revenons vers vous avec un prix.', err: 'Une erreur est survenue, réessayez', story: 'Notre histoire', freeLeft: 'Encore {x} pour la livraison offerte', freeOk: 'Livraison offerte', close: 'Fermer', sample: 'Boutique de test : prix et informations à confirmer par la coopérative', menu: 'Menu', save: 'Économisez', all: 'Tous les produits', sub2: 'Abonnement mensuel', subBtn: 'Je m\'abonne' },
@@ -265,7 +266,7 @@ r.get('/wakala/s/:slug/merci/:token', (req, res, next) => {
   if (!o) return next();
   const L = LANGS[o.lang] && s.d.langs.includes(o.lang) ? o.lang : 'ar', u = UI[L], lq = L === 'ar' ? '' : '?l=' + L;
   const items = json(o.items, []);
-  if (is4(s)) { s.L = o.lang; const body = VX(s).merci(s, o, items); return res.send(VX(s).shell(s, (s.d.theme === '8' || s.d.theme === '9') && o.lang === 'fr' ? 'Merci' : V2.UI2.thanks, body, { js: `window.WKBUY=${JSON.stringify({ id: o.token, value: o.total, ids: items.map(i => i.pid) })};`.replace(/</g, '\\u003c') })); }
+  if (is4(s)) { s.L = o.lang; const body = VX(s).merci(s, o, items); return res.send(VX(s).shell(s, s.d.theme === '10' ? V10.title(s, o.lang) : (s.d.theme === '8' || s.d.theme === '9') && o.lang === 'fr' ? 'Merci' : V2.UI2.thanks, body, { js: `window.WKBUY=${JSON.stringify({ id: o.token, value: o.total, ids: items.map(i => i.pid) })};`.replace(/</g, '\\u003c') })); }
   if (s.d.v === 2 && use3(req, s)) return res.send(V3.shell(s, V2.UI2.thanks, V3.merci(s, o, items, q3(req, s)), q3(req, s), { js: `window.WKBUY=${JSON.stringify({ id: o.token, value: o.total, ids: items.map(i => i.pid) })};`.replace(/</g, '\\u003c') }));
   if (s.d.v === 2) return res.send(V2.shell(s, V2.UI2.thanks, V2.merci(s, o, items), { js: `window.WKBUY=${JSON.stringify({ id: o.token, value: o.total, ids: items.map(i => i.pid) })};`.replace(/</g, '\\u003c') }));
   // Purchase: غير هنا، مرة وحدة لكل طلب (sessionStorage)
@@ -321,8 +322,12 @@ r.post('/wakala/s/:slug/order', express.json({ limit: '20kb' }), (req, res) => {
     if (!p || !sp.price) return res.status(400).json({ ok: false, error: u.err });
     items = [{ pid: p.id, size: t(p.sizes[0].l), si: 0, qty: 1, price: sp.price, name: t(p.name) + ' · ' + u.sub2 }]; sub = sp.price;
   }
+  // خارج المغرب (theme 10): التوصيل كيتحسب من بعد عبر واتساب، والبلاد ضرورية
+  const abroad = kind === 'order' && s.d.delivery && s.d.delivery.abroad && b.dest === 'abroad';
+  if (abroad && !clip(b.country, 60)) return res.status(400).json({ ok: false, error: (s.d.ui && s.d.ui[L] && s.d.ui[L].country) || u.city });
+  if (!abroad) b.country = '';
   const allFree = items.length && items.every(i => (s.d.products.find(p => p.id === i.pid) || {}).free_ship);
-  const del = kind === 'order' && !allFree ? (s.d.delivery.free_from && sub >= s.d.delivery.free_from ? 0 : (s.d.delivery.fee || 0)) : 0;
+  const del = kind === 'order' && !allFree && !abroad ? (s.d.delivery.free_from && sub >= s.d.delivery.free_from ? 0 : (s.d.delivery.fee || 0)) : 0;
   const token = crypto.randomBytes(12).toString('hex');
   q.run('INSERT INTO wakala_orders(store_id, kind, token, items, subtotal, delivery, total, name, phone, city, address, country, note, lang) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
     s.id, kind, token, JSON.stringify(items), sub, del, sub + del, name, phone, clip(b.city, 60), clip(b.address, 200), clip(b.country, 60), clip(b.note, 600), L);
@@ -408,6 +413,8 @@ setTimeout(() => {
       desc: 'نسخة ثانية من سيت الطبيبة بثلاث لغات وتقنيات وتصاور مؤقتة (معاينة خاصة، خاص تتبدل التصاور المؤقتة بتصاورها قبل الإطلاق). نسخة تجريبية.', source: 'claude-chat 2026-12-24 (clinic v2)' });
     seedClient(seedDir, setting, setSetting, { file: 'terroir-azilal.json', key: 'wakala_store_terroir_azilal', name: 'تيروار أزيلال', city: 'أزيلال',
       desc: 'تعاونية تغواغ أزيلال (Terroir Azilal، إنستغرام terroirazilal): زعفران، عسل الزعتر والأعشاب الجبلية، التركيبة الرباعية، لوز وجوز، زيوت، أعشاب وحرف الدوم. سادس كليان للوكالة (نسخة تجريبية، الأثمنة مؤقتة).', source: 'claude-chat 2026-12-25 (terroir v8)' });
+    seedClient(seedDir, setting, setSetting, { file: 'ait-bououlli.json', key: 'wakala_store_ait_bououlli', name: 'تعاونية آيت بوولي', city: 'آيت بوولي، أزيلال',
+      desc: 'التعاونية الفلاحية آيت بوولي متعددة الخدمات (إقليم أزيلال، شريك جيوبارك مكون): زعفران بيو، جوز ولوز، زيوت، عسل بجميع أنواعه، أملو، أعشاب وتيزانات، طواجن وأواني الطين. سابع كليان للوكالة، 8 لغات، الأثمنة تقديرية.', source: 'claude-chat 2026-12-27 (ait-bououlli v10)' });
     seedClient(seedDir, setting, setSetting, { file: 'terroir-azilal-v2.json', key: 'wakala_store_terroir_azilal_v2', name: 'تيروار أزيلال (نسخة 2)', city: 'أزيلال',
       desc: 'تيروار أزيلال، النسخة 2: ديزاين «متحف الجوراسي» مستوحى من متحف أزيلال وجيوبارك مكون (الديناصورات، الآثار، طبقات الزمن، خريطة المواقع، مناظر الإقليم). نفس المنتوجات، الأثمنة مؤقتة.', source: 'claude-chat 2026-12-25 (terroir v9)' });
   } catch (e) { console.error('wakala store seed', e.message); }
@@ -458,7 +465,7 @@ function seedClient(seedDir, setting, setSetting, o) {
     setSetting(o.key, ver);
     console.log('wakala store seeded', st.slug, 'project', p.id, ver);
   }
-  for (const m of [data.media, data.media2]) if (m && m.url) fetchMedia(data.slug, m).catch(e => console.error('wakala media', data.slug, e.message));
+  for (const m of [data.media, data.media2, data.media3, data.media4]) if (m && m.url) fetchMedia(data.slug, m).catch(e => console.error("wakala media", data.slug, e.message));
 }
 
 // كنجيبو الميديا مرة وحدة (tar ustar) ونتأكدو من sha256، من بعد كيبقاو فالديسك ديال Render

@@ -52,10 +52,10 @@ module.exports = function (r) {
     const card = o => {
       const items = C.json(o.items, []);
       return `<article class="card ord" data-id="${o.id}">
-  <div class="oh"><b>#${o.id}</b><span class="k">${h(KIND[o.kind] || o.kind)}</span><small>${h(String(o.created_at).slice(0, 16))}</small><b class="tot" dir="ltr">${o.total ? money(o.total) : ''}</b></div>
+  <div class="oh"><b>#${o.id}</b><span class="k">${h(KIND[o.kind] || o.kind)}</span><small>${h(String(o.created_at).slice(0, 16))}</small><b class="tot">${o.total ? money(o.total) : ''}</b></div>
   <p class="who"><b>${h(o.name || '')}</b> · <a dir="ltr" href="tel:${h(String(o.phone || '').replace(/[^\d+]/g, ''))}">${h(o.phone || '')}</a>${o.phone ? ` · <a href="https://wa.me/${h(String(o.phone).replace(/\D/g, '').replace(/^0/, '212'))}" target="_blank" rel="noopener">واتساب</a>` : ''}</p>
   ${o.city || o.address || o.country ? `<p class="mute">${h([o.city, o.address, o.country].filter(Boolean).join(' · '))}</p>` : ''}
-  <ul class="its">${items.map(i => `<li>${h(i.name)}${i.size ? ' · ' + h(i.size) : ''}${i.qty > 1 ? ' × ' + i.qty : ''}${i.price ? ` <span dir="ltr">${money(i.price * (i.qty || 1))}</span>` : ''}</li>`).join('')}</ul>
+  <ul class="its">${items.map(i => `<li>${h(i.name)}${i.size ? ' · <bdi dir="ltr">' + h(i.size) + '</bdi>' : ''}${i.qty > 1 ? ' × ' + i.qty : ''}${i.price ? ` — <span>${money(i.price * (i.qty || 1))}</span>` : ''}</li>`).join('')}</ul>
   ${o.note ? `<p class="mute">ملاحظة الزبون: ${h(o.note)}</p>` : ''}
   <div class="row st" role="group" aria-label="حالة التأكيد">${Object.entries(CONF).map(([k, v]) => `<button type="button" class="chipb${o.confirm === k ? ' on' : ''}" data-set="confirm" data-v="${k}" aria-pressed="${o.confirm === k}">${v}</button>`).join('')}</div>
   <div class="row st" role="group" aria-label="حالة التوصيل"${o.confirm === 'confirmed' ? '' : ' hidden'}>${Object.entries(SHIP).map(([k, v]) => `<button type="button" class="chipb${o.ship === k ? ' on' : ''}" data-set="ship" data-v="${k}" aria-pressed="${o.ship === k}">${v}</button>`).join('')}</div>
@@ -70,7 +70,7 @@ module.exports = function (r) {
   <div class="card kpi"><span>${word}</span><b>${s.n}</b></div>
   <div class="card kpi"><span>طلبات مؤكَّدة</span><b>${s.conf}</b><small>نسبة التأكيد ${pct(s.confRate)}</small></div>
   <div class="card kpi"><span>طلبات مُسلَّمة</span><b>${s.delivered}</b><small>نسبة التسليم ${pct(s.delRate)}</small></div>
-  <div class="card kpi big2"><span>المداخيل (الطلبات المُسلَّمة)</span><b dir="ltr">${money(s.revenue)}</b><small>قيد التوصيل: ${money(s.waiting)}</small></div>
+  <div class="card kpi big2"><span>المداخيل (الطلبات المُسلَّمة)</span><b>${money(s.revenue)}</b><small>قيد التوصيل: ${money(s.waiting)}</small></div>
   <div class="card kpi"><span>مرتجعات</span><b>${s.ret}</b></div>
   <div class="card kpi"><span>طلبات ملغاة</span><b>${s.canc}</b></div>
 </section>

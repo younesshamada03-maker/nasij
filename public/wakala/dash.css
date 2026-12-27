@@ -45,3 +45,4 @@
 @media (max-width:420px){.tile{padding:13px}.tile p{font-size:13px}}
 .dash .authc{margin:30px auto}
 .dash .grid .card,.dash .tiles .tile{margin-top:0}
+.dashp .navp .end{margin-inline-start:auto}

@@ -435,6 +435,7 @@ html[dir=rtl] .ch-ph .small{inset-inline-end:auto;inset-inline-start:0}
 [data-rv].in{opacity:1;transform:none}
 .no-js [data-rv]{opacity:1;transform:none}
 
+.pd-in>*,.hero-in>*,.ch>*,.tour-in>*,.clay-in>*,.story-in>*,.ce-row>*{min-width:0}
 /* التابليت */
 @media (max-width:1080px){
   .hd-nav{display:none}

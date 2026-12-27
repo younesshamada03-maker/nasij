@@ -247,7 +247,7 @@
       const r = await act(est, () => api('/wakala/dash/api/media/estimate', body()));
       if (!r) return;
       quoted = r.price;
-      priceEl.textContent = 'الثمن: ' + r.priceTxt + ' · الرصيد ديالك: ' + r.balance;
+      priceEl.innerHTML = ''; [['الثمن: ', r.priceTxt], [' · الرصيد ديالك: ', r.balance]].forEach(([a, b]) => { priceEl.append(a); const x = document.createElement('bdi'); x.dir = 'ltr'; x.textContent = b; priceEl.append(x); });
       go.hidden = !r.enough;
       if (!r.enough) toast('الرصيد ما كافيش لهاد الخدمة. شارجي الرصيد.', true);
     });

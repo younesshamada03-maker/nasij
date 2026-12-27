@@ -141,8 +141,8 @@ section.grid2{gap:14px}section.grid2>.card{margin:0}
 .cgrid .full{grid-column:1/-1;margin-top:6px}
 
 /* المساعد */
-.chat{display:flex;flex-direction:column;gap:12px}
-.msgs{display:flex;flex-direction:column;gap:10px;max-height:min(60vh,560px);overflow:auto;padding:4px}
+.achat{display:flex;flex-direction:column;gap:12px}
+.achat .msgs{display:flex;flex-direction:column;gap:10px;max-height:min(60vh,560px);min-height:120px;overflow:auto;padding:4px}
 .m{max-width:86%;border-radius:16px;padding:10px 14px;font-size:16px;white-space:pre-wrap;overflow-wrap:anywhere}
 .m.u{align-self:flex-start;background:var(--blue);color:#fff;border-end-start-radius:4px}
 .m.a{align-self:flex-end;background:var(--soft);border-end-end-radius:4px}
@@ -150,7 +150,7 @@ section.grid2{gap:14px}section.grid2>.card{margin:0}
 .m.err{color:light-dark(#b3261e,#ff8a80)}
 .m img{max-width:180px;border-radius:10px;display:block;margin-bottom:6px}
 .m small{display:block;font-size:12px;opacity:.7;margin-top:4px}
-.dash .ask{border:1px solid var(--line);border-radius:16px;padding:10px;background:var(--bg)}
+.dash .ask{border:1px solid var(--line);border-radius:16px;padding:10px;background:var(--bg);max-width:none;margin:0;box-shadow:none;display:block}
 .dash .ask textarea{width:100%;min-height:70px;font-size:17px}
 .dash .ask .row .btn{margin-inline-start:0}
 .dash .ask #asks{margin-inline-start:auto}

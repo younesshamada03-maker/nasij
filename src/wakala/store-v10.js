@@ -89,8 +89,8 @@ function shell(s, title, body, extra) {
 <meta name="description" content="${esc(t(d.hero.sub))}"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(t(d.hero.sub))}">${pic(s, d.hero.img) ? `<meta property="og:image" content="${pic(s, d.hero.img)}">` : ''}
 ${(d.langs || []).map(x => `<link rel="alternate" hreflang="${x}" href="${base}${self}${x === 'ar' ? '' : '?l=' + x}">`).join('')}
 <link rel="preload" href="/static/wakala/fonts/ReemKufi-700-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/static/wakala/fonts/reemkufi.css?v=1"><link rel="stylesheet" href="/static/wakala/fonts/fonts.css?v=2"><link rel="stylesheet" href="/static/wakala/fonts/instrument.css?v=1">
-<link rel="stylesheet" href="/static/wakala/store10.css?v=5"></head>
-<body class="v10" data-l="${L}">
+<link rel="stylesheet" href="/static/wakala/store10.css?v=5">${d.lp ? '<link rel="stylesheet" href="/static/wakala/fonts/alexandria.css?v=1"><link rel="stylesheet" href="/static/wakala/store10lp.css?v=1">' : ''}</head>
+<body class="v10" data-l="${L}"${d.lp ? ' data-lp' : ''}>
 <canvas class="snow" aria-hidden="true"></canvas>
 <a class="skip" href="#main">${esc(U.skip)}</a>
 <div class="topbar"><div class="mq" aria-hidden="true"><div class="mq-t" dir="ltr">${Array.from({ length: 4 }, () => top.map(x => `<span dir="${dir}">${esc(x)}</span><i>✻</i>`).join('')).join('')}</div></div><p class="sr">${esc(t(d.topbar))}</p></div>
@@ -319,7 +319,65 @@ ${(p.nutrients && p.nutrients.length) || (p.suits && p.suits.length) ? `<section
 </div></section>` : ''}`;
 }
 
+// لاندينغ بيج لكل منتج (النسخة 3): فونت Alexandria، بوطونات دايرين، أنيميشن هادية، كتبة قليلة.
+// كتخدم غير إلا d.lp والمنتج عندو p.hook. النسخة 1 ما فيهاش d.lp.
+function landing(s, p) {
+  setL(s);
+  const d = s.d, base = `/wakala/s/${s.slug}`, c = d.cats.find(x => x.id === p.cat) || {};
+  const others = d.products.filter(x => x.id !== p.id);
+  const rel = [...others.filter(x => x.cat === p.cat), ...others.filter(x => x.cat !== p.cat)].slice(0, 12);
+  const gal = (p.gal && p.gal.length ? p.gal : [p.img]).filter(k => pic(s, k));
+  const z0 = minZ(p), h = p.hook || {}, hasCut = !!cutU(s, p);
+  const ref = r => (r && d.refs[r] ? `<a class="lp-ref" href="${esc(d.refs[r].url)}" target="_blank" rel="noopener nofollow">${icon('seal')}<span>${esc(U.study)}</span></a>` : '');
+  const badges = (p.badges || []).map((b, i) => `<span class="lp-badge b${i}">${icon(b.icon || 'seal')}${esc(t(b.t))}</span>`).join('');
+  const sizes = p.sizes.length > 1
+    ? `<fieldset class="lp-sizes"><legend>${esc(U.size)}</legend>${p.sizes.map((z, i) => `<label><input type="radio" name="size" value="${i}"${i ? '' : ' checked'}><span><em>${esc(t(z.l))}</em><b>${money(z.price)}</b></span></label>`).join('')}</fieldset>`
+    : `<input type="hidden" name="size" value="0"><p class="lp-one">${esc(t(z0.l))} · <b>${money(z0.price)}</b></p>`;
+  return `<section class="lp-hero"><div class="wrap lp-hero-in">
+  <div class="lp-vis" data-rv>
+    <div class="lp-glow" aria-hidden="true"></div><div class="lp-ring" aria-hidden="true"></div>
+    <div class="arch lp-arch">${img(s, gal[1] || gal[0] || p.img, '', 'im', true)}</div>
+    ${hasCut ? cut(s, p, 'lp-cut', true) : ''}${badges}
+  </div>
+  <div class="lp-txt">
+    <nav class="crumbs" aria-label="${esc(U.crumbs)}"><a href="${base}${lq()}#shop">${esc(U.shop)}</a><span aria-hidden="true">/</span><a href="${base}?c=${esc(p.cat)}${lqa()}#shop">${esc(t(c.name))}</a></nav>
+    ${h.k ? `<p class="lp-chip">${CROCUS}<span>${esc(t(h.k))}</span></p>` : ''}
+    <h1 class="lp-h1">${esc(t(h.h || p.name))}</h1>
+    <p class="lp-name">${esc(t(p.name))}</p>
+    ${h.sub ? `<p class="lp-sub">${esc(t(h.sub))}</p>` : ''}
+    <form class="buy lp-buy" id="buy" data-buy="${p.id}">
+      ${sizes}
+      <div class="lp-row"><div class="qty lp-qty"><button type="button" data-q="-1" aria-label="−">−</button><input name="qty" value="1" inputmode="numeric" aria-label="${esc(U.qty)}"><button type="button" data-q="1" aria-label="+">+</button></div>
+      <button class="lp-btn" type="submit" data-now><span>${esc(U.now)}</span>${icon('truck')}</button></div>
+      <button class="lp-btn2" type="button" data-addform><span>${esc(U.add)}</span></button>
+      <ul class="lp-trust"><li>${icon('cash')}<span>${esc(U.cod)}</span></li><li>${icon('truck')}<span>${esc(U.lpShip || t(d.delivery.text))}</span></li><li>${icon('globe')}<span>${esc(U.lpWorld || t(d.delivery.abroad_text))}</span></li></ul>
+    </form>
+  </div>
+</div></section>
+${h.pts && h.pts.length ? `<section class="lp-pts"><div class="wrap"><ul>${h.pts.map((x, i) => `<li data-rv style="--d:${i}"><span class="lp-pi">${icon((p.ptIcons || [])[i] || ['sun', 'leaf', 'seal', 'heart'][i % 4])}</span><span>${esc(t(x))}</span></li>`).join('')}</ul></div></section>` : ''}
+${gal.length > 1 ? `<section class="lp-gal"><div class="wrap"><div class="lp-gal-in">${gal.map((k, i) => `<figure data-rv style="--d:${i}">${img(s, k, t(p.name), 'im')}</figure>`).join('')}</div></div></section>` : ''}
+${p.taste ? `<section class="lp-taste"><div class="wrap lp-split">
+  <div class="arch lp-arch2" data-rv>${img(s, gal[2] || gal[0] || p.img, '', 'im')}</div>
+  <div><p class="lp-chip">${CROCUS}<span>${esc(U.tasteK)}</span></p><h2 class="lp-h2" data-rv>${esc(t(p.tasteH || '') || U.tasteH)}</h2><p class="lp-p" data-rv>${esc(t(p.taste))}</p>
+  ${p.notes && p.notes.length ? `<ul class="lp-notes" data-rv>${p.notes.map(x => `<li>${esc(t(x))}</li>`).join('')}</ul>` : ''}
+  <a class="lp-btn sm" href="#buy"><span>${esc(U.now)}</span></a></div>
+</div></section>` : ''}
+${p.helps && p.helps.length ? `<section class="lp-ben"><div class="wrap"><div class="lp-hd"><p class="lp-chip">${CROCUS}<span>${esc(U.helpsK)}</span></p><h2 class="lp-h2" data-rv>${esc(U.helpsH)}</h2></div>
+<div class="lp-ben-g">${p.helps.map((x, i) => `<article class="lp-b" data-rv style="--d:${i}"><span class="lp-bi">${icon(x.icon || 'leaf')}</span><h3>${esc(t(x.t))}</h3>${x.s ? `<p class="lp-bs">${esc(t(x.s))}</p>` : ''}<details><summary>${esc(U.how)}</summary><p>${esc(t(x.d))}</p>${ref(x.r)}</details></article>`).join('')}</div></div></section>` : ''}
+${p.vs ? `<section class="lp-vs"><div class="wrap"><div class="lp-hd"><h2 class="lp-h2" data-rv>${esc(t(p.vs.h))}</h2></div><div class="lp-vs-in">
+  <div class="lp-bad" data-rv><h3>${esc(t(p.vs.badH))}</h3><ul>${p.vs.bad.map(x => `<li><i>✕</i>${esc(t(x))}</li>`).join('')}</ul></div>
+  <div class="lp-good" data-rv><h3>${esc(t(p.vs.goodH))}</h3><ul>${p.vs.good.map(x => `<li><i>✓</i>${esc(t(x))}</li>`).join('')}</ul></div>
+</div></div></section>` : ''}
+${p.nutrients && p.nutrients.length ? `<section class="lp-nu"><div class="wrap"><div class="lp-hd"><h2 class="lp-h2" data-rv>${esc(U.nutriH)}</h2>${p.per ? `<p class="lp-per">${esc(t(p.per))}</p>` : ''}</div>
+<ul class="lp-nu-g">${p.nutrients.map((n, i) => `<li data-rv style="--d:${i}"><b dir="ltr">${esc(t(n.v) || '•')}</b><span>${esc(t(n.k))}</span><small>${esc(t(n.d))}</small></li>`).join('')}</ul></div></section>` : ''}
+${p.suits && p.suits.length ? `<section class="lp-su"><div class="wrap"><div class="lp-hd"><h2 class="lp-h2" data-rv>${esc(U.suitsH)}</h2></div><ul class="lp-su-l">${p.suits.map((x, i) => `<li data-rv style="--d:${i}">${icon('heart')}<span>${esc(t(x))}</span></li>`).join('')}</ul></div></section>` : ''}
+${p.proof ? `<section class="lp-proof"><div class="wrap"><div class="lp-hd"><p class="lp-chip">${CROCUS}<span>${esc(t(p.proof.k))}</span></p><h2 class="lp-h2" data-rv>${esc(t(p.proof.h))}</h2></div><ol>${p.proof.steps.map((x, i) => `<li data-rv style="--d:${i}"><b>${i + 1}</b><span>${esc(t(x))}</span></li>`).join('')}</ol></div></section>` : ''}
+${p.pfaq && p.pfaq.length ? `<section class="lp-faq"><div class="wrap narrow"><div class="lp-hd"><h2 class="lp-h2" data-rv>${esc(U.faq)}</h2></div>${p.pfaq.map((x, i) => `<details data-rv style="--d:${i}"${i ? '' : ' open'}><summary>${esc(t(x.q))}</summary><p>${esc(t(x.a))}</p></details>`).join('')}</div></section>` : ''}
+${p.cta ? `<section class="lp-cta"><div class="wrap narrow"><h2 data-rv>${esc(t(p.cta.h))}</h2>${p.cta.sub ? `<p data-rv>${esc(t(p.cta.sub))}</p>` : ''}<a class="lp-btn light" href="#buy"><span>${esc(U.now)}</span></a></div></section>` : ''}
+<section class="best related"><div class="wrap">${sec('row', '', U.more, '')}</div>${flow(s, rel)}</section>`;
+}
 function product(s, p) {
+  if (s.d.lp && p.hook) return landing(s, p);
   setL(s);
   const d = s.d, base = `/wakala/s/${s.slug}`, c = d.cats.find(x => x.id === p.cat) || {};
   const inc = (p.includes || []).map(id => d.products.find(x => x.id === id)).filter(Boolean);

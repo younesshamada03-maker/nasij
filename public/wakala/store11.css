@@ -10,7 +10,7 @@ body[data-l=ko]{--fd:'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',system
 body[data-l=zh]{--fd:'PingFang SC','Microsoft YaHei','Noto Sans SC',system-ui,sans-serif;--fb:'PingFang SC','Microsoft YaHei','Noto Sans SC',system-ui,sans-serif}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;background:var(--bg);overflow-x:clip}
-body.v11{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.85 var(--fb);overflow-x:hidden;-webkit-font-smoothing:antialiased}
+body.v11{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.85 var(--fb);overflow-x:clip;-webkit-font-smoothing:antialiased}
 img,video,canvas{display:block;max-width:100%}
 a{color:inherit;text-decoration:none}
 h1,h2,h3{font-family:var(--fd);font-weight:700;line-height:1.3;margin:0 0 .5em;letter-spacing:-.005em}

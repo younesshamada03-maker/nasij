@@ -53,44 +53,44 @@ function runTool(c, name, inp, ch, uid) {
   switch (name) {
     case 'get_overview': return { name: C.tget((d.brand || {}).name, L), langs, cats: (d.cats || []).map(x => ({ id: x.id, name: C.tget(x.name || x.t || x.title, L) })), products: (d.products || []).length, delivery: d.delivery || null, site: `/wakala/s/${c.st.slug}` };
     case 'list_products': return (d.products || []).map(p => ({ id: p.id, name: C.pget(p, 'name', L), cat: p.cat, sizes: (p.sizes || []).map(z => ({ l: C.tget(z.l, L), price: z.price, old: z.old ?? null })) }));
-    case 'get_product': { const p = P(inp.pid); if (!p) throw new Error('ما لقيناش هاد المنتوج'); return JSON.stringify(p).slice(0, 12000); }
+    case 'get_product': { const p = P(inp.pid); if (!p) throw new Error('المنتج غير موجود'); return JSON.stringify(p).slice(0, 12000); }
     case 'update_product': {
-      const p = P(inp.pid); if (!p) throw new Error('ما لقيناش هاد المنتوج');
+      const p = P(inp.pid); if (!p) throw new Error('المنتج غير موجود');
       if (inp.name) C.pset(p, 'name', L, C.clip(inp.name, 140), langs);
       if (inp.short != null) C.pset(p, 'short', L, C.clip(inp.short, 600), langs);
       if (inp.body != null) C.pset(p, ['body', 'desc', 'long'].find(k => C.phas(p, k, L)) || 'body', L, C.clip(inp.body, 4000), langs);
       if (Array.isArray(inp.sizes) && inp.sizes.length) p.sizes = sizesOf(inp.sizes, p.sizes);
-      changed('بدل المنتوج: ' + C.tget(p.name, L)); return 'تبدل';
+      changed('تعديل المنتج: ' + C.tget(p.name, L)); return 'تم التعديل';
     }
     case 'add_product': {
-      if (!Array.isArray(inp.sizes) || !inp.sizes.length) throw new Error('خاص على الأقل ثمن واحد');
+      if (!Array.isArray(inp.sizes) || !inp.sizes.length) throw new Error('أضف سعرًا واحدًا على الأقل');
       const p = C.newProduct(d, { name: C.clip(inp.name, 140), L, cat: inp.cat });
       if (inp.short) C.pset(p, 'short', L, C.clip(inp.short, 600), langs);
       if (inp.body) C.pset(p, ['body', 'desc', 'long'].find(k => C.phas(p, k, L)) || 'body', L, C.clip(inp.body, 4000), langs);
       p.sizes = sizesOf(inp.sizes, null);
       if (inp.photo_key && C.imgUrlOf(c.st, inp.photo_key)) p.img = path.basename(inp.photo_key);
-      d.products.push(p); changed('زاد المنتوج: ' + inp.name); return { ok: true, pid: p.id };
+      d.products.push(p); changed('إضافة منتج: ' + inp.name); return { ok: true, pid: p.id };
     }
-    case 'delete_product': { const i = (d.products || []).findIndex(x => x.id === inp.pid); if (i < 0) throw new Error('ما لقيناش هاد المنتوج'); if (d.products.length < 2) throw new Error('خاص يبقى منتوج واحد على الأقل'); const [p] = d.products.splice(i, 1); changed('حيد المنتوج: ' + C.tget(p.name, L)); return 'تحيد'; }
-    case 'set_product_photo': { const p = P(inp.pid); if (!p) throw new Error('ما لقيناش هاد المنتوج'); const k = path.basename(String(inp.key)); if (!C.imgUrlOf(c.st, k)) throw new Error('التصويرة ما كايناش'); p.img = k; if (Array.isArray(p.gal)) p.gal = [k, ...p.gal.filter(x => x !== k)].slice(0, 8); delete p.cut; changed('بدل التصويرة ديال ' + C.tget(p.name, L)); return 'تبدلات'; }
+    case 'delete_product': { const i = (d.products || []).findIndex(x => x.id === inp.pid); if (i < 0) throw new Error('المنتج غير موجود'); if (d.products.length < 2) throw new Error('يجب أن يبقى منتج واحد على الأقل'); const [p] = d.products.splice(i, 1); changed('حذف منتج: ' + C.tget(p.name, L)); return 'تم الحذف'; }
+    case 'set_product_photo': { const p = P(inp.pid); if (!p) throw new Error('المنتج غير موجود'); const k = path.basename(String(inp.key)); if (!C.imgUrlOf(c.st, k)) throw new Error('الصورة غير موجودة'); p.img = k; if (Array.isArray(p.gal)) p.gal = [k, ...p.gal.filter(x => x !== k)].slice(0, 8); delete p.cut; changed('تغيير صورة ' + C.tget(p.name, L)); return 'تم التعديل'; }
     case 'list_texts': { const all = C.textFields(d).filter(f => !inp.section || f.path.split('.')[0] === inp.section); return all.slice(0, 250).map(f => ({ path: f.path, value: f.kind === 'num' ? f.v : C.tget(f.v, L).slice(0, 300) })); }
     case 'set_text': {
-      const f = C.textFields(d).find(x => x.path === inp.path); if (!f) throw new Error('هاد المسار ما كاينش، استعمل list_texts');
+      const f = C.textFields(d).find(x => x.path === inp.path); if (!f) throw new Error('المسار غير موجود، استعمل list_texts');
       const [par, key] = C.parentOf(d, f.path);
-      if (f.kind === 'num') { const n = Number(inp.value); if (!Number.isFinite(n) || n < 0) throw new Error('رقم ماشي صحيح'); par[key] = n; } else C.tset(par, key, L, C.clip(inp.value, 6000), langs);
-      changed('بدل الكتبة: ' + f.path); return 'تبدلات';
+      if (f.kind === 'num') { const n = Number(inp.value); if (!Number.isFinite(n) || n < 0) throw new Error('الرقم غير صحيح'); par[key] = n; } else C.tset(par, key, L, C.clip(inp.value, 6000), langs);
+      changed('تعديل النص: ' + f.path); return 'تم التعديل';
     }
     case 'get_colors': { const cur = (d.design && d.design.vars) || {}; return C.colorVars(d).map(v => ({ name: v.name, value: cur[v.name] || v.def })); }
-    case 'set_colors': { const ok = new Set(C.colorVars(d).map(v => v.name)), vars = { ...((d.design && d.design.vars) || {}) }; let n = 0; for (const [k, v] of Object.entries(inp.vars || {})) if (ok.has(k) && /^#[0-9a-fA-F]{6}$/.test(v)) { vars[k] = v.toLowerCase(); n++; } if (!n) throw new Error('حتى لون ما تقبل، استعمل get_colors'); d.design = { ...(d.design || {}), vars }; changed('بدل الألوان'); return `تبدلو ${n} ألوان`; }
-    case 'set_custom_css': { d.custom_css = String(inp.css || '').replace(/<\/?style/gi, '').replace(/@import/gi, '').slice(0, 20000); changed('بدل الديزاين (CSS)'); return 'تزاد'; }
+    case 'set_colors': { const ok = new Set(C.colorVars(d).map(v => v.name)), vars = { ...((d.design && d.design.vars) || {}) }; let n = 0; for (const [k, v] of Object.entries(inp.vars || {})) if (ok.has(k) && /^#[0-9a-fA-F]{6}$/.test(v)) { vars[k] = v.toLowerCase(); n++; } if (!n) throw new Error('لم يُقبل أي لون، استعمل get_colors'); d.design = { ...(d.design || {}), vars }; changed('تعديل الألوان'); return `تم تعديل ${n} ألوان`; }
+    case 'set_custom_css': { d.custom_css = String(inp.css || '').replace(/<\/?style/gi, '').replace(/@import/gi, '').slice(0, 20000); changed('تعديل التصميم (CSS)'); return 'تمت الإضافة'; }
     case 'list_photos': return C.imagesOf(c.st).map(x => x.key).slice(0, 300);
-    default: throw new Error('أداة ما معروفاش');
+    default: throw new Error('أداة غير معروفة');
   }
 }
 
 function systemFor(c) {
   return `أنت المساعد ديال «${c.p.business_name}» فداشبورد الوكالة. الكليان هو مول المشروع، وكيطلب منك تبدل السيت ديالو (${'/wakala/s/' + c.st.slug}).
-- جاوب ديما بالدارجة المغربية بحروف عربية، قصير وواضح.
+- أجب دائمًا بالعربية الفصحى بأسلوب مهني وواضح وموجز، إلا إذا كتب العميل بلغة أخرى فأجبه بلغته.
 - كتبدل غير بالأدوات اللي عندك. قبل ما تبدل منتوج، شوف اللائحة (list_products) باش تعرف الـ id الصحيح. لا تخترع منتوج ولا ثمن ولا شهادة ما قالهاش الكليان.
 - إلا الطلب ما واضحش (مثلا ما قالش الثمن ديال منتوج جديد)، سول سؤال واحد قبل ما تبدل.
 - الكتبة اللي كتكتب فالسيت: بلغة السيت (العربية الفصحى البسيطة ولا اللغة اللي طلب)، علمية ومقنعة: سمي المكونات وكيفاش كيخدمو، بلا مبالغة وبلا وعود طبية.
@@ -111,17 +111,17 @@ async function runAgent(c, uid, text, photoKey, W) {
     const dir = path.join(C.IMG, path.basename(c.st.slug));
     const f = ['jpg', 'webp'].map(e => path.join(dir, path.basename(photoKey) + '.' + e)).find(x => fs.existsSync(x));
     if (f) { const buf = fs.readFileSync(f); const t = require('./dash-site').imgType(buf); if (buf.length < 4.5e6 && t) content.push({ type: 'image', source: { type: 'base64', media_type: t === 'jpg' ? 'image/jpeg' : 'image/' + t, data: buf.toString('base64') } }); }
-    content.push({ type: 'text', text: `(الكليان صيفط تصويرة، تسجلات فالسيت بالمفتاح ${path.basename(photoKey)})` });
+    content.push({ type: 'text', text: `(أرسل العميل صورة، وحُفظت في الموقع بالمفتاح ${path.basename(photoKey)})` });
   }
   content.push({ type: 'text', text });
-  if (messages.length && messages[messages.length - 1].role === 'user') messages.push({ role: 'assistant', content: 'واخا.' });
+  if (messages.length && messages[messages.length - 1].role === 'user') messages.push({ role: 'assistant', content: 'حسنًا.' });
   messages.push({ role: 'user', content });
   let usd = 0, reply = '';
   const ch = [];
   for (let i = 0; i < 12; i++) {
     const res = await client.beta.messages.create({ model: MODEL(), max_tokens: 8000, betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default', output_config: { effort: 'medium' }, system: systemFor(c), tools: TOOLS, messages });
     usd += usdOf(res.model, res.usage || {});
-    if (res.stop_reason === 'refusal') { reply = 'سمح ليا، ما نقدرش ندير هاد الطلب.'; break; }
+    if (res.stop_reason === 'refusal') { reply = 'عذرًا، لا يمكنني تنفيذ هذا الطلب.'; break; }
     messages.push({ role: 'assistant', content: res.content });
     const text_ = res.content.filter(b => b.type === 'text').map(b => b.text).join('\n').trim();
     if (res.stop_reason !== 'tool_use') { reply = text_; break; }
@@ -135,9 +135,9 @@ async function runAgent(c, uid, text, photoKey, W) {
   }
   if (ch.length) C.saveStore(c.st, c.d, 'المساعد: ' + ch.slice(0, 3).join('، '), uid);
   const price = W.priceFor(usd);
-  W.charge(c.p.id, { service: 'المساعد Claude' + (ch.length ? ` (${ch.length} تبديلات)` : ''), realUsd: usd, by: uid, force: true });
-  q.run('INSERT INTO wakala_agent_msgs(project_id, role, text, cost, changes) VALUES (?,?,?,?,?)', c.p.id, 'assistant', reply || 'سالينا.', price, ch.length);
-  return { reply: reply || 'سالينا.', cost: price, changes: ch };
+  W.charge(c.p.id, { service: 'المساعد Claude' + (ch.length ? ` (${ch.length} تعديلات)` : ''), realUsd: usd, by: uid, force: true });
+  q.run('INSERT INTO wakala_agent_msgs(project_id, role, text, cost, changes) VALUES (?,?,?,?,?)', c.p.id, 'assistant', reply || 'تم.', price, ch.length);
+  return { reply: reply || 'تم.', cost: price, changes: ch };
 }
 
 module.exports = function (r, W) {
@@ -148,35 +148,35 @@ module.exports = function (r, W) {
     const msgs = q.all('SELECT * FROM wakala_agent_msgs WHERE project_id = ? ORDER BY id DESC LIMIT 40', c.p.id).reverse();
     const est = W.priceFor(EST_USD);
     res.send(C.page(req, c, 'agent', 'المساعد Claude', `
-<section class="dhead"><div><p class="kick">${h(c.p.business_name)}</p><h1>المساعد Claude</h1><p class="mute">كتب ليه ولا هضر معاه: «زيد منتوج»، «بدل الثمن ديال...»، «بدل اللون». هو كيبدل فالسيت ديالك، وتقدر ترجع أي تبديل من «السيت ← النسخ القديمة».</p></div>
+<section class="dhead"><div><p class="kick">${h(c.p.business_name)}</p><h1>المساعد Claude</h1><p class="mute">اكتب طلبك أو سجّله صوتيًا، مثل: «أضف منتجًا جديدًا» أو «غيّر سعر...» أو «غيّر لون الأزرار». ينفّذ المساعد التعديل مباشرة في موقعك، ويمكنك التراجع عن أي تعديل من «الموقع ← سجل التعديلات».</p></div>
 <div class="card wal mini"><span>الرصيد</span><b dir="ltr">${W.dh(W.balance(c.p.id))}</b></div></section>
-${!c.st ? '<p class="card mute">مازال ما عندكش سيت. المساعد كيخدم ملي يطلع السيت ديالك.</p>' : !aiOn() ? '<p class="card alert">المساعد مازال ما مفعلش (خاص الساروت ديال Claude فالسيرفر).</p>' : ''}
-<section class="card achat" aria-live="polite"><div class="msgs" id="msgs">${msgs.map(m => `<div class="m ${m.role === 'user' ? 'u' : 'a'}">${m.photo ? `<img src="${h(C.imgUrlOf(c.st, m.photo))}" alt="">` : ''}<p>${h(m.text)}</p>${m.role !== 'user' && m.cost ? `<small dir="ltr">−${W.dh(m.cost)}${m.changes ? ` · ${m.changes} تبديلات` : ''}</small>` : ''}</div>`).join('') || '<p class="mute empty">مازال ما كتبتي والو. مثال: «بدل الثمن ديال الزعفران 1 غرام لـ 45 درهم».</p>'}</div>
+${!c.st ? '<p class="card mute">لم يُنشأ موقعك بعد. سيعمل المساعد فور إطلاق الموقع.</p>' : !aiOn() ? '<p class="card alert">المساعد غير مفعّل حاليًا. يُرجى التواصل مع الوكالة.</p>' : ''}
+<section class="card achat" aria-live="polite"><div class="msgs" id="msgs">${msgs.map(m => `<div class="m ${m.role === 'user' ? 'u' : 'a'}">${m.photo ? `<img src="${h(C.imgUrlOf(c.st, m.photo))}" alt="">` : ''}<p>${h(m.text)}</p>${m.role !== 'user' && m.cost ? `<small dir="ltr">−${W.dh(m.cost)}${m.changes ? ` · ${m.changes} تعديلات` : ''}</small>` : ''}</div>`).join('') || '<p class="mute empty">لا توجد رسائل بعد. مثال: «غيّر سعر الزعفران 1 غرام إلى 45 درهمًا».</p>'}</div>
 <form class="ask" id="askf" ${!c.st || !aiOn() ? 'aria-disabled="true"' : ''}>
-  <div id="pv" class="pv" hidden><img alt=""><button type="button" class="btn line sm" data-pv-del>حيد</button></div>
-  <textarea id="askt" rows="2" maxlength="3000" placeholder="كتب ولا ضغط على الميكرو وهضر…"></textarea>
-  <div class="row"><button type="button" class="btn line sm mic" id="mic" aria-pressed="false">🎙️ هضر</button>
-  <select id="micl" aria-label="لغة الهضرة"><option value="ar-MA">الدارجة</option><option value="ar-SA">العربية</option><option value="fr-FR">Français</option></select>
-  <label class="btn line sm up">📷 تصويرة<input type="file" id="askp" accept="image/jpeg,image/png,image/webp" hidden></label>
-  <button class="btn" id="asks">صيفط</button></div>
-  <p class="mute small">كل رسالة كتكلف تقريبا ${W.dh(est)} (الثمن الحقيقي كيبان تحت الجواب). خاص يكون عندك على الأقل هاد المبلغ فالرصيد.</p>
+  <div id="pv" class="pv" hidden><img alt=""><button type="button" class="btn line sm" data-pv-del>إزالة</button></div>
+  <textarea id="askt" rows="2" maxlength="3000" placeholder="اكتب طلبك أو اضغط على الميكروفون للتحدث…"></textarea>
+  <div class="row"><button type="button" class="btn line sm mic" id="mic" aria-pressed="false">🎙️ تحدّث</button>
+  <select id="micl" aria-label="لغة التحدث"><option value="ar-MA">الدارجة المغربية</option><option value="ar-SA">العربية الفصحى</option><option value="fr-FR">Français</option></select>
+  <label class="btn line sm up">📷 صورة<input type="file" id="askp" accept="image/jpeg,image/png,image/webp" hidden></label>
+  <button class="btn" id="asks">إرسال</button></div>
+  <p class="mute small">تكلفة الرسالة الواحدة نحو ${W.dh(est)}، وتظهر التكلفة الفعلية أسفل كل رد. يجب أن يتوفر رصيدك على هذا المبلغ على الأقل.</p>
 </form></section>`));
   });
 
   r.post('/wakala/dash/api/agent', express.json({ limit: '20kb' }), (req, res) => {
     const c = C.ctxFor(req);
-    if (!c || !c.st) return res.status(403).json({ ok: false, error: 'ما عندكش الحق' });
-    if (!aiOn()) return res.status(503).json({ ok: false, error: 'المساعد مازال ما مفعلش' });
+    if (!c || !c.st) return res.status(403).json({ ok: false, error: 'ليست لديك صلاحية الوصول' });
+    if (!aiOn()) return res.status(503).json({ ok: false, error: 'المساعد غير مفعّل حاليًا' });
     const text = C.clip((req.body || {}).text, 3000), photo = C.clip((req.body || {}).photo, 60).replace(/[^\w-]/g, '');
-    if (!text) return res.status(400).json({ ok: false, error: 'كتب شي حاجة' });
-    if (!W.canAfford(c.p.id, W.priceFor(EST_USD))) return res.status(402).json({ ok: false, error: 'الرصيد ما كافيش. شارجي الرصيد باش تخدم مع المساعد.' });
-    if ([...jobs.values()].some(j => j.pid === c.p.id && j.status === 'running')) return res.status(409).json({ ok: false, error: 'المساعد مازال خدام على الطلب اللي قبل' });
+    if (!text) return res.status(400).json({ ok: false, error: 'اكتب طلبك أولًا' });
+    if (!W.canAfford(c.p.id, W.priceFor(EST_USD))) return res.status(402).json({ ok: false, error: 'رصيدك غير كافٍ. يُرجى شحن الرصيد لاستخدام المساعد.' });
+    if ([...jobs.values()].some(j => j.pid === c.p.id && j.status === 'running')) return res.status(409).json({ ok: false, error: 'المساعد ما يزال يعالج طلبك السابق' });
     q.run('INSERT INTO wakala_agent_msgs(project_id, role, text, photo) VALUES (?,?,?,?)', c.p.id, 'user', text, photo || null);
     const id = crypto.randomBytes(8).toString('hex');
     jobs.set(id, { pid: c.p.id, status: 'running', at: Date.now() });
     runAgent(c, req.user.id, text, photo, W)
       .then(o => jobs.set(id, { pid: c.p.id, status: 'done', ...o, balance: W.dh(W.balance(c.p.id)), costTxt: W.dh(o.cost) }))
-      .catch(e => { console.error('wakala agent', e.message); q.run('INSERT INTO wakala_agent_msgs(project_id, role, text) VALUES (?,?,?)', c.p.id, 'assistant', 'ما قدرتش نكمل: ' + String(e.message).slice(0, 200)); jobs.set(id, { pid: c.p.id, status: 'failed', error: 'ما قدرتش نكمل، عاود من بعد شوية.' }); });
+      .catch(e => { console.error('wakala agent', e.message); q.run('INSERT INTO wakala_agent_msgs(project_id, role, text) VALUES (?,?,?)', c.p.id, 'assistant', 'تعذّر إكمال الطلب: ' + String(e.message).slice(0, 200)); jobs.set(id, { pid: c.p.id, status: 'failed', error: 'تعذّر إكمال الطلب، يُرجى المحاولة بعد قليل.' }); });
     res.json({ ok: true, job: id });
   });
   r.get('/wakala/dash/api/agent/:job', (req, res) => {

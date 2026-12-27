@@ -19,8 +19,8 @@
       headers: raw ? { 'Content-Type': raw.type || 'application/octet-stream', 'x-csrf-token': CSRF } : { 'Content-Type': 'application/json', 'x-csrf-token': CSRF },
       body: raw ? raw : JSON.stringify(body || {}),
     });
-    const j = await r.json().catch(() => ({ ok: false, error: 'وقع مشكل (' + r.status + ')' }));
-    if (!r.ok || !j.ok) throw new Error(j.error || 'وقع مشكل');
+    const j = await r.json().catch(() => ({ ok: false, error: 'حدث خطأ (' + r.status + ')' }));
+    if (!r.ok || !j.ok) throw new Error(j.error || 'حدث خطأ');
     return j;
   }
   const busy = (b, on) => { if (!b) return; b.disabled = on; b.classList.toggle('busy', on); };
@@ -56,7 +56,7 @@
       const b = e.target.closest('[data-set]');
       if (b) {
         const k = b.dataset.set, v = b.dataset.v;
-        const r = await act(b, () => api('/wakala/dash/api/order/' + id, { [k]: v }), 'تسجل');
+        const r = await act(b, () => api('/wakala/dash/api/order/' + id, { [k]: v }), 'تم الحفظ');
         if (!r) return;
         $$('[data-set="confirm"]', card).forEach(x => { const on = x.dataset.v === r.confirm; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); });
         $$('[data-set="ship"]', card).forEach(x => { const on = x.dataset.v === r.ship; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); });
@@ -64,7 +64,7 @@
         return;
       }
       const sv = e.target.closest('[data-save-note]');
-      if (sv) act(sv, () => api('/wakala/dash/api/order/' + id, { note: $('[data-note]', card).value }), 'تسجلات الملاحظة');
+      if (sv) act(sv, () => api('/wakala/dash/api/order/' + id, { note: $('[data-note]', card).value }), 'تم حفظ الملاحظة');
     });
   });
 
@@ -75,7 +75,7 @@
       if (e.target.closest('[data-z-add]')) {
         const box = e.target.closest('.sizes'), row = document.createElement('div');
         row.className = 'szr';
-        row.innerHTML = '<input aria-label="الحجم" data-z="l" maxlength="60"><input aria-label="الثمن" data-z="price" type="number" min="0" step="1" dir="ltr"><input aria-label="الثمن القديم" data-z="old" type="number" min="0" step="1" dir="ltr" placeholder="قديم"><button type="button" class="btn line sm" data-z-del aria-label="حيد هاد الحجم">×</button>';
+        row.innerHTML = '<input aria-label="الحجم" data-z="l" maxlength="60"><input aria-label="السعر" data-z="price" type="number" min="0" step="1" dir="ltr"><input aria-label="السعر قبل التخفيض" data-z="old" type="number" min="0" step="1" dir="ltr" placeholder="قبل التخفيض"><button type="button" class="btn line sm" data-z-del aria-label="حذف هذا الحجم">×</button>';
         box.insertBefore(row, e.target.closest('[data-z-add]'));
         $('input', row).focus(); return;
       }
@@ -85,14 +85,14 @@
         const body = { pid, L };
         $$('[data-k]', card).forEach(i => { body[i.dataset.k] = i.value; });
         body.sizes = $$('.szr', card).map(r => ({ l: $('[data-z="l"]', r).value, price: $('[data-z="price"]', r).value, old: $('[data-z="old"]', r).value }));
-        return act(save, () => api('/wakala/dash/api/site/product', body), 'تسجل المنتوج');
+        return act(save, () => api('/wakala/dash/api/site/product', body), 'تم حفظ المنتج');
       }
       const mv = e.target.closest('[data-move]');
       if (mv) { const r = await act(mv, () => api('/wakala/dash/api/site/product/move', { pid, dir: Number(mv.dataset.move) })); if (r) location.reload(); return; }
       const del = e.target.closest('[data-del-prod]');
       if (del) {
-        if (!confirm('تحيد هاد المنتوج من السيت؟ تقدر ترجعو من «النسخ القديمة».')) return;
-        const r = await act(del, () => api('/wakala/dash/api/site/product/delete', { pid }), 'تحيد');
+        if (!confirm('هل تريد حذف هذا المنتج من الموقع؟ يمكنك استعادته من «سجل التعديلات».')) return;
+        const r = await act(del, () => api('/wakala/dash/api/site/product/delete', { pid }), 'تم الحذف');
         if (r) card.remove();
       }
     });
@@ -105,7 +105,7 @@
         const im = $('.pimg img', card) || document.createElement('img');
         im.src = URL.createObjectURL(f); if (!im.parentNode) $('.pimg', card).prepend(im);
         const s = $('.pimg .ph', card); if (s) s.remove();
-        toast('تبدلات التصويرة');
+        toast('تم تغيير الصورة');
       } catch (e) { toast(e.message, true); }
       lb.classList.remove('busy'); ph.value = '';
     });
@@ -119,7 +119,7 @@
       const f = fd.get('photo');
       if (f && f.size) photo_key = (await upload(f)).key;
       await api('/wakala/dash/api/site/product/add', { name: fd.get('name'), price: fd.get('price'), size: fd.get('size'), cat: fd.get('cat'), L, photo_key });
-      toast('تزاد المنتوج'); setTimeout(() => location.reload(), 600);
+      toast('تمت إضافة المنتج'); setTimeout(() => location.reload(), 600);
     });
   });
   // الكتبة
@@ -127,14 +127,14 @@
     const b = $('[data-save-text]', tf);
     b.addEventListener('click', () => {
       const i = $('input,textarea', tf);
-      act(b, () => api('/wakala/dash/api/site/text', { path: tf.dataset.path, L, value: i.value }), 'تسجلات');
+      act(b, () => api('/wakala/dash/api/site/text', { path: tf.dataset.path, L, value: i.value }), 'تم الحفظ');
     });
   });
   // تبديل تصويرة فالسيت
   $$('[data-replace-photo]').forEach(inp => inp.addEventListener('change', async () => {
     const f = inp.files[0]; if (!f) return;
     const fig = inp.closest('[data-key]'), lb = inp.closest('label'); lb.classList.add('busy');
-    try { await upload(f, '?key=' + encodeURIComponent(fig.dataset.key), true); $('img', fig).src = URL.createObjectURL(f); toast('تبدلات التصويرة فالسيت'); }
+    try { await upload(f, '?key=' + encodeURIComponent(fig.dataset.key), true); $('img', fig).src = URL.createObjectURL(f); toast('تم تغيير الصورة في الموقع'); }
     catch (e) { toast(e.message, true); }
     lb.classList.remove('busy'); inp.value = '';
   }));
@@ -144,18 +144,18 @@
     df.addEventListener('submit', e => {
       e.preventDefault();
       const vars = {}; $$('input[type=color]', df).forEach(i => { vars[i.name] = i.value; });
-      act($('button', df), () => api('/wakala/dash/api/site/design', { vars }), 'تسجلو الألوان. شوف السيت.');
+      act($('button', df), () => api('/wakala/dash/api/site/design', { vars }), 'تم حفظ الألوان. يمكنك معاينة الموقع.');
     });
     const rs = $('[data-design-reset]', df);
     rs.addEventListener('click', () => {
       $$('input[type=color]', df).forEach(i => { i.value = i.dataset.def; });
-      act(rs, () => api('/wakala/dash/api/site/design', { vars: {} }), 'رجعو الألوان الأصلية');
+      act(rs, () => api('/wakala/dash/api/site/design', { vars: {} }), 'تمت استعادة الألوان الأصلية');
     });
   }
   // الرجوع لنسخة قديمة
   $$('[data-revert]').forEach(b => b.addEventListener('click', async () => {
-    if (!confirm('ترجع السيت كيف كان قبل هاد التبديل؟')) return;
-    const r = await act(b, () => api('/wakala/dash/api/site/revert', { rev: Number(b.dataset.revert) }), 'رجع السيت');
+    if (!confirm('هل تريد إرجاع الموقع إلى حالته قبل هذا التعديل؟')) return;
+    const r = await act(b, () => api('/wakala/dash/api/site/revert', { rev: Number(b.dataset.revert) }), 'تمت استعادة الموقع');
     if (r) setTimeout(() => location.reload(), 700);
   }));
 
@@ -190,16 +190,16 @@
         const j = await api('/wakala/dash/api/agent', { text, photo: photoKey });
         add('u', text, photoKey ? { img: photoUrl } : null);
         ta.value = ''; photoKey = ''; pv.hidden = true;
-        const wait = add('a wait', 'كنخدم على الطلب ديالك…');
+        const wait = add('a wait', 'جارٍ تنفيذ طلبك…');
         for (let i = 0; i < 200; i++) {
           await new Promise(r => setTimeout(r, 2500));
           const r = await fetch(url('/wakala/dash/api/agent/' + j.job), { credentials: 'same-origin' }).then(x => x.json()).catch(() => null);
           if (!r || r.status === 'running') continue;
           wait.remove();
           if (r.status === 'done') {
-            add('a', r.reply, { small: '−' + r.costTxt + (r.changes && r.changes.length ? ' · ' + r.changes.length + ' تبديلات' : '') });
+            add('a', r.reply, { small: '−' + r.costTxt + (r.changes && r.changes.length ? ' · ' + r.changes.length + ' تعديلات' : '') });
             const w = $('.wal.mini b'); if (w && r.balance) w.textContent = r.balance;
-          } else add('a err', r.error || 'ما قدرتش نكمل.');
+          } else add('a err', r.error || 'تعذّر إكمال الطلب.');
           break;
         }
       } catch (e2) { toast(e2.message, true); }
@@ -208,7 +208,7 @@
     ta.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) askf.requestSubmit(); });
     // الهضرة: التعرف على الصوت ديال المتصفح (Chrome / Safari)
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SR) { mic.title = 'المتصفح ديالك ما كيدعمش الهضرة، كتب'; mic.addEventListener('click', () => toast('المتصفح ديالك ما كيدعمش الهضرة. جرب Chrome ولا كتب.', true)); }
+    if (!SR) { mic.title = 'متصفحك لا يدعم الإدخال الصوتي، يُرجى الكتابة'; mic.addEventListener('click', () => toast('متصفحك لا يدعم الإدخال الصوتي. جرّب Chrome أو اكتب طلبك.', true)); }
     else {
       let rec = null, base = '';
       mic.addEventListener('click', () => {
@@ -216,9 +216,9 @@
         rec = new SR(); rec.lang = $('#micl').value; rec.interimResults = true; rec.continuous = true;
         base = ta.value ? ta.value.trim() + ' ' : '';
         rec.onresult = ev => { let t = ''; for (let i = 0; i < ev.results.length; i++) t += ev.results[i][0].transcript; ta.value = base + t; };
-        rec.onerror = ev => { if (ev.error === 'not-allowed') toast('خاص تعطي الإذن للميكرو', true); };
-        rec.onend = () => { rec = null; mic.classList.remove('on'); mic.setAttribute('aria-pressed', 'false'); mic.textContent = '🎙️ هضر'; };
-        rec.start(); mic.classList.add('on'); mic.setAttribute('aria-pressed', 'true'); mic.textContent = '⏹ وقف';
+        rec.onerror = ev => { if (ev.error === 'not-allowed') toast('يُرجى السماح باستخدام الميكروفون', true); };
+        rec.onend = () => { rec = null; mic.classList.remove('on'); mic.setAttribute('aria-pressed', 'false'); mic.textContent = '🎙️ تحدّث'; };
+        rec.start(); mic.classList.add('on'); mic.setAttribute('aria-pressed', 'true'); mic.textContent = '⏹ إيقاف';
       });
     }
   }
@@ -247,20 +247,20 @@
       const r = await act(est, () => api('/wakala/dash/api/media/estimate', body()));
       if (!r) return;
       quoted = r.price;
-      priceEl.innerHTML = ''; [['الثمن: ', r.priceTxt], [' · الرصيد ديالك: ', r.balance]].forEach(([a, b]) => { priceEl.append(a); const x = document.createElement('bdi'); x.dir = 'ltr'; x.textContent = b; priceEl.append(x); });
+      priceEl.innerHTML = ''; [['التكلفة: ', r.priceTxt], [' · رصيدك: ', r.balance]].forEach(([a, b]) => { priceEl.append(a); const x = document.createElement('bdi'); x.dir = 'ltr'; x.textContent = b; priceEl.append(x); });
       go.hidden = !r.enough;
-      if (!r.enough) toast('الرصيد ما كافيش لهاد الخدمة. شارجي الرصيد.', true);
+      if (!r.enough) toast('رصيدك غير كافٍ لهذه الخدمة. يُرجى شحن الرصيد.', true);
     });
     gen.addEventListener('submit', async e => {
       e.preventDefault();
       if (!quoted) return est.click();
       const r = await act(go, () => api('/wakala/dash/api/media/run', { ...body(), price: quoted }));
       if (!r) return;
-      toast('بدات الخدمة. تقدر تخرج وترجع، غادي تلقاها هنا.');
+      toast('بدأ الإنشاء. يمكنك مغادرة الصفحة، وستجد النتيجة هنا.');
       go.hidden = true; priceEl.textContent = ''; quoted = 0;
       const list = $('[data-jobs]'); const em = list.querySelector('p.mute'); if (em) em.remove();
       const ph = document.createElement('figure'); ph.className = 'card pic job'; ph.dataset.job = r.job; ph.dataset.status = 'running';
-      ph.innerHTML = '<div class="ph running"></div><figcaption><small class="mute">كيتصاوب…</small></figcaption>';
+      ph.innerHTML = '<div class="ph running"></div><figcaption><small class="mute">جارٍ الإنشاء…</small></figcaption>';
       list.prepend(ph); poll(ph);
     });
     const poll = async fig => {
@@ -270,7 +270,7 @@
         if (!r || r.status === 'running') continue;
         const t = document.createElement('div'); t.innerHTML = r.html; const n = t.firstElementChild;
         fig.replaceWith(n); bindJob(n);
-        if (r.status === 'done') toast(kind === 'image' ? 'التصويرة واجدة' : 'الفيديو واجد'); else toast('ما خدماتش، الفلوس رجعو للرصيد', true);
+        if (r.status === 'done') toast(kind === 'image' ? 'الصورة جاهزة' : 'الفيديو جاهز'); else toast('لم تكتمل الخدمة، وأُعيد المبلغ إلى رصيدك', true);
         return;
       }
     };
@@ -278,7 +278,7 @@
       const s = $('[data-assign]', fig);
       if (s) s.addEventListener('change', async () => {
         if (!s.value) return;
-        await act(s, () => api('/wakala/dash/api/media/assign', { job: Number(fig.dataset.job), pid: s.value }), 'ولات التصويرة ديال المنتوج فالسيت');
+        await act(s, () => api('/wakala/dash/api/media/assign', { job: Number(fig.dataset.job), pid: s.value }), 'أصبحت الصورة صورةً للمنتج في الموقع');
         s.value = '';
       });
     };
@@ -287,8 +287,8 @@
 
   // ═════════ الإعلانات ═════════
   $$('[data-ads-disconnect]').forEach(b => b.addEventListener('click', async () => {
-    if (!confirm('تفصل هاد الكونط من الداشبورد؟')) return;
-    const r = await act(b, () => api('/wakala/dash/api/ads/disconnect', { platform: b.dataset.adsDisconnect }), 'تفصل');
+    if (!confirm('هل تريد إلغاء ربط هذا الحساب بلوحة التحكم؟')) return;
+    const r = await act(b, () => api('/wakala/dash/api/ads/disconnect', { platform: b.dataset.adsDisconnect }), 'تم إلغاء الربط');
     if (r) setTimeout(() => location.reload(), 500);
   }));
   const adf = $('[data-ad-new]');
@@ -297,17 +297,17 @@
     const fd = new FormData(adf), b = {};
     for (const [k, v] of fd.entries()) if (k !== 'media') b[k] = v;
     b.media = fd.getAll('media');
-    const r = await act($('button:last-of-type', adf), () => api('/wakala/dash/api/ads/new', b), 'كتصاوب الحملة فـMeta…');
+    const r = await act($('button:last-of-type', adf), () => api('/wakala/dash/api/ads/new', b), 'جارٍ إنشاء الحملة على Meta…');
     if (r) setTimeout(() => location.reload(), 1500);
   });
   $$('[data-camp]').forEach(card => {
     card.addEventListener('click', async e => {
       const b = e.target.closest('[data-camp-set]'); if (!b) return;
       const on = b.dataset.campSet === 'ACTIVE';
-      if (on && !confirm('تشغل الحملة؟ Meta غادي يبدا يصرف من الكارط ديالك على حساب الميزانية اللي حطيتي.')) return;
-      const r = await act(b, () => api('/wakala/dash/api/ads/' + card.dataset.camp + '/status', { status: b.dataset.campSet }), on ? 'الحملة خدامة' : 'الحملة واقفة');
+      if (on && !confirm('هل تريد تشغيل الحملة؟ ستبدأ Meta بالخصم من بطاقتك وفق الميزانية التي حددتها.')) return;
+      const r = await act(b, () => api('/wakala/dash/api/ads/' + card.dataset.camp + '/status', { status: b.dataset.campSet }), on ? 'الحملة نشطة' : 'الحملة متوقفة');
       if (r) setTimeout(() => location.reload(), 600);
     });
   });
-  if ($('[data-camp] .st.mute') && /كتصاوب/.test(($('[data-camp] .st.mute') || {}).textContent || '')) setTimeout(() => location.reload(), 8000);
+  if ($('[data-camp] .st.mute') && /جارٍ الإنشاء/.test(($('[data-camp] .st.mute') || {}).textContent || '')) setTimeout(() => location.reload(), 8000);
 })();

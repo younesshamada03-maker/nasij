@@ -121,8 +121,20 @@ function textFields(d) {
   for (const [k, v] of Object.entries(d || {})) if (!SKIP_TOP.has(k)) walk(v, k, k);
   return out;
 }
-const SEC_NAME = { brand: 'المعلومات ديال المشروع', topbar: 'الشريط اللي فالفوق', hero: 'أول حاجة كتبان (الواجهة)', trust: 'الثقة', proofs: 'الدلائل', process: 'كيفاش كنخدمو', numbers: 'الأرقام', ring: 'الحلقة', cats: 'الأقسام', needs: 'الاحتياجات', features: 'المميزات', honeys: 'أنواع العسل', compare: 'المقارنة', chapters: 'الفصول', clay: 'الطين', tour: 'الجولة', certs: 'الشهادات', story: 'القصة', faq: 'الأسئلة', delivery: 'التوصيل', gift: 'الهدايا', reels: 'الفيديوهات', origin: 'الأصل', shop: 'الحانوت', uses: 'الاستعمالات', wholesale: 'الجملة', subscription: 'الاشتراك', tech: 'التقنيات', symptoms: 'الأعراض', delay: 'التأخير', journey: 'المراحل', cases: 'الحالات', amb: 'الأجواء', who: 'شكون حنا', cars: 'الطوموبيلات', airports: 'المطارات', works: 'الخدمات اللي درنا', bridal: 'العرائس', loyalty: 'الوفاء', book: 'الحجز', lab: 'المختبر', quad: 'التركيبة', test: 'التجربة', fairs: 'المعارض', crafts: 'الحرف', tints: 'الألوان', geo: 'الجغرافيا', announce: 'الإعلان', pills: 'الكلمات', problems: 'المشاكل', experience: 'التجربة', visit_steps: 'الزيارة' };
+const SEC_NAME = { brand: 'معلومات المشروع', topbar: 'الشريط العلوي', hero: 'الواجهة الرئيسية', trust: 'الثقة', proofs: 'الدلائل', process: 'طريقة عملنا', numbers: 'الأرقام', ring: 'الحلقة', cats: 'الأقسام', needs: 'الاحتياجات', features: 'المميزات', honeys: 'أنواع العسل', compare: 'المقارنة', chapters: 'الفصول', clay: 'الطين', tour: 'الجولة', certs: 'الشهادات', story: 'القصة', faq: 'الأسئلة', delivery: 'التوصيل', gift: 'الهدايا', reels: 'الفيديوهات', origin: 'الأصل', shop: 'المتجر', uses: 'الاستعمالات', wholesale: 'الجملة', subscription: 'الاشتراك', tech: 'التقنيات', symptoms: 'الأعراض', delay: 'التأخير', journey: 'المراحل', cases: 'الحالات', amb: 'الأجواء', who: 'من نحن', cars: 'السيارات', airports: 'المطارات', works: 'أعمالنا', bridal: 'العرائس', loyalty: 'الوفاء', book: 'الحجز', lab: 'المختبر', quad: 'التركيبة', test: 'التجربة', fairs: 'المعارض', crafts: 'الحرف', tints: 'الألوان', geo: 'الجغرافيا', announce: 'الإعلان', pills: 'الكلمات', problems: 'المشاكل', experience: 'التجربة', visit_steps: 'الزيارة' };
 const secName = k => SEC_NAME[k] || k;
+// اسم واضح لكل خانة ف«النصوص» بلاصة المسار التقني
+const FIELD = { t: 'العنوان', title: 'العنوان', d: 'الوصف', desc: 'الوصف', body: 'النص', text: 'النص', name: 'الاسم', q: 'السؤال', a: 'الجواب', sub: 'العنوان الفرعي', kicker: 'العنوان التمهيدي', n: 'الرقم', s: 'النص المرافق', short: 'الوصف القصير', long: 'الوصف الكامل', specs: 'المواصفات', spec: 'المواصفة', taste: 'المذاق', best: 'الاستعمال الأمثل', us: 'نحن', them: 'غيرنا', tip: 'نصيحة', k: 'العنوان', pills: 'الكلمات', place: 'المكان', tag: 'الوسم', blurb: 'نبذة', points: 'النقاط', kind: 'النوع', when: 'التوقيت', price: 'السعر', latin: 'الاسم العلمي', line: 'السطر', for: 'مناسب لـ', p: 'الفقرة', hint: 'توضيح', sol: 'الحل', why: 'السبب', fee: 'رسوم التوصيل', fee_note: 'ملاحظة الرسوم', city: 'المدينة', note: 'ملاحظة', announce: 'الإعلان', chips: 'الوسوم', phone: 'الهاتف', phone_show: 'الهاتف المعروض', cap: 'التعليق', label: 'التسمية', tagline: 'الشعار', address: 'العنوان البريدي', days: 'الأيام', thanks: 'رسالة الشكر', caption: 'التعليق', founder: 'المؤسس', credit: 'المصدر', abroad_text: 'نص الشحن الدولي', abroad_fee: 'رسوم الشحن الدولي', free_from: 'التوصيل المجاني ابتداءً من', cod: 'الدفع عند الاستلام', city_line: 'سطر المدينة', footer_note: 'ملاحظة التذييل', gift: 'الهدية', ar: 'العربية', fr: 'الفرنسية', en: 'الإنجليزية' };
+function fieldLabel(path) {
+  const parts = String(path).split('.').slice(1);
+  const out = [];
+  for (let i = 0; i < parts.length; i++) {
+    const x = parts[i];
+    if (/^\d+$/.test(x)) { if (out.length) out[out.length - 1] += ' ' + (Number(x) + 1); else out.push('العنصر ' + (Number(x) + 1)); }
+    else out.push(FIELD[x] || x);
+  }
+  return out.join(' · ') || secName(String(path).split('.')[0]);
+}
 
 // ═════════ التصاور اللي فالسيت ═════════
 function imagesOf(st) {
@@ -163,9 +175,9 @@ function designStyle(d) {
 }
 
 // ═════════ الصفحة ديال الداشبورد بالتابات ═════════
-const VER = '7';
+const VER = '8';
 const LOGO = '<svg viewBox="0 0 16 26" aria-hidden="true"><rect x="0" y="9" width="3" height="8" rx="1.5"/><rect x="4.3" y="4" width="3" height="18" rx="1.5"/><rect x="8.6" y="0" width="3" height="26" rx="1.5"/><rect x="12.9" y="7" width="3" height="12" rx="1.5"/></svg>';
-const TABS = [['home', 'الرئيسية', ''], ['orders', 'الطلبات', '/orders'], ['site', 'السيت', '/site'], ['agent', 'المساعد', '/agent'], ['photos', 'التصاور', '/photos'], ['videos', 'الفيديوهات', '/videos'], ['ads', 'الإعلانات', '/ads']];
+const TABS = [['home', 'الرئيسية', ''], ['orders', 'الطلبات', '/orders'], ['site', 'الموقع', '/site'], ['agent', 'المساعد', '/agent'], ['photos', 'الصور', '/photos'], ['videos', 'الفيديوهات', '/videos'], ['ads', 'الإعلانات', '/ads']];
 function page(req, c, tab, title, inner, opts = {}) {
   const q_ = `?p=${c.p.id}`;
   const nav = `<nav class="dtabs" aria-label="الأقسام">${TABS.map(([k, t, u]) => `<a href="/wakala/dashboard${u}${q_}"${k === tab ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</nav>`;
@@ -176,12 +188,12 @@ function page(req, c, tab, title, inner, opts = {}) {
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/static/wakala/style.css?v=5"><link rel="stylesheet" href="/static/wakala/dash.css?v=${VER}"></head><body class="dashp" data-page="${h(tab)}" data-p="${c.p.id}">
 <div class="glow" aria-hidden="true"></div>
-<header class="top"><div class="navp"><a class="logo" href="/wakala/dashboard${q_}">${LOGO}وكالة AI</a>${pick}<div class="end"><form method="post" action="/wakala/logout" style="margin:0">${csrfInput(req)}<button class="btn ghost sm">خروج</button></form></div></div></header>
+<header class="top"><div class="navp"><a class="logo" href="/wakala/dashboard${q_}">${LOGO}وكالة AI</a>${pick}<div class="end"><form method="post" action="/wakala/logout" style="margin:0">${csrfInput(req)}<button class="btn ghost sm">تسجيل الخروج</button></form></div></div></header>
 <div class="wrap">${nav}</div>
-<main class="wrap dash">${c.admin ? '<p class="note">كتشوف هاد الداشبورد بحال الكليان (حساب الإدارة).</p>' : ''}${req.query.err ? `<p class="alert" role="alert">${h(req.query.err)}</p>` : req.query.ok ? `<p class="okmsg">${h(req.query.ok)}</p>` : ''}${inner}</main>
+<main class="wrap dash">${c.admin ? '<p class="note">أنت تعاين لوحة التحكم كما يراها العميل (حساب الإدارة).</p>' : ''}${req.query.err ? `<p class="alert" role="alert">${h(req.query.err)}</p>` : req.query.ok ? `<p class="okmsg">${h(req.query.ok)}</p>` : ''}${inner}</main>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="/static/wakala/dash.js?v=${VER}" defer></script>${opts.js ? `<script>${opts.js}</script>` : ''}</body></html>`;
 }
 const noStore = res => res.setHeader('Cache-Control', 'no-store');
 
-module.exports = { newProduct, mlFor, pget, pset, phas, json, clip, IMG, ctxFor, storeRow, saveStore, isML, tget, tset, getPath, parentOf, textFields, secName, imagesOf, imgUrlOf, colorVars, designStyle, page, noStore, LANG_CODES };
+module.exports = { newProduct, mlFor, pget, pset, phas, json, clip, IMG, ctxFor, storeRow, saveStore, isML, tget, tset, getPath, parentOf, textFields, secName, fieldLabel, imagesOf, imgUrlOf, colorVars, designStyle, page, noStore, LANG_CODES };

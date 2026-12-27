@@ -78,7 +78,7 @@ const hasDash = u => !!(u && u.role === 'client' && q.get('SELECT 1 FROM wakala_
 const storeOf = pid => { try { return q.get('SELECT id, slug, status FROM wakala_stores WHERE project_id = ?', pid); } catch { return null; } };
 
 // ═════════ الصفحات ديال الكليان ═════════
-const VER = '7';
+const VER = '8';
 const LOGO = '<svg viewBox="0 0 16 26" aria-hidden="true"><rect x="0" y="9" width="3" height="8" rx="1.5"/><rect x="4.3" y="4" width="3" height="18" rx="1.5"/><rect x="8.6" y="0" width="3" height="26" rx="1.5"/><rect x="12.9" y="7" width="3" height="12" rx="1.5"/></svg>';
 function shell(req, title, inner, end = '') {
   return `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -104,13 +104,13 @@ function inviteOf(token) {
 const existingUser = t => q.get('SELECT * FROM users WHERE (? <> \'\' AND phone = ?) OR (? <> \'\' AND email = ? COLLATE NOCASE) LIMIT 1', t.phone || '', t.phone || '', t.email || '', t.email || '');
 r.get('/wakala/invite/:token', (req, res) => {
   const t = inviteOf(req.params.token);
-  if (!t) return res.status(404).send(shell(req, 'الرابط', `<section class="card authc"><h1>هاد الرابط ما بقاش خدام</h1><p class="sub">تقدر تكون استعملتيه من قبل ولا سالا الوقت ديالو. طلب رابط جديد من الوكالة، ولا دخل بالحساب ديالك.</p><p><a class="btn block" href="/wakala/login">دخول</a></p></section>`));
+  if (!t) return res.status(404).send(shell(req, 'الرابط', `<section class="card authc"><h1>انتهت صلاحية هذا الرابط</h1><p class="sub">ربما استُخدم من قبل أو انتهت مدته. اطلب رابطًا جديدًا من الوكالة، أو سجّل الدخول بحسابك.</p><p><a class="btn block" href="/wakala/login">تسجيل الدخول</a></p></section>`));
   const ex = existingUser(t);
-  res.send(shell(req, 'الداشبورد ديالك', `<section class="card authc"><h1>مرحبا ${h(t.name || '')}</h1><p class="sub">الداشبورد ديال <b>${h(t.business_name)}</b> واجد. ${ex ? 'عندك حساب ديجا، دخل كلمة السر ديالو باش نربطوه بالمشروع.' : 'ختار كلمة السر ديالك باش تدخل.'}</p>${msg(req)}
+  res.send(shell(req, 'لوحة التحكم', `<section class="card authc"><h1>مرحبًا ${h(t.name || '')}</h1><p class="sub">لوحة تحكم <b>${h(t.business_name)}</b> جاهزة. ${ex ? 'لديك حساب مسبق، أدخل كلمة المرور لربطه بالمشروع.' : 'اختر كلمة مرور للدخول.'}</p>${msg(req)}
 <form method="post" action="/wakala/invite/${h(t.token)}">${csrfInput(req)}
-<label class="f">التليفون ولا الإيميل<input value="${h(t.phone || t.email || '')}" dir="ltr" readonly autocomplete="username"></label>
-<label class="f"><span>كلمة السر ${ex ? '' : '<small>(8 حروف على الأقل)</small>'}</span><input type="password" name="password" ${ex ? '' : 'minlength="8"'} required autocomplete="${ex ? 'current-password' : 'new-password'}"></label>
-<button class="btn block">${ex ? 'دخول' : 'صاوب الحساب ودخل'}</button></form></section>`));
+<label class="f">رقم الهاتف أو البريد الإلكتروني<input value="${h(t.phone || t.email || '')}" dir="ltr" readonly autocomplete="username"></label>
+<label class="f"><span>كلمة المرور ${ex ? '' : '<small>(8 أحرف على الأقل)</small>'}</span><input type="password" name="password" ${ex ? '' : 'minlength="8"'} required autocomplete="${ex ? 'current-password' : 'new-password'}"></label>
+<button class="btn block">${ex ? 'تسجيل الدخول' : 'إنشاء الحساب والدخول'}</button></form></section>`));
 });
 r.post('/wakala/invite/:token', (req, res) => {
   const t = inviteOf(req.params.token);
@@ -119,11 +119,11 @@ r.post('/wakala/invite/:token', (req, res) => {
   const pw = String((req.body || {}).password || '');
   let u = existingUser(t);
   if (u) {
-    if (!verifyPassword(pw, u.password_hash)) return redirectMsg(res, back, 'كلمة السر غالطة', true);
-    if (u.status !== 'active') return redirectMsg(res, back, 'الحساب موقوف، تواصل مع الوكالة', true);
-    if (u.role !== 'client') return redirectMsg(res, back, 'هاد الحساب ديال الإدارة، استعمل رقم آخر للكليان', true);
+    if (!verifyPassword(pw, u.password_hash)) return redirectMsg(res, back, 'كلمة المرور غير صحيحة', true);
+    if (u.status !== 'active') return redirectMsg(res, back, 'الحساب موقوف، يُرجى التواصل مع الوكالة', true);
+    if (u.role !== 'client') return redirectMsg(res, back, 'هذا حساب إداري، استخدم رقمًا آخر لحساب العميل', true);
   } else {
-    if (pw.length < 8) return redirectMsg(res, back, 'كلمة السر 8 حروف على الأقل', true);
+    if (pw.length < 8) return redirectMsg(res, back, 'يجب أن تتكون كلمة المرور من 8 أحرف على الأقل', true);
     const ins = q.run("INSERT INTO users(role, kind, country, name, company, phone, email, password_hash, status) VALUES ('client','wakala','MA',?,?,?,?,?,'active')",
       t.name || t.business_name, t.business_name, t.phone || null, t.email || null, hashPassword(pw));
     u = q.get('SELECT * FROM users WHERE id = ?', Number(ins.lastInsertRowid));
@@ -139,12 +139,12 @@ r.post('/wakala/invite/:token', (req, res) => {
 
 // الأقسام ديال الداشبورد (الأجزاء 2 حتى 7 كيتزادو خطوة بخطوة)
 const SECTIONS = [
-  ['orders', 'الطلبات والحساب', 'الطلبات بالحالات ديالهم، التوصيل والملاحظات، وشحال دخل ليك.', 2],
-  ['site', 'التحكم فالسيت', 'المنتوجات، الأثمنة، الكتبة، التصاور والديزاين.', 3],
-  ['agent', 'المساعد Claude', 'كتب ليه ولا هضر معاه، وهو يبدل ليك فالسيت.', 4],
-  ['photos', 'التصاور والكرياتيف', 'تصاور ديال المنتوجات والإعلانات بالذكاء الاصطناعي.', 5],
-  ['videos', 'الفيديوهات', 'فيديوهات ديال الإعلانات بالذكاء الاصطناعي.', 6],
-  ['ads', 'الإعلانات', 'طلق الإعلانات من الكونط ديالك فـMeta وTikTok.', 7],
+  ['orders', 'الطلبات والمداخيل', 'تتبّع الطلبات وحالاتها، والتوصيل والملاحظات، وإجمالي مداخيلك.', 2],
+  ['site', 'إدارة الموقع', 'المنتجات والأسعار والنصوص والصور والتصميم.', 3],
+  ['agent', 'المساعد Claude', 'اكتب طلبك أو سجّله صوتيًا، وينفّذ المساعد التعديل في موقعك.', 4],
+  ['photos', 'الصور والتصاميم الإعلانية', 'صور احترافية للمنتجات والإعلانات بالذكاء الاصطناعي.', 5],
+  ['videos', 'الفيديوهات', 'فيديوهات إعلانية بالذكاء الاصطناعي انطلاقًا من صور منتجاتك.', 6],
+  ['ads', 'الإعلانات', 'أطلق حملاتك الإعلانية من حسابك على Meta وTikTok.', 7],
 ];
 const ICONS = {
   orders: '<path d="M4 5h16v14H4z M4 9h16 M9 13h6"/>',
@@ -162,43 +162,43 @@ r.get('/wakala/dashboard', (req, res) => {
   const c = C.ctxFor(req);
   if (!c) {
     if (req.user.role === 'admin') return res.redirect('/admin/wakala');
-    return res.send(shell(req, 'الداشبورد', `<section class="card authc"><h1>مازال ما عندكش داشبورد</h1><p class="sub">ملي الوكالة تربط المشروع ديالك بالحساب، غادي يبان ليك هنا.</p><p><a class="btn block line" href="/wakala#app">رجع للمشروع ديالك</a></p></section>`, logoutBtn(req)));
+    return res.send(shell(req, 'لوحة التحكم', `<section class="card authc"><h1>لا توجد لوحة تحكم بعد</h1><p class="sub">ستظهر هنا فور ربط الوكالة مشروعك بحسابك.</p><p><a class="btn block line" href="/wakala#app">العودة إلى مشروعك</a></p></section>`, logoutBtn(req)));
   }
   const { p, st } = c;
   const bal = balance(p.id), isLow = low(p.id), zero = bal <= 0;
   const moves = q.all('SELECT id, kind, amount, service, method, note, created_at FROM wakala_ledger WHERE project_id = ? ORDER BY id DESC LIMIT 30', p.id);
   const wa = String(setting('wakala_agency_whatsapp') || '').replace(/\D/g, '');
   const topupHow = wa
-    ? `<a class="btn ghost sm" href="https://wa.me/${h(wa)}?text=${encodeURIComponent('بغيت نشارجي الرصيد ديال ' + p.business_name)}" target="_blank" rel="noopener">شارجي الرصيد عبر واتساب</a>`
-    : '<span class="mute">باش تشارجي، تواصل مع الوكالة.</span>';
-  const kindName = { topup: 'شحن', charge: 'خدمة', refund: 'رجوع' };
+    ? `<a class="btn ghost sm" href="https://wa.me/${h(wa)}?text=${encodeURIComponent('أرغب في شحن رصيد ' + p.business_name)}" target="_blank" rel="noopener">شحن الرصيد عبر واتساب</a>`
+    : '<span class="mute">لشحن الرصيد، يُرجى التواصل مع الوكالة.</span>';
+  const kindName = { topup: 'شحن', charge: 'خدمة', refund: 'استرجاع' };
   let kp = '';
   if (st) {
     const S7 = require('../wakala/dash-orders').stats(st, 7);
-    kp = `<section class="kpis"><a class="kpi" href="/wakala/dashboard/orders?p=${p.id}"><b>${S7.n}</b><span>طلبات (7 أيام)</span></a><a class="kpi" href="/wakala/dashboard/orders?p=${p.id}&f=pending"><b>${S7.pending}</b><span>كيتسناو التأكيد</span></a><div class="kpi"><b>${S7.confRate == null ? '—' : S7.confRate + '%'}</b><span>نسبة التأكيد</span></div><div class="kpi"><b dir="ltr">${Math.round(S7.revenue).toLocaleString('fr-MA')} DH</b><span>تليفرات (7 أيام)</span></div></section>`;
+    kp = `<section class="kpis"><a class="kpi" href="/wakala/dashboard/orders?p=${p.id}"><b>${S7.n}</b><span>الطلبات (آخر 7 أيام)</span></a><a class="kpi" href="/wakala/dashboard/orders?p=${p.id}&f=pending"><b>${S7.pending}</b><span>بانتظار التأكيد</span></a><div class="kpi"><b>${S7.confRate == null ? '—' : S7.confRate + '%'}</b><span>نسبة التأكيد</span></div><div class="kpi"><b dir="ltr">${Math.round(S7.revenue).toLocaleString('fr-MA')} DH</b><span>المداخيل المُسلَّمة (7 أيام)</span></div></section>`;
   }
   C.noStore(res);
-  res.send(C.page(req, c, 'home', 'الداشبورد', `
+  res.send(C.page(req, c, 'home', 'لوحة التحكم', `
 <section class="dhead">
-  <div><p class="kick">الداشبورد ديال</p><h1>${h(p.business_name)}</h1>
-  ${st ? `<p class="links"><a href="/wakala/s/${h(st.slug)}" target="_blank" rel="noopener">شوف السيت ديالك ↗</a></p>` : ''}</div>
+  <div><p class="kick">لوحة تحكم</p><h1>${h(p.business_name)}</h1>
+  ${st ? `<p class="links"><a href="/wakala/s/${h(st.slug)}" target="_blank" rel="noopener">معاينة موقعك ↗</a></p>` : ''}</div>
 </section>
 ${kp}
 <section class="grid">
   <article class="card wallet${zero ? ' zero' : isLow ? ' low' : ''}" aria-labelledby="w-t">
-    <h2 id="w-t">الرصيد ديالك</h2>
+    <h2 id="w-t">رصيدك</h2>
     <p class="big" dir="ltr">${dh(bal)}</p>
-    ${zero ? '<p class="warnline">الرصيد سالا: خدمات الذكاء الاصطناعي واقفين حتى تشارجي. السيت والطلبات خدامين عادي.</p>'
-      : isLow ? '<p class="warnline">باقي ليك أقل من 20% ديال آخر شحن.</p>'
-      : '<p class="mute">كل خدمة ديال الذكاء الاصطناعي كيبان ليك الثمن ديالها قبل ما تضغط، ومن بعد كينقص من هنا.</p>'}
+    ${zero ? '<p class="warnline">نفد رصيدك: خدمات الذكاء الاصطناعي متوقفة إلى حين الشحن، بينما يعمل الموقع والطلبات بشكل طبيعي.</p>'
+      : isLow ? '<p class="warnline">تبقّى لديك أقل من 20% من آخر عملية شحن.</p>'
+      : '<p class="mute">تظهر تكلفة كل خدمة من خدمات الذكاء الاصطناعي قبل تأكيدها، ثم تُخصم من هذا الرصيد.</p>'}
     <div class="row">${topupHow}</div>
   </article>
   <article class="card hist" aria-labelledby="h-t">
-    <h2 id="h-t">الحركات</h2>
-    ${moves.length ? `<ul class="moves">${moves.map(m => `<li><span class="k ${h(m.kind)}">${h(kindName[m.kind] || m.kind)}</span><span class="what">${h(m.service || m.note || (m.kind === 'topup' ? 'شحن الرصيد' : ''))}<small>${h(String(m.created_at).slice(0, 16))}</small></span><b dir="ltr" class="${m.amount < 0 ? 'neg' : 'pos'}">${m.amount < 0 ? '−' : '+'}${dh(Math.abs(m.amount))}</b></li>`).join('')}</ul>` : '<p class="mute">مازال حتى حركة.</p>'}
+    <h2 id="h-t">سجل العمليات</h2>
+    ${moves.length ? `<ul class="moves">${moves.map(m => `<li><span class="k ${h(m.kind)}">${h(kindName[m.kind] || m.kind)}</span><span class="what">${h(m.service || m.note || (m.kind === 'topup' ? 'شحن الرصيد' : ''))}<small>${h(String(m.created_at).slice(0, 16))}</small></span><b dir="ltr" class="${m.amount < 0 ? 'neg' : 'pos'}">${m.amount < 0 ? '−' : '+'}${dh(Math.abs(m.amount))}</b></li>`).join('')}</ul>` : '<p class="mute">لا توجد عمليات بعد.</p>'}
   </article>
 </section>
-<h2 class="sech">الخدمات ديالك</h2>
+<h2 class="sech">خدماتك</h2>
 <section class="tiles">${SECTIONS.map(([k, t, d]) => `<a class="tile" href="/wakala/dashboard/${k}?p=${p.id}">${icon(k)}<h3>${h(t)}</h3><p>${h(d)}</p></a>`).join('')}</section>`));
 });
 // الأجزاء 2 حتى 7
@@ -307,7 +307,7 @@ admin.post('/:id/topup', (req, res) => {
   q.run("INSERT INTO wakala_ledger(project_id, kind, amount, method, note, by_user) VALUES (?, 'topup', ?, ?, ?, ?)", p.id, amt, method, clip(req.body.note, 160) || null, req.user.id);
   audit(req.user.id, 'wakala_topup', { project: p.id, amount: amt, method });
   for (const a of q.all('SELECT user_id FROM wakala_access WHERE project_id = ?', p.id)) {
-    try { L.notify(a.user_id, 'تشارجا الرصيد ديالك', `+${dh(amt)}`, '/wakala/dashboard?p=' + p.id); } catch {}
+    try { L.notify(a.user_id, 'تم شحن رصيدك', `+${dh(amt)}`, '/wakala/dashboard?p=' + p.id); } catch {}
   }
   toDash(res, p.id, 'تزاد الرصيد: ' + dh(amt));
 });

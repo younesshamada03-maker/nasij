@@ -159,7 +159,7 @@ ${!c.st ? '<p class="card mute">لم يُنشأ موقعك بعد. سيعمل ا
   <select id="micl" aria-label="لغة التحدث"><option value="ar-MA">الدارجة المغربية</option><option value="ar-SA">العربية الفصحى</option><option value="fr-FR">Français</option></select>
   <label class="btn line sm up">📷 صورة<input type="file" id="askp" accept="image/jpeg,image/png,image/webp" hidden></label>
   <button class="btn" id="asks">إرسال</button></div>
-  <p class="mute small">تكلفة الرسالة الواحدة نحو ${W.dh(est)}، وتظهر التكلفة الفعلية أسفل كل رد. يجب أن يتوفر رصيدك على هذا المبلغ على الأقل.</p>
+  <p class="mute small">تكلفة الرسالة الواحدة نحو <bdi dir="ltr">${W.dh(est)}</bdi>، وتظهر التكلفة الفعلية أسفل كل رد. يجب أن يتوفر رصيدك على هذا المبلغ على الأقل.</p>
 </form></section>`));
   });
 

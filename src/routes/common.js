@@ -191,7 +191,7 @@ r.get('/wallet', requireRole('marketer', 'factory'), (req, res) => {
   const KIND = { sale_profit: 'ربح طلبية', factory_sale: 'بيع', reversal: 'تصحيح', lead_fee: 'ثمن الطلب (الكوسميتيك)', payout: 'سحب', adjustment: 'تعديل من الإدارة' };
   res.send(layout(req, 'الفلوس', `
   <div class="stats">${stat('الرصيد القابل للسحب', money(bal), '', 'brand')}${u.role === 'marketer' ? stat('أرباح متوقعة (قيد التوصيل)', money(pending)) : ''}
-    ${stat('السحب', `كل ${num('payout_interval_days')} أيام`, next ? `السحب الجاي: ${date(next.toISOString())}` : 'تقدر تسحب دابا')}</div>
+    ${stat('السحب', num('payout_interval_days') === 2 ? 'كل 48 ساعة' : `كل ${num('payout_interval_days')} أيام`, next ? `السحب الجاي: ${date(next.toISOString())}` : 'تقدر تسحب دابا')}</div>
   <div class="card">
     ${open ? `<p>عندك طلب سحب كيتعالج: <a href="/wallet/invoice/${open.id}">${h(open.invoice_no)}</a> · ${money(open.amount)}</p>` :
       !u.rib ? `<p>زيد رقم الحساب البنكي (RIB) <a href="/profile">من صفحة الحساب</a> باش تقدر تسحب.</p>` :
@@ -201,7 +201,7 @@ r.get('/wallet', requireRole('marketer', 'factory'), (req, res) => {
   ${u.role === 'marketer' ? (() => {
     const os = q.all("SELECT * FROM orders WHERE marketer_id = ? ORDER BY id DESC LIMIT 40", u.id);
     const when = o => o.status === 'delivered' ? (o.settled ? 'دخل للرصيد' : 'كيدخل للرصيد قريباً') : ['returned', 'cancelled'].includes(o.status) ? 'بلا ربح، الرجوع بلاش' : 'كيدخل للرصيد ملي تتسلّم';
-    return `<div class="card"><h3>طلبياتي وفين وصلو</h3><p class="muted">الربح ديال كل طلبية كيدخل للرصيد ملي تتسلّم، والسحب كل ${num('payout_interval_days')} أيام${next ? `، والسحب الجاي: ${date(next.toISOString())}` : ''}.</p>
+    return `<div class="card"><h3>طلبياتي وفين وصلو</h3><p class="muted">الربح ديال كل طلبية كيدخل للرصيد ملي تتسلّم، والسحب كل ${num('payout_interval_days') === 2 ? '48 ساعة' : num('payout_interval_days') + ' أيام'}${next ? `، والسحب الجاي: ${date(next.toISOString())}` : ''}.</p>
       ${table(['الطلبية', 'الحالة', 'الربح', 'الخلاص'], os.map(o => { const b = L.orderBreakdown(o); const none = ['returned', 'cancelled'].includes(o.status); return [`<a href="/m/orders/${o.id}" dir="ltr">${h(o.ref)}</a>`, statusBadge(o.status), none ? '0' : money(b.marketerProfit), when(o)]; }), 'ما كاين حتى طلبية باقي.')}</div>`;
   })() : ''}
   <div class="card"><h3>الفواتير والسحوبات</h3>${table(['الفاتورة', 'المبلغ', 'تم التسليم', 'مرتجع', 'الحالة', 'التاريخ'],

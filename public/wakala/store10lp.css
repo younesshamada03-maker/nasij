@@ -231,3 +231,16 @@ body[data-lp] .fl-n{font-weight:800}
 body[data-lp] .faq details{border-radius:24px;border:0;box-shadow:0 16px 34px -28px rgba(29,25,34,.5);background:#fff}
 body[data-lp] .faq summary{font-family:var(--fd);font-weight:700}
 body[data-lp] h2{font-family:var(--fd)}
+
+/* نقاط الألم (هل هذا أنت؟) */
+.lp-pain{padding:34px 0 46px}
+.lp-pain-in{display:grid;grid-template-columns:1.25fr 1fr;gap:20px;max-width:1040px;margin:0 auto;align-items:stretch}
+.lp-pain-q{background:#ece9ef;border-radius:34px;padding:30px 28px}
+.lp-pain-q .lp-h2{font-size:clamp(1.35rem,2.8vw,2rem)}
+.lp-pain-q ul{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:12px}
+.lp-pain-q li{display:flex;gap:12px;align-items:flex-start;font:500 1rem/1.6 var(--fb);color:var(--ink)}
+.lp-pain-q i{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:#fff;color:var(--saf);font:700 .75rem/1 var(--fb);font-style:normal;box-shadow:0 6px 14px -8px rgba(29,25,34,.4)}
+.lp-pain-fix{display:flex;flex-direction:column;justify-content:center;gap:16px;background:#fff;border:2px solid var(--saf);border-radius:34px;padding:30px 28px;box-shadow:0 26px 50px -30px rgba(176,30,26,.5)}
+.lp-pain-fix p{margin:0;font:600 1.05rem/1.75 var(--fd);color:var(--ink)}
+.lp-pain-fix .lp-btn{align-self:flex-start}
+@media (max-width:900px){.lp-pain-in{grid-template-columns:1fr}.lp-pain-q,.lp-pain-fix{padding:24px 20px;border-radius:28px}}

@@ -89,7 +89,7 @@ function shell(s, title, body, extra) {
 <meta name="description" content="${esc(t(d.hero.sub))}"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(t(d.hero.sub))}">${pic(s, d.hero.img) ? `<meta property="og:image" content="${pic(s, d.hero.img)}">` : ''}
 ${(d.langs || []).map(x => `<link rel="alternate" hreflang="${x}" href="${base}${self}${x === 'ar' ? '' : '?l=' + x}">`).join('')}
 <link rel="preload" href="/static/wakala/fonts/ReemKufi-700-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/static/wakala/fonts/reemkufi.css?v=1"><link rel="stylesheet" href="/static/wakala/fonts/fonts.css?v=2"><link rel="stylesheet" href="/static/wakala/fonts/instrument.css?v=1">
-<link rel="stylesheet" href="/static/wakala/store10.css?v=5">${d.lp ? '<link rel="stylesheet" href="/static/wakala/fonts/alexandria.css?v=1"><link rel="stylesheet" href="/static/wakala/store10lp.css?v=6">' : ''}</head>
+<link rel="stylesheet" href="/static/wakala/store10.css?v=5">${d.lp ? '<link rel="stylesheet" href="/static/wakala/fonts/alexandria.css?v=1"><link rel="stylesheet" href="/static/wakala/store10lp.css?v=7">' : ''}</head>
 <body class="v10" data-l="${L}"${d.lp ? ' data-lp' : ''}>
 <canvas class="snow" aria-hidden="true"></canvas>
 <a class="skip" href="#main">${esc(U.skip)}</a>
@@ -354,6 +354,11 @@ function landing(s, p) {
     </form>
   </div>
 </div></section>
+${p.pain && p.pain.items ? `<section class="lp-pain"><div class="wrap"><div class="lp-pain-in">
+  <div class="lp-pain-q" data-rv>${p.pain.k ? `<p class="lp-chip">${CROCUS}<span>${esc(t(p.pain.k))}</span></p>` : ''}<h2 class="lp-h2">${esc(t(p.pain.h))}</h2>
+  <ul>${p.pain.items.map((x, i) => `<li data-rv style="--d:${i}"><i aria-hidden="true">✕</i><span>${esc(t(x))}</span></li>`).join('')}</ul></div>
+  <div class="lp-pain-fix" data-rv><span class="lp-pi">${icon('leaf')}</span><p>${esc(t(p.pain.fix))}</p><a class="lp-btn sm" href="#buy"><span>${esc(U.now)}</span></a></div>
+</div></div></section>` : ''}
 ${h.pts && h.pts.length ? `<section class="lp-pts"><div class="wrap"><ul>${h.pts.map((x, i) => `<li data-rv style="--d:${i}"><span class="lp-pi">${icon((p.ptIcons || [])[i] || ['sun', 'leaf', 'seal', 'heart'][i % 4])}</span><span>${esc(t(x))}</span></li>`).join('')}</ul></div></section>` : ''}
 ${gal.length > 1 ? `<section class="lp-gal"><div class="wrap"><div class="lp-gal-in">${gal.map((k, i) => `<figure data-rv style="--d:${i}">${img(s, k, t(p.name), 'im')}</figure>`).join('')}</div></div></section>` : ''}
 ${p.taste ? `<section class="lp-taste"><div class="wrap lp-split">

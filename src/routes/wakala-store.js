@@ -487,6 +487,22 @@ function seedClient(seedDir, setting, setSetting, o) {
     }
   }
   for (const m of [data.media, data.media2, data.media3, data.media4, data.media5, data.media6, data.media7]) if (m && m.url) fetchMedia(data.slug, m).catch(e => console.error("wakala media", data.slug, e.message));
+  if (data.mediaDir) try { copyMedia(data.slug, data.mediaDir); } catch (e) { console.error('wakala media dir', data.slug, e.message); }
+}
+
+// تصاور محطوطين فالريبو (media/<slug>): كنكوبيوهم للديسك إلا ما كانوش ولا تبدلو
+function copyMedia(slug, rel) {
+  const from = path.join(__dirname, '..', '..', 'media', path.basename(String(rel)));
+  if (!fs.existsSync(from)) return;
+  const dir = path.join(IMG, path.basename(slug)); fs.mkdirSync(dir, { recursive: true });
+  let n = 0;
+  for (const f of fs.readdirSync(from)) {
+    if (!/^[\w.-]+\.(jpg|webp|mp4)$/.test(f)) continue;
+    const a = path.join(from, f), b = path.join(dir, f);
+    if (fs.existsSync(b) && fs.statSync(b).size === fs.statSync(a).size) continue;
+    fs.copyFileSync(a, b); n++;
+  }
+  if (n) console.log('wakala media dir', slug, n, 'files');
 }
 
 // كنجيبو الميديا مرة وحدة (tar ustar) ونتأكدو من sha256، من بعد كيبقاو فالديسك ديال Render

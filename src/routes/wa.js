@@ -183,7 +183,7 @@ mk.get('/', (req, res) => {
       <p class="muted">الخصم يُقتطع من ربحك أنت في القطعة الثانية. لا يُضاف إلا إذا كان المقاس واللون متوفرين.</p>
       <div class="actions"><button class="btn">حفظ</button></div></form></div>
 
-  <div class="card"><h3>Autopilot الإعلانات</h3>
+  ${process.env.WINGS === 'all' ? `<div class="card"><h3>Autopilot الإعلانات</h3>
     <p class="muted">يقرأ نتائج حملاتك في Meta على فترات، ويقارنها بقواعد المنصة (CPC ≤ ${R.cpc_max || '—'}، CTR ≥ ${R.ctr_min || '—'}%، CPM ≤ ${R.cpm_max || '—'}، بعد ${R.min_imp} ظهور على الأقل) وبالحد الذي تضعه لتكلفة الطلبية. ثم يقترح: إيقاف إعلان خاسر أو متعب، رفع ميزانية الرابح، ونصوصاً جديدة. رفع الميزانية والنصوص لا يُنفَّذ إلا بموافقتك.</p>
     ${metaCamps ? '' : '<div class="flash">لا توجد بعد حملة Meta أنشأتها المنصة. لـ TikTok و Snapchat يعطي اقتراحات فقط من تقارير Claude.</div>'}
     <form method="post" action="/m/agents/autopilot" class="form">${csrfInput(req)}
@@ -199,7 +199,7 @@ mk.get('/', (req, res) => {
   <div class="card"><h3>قرارات Autopilot</h3>${table(['القرار', 'على', 'السبب', 'التغيير', 'الحالة', ''], acts.map(a => [
     h(AKIND[a.kind] || a.kind), h(a.label || a.cname || '—'), `<small>${h(a.reason)}</small>${a.error ? `<br><small class="muted">${h(a.error)}</small>` : ''}`, val(a),
     `<span class="badge ${(AST[a.status] || [])[1] || ''}">${h((AST[a.status] || [a.status])[0])}</span>`,
-    a.status === 'proposed' ? `<form method="post" action="/m/agents/action/${a.id}" class="inline">${csrfInput(req)}<button class="btn sm" name="do" value="yes"${a.kind === 'raise_budget' ? ` data-confirm="سترتفع الميزانية اليومية إلى ${h(a.after_val)}. موافق؟"` : ''}>${a.kind === 'manual_pause' ? 'أوقفته' : 'موافقة'}</button> <button class="btn ghost sm" name="do" value="no">رفض</button></form>` : '']), 'لا توجد قرارات بعد.')}</div>`));
+    a.status === 'proposed' ? `<form method="post" action="/m/agents/action/${a.id}" class="inline">${csrfInput(req)}<button class="btn sm" name="do" value="yes"${a.kind === 'raise_budget' ? ` data-confirm="سترتفع الميزانية اليومية إلى ${h(a.after_val)}. موافق؟"` : ''}>${a.kind === 'manual_pause' ? 'أوقفته' : 'موافقة'}</button> <button class="btn ghost sm" name="do" value="no">رفض</button></form>` : '']), 'لا توجد قرارات بعد.')}</div>` : ''}`));
 });
 mk.post('/upsell', (req, res) => {
   const pct = Math.min(50, Math.max(0, Math.round(Number(req.body.pct) || 0)));

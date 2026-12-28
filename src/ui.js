@@ -53,21 +53,21 @@ const statusBadge = s => badge(STATUS, s);
 // القوائم: الأفيلييت بوحدو. كل حساب كيشوف غير الخدمة ديالو.
 const NAV = {
   admin: [
-    ['/admin', 'اليوم', 'grid'], ['/admin/radar', 'رادار المنتجات', 'pulse'], ['/admin/products', 'الموديلات', 'tag'], ['/admin/beauty', 'الكوسميتيك', 'spark'], ['/admin/orders', 'الطلبيات', 'box'],
+    ['/admin', 'اليوم', 'grid'], ['/admin/radar', 'رادار المنتجات', 'pulse'], ['/admin/products', 'الموديلات', 'tag'], ['/admin/beauty', 'الكوسميتيك', 'spark'], ['/admin/orders', 'الطلبيات', 'box'], ['/wa', 'وكيل واتساب', 'phone'],
     ['/admin/users', 'الحسابات', 'users'], ['/admin/wakala', 'الوكالة', 'spark'], ['/admin/payouts', 'الخلاص', 'cash'], ['/admin/health', 'المفاتيح والتجربة', 'spark'], ['/admin/backup', 'النسخة الاحتياطية', 'box'], ['/admin/settings', 'الإعدادات', 'gear'],
   ],
   marketer: [
-    ['/m/catalog', 'الموديلات', 'tag'], ['/m/launches', 'الإطلاقات ديالي', 'spark'], ['/m/orders', 'الطلبيات', 'box'], ['/beauty/app', 'الكوسميتيك', 'spark'], ['/wallet', 'الفلوس', 'cash'], ['/m/setup', 'الحساب', 'user'],
+    ['/m/catalog', 'الموديلات', 'tag'], ['/m/launches', 'الإطلاقات ديالي', 'spark'], ['/m/orders', 'الطلبيات', 'box'], ['/m/agents', 'وكيل واتساب', 'phone'], ['/beauty/app', 'الكوسميتيك', 'spark'], ['/wallet', 'الفلوس', 'cash'], ['/m/setup', 'الحساب', 'user'],
   ],
   factory: [
     ['/f/products', 'الموديلات ديالي', 'tag'], ['/f/stock', 'الستوك', 'pack'], ['/f/orders', 'المبيعات', 'box'], ['/wallet', 'الخلاص', 'cash'],
   ],
-  agent: [['/agent', 'التأكيد', 'phone'], ['/profile', 'الحساب', 'user']],
+  agent: [['/agent', 'التأكيد', 'phone'], ['/wa', 'وكيل واتساب', 'spark'], ['/profile', 'الحساب', 'user']],
   client: [['/c', 'الرئيسية', 'grid'], ['/profile', 'الحساب', 'user']],
   warehouse: [['/warehouse', 'التغليف والإرسال', 'pack'], ['/warehouse/returns', 'المرتجعات', 'box'], ['/warehouse/stock', 'الستوك', 'tag'], ['/profile', 'الحساب', 'user']],
 };
 // صفحات كتبان مختارة فالقائمة ولو كان الرابط مختلف
-const NAV_ALIAS = [[/^\/m\/launch\//, '/m/catalog'], [/^\/m\/lp/, '/m/launches'], [/^\/(agent|warehouse)/, '/admin/orders'], [/^\/(admin\/cities|admin\/talent|admin\/pages)/, '/admin/settings'], [/^\/(profile|m\/pixels|m\/domains)/, '/m/setup']];
+const NAV_ALIAS = [[/^\/admin\/wa(\/|$)/, '/wa'], [/^\/m\/launch\//, '/m/catalog'], [/^\/m\/lp/, '/m/launches'], [/^\/(agent|warehouse)/, '/admin/orders'], [/^\/(admin\/cities|admin\/talent|admin\/pages)/, '/admin/settings'], [/^\/(profile|m\/pixels|m\/domains)/, '/m/setup']];
 
 const ICONS = {
   bot: '<rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 4v4M9 13h.01M15 13h.01M9 17h6"/>',

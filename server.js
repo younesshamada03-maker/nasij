@@ -66,9 +66,10 @@ app.use(express.json({ limit: '2mb' }));
 app.use(sessionMiddleware);
 app.use(csrfCheck);
 // الأفيلييت بوحدو دابا: الأجنحة الأخرى مخبيين (ماشي ممسوحين). WINGS=all كيرجعهم.
+// وكيل واتساب (/wa، /admin/wa، /m/agents) ولا باين: طلب المستعمل 28/12.
 if (process.env.WINGS !== 'all') {
-  const HIDE = [/^\/m\/(studio|test|assistant|agents|claude|own|stores|import|welcome|ai)(\/|$)/, /^\/mystore(\/|$)/, /^\/c(\/|$)/, /^\/wa(\/|$)/,
-    /^\/admin\/(lab|dropship|clients|agency|markets|transfer|wa)(\/|$)/, /^\/f\/lab(\/|$)/, /^\/(for|join)\/(coop|business)(\/|$)/];
+  const HIDE = [/^\/m\/(studio|test|assistant|claude|own|stores|import|welcome|ai)(\/|$)/, /^\/mystore(\/|$)/, /^\/c(\/|$)/,
+    /^\/admin\/(lab|dropship|clients|agency|markets|transfer)(\/|$)/, /^\/f\/lab(\/|$)/, /^\/(for|join)\/(coop|business)(\/|$)/];
   const HOMES = { admin: '/admin', marketer: '/m/catalog', factory: '/f/products', agent: '/agent', warehouse: '/warehouse', client: '/wakala#app' };
   app.use((req, res, next) => {
     if (req.method !== 'GET') return next();

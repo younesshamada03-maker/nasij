@@ -19,7 +19,7 @@ const SERVICES = { website: 'موقع', photos: 'صور', videos: 'فيديوه�
 
 const upload = require('multer')({
   storage: require('multer').diskStorage({ destination: S.UP, filename: (r_, f, cb) => cb(null, `ag-${Date.now()}-${crypto.randomBytes(4).toString('hex')}${require('../safefile').extFor(f.mimetype)}`) }),
-  limits: { fileSize: 300 * 1024 * 1024, files: 20 },
+  limits: { fileSize: 100 * 1024 * 1024, files: 20 },
   fileFilter: (r_, f, cb) => cb(null, require('../safefile').okMime(f.mimetype, /^(image|video)\//)),
 });
 const fileUrl = f => `/agency/file/${f.id}/${S.sign('ag' + f.id)}`;

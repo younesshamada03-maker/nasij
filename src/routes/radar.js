@@ -158,7 +158,7 @@ health.get('/', async (req, res) => {
   const live = await H.checkAll();
   const runs = q.all("SELECT r.*, u.name uname FROM runs r JOIN users u ON u.id = r.owner_id WHERE r.status IN ('failed','waiting_input','running','queued') ORDER BY r.id DESC LIMIT 15");
   const { csrfInput: ci } = require('../ui');
-  const liveHtml = `<div class="card"><div class="card-h"><h3>الأدوات دابا (فحص حقيقي)</h3>
+  const liveHtml = `<div class="card"><div class="card-h"><h3>العنوان (IP) اللي كيشوف السيرفر</h3></div><small class="muted" dir="ltr">ip: ${h(req.ip)} · x-forwarded-for: ${h(String(req.headers['x-forwarded-for'] || '—'))}</small><p class="muted">إلا كان «ip» هو نفس العنوان الأول فـ x-forwarded-for، الحد ديال الطلبيات والدخول كيتحسب لكل زبون. إلا كان ديما نفس الرقم لكاع الناس، كيتحسب للموقع كامل.</p></div><div class="card"><div class="card-h"><h3>الأدوات دابا (فحص حقيقي)</h3>
     <div class="actions"><form method="post" action="/admin/health/recheck" class="inline">${ci(req)}<button class="btn ghost sm">عاود الفحص (فابور)</button></form>
     <form method="post" action="/admin/health/test-claude" class="inline">${ci(req)}<button class="btn sm" data-ai>جرب Claude بصح (أقل من 0.001 دولار)</button></form></div></div>
     ${live.map(x => `<div class="sub-card"><div class="card-h"><b>${x.ok ? '✅' : '⛔'} ${h(x.name)}</b></div><small class="muted">${h(x.msg)}${x.note ? ' · ' + h(x.note) : ''}</small></div>`).join('')}</div>

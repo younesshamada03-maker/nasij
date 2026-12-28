@@ -35,7 +35,8 @@ r.all('/hooks/store/:token', (req, res) => {
 
 // شركة التوصيل: تحديث الحالة فاللحظة
 r.all('/hooks/delivery/:secret', (req, res) => {
-  if (req.params.secret !== setting('delivery_webhook_secret')) return res.status(404).json({ ok: false });
+  const want = Buffer.from(String(setting('delivery_webhook_secret') || '')), got = Buffer.from(String(req.params.secret || ''));
+  if (!want.length || want.length !== got.length || !require('node:crypto').timingSafeEqual(want, got)) return res.status(404).json({ ok: false });
   if (req.method === 'GET' || req.method === 'HEAD') return res.json({ ok: true });
   const body = req.body || {};
   const list = Array.isArray(body) ? body : Array.isArray(body.data) ? body.data : Array.isArray(body.parcels) ? body.parcels : [body.data && typeof body.data === 'object' ? { ...body, ...body.data } : body];

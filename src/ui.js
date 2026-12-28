@@ -54,7 +54,7 @@ const statusBadge = s => badge(STATUS, s);
 const NAV = {
   admin: [
     ['/admin', 'اليوم', 'grid'], ['/admin/radar', 'رادار المنتجات', 'pulse'], ['/admin/products', 'الموديلات', 'tag'], ['/admin/beauty', 'الكوسميتيك', 'spark'], ['/admin/orders', 'الطلبيات', 'box'],
-    ['/admin/users', 'الحسابات', 'users'], ['/admin/wakala', 'الوكالة', 'spark'], ['/admin/payouts', 'الخلاص', 'cash'], ['/admin/health', 'المفاتيح والتجربة', 'spark'], ['/admin/settings', 'الإعدادات', 'gear'],
+    ['/admin/users', 'الحسابات', 'users'], ['/admin/wakala', 'الوكالة', 'spark'], ['/admin/payouts', 'الخلاص', 'cash'], ['/admin/health', 'المفاتيح والتجربة', 'spark'], ['/admin/backup', 'النسخة الاحتياطية', 'box'], ['/admin/settings', 'الإعدادات', 'gear'],
   ],
   marketer: [
     ['/m/catalog', 'الموديلات', 'tag'], ['/m/launches', 'الإطلاقات ديالي', 'spark'], ['/m/orders', 'الطلبيات', 'box'], ['/beauty/app', 'الكوسميتيك', 'spark'], ['/wallet', 'الفلوس', 'cash'], ['/m/setup', 'الحساب', 'user'],

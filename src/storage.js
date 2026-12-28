@@ -101,4 +101,4 @@ function assetUrl(a, req) {
 function assetSrc(a) { return a ? (a.url || `/media/a/${a.key}`) : ''; }
 function creativeSrc(id) { return `/media/c/${id}/${sign('c' + id)}`; }
 
-module.exports = { s3Enabled, saveAsset, saveFromUrl, sign, creativeUrl, assetUrl, assetSrc, creativeSrc, publicBase, UP };
+module.exports = { s3Put, s3Enabled, saveAsset, saveFromUrl, sign, creativeUrl, assetUrl, assetSrc, creativeSrc, publicBase, UP };

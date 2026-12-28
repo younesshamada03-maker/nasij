@@ -51,7 +51,10 @@ const TOOLS = [
   { name: 'sql_query', description: 'تنفيذ استعلام قراءة SQL (SELECT/WITH/PRAGMA) على قاعدة SQLite. يرجع حتى 500 سطر.', inputSchema: S({ sql: str('الاستعلام'), params: { type: 'array', items: {}, description: 'قيم ? بالترتيب' } }, ['sql']),
     run: a => {
       if (!/^\s*(select|with|pragma|explain)\b/i.test(a.sql)) throw new Error('هذه الأداة للقراءة فقط. استعمل sql_execute للتعديل.');
-      const rows = db.prepare(a.sql).all(...(a.params || []));
+      // قراءة فقط بصح: حتى WITH ... DELETE ما يدوزش
+      db.exec('PRAGMA query_only = ON');
+      let rows;
+      try { rows = db.prepare(a.sql).all(...(a.params || [])); } finally { db.exec('PRAGMA query_only = OFF'); }
       return { count: rows.length, rows: rows.slice(0, 500) };
     } },
   { name: 'sql_execute', description: 'تنفيذ أمر SQL يعدّل البيانات (INSERT/UPDATE/DELETE/ALTER...). تحكم كامل: استعمله بحذر. ملاحظة: تغيير حالة طلبية بـ SQL لا يحتسب المخزون والأرباح، استعمل update_order_status لذلك.', inputSchema: S({ sql: str('الأمر'), params: { type: 'array', items: {} } }, ['sql']),

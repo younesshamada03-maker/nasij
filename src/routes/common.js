@@ -20,7 +20,7 @@ const upload = multer({
     destination: UP,
     filename: (req, f, cb) => cb(null, `${Date.now()}-${L.genToken(6)}${require('../safefile').extFor(f.mimetype)}`),
   }),
-  limits: { fileSize: 200 * 1024 * 1024, files: 30 },
+  limits: { fileSize: 100 * 1024 * 1024, files: 30 },
   fileFilter: (req, f, cb) => cb(null, require('../safefile').okMime(f.mimetype, /^(image|video)\//)),
 });
 
@@ -67,7 +67,7 @@ r.post('/login', (req, res) => {
   if (req.user) destroySession(req, res);
   createSession(res, u.id, req.secure);
   const next = String(req.body.next || '');
-  res.redirect(next.startsWith('/') && !next.startsWith('//') ? next : u.role === 'marketer' && u.wing === 'beauty' ? '/beauty/app' : HOME[u.role]);
+  res.redirect(next.startsWith('/') && !next.startsWith('//') && !next.startsWith('/\\') ? next : u.role === 'marketer' && u.wing === 'beauty' ? '/beauty/app' : HOME[u.role]);
 });
 r.post('/logout', (req, res) => { destroySession(req, res); res.redirect('/login'); });
 
@@ -148,7 +148,7 @@ r.get('/profile', requireRole('admin', 'marketer', 'factory', 'agent', 'warehous
   ${money_ ? `<h3>المعلومات البنكية (للسحب)</h3><div class="grid2">
     <label>البنك<input name="bank_name" value="${h(u.bank_name)}"></label>
     <label>اسم صاحب الحساب<input name="account_holder" value="${h(u.account_holder)}"></label>
-    <label class="full">رقم الحساب RIB (24 رقم)<input name="rib" value="${h(u.rib)}" dir="ltr" inputmode="numeric" pattern="[0-9 ]{24,30}"></label>
+    <label class="full">رقم الحساب RIB (24 رقم)<input name="rib" value="${h(u.rib)}" dir="ltr" inputmode="numeric" pattern="[0-9 ]{24,30}">${u.rib ? '<small class="muted">باش تبدلو، كتب كلمة المرور الحالية فالخانة لتحت.</small>' : ''}</label>
   </div>` : ''}
   <h3>تغيير كلمة المرور</h3><div class="grid2">
     <label>كلمة المرور الحالية<input type="password" name="old_password" autocomplete="current-password"></label>
@@ -161,7 +161,14 @@ r.post('/profile', requireRole('admin', 'marketer', 'factory', 'agent', 'warehou
   if (['marketer', 'factory'].includes(u.role)) {
     const rib = String(b.rib || '').replace(/\s/g, '');
     if (rib && !/^\d{24}$/.test(rib)) return redirectMsg(res, '/profile', 'يجب أن يتكون رقم RIB من 24 رقماً', true);
+    // تبديل الحساب البنكي (ماشي أول مرة): خاص كلمة المرور الحالية، والإدارة كتوصلها إشعار
+    const bankChanged = (u.rib || '') !== (rib || '') || (u.bank_name || '') !== (b.bank_name || '') || (u.account_holder || '') !== (b.account_holder || '');
+    if (bankChanged && u.rib) {
+      const full = q.get('SELECT password_hash FROM users WHERE id = ?', u.id);
+      if (!b.old_password || !verifyPassword(b.old_password, full.password_hash)) return redirectMsg(res, '/profile', 'باش تبدل الحساب البنكي، كتب كلمة المرور الحالية', true);
+    }
     q.run('UPDATE users SET bank_name = ?, account_holder = ?, rib = ? WHERE id = ?', b.bank_name || null, b.account_holder || null, rib || null, u.id);
+    if (bankChanged && u.rib) { audit('bank', 'change', JSON.stringify({ user: u.id, old: String(u.rib).slice(-4), new: String(rib || '').slice(-4) })); L.notifyRole('admin', 'تبدل الحساب البنكي ديال مستعمل', `${u.name} (#${u.id}) بدل الـ RIB. تأكد معاه قبل الخلاص الجاي.`, '/admin/users/' + u.id); }
   }
   if (b.new_password) {
     const full = q.get('SELECT password_hash FROM users WHERE id = ?', u.id);
@@ -390,7 +397,7 @@ function saveVariants(req, pid, { canStock = true } = {}) {
       const sku = String(b[`sku_${v.id}`] || v.sku).trim();
       if (sku !== v.sku && q.get('SELECT id FROM variants WHERE sku = ? AND id != ?', sku, v.id)) throw new Error(`SKU مستعمل: ${sku}`);
       const stock = canStock ? Math.max(0, parseInt(b[`stock_${v.id}`]) || 0) : v.stock;
-      q.run('UPDATE variants SET size = ?, color = ?, sku = ?, stock = ? WHERE id = ?', b[`size_${v.id}`] ?? v.size, b[`color_${v.id}`] ?? v.color, sku, stock, v.id);
+      q.run('UPDATE variants SET size = ?, color = ?, sku = ?, stock = ? WHERE id = ?', b[`size_${v.id}`] != null ? String(b[`size_${v.id}`]).replace(/[<>]/g, '') : v.size, b[`color_${v.id}`] != null ? String(b[`color_${v.id}`]).replace(/[<>]/g, '') : v.color, sku, stock, v.id);
       if (stock !== v.stock && stock <= num('low_stock_threshold')) L.checkStockAlerts(v.id);
     }
     if (b.new_size || b.new_color) {

@@ -150,8 +150,9 @@ const CITY_ALIASES = { 'الدار البيضاء': ['البيضاء', 'كازا
 function detectCity(text) {
   const t = ' ' + String(text || '').toLowerCase().replace(/[،,.\-–]/g, ' ').replace(/\s+/g, ' ') + ' ';
   const names = q.all('SELECT name FROM cities WHERE active = 1').map(c => c.name);
-  const all = [...new Set([...names, ...Object.keys(CITY_ALIASES)])].sort((a, b) => b.length - a.length);
-  for (const n of all) for (const w of [n, ...(CITY_ALIASES[n] || [])]) if (t.includes(' ' + w.toLowerCase() + ' ')) return n;
+  const MA = require('../cities-ma').aliases();
+  const all = [...new Set([...names, ...Object.keys(CITY_ALIASES), ...Object.keys(MA)])].sort((a, b) => b.length - a.length);
+  for (const n of all) for (const w of [n, ...(CITY_ALIASES[n] || []), ...(MA[n] || [])]) if (t.includes(' ' + w.toLowerCase() + ' ')) return n;
   return '';
 }
 

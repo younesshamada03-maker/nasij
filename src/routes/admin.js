@@ -384,6 +384,28 @@ r.post('/cities', (req, res) => {
 });
 
 // ───── الإعدادات والربط ─────
+// ───── النسخة الاحتياطية والديسك ─────
+r.get('/backup', (req, res) => {
+  const fs = require('node:fs'), path = require('node:path'), { DATA_DIR } = require('../db');
+  const last = JSON.parse(setting('last_backup') || '{}');
+  let disk = null; try { const st = fs.statfsSync(DATA_DIR); disk = { total: st.blocks * st.bsize, free: st.bavail * st.bsize }; } catch {}
+  const mb = n => (n / 1048576).toFixed(0) + ' MB';
+  let dbSize = 0; try { dbSize = fs.statSync(process.env.DB_PATH || path.join(DATA_DIR, 'platform.db')).size; } catch {}
+  const off = !!(process.env.BACKUP_S3_BUCKET || '').trim() && require('../storage').s3Enabled();
+  res.send(layout(req, 'النسخة الاحتياطية', `<div class="card">
+    <h3>آخر نسخة</h3><p>${last.at ? `${h(date(last.at))} · ${h(mb(last.size || 0))} · ${h(last.where || '')}` : 'مازال ما تصاوبات حتى نسخة. كتصاوب بوحدها دقيقة من بعد ما يشعل السيرفر، ومن بعد كل نهار.'}</p>
+    <p class="muted">${off ? 'النسخة كتطلع كل نهار حتى للتخزين برا السيرفر.' : 'النسخة كتبقى غير فالسيرفر (آخر 3 أيام). باش تولي برا السيرفر، خاص bucket خاص فـ Cloudflare R2 ولا S3.'}</p>
+    <a class="btn" href="/admin/backup/download">حمل نسخة دابا</a></div>
+    <div class="card"><h3>الديسك</h3><p>${disk ? `فيه ${h(mb(disk.free))} خاويين من ${h(mb(disk.total))}` : 'ما قدرتش نقرا الديسك'} · قاعدة البيانات: ${h(mb(dbSize))}</p>
+    ${disk && disk.free < disk.total * 0.2 ? '<p class="err">الديسك قريب يعمر: إلا عمر، الطلبيات الجداد ما غاديش يتسجلو.</p>' : ''}</div>`));
+});
+r.get('/backup/download', (req, res) => {
+  const fs = require('node:fs'), path = require('node:path'), os = require('node:os');
+  const file = path.join(os.tmpdir(), `platform-${Date.now()}.db`);
+  try { require('../backup').snapshot(file); } catch (e) { return redirectMsg(res, '/admin/backup', 'ما قدرتش نصاوب النسخة: ' + e.message, true); }
+  audit('admin', 'backup_download', String(req.user.id));
+  res.download(file, `tajer-backup-${new Date().toISOString().slice(0, 10)}.db`, () => fs.unlink(file, () => {}));
+});
 r.get('/settings', (req, res) => {
   const base = process.env.PUBLIC_URL || `${req.protocol}://${req.get('host')}`;
   const s = k => h(setting(k));

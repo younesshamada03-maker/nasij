@@ -80,6 +80,8 @@ if (process.env.WINGS !== 'all') {
 // جناح الكوسميتيك: /beauty، /beauty/app و /admin/beauty
 require('./src/beauty').init();
 require('./src/beauty').start();
+require('./src/backup').start();
+try { const r = require('./src/cities-ma').seed(require('./src/db').q); if (r.added || r.priced) console.log('cities', r); } catch (e) { console.error('cities seed', e.message); }
 app.use(require('./src/routes/beauty'));
 app.use(require('./src/routes/wakala').router);
 app.use(require('./src/routes/wakala-dash').router);

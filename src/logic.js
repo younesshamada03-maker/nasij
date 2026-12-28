@@ -86,9 +86,13 @@ function normPhone(p) {
   return s;
 }
 function cityFee(city) {
-  if (!city) return 0;
-  const c = q.get('SELECT delivery_fee FROM cities WHERE name = ? COLLATE NOCASE', String(city).trim());
-  return c ? Number(c.delivery_fee) : 0;
+  // مدينة ما معروفاش ولا بلا ثمن فالمغرب: الثمن الافتراضي (الإدارة تقدر تبدلو)، ماشي 0
+  const def = Number(setting('default_delivery_fee')) || require('./cities-ma').OTHER;
+  if (!city) return def;
+  const c = q.get('SELECT delivery_fee, market FROM cities WHERE name = ? COLLATE NOCASE', String(city).trim());
+  if (!c) return def;
+  if (c.market && c.market !== 'MA') return Number(c.delivery_fee);
+  return Number(c.delivery_fee) || def;
 }
 
 // إيجاد المقاس/اللون من الكود (SKU) أو كود المنتج + المقاس + اللون

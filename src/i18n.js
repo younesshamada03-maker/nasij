@@ -163,7 +163,7 @@ function route(app) {
   app.get('/lang/:l', (req, res) => {
     const l = LANGS[req.params.l] ? req.params.l : 'ar';
     let next = String(req.query.next || '/');
-    if (!next.startsWith('/') || next.startsWith('//')) next = '/';
+    if (!next.startsWith('/') || next.startsWith('//') || next.startsWith('/\\')) next = '/';
     res.setHeader('Set-Cookie', `lang=${l}; Path=/; Max-Age=${365 * 86400}; SameSite=Lax`);
     res.redirect(next);
   });

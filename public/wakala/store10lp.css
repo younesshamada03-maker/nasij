@@ -71,6 +71,7 @@ body[data-lp] .bt{border-radius:var(--r)}
 .lp-gal{padding:20px 0 50px}
 .lp-gal-in{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 2px 14px;scrollbar-width:none}
 .lp-gal-in::-webkit-scrollbar{display:none}
+body[data-lp] .lp-gal figure:first-child{margin-inline-start:auto}body[data-lp] .lp-gal figure:last-child{margin-inline-end:auto}
 .lp-gal figure{flex:0 0 clamp(200px,26vw,300px);aspect-ratio:3/4;margin:0;border-radius:var(--r) var(--r) 26px 26px;overflow:hidden;scroll-snap-align:center;background:var(--cro2);box-shadow:0 20px 40px -28px rgba(29,25,34,.5)}
 .lp-gal .im{width:100%;height:100%;object-fit:cover;transition:transform 1s var(--ease)}
 .lp-gal figure:hover .im{transform:scale(1.07)}

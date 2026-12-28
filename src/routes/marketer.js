@@ -81,7 +81,7 @@ r.get('/catalog', (req, res) => {
       ${p.suggested_price ? `<div class="prow"><span>البيع المقترح</span><b>${pm({ market: p.market, v: p.suggested_price })}</b></div>` : ''}
       ${lab ? (() => { const st = LAB.stats(p); return `<div class="lprog"><div class="lbar"><i style="width:${Math.min(100, Math.round(100 * st.confirmed / (st.threshold || 1)))}%"></i></div><small><b>${st.confirmed}/${st.threshold}</b> طلبية · ${st.left} يوم باقي</small></div>`; })() : ''}
       <div class="tags">${p.market && p.market !== 'MA' ? `<span class="badge b-amber">${h(MK.get(p.market).name)}</span>` : ''}${p.fulfillment === 'dropship' ? '<span class="badge b-blue">دروبشيبينغ</span>' : ''}${lab ? '<span class="badge b-blue">طلب مسبق</span>' : ''}${p.tested ? '<span class="badge b-green">مُجرّب</span>' : ''}${p.owner_type === 'marketer_own' ? '<span class="badge b-purple">منتجك الخاص</span>' : ''}${lab ? '' : p.stock <= 0 ? '<span class="badge b-red">نفد</span>' : p.fulfillment === 'dropship' ? '<span class="badge b-gray">متوفر عند المورّد</span>' : `<span class="badge b-gray">${p.stock} قطعة</span>`}</div>
-    </div></a>${p.stock > 0 ? `<a class="btn sm plaunch" data-ai href="/m/launch/${p.id}">أطلق هذا الموديل</a>` : ''}</div>`).join('')}</div>` : '<div class="empty card">لا توجد منتجات معروضة حالياً.</div>'}`));
+    </div></a><a class="btn sm plaunch" data-ai href="/m/launch/${p.id}">أطلق هذا الموديل</a></div>`).join('')}</div>` : '<div class="empty card">لا توجد منتجات معروضة حالياً.</div>'}`));
 });
 
 // «حسابي»: نسب المسوّق، تكلفة الإعلان اليومية، الربح المحقق والمتوقع
@@ -157,7 +157,7 @@ r.get('/catalog/:id', (req, res) => {
     </div>
     <div class="card">
       <h3>المقاسات والألوان المتوفرة</h3>
-      ${table(['المقاس', 'اللون', 'SKU للربط', 'المتوفر'], vs.map(v => [h(v.size || '—'), h(v.color || '—'), `<code dir="ltr" class="copy" data-copy="${h(v.sku)}">${h(v.sku)}</code>`, v.stock <= 0 ? '<span class="badge b-red">نفد، أوقف الإعلان</span>' : v.stock]))}
+      ${table(['المقاس', 'اللون', 'SKU للربط', 'المتوفر'], vs.map(v => [h(v.size || '—'), h(v.color || '—'), `<code dir="ltr" class="copy" data-copy="${h(v.sku)}">${h(v.sku)}</code>`, v.stock <= 0 ? '<span class="badge b-amber">سالا: الطلبيات كتسنى المعمل</span>' : v.stock]))}
       <p class="muted">استعمل الـ SKU في متجرك لكل مقاس ولون، لكي تدخل الطلبيات مربوطة تلقائياً. المقاس الذي ينفد يُوقَف تلقائياً.</p>
     </div>
   </div>
@@ -186,7 +186,7 @@ function itemRowsForm() {
 }
 r.get('/orders/new', (req, res) => {
   const vs = itemRowsForm(req.user.id);
-  const opts = vs.map(v => `<option value="${v.id}"${v.stock <= 0 ? ' disabled' : ''}>${h(v.name)} · ${h([v.size, v.color].filter(Boolean).join(' / '))} ${v.stock <= 0 ? '(نفد)' : `(${v.stock})`}</option>`).join('');
+  const opts = vs.map(v => `<option value="${v.id}">${h(v.name)} · ${h([v.size, v.color].filter(Boolean).join(' / '))} ${v.stock <= 0 ? '(نفد)' : `(${v.stock})`}</option>`).join('');
   res.send(layout(req, 'طلبية يدوية', `<form method="post" action="/m/orders/new" class="card form">${csrfInput(req)}
   <div class="grid2">
     <label>اسم الزبون<input name="customer_name" required></label>

@@ -85,7 +85,7 @@ pub.get('/store/:slug', (req, res) => {
   if (!u) return res.status(404).send('<!doctype html><meta charset="utf-8"><p style="font-family:sans-serif;text-align:center;margin-top:20vh">المتجر غير موجود</p>');
   const LND = require('./landing');
   const pages = q.all(`SELECT l.*, p.market FROM landing_pages l JOIN products p ON p.id = l.product_id WHERE l.marketer_id = ? AND l.status = 'published' AND p.status = 'active'
-    AND EXISTS (SELECT 1 FROM variants v WHERE v.product_id = p.id AND v.stock > 0) ORDER BY l.orders_count DESC, l.id DESC LIMIT 120`, u.id);
+    ORDER BY l.orders_count DESC, l.id DESC LIMIT 120`, u.id);
   const items = pages.map(l => {
     const m = LND.resolveMedia(l, req).find(x => x.type === 'image');
     const c = JSON.parse(l.content_json || '{}');

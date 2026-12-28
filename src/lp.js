@@ -349,7 +349,8 @@ function renderLp({ lp, product, content, media, variants, cities, pixels, actio
   const c = content;
   const images = media.filter(m => m.type === 'image');
   const videos = media.filter(m => m.type === 'video');
-  const inStock = variants.filter(v => v.stock > 0);
+  // المخزون ما كيوقفش البيع (طلب المستعمل 28/12): كل مقاس ولون كيبقا كيتطلب، والطلبية كتسنى المخزون ملي يسالي
+  const inStock = variants;
   const off = lp.compare_price && lp.compare_price > lp.price ? Math.round(100 * (1 - lp.price / lp.compare_price)) : 0;
   const style = THEME[lp.style] ? lp.style : 'luxury';
   const vLabel = v => [v.size, v.color].filter(Boolean).map(W).join(' · ') || c.name || product.name;
@@ -375,7 +376,7 @@ function renderLp({ lp, product, content, media, variants, cities, pixels, actio
     if (!all.length) return inStock[0] ? `<input type="hidden" name="variant" value="${inStock[0].id}">` : '';
     const sizesAll = [...new Set(all.map(v => W(v.size)).filter(Boolean))].sort((a, b) => { const i = SZ.indexOf(String(a).toUpperCase()), j = SZ.indexOf(String(b).toUpperCase()); return (i < 0 ? 99 : i) - (j < 0 ? 99 : j) || String(a).localeCompare(String(b), undefined, { numeric: true }); });
     const colorsAll = [...new Set(all.map(v => W(v.color)).filter(Boolean))];
-    const map = all.map(v => ({ id: v.id, s: W(v.size) || '', c: W(v.color) || '', ok: v.stock > 0 }));
+    const map = all.map(v => ({ id: v.id, s: W(v.size) || '', c: W(v.color) || '', ok: true }));
     const sel = map.find(m => String(m.id) === String(form.variant)) || (map.filter(m => m.ok).length === 1 ? map.find(m => m.ok) : null);
     const has = (k, val) => map.some(m => m[k] === val && m.ok);
     const row = (k, name, label, vals) => vals.length ? `<div class="vrow"><span class="vl">${h(label)}</span><div class="vbtns">${vals.map(x => `<label class="vb${has(k, x) ? '' : ' off'}"><input type="radio" name="${name}" value="${h(x)}"${sel && sel[k] === x ? ' checked' : ''}${has(k, x) ? '' : ' disabled'}><span>${h(x)}</span></label>`).join('')}</div></div>` : '';

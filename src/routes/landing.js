@@ -149,7 +149,7 @@ const CITY_ALIASES = { 'الدار البيضاء': ['البيضاء', 'كازا
   'المحمدية': ['mohammedia'], 'خريبكة': ['khouribga'], 'العيون': ['laayoune', 'laâyoune'], 'سطات': ['settat'], 'العرائش': ['larache'], 'تازة': ['taza'], 'الصويرة': ['essaouira'] };
 function detectCity(text) {
   const t = ' ' + String(text || '').toLowerCase().replace(/[،,.\-–]/g, ' ').replace(/\s+/g, ' ') + ' ';
-  const names = q.all('SELECT name FROM cities WHERE active = 1').map(c => c.name);
+  const names = q.all("SELECT name FROM cities WHERE active = 1 AND market = 'MA'").map(c => c.name); // غير مدن المغرب: «حي الرياض» ماشي الرياض ديال السعودية
   const MA = require('../cities-ma').aliases();
   const all = [...new Set([...names, ...Object.keys(CITY_ALIASES), ...Object.keys(MA)])].sort((a, b) => b.length - a.length);
   for (const n of all) for (const w of [n, ...(CITY_ALIASES[n] || []), ...(MA[n] || [])]) if (t.includes(' ' + w.toLowerCase() + ' ')) return n;
@@ -185,7 +185,7 @@ function handleOrder(found, req, res, base) {
   const qty = b.qty === '2' && lp.offer2_price ? 2 : 1;
   // بلا جافاسكريبت: كنلقاو اللون والمقاس اللي تختارو
   let v = q.get('SELECT * FROM variants WHERE id = ? AND product_id = ?', Number(b.variant) || 0, product.id);
-  if (!v && (b.vsize || b.vcolor)) v = q.all('SELECT * FROM variants WHERE product_id = ? AND stock > 0', product.id).find(x => (!b.vsize || String(x.size || '') === String(b.vsize)) && (!b.vcolor || String(x.color || '') === String(b.vcolor)));
+  if (!v && (b.vsize || b.vcolor)) v = q.all('SELECT * FROM variants WHERE product_id = ?', product.id).find(x => (!b.vsize || String(x.size || '') === String(b.vsize)) && (!b.vcolor || String(x.color || '') === String(b.vcolor)));
   const E = LP.EB[lp.lang] || LP.EB.ar;
   if (!v) return again(E.vE);
   // الرقم: غير الأرقام، وأي رقم كيدوز (حتى إلا كان غالط، كيتصلح فالمكالمة)
@@ -193,7 +193,6 @@ function handleOrder(found, req, res, base) {
   if (!name) return again(E.nameE);
   if (gulf && !city) return again(E.cityE);
   if (address.length < 5) return again(E.adE);
-  if (v.stock < qty) return again(t.soldout);
   // نفس الرقم ونفس الصفحة خلال 30 دقيقة: نعتبرها نفس الطلبية
   const dup = q.get("SELECT ref FROM orders WHERE lp_id = ? AND phone = ? AND created_at > datetime('now','-30 minutes')", lp.id, phone);
   if (dup) return res.redirect(303, `${base}/thanks/${dup.ref}?k=${thanksSig(dup.ref)}`);

@@ -141,6 +141,8 @@ setInterval(() => require('./src/logic').runHourlyDigests().catch(e => console.e
 // تنظيف الجلسات المنتهية
 setInterval(() => q.run('DELETE FROM sessions WHERE expires_at < ?', new Date().toISOString()), 3600e3).unref();
 // الخلاص كل 48 ساعة (payout_interval_days): كل ساعة كتتصاوب فاتورة السحب لأي حساب حان الموعد ديالو، والإدارة كتحول الفلوس.
+// الطلبيات اللي كتسنى المخزون كترجع للتأكيد ملي المعمل يزيد الستوك
+setInterval(() => { try { require('./src/logic').releaseWaiting(); } catch (e) { console.error('stock release', e.message); } }, 60e3).unref();
 setInterval(() => { try { require('./src/logic').runDuePayouts(null); } catch (e) { console.error('payouts', e.message); } }, 3600e3).unref();
 
 const PORT = Number(process.env.PORT) || 3000;

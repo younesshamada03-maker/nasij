@@ -165,7 +165,7 @@ function createOrder(data) {
       setStatusInner(orderId, 'confirmed', { note: 'مؤكدة من طرف فريق المسوّق', userId: data.user_id });
     } else {
       // تحقق من المخزون مسبقاً: إذا كان المقاس نافداً لا ندخلها للتأكيد
-      if (!stockAvailable(orderId)) setStatusInner(orderId, 'out_of_stock', { note: 'المقاس أو اللون نافد', force: true });
+      if (!stockAvailable(orderId)) { setStatusInner(orderId, 'out_of_stock', { note: 'المقاس أو اللون نافد، كتسنى المعمل', force: true }); notifyFactoryWaiting(orderId); }
     }
     return { id: orderId, ref };
   });
@@ -215,7 +215,7 @@ function setStatusInner(orderId, status, { note = '', userId = null, force = fal
 
   // المخزون: ينقص عند التأكيد، ويرجع عند الإلغاء أو استلام المرتجع
   if (status === 'confirmed' && !o.stock_taken) {
-    if (!stockAvailable(orderId)) { status = 'out_of_stock'; note = (note ? note + ' — ' : '') + 'المقاس أو اللون نافد، لم يتم التأكيد'; }
+    if (!stockAvailable(orderId)) { status = 'out_of_stock'; note = (note ? note + ' — ' : '') + 'المقاس أو اللون نافد، كتسنى المعمل'; notifyFactoryWaiting(orderId); }
     else {
       for (const it of items) q.run('UPDATE variants SET stock = stock - ? WHERE id = ?', it.qty, it.variant_id);
       q.run('UPDATE orders SET stock_taken = 1 WHERE id = ?', orderId);
@@ -239,9 +239,29 @@ function setStatusInner(orderId, status, { note = '', userId = null, force = fal
   if (status !== 'delivered' && o.settled) reverseOrder(orderId);
 
   event(orderId, status, note, userId);
-  const msg = { confirmed: 'تم تأكيد الطلبية', cancelled: 'ألغيت الطلبية', shipped: 'الطلبية خرجت للتوصيل', delivered: 'تم تسليم الطلبية', returned: 'أُرجعت الطلبية (مرتجع)', out_of_stock: 'طلبية متوقفة: المقاس نافد', needs_mapping: 'طلبية تحتاج ربط المنتج' }[status];
+  const msg = { confirmed: 'تم تأكيد الطلبية', cancelled: 'ألغيت الطلبية', shipped: 'الطلبية خرجت للتوصيل', delivered: 'تم تسليم الطلبية', returned: 'أُرجعت الطلبية (مرتجع)', out_of_stock: 'طلبية كتسنى المعمل: المقاس سالا', needs_mapping: 'طلبية تحتاج ربط المنتج' }[status];
   if (msg) notify(o.marketer_id, msg, `${o.ref} · ${o.customer_name || ''}`, `/m/orders/${orderId}`);
   return status;
+}
+
+// المعمل كيوصلو شنو خاصو يصاوب لطلبية كتسنى
+function notifyFactoryWaiting(orderId) {
+  const o = q.get('SELECT ref FROM orders WHERE id = ?', orderId) || {};
+  for (const it of orderItems(orderId)) {
+    if (!it.variant_id || !it.owner_id || (it.stock || 0) >= it.qty) continue;
+    const label = `${it.pname} · ${[it.size, it.color].filter(Boolean).join(' / ')}`;
+    notify(it.owner_id, 'طلبية كتسنى: صاوب هاد المقاس', `${label} · ${it.qty} قطعة · ${o.ref || ''}`, '/f/stock');
+    notifyRole('admin', 'طلبية كتسنى المعمل', `${label} · ${o.ref || ''}`, `/admin/orders/${orderId}`);
+  }
+}
+// ملي المعمل يزيد الستوك، الطلبيات اللي كتسنى كترجع للتأكيد (الأقدم أولا)
+function releaseWaiting() {
+  let n = 0;
+  for (const o of q.all("SELECT id FROM orders WHERE status = 'out_of_stock' ORDER BY id LIMIT 200")) {
+    if (!stockAvailable(o.id)) continue;
+    try { setStatus(o.id, 'new', { note: 'الستوك رجع، الطلبية رجعات للتأكيد' }); n++; } catch {}
+  }
+  return n;
 }
 
 function checkStockAlerts(variantId) {
@@ -253,7 +273,7 @@ function checkStockAlerts(variantId) {
     notifyRole('admin', 'مقاس نفد من المخزون', label, `/admin/products/${v.pid}`);
     // المسوقون الذين باعوا هذا المنتج في آخر 30 يوماً
     const ms = q.all(`SELECT DISTINCT o.marketer_id FROM orders o JOIN order_items i ON i.order_id = o.id WHERE i.product_id = ? AND o.created_at >= datetime('now','-30 days')`, v.pid);
-    for (const m of ms) if (m.marketer_id !== v.owner_id) notify(m.marketer_id, 'مقاس نفد: أوقف الإعلان عليه', label, `/m/catalog/${v.pid}`);
+    for (const m of ms) if (m.marketer_id !== v.owner_id) notify(m.marketer_id, 'مقاس سالا: البيع ما كيوقفش، الطلبيات كتسنى المعمل', label, `/m/catalog/${v.pid}`);
   } else if (v.stock <= num('low_stock_threshold')) {
     notify(v.owner_id, 'المخزون قارب على النفاد', `${label} · بقي ${v.stock}`, `/f/products/${v.pid}`);
     notifyRole('admin', 'المخزون قارب على النفاد', `${label} · بقي ${v.stock}`, `/admin/products/${v.pid}`);
@@ -428,5 +448,5 @@ module.exports = {
   SPEND_PLATFORMS, logAdSpend, accountReport,
   round, notify, notifyRole, genRef, genToken, normPhone, cityFee, findVariant, createOrder, setStatus, setStatusInner, TRANSITIONS,
   orderItems, stockAvailable, receiveReturn, orderBreakdown, balance, pendingEarnings, nextPayoutDate, requestPayout, markPayout,
-  runDuePayouts, event, sourceLabel, checkStockAlerts, sendWhatsApp, sendWaTo, waNumber, whatsappReady, hourlyDigestText, runHourlyDigests,
+  runDuePayouts, notifyFactoryWaiting, releaseWaiting, event, sourceLabel, checkStockAlerts, sendWhatsApp, sendWaTo, waNumber, whatsappReady, hourlyDigestText, runHourlyDigests,
 };

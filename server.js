@@ -7,7 +7,9 @@ const { layout, h } = require('./src/ui');
 
 const app = express();
 app.disable('x-powered-by');
-app.set('trust proxy', 1);
+// Render puts Cloudflare in front of its own proxy, so the visitor is two hops back.
+// With 1, req.ip was Cloudflare's address and the order and login limits counted per Cloudflare server, not per visitor.
+app.set('trust proxy', 2);
 
 // أي ملف كيخرج من مجلد الرفع: ما كيتنفذ فيه حتى كود، وإلا ماشي تصويرة/فيديو/صوت كيتحمل بلا ما يتفتح
 const UPLOADS_DIR = path.join(require('./src/db').DATA_DIR, 'uploads');

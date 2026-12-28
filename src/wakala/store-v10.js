@@ -336,7 +336,7 @@ function landing(s, p) {
   return `<section class="lp-hero"><div class="wrap lp-hero-in">
   <div class="lp-vis" data-rv>
     <div class="lp-glow" aria-hidden="true"></div><div class="lp-ring" aria-hidden="true"></div>
-    <div class="arch lp-arch">${img(s, gal[1] || gal[0] || p.img, '', 'im', true)}</div>
+    <div class="arch lp-arch">${img(s, (hasCut ? gal[1] : gal[0]) || gal[0] || p.img, '', 'im', true)}</div>
     ${hasCut ? cut(s, p, 'lp-cut', true) : ''}${badges}
   </div>
   <div class="lp-txt">
@@ -362,7 +362,7 @@ ${p.pain && p.pain.items ? `<section class="lp-pain"><div class="wrap"><div clas
 ${h.pts && h.pts.length ? `<section class="lp-pts"><div class="wrap"><ul>${h.pts.map((x, i) => `<li data-rv style="--d:${i}"><span class="lp-pi">${icon((p.ptIcons || [])[i] || ['sun', 'leaf', 'seal', 'heart'][i % 4])}</span><span>${esc(t(x))}</span></li>`).join('')}</ul></div></section>` : ''}
 ${gal.length > 1 ? `<section class="lp-gal"><div class="wrap"><div class="lp-gal-in">${gal.map((k, i) => `<figure data-rv style="--d:${i}">${img(s, k, t(p.name), 'im')}</figure>`).join('')}</div></div></section>` : ''}
 ${p.taste ? `<section class="lp-taste"><div class="wrap lp-split">
-  <div class="arch lp-arch2" data-rv>${img(s, gal[2] || gal[0] || p.img, '', 'im')}</div>
+  <div class="arch lp-arch2" data-rv>${img(s, (hasCut ? gal[2] : gal[1]) || gal[0] || p.img, '', 'im')}</div>
   <div><p class="lp-chip">${CROCUS}<span>${esc(U.tasteK)}</span></p><h2 class="lp-h2" data-rv>${esc(t(p.tasteH || '') || U.tasteH)}</h2><p class="lp-p" data-rv>${esc(t(p.taste))}</p>
   ${p.notes && p.notes.length ? `<ul class="lp-notes" data-rv>${p.notes.map(x => `<li>${esc(t(x))}</li>`).join('')}</ul>` : ''}
   <a class="lp-btn sm" href="#buy"><span>${esc(U.now)}</span></a></div>

@@ -244,3 +244,27 @@ body[data-lp] h2{font-family:var(--fd)}
 .lp-pain-fix p{margin:0;font:600 1.05rem/1.75 var(--fd);color:var(--ink)}
 .lp-pain-fix .lp-btn{align-self:flex-start}
 @media (max-width:900px){.lp-pain-in{grid-template-columns:1fr}.lp-pain-q,.lp-pain-fix{padding:24px 20px;border-radius:28px}}
+
+/* جولة 2: كل نقطة ألم مع الحل ديالها */
+.lp-pain{padding:40px 0 50px}
+.lp-pain-l{list-style:none;margin:22px auto 0;padding:0;max-width:980px;display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+.lp-pain-l li{background:#fff;border:1px solid var(--line);border-radius:28px;padding:20px 20px 18px;box-shadow:0 18px 36px -30px rgba(29,25,34,.5)}
+.lp-pain-l li:last-child:nth-child(odd){grid-column:1/-1}
+.lp-pp,.lp-ps{display:flex;gap:10px;align-items:flex-start;margin:0}
+.lp-pp b{font:700 1.02rem/1.55 var(--fd);color:var(--ink)}
+.lp-ps{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
+.lp-ps span{font:500 .95rem/1.7 var(--fb);color:var(--ink2,#3b3442)}
+.lp-pp i,.lp-ps i{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:700 .75rem/1 var(--fb);font-style:normal}
+.lp-pp i{background:#ece9ef;color:var(--saf)}
+.lp-ps i{background:var(--saf);color:#fff}
+.lp-pain-cta{text-align:center;margin:22px 0 0}
+@media (max-width:900px){.lp-pain-l{grid-template-columns:1fr}.lp-pain-l li{padding:18px 16px}}
+/* التصاور: المنتج كيبان كامل، والخلفية نفس الصورة مضببة */
+body[data-lp] .fitw{display:block;position:relative;overflow:hidden;width:100%;height:100%}
+body[data-lp] .fitw .fb,body[data-lp] .fitw .ff{position:absolute;inset:0;width:100%;height:100%}
+body[data-lp] .fitw .fb{object-fit:cover;filter:blur(22px) brightness(1.02);transform:scale(1.25)}
+body[data-lp] .fitw .ff{object-fit:contain}
+body[data-lp] .pc-img .pc-fit{position:absolute;inset:0;z-index:1}
+body[data-lp] .pc-img:has(.pc-fit) .pc-bg{display:none}
+body[data-lp] .lp-cut{width:auto;max-width:60%;max-height:88%;object-fit:contain;bottom:0}
+body[data-lp] .pc-img .pc-cut{position:absolute;inset:7%;width:86%;height:86%;max-width:none;max-height:none;object-fit:contain}

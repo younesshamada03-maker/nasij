@@ -40,6 +40,11 @@ function img(s, key, alt, cls, eager) {
   const u = pic(s, key);
   return u ? `<img class="${cls || ''}" src="${u}" alt="${esc(alt)}"${eager ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async" draggable="false">` : `<span class="${cls || ''} ph" role="img" aria-label="${esc(alt)}"></span>`;
 }
+function fimg(s, key, alt, cls, eager) {
+  const u = pic(s, key);
+  if (!u) return img(s, key, alt, cls, eager);
+  return `<span class="${cls || ''} fitw"><img class="fb" src="${u}" alt="" aria-hidden="true" loading="lazy" decoding="async" draggable="false"><img class="ff" src="${u}" alt="${esc(alt)}"${eager ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async" draggable="false"></span>`;
+}
 function cut(s, p, cls, eager, alt) {
   const u = cutU(s, p);
   return u ? `<img class="cut ${cls || ''}" src="${u}" alt="${esc(alt == null ? t(p.name) : alt)}"${eager ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async" draggable="false">` : img(s, p.img, alt == null ? t(p.name) : alt, cls + ' as-cut', eager);
@@ -89,7 +94,7 @@ function shell(s, title, body, extra) {
 <meta name="description" content="${esc(t(d.hero.sub))}"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(t(d.hero.sub))}">${pic(s, d.hero.img) ? `<meta property="og:image" content="${pic(s, d.hero.img)}">` : ''}
 ${(d.langs || []).map(x => `<link rel="alternate" hreflang="${x}" href="${base}${self}${x === 'ar' ? '' : '?l=' + x}">`).join('')}
 <link rel="preload" href="/static/wakala/fonts/ReemKufi-700-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/static/wakala/fonts/reemkufi.css?v=1"><link rel="stylesheet" href="/static/wakala/fonts/fonts.css?v=2"><link rel="stylesheet" href="/static/wakala/fonts/instrument.css?v=1">
-<link rel="stylesheet" href="/static/wakala/store10.css?v=5">${d.lp ? '<link rel="stylesheet" href="/static/wakala/fonts/alexandria.css?v=1"><link rel="stylesheet" href="/static/wakala/store10lp.css?v=7">' : ''}</head>
+<link rel="stylesheet" href="/static/wakala/store10.css?v=5">${d.lp ? '<link rel="stylesheet" href="/static/wakala/fonts/alexandria.css?v=1"><link rel="stylesheet" href="/static/wakala/store10lp.css?v=8">' : ''}</head>
 <body class="v10" data-l="${L}"${d.lp ? ' data-lp' : ''}>
 <canvas class="snow" aria-hidden="true"></canvas>
 <a class="skip" href="#main">${esc(U.skip)}</a>
@@ -133,7 +138,7 @@ ${extra && extra.js ? `<script>${extra.js}</script>` : ''}
 function card(s, p, i) {
   const z = minZ(p), off = pct(z);
   return `<article class="pc" data-cat="${esc(p.cat)}" style="--i:${i % 12}">
-  <a class="pc-img" href="${href(s, p)}" aria-label="${esc(t(p.name))}"><span class="pc-bg">${img(s, p.img, '', 'im')}</span>${cut(s, p, 'pc-cut', false, '')}${off ? `<span class="off" dir="ltr">−${off}%</span>` : ''}${p.best ? `<span class="tagb">${esc(U.bestTag)}</span>` : ''}</a>
+  <a class="pc-img" href="${href(s, p)}" aria-label="${esc(t(p.name))}"><span class="pc-bg">${img(s, p.img, '', 'im')}</span>${s.d.lp && !cutU(s, p) ? fimg(s, p.img, t(p.name), 'pc-fit') : cut(s, p, 'pc-cut', false, '')}${off ? `<span class="off" dir="ltr">−${off}%</span>` : ''}${p.best ? `<span class="tagb">${esc(U.bestTag)}</span>` : ''}</a>
   <div class="pc-b"><p class="lat" dir="ltr">${esc(p.latin || '')}</p><h3><a href="${href(s, p)}">${esc(t(p.name))}</a></h3>${stars(p.rating)}<p class="pc-s">${esc(t(p.short))}</p>
   <div class="pc-f">${priceH(p, z)}${addB(p, z)}</div></div></article>`;
 }
@@ -336,7 +341,7 @@ function landing(s, p) {
   return `<section class="lp-hero"><div class="wrap lp-hero-in">
   <div class="lp-vis" data-rv>
     <div class="lp-glow" aria-hidden="true"></div><div class="lp-ring" aria-hidden="true"></div>
-    <div class="arch lp-arch">${img(s, (hasCut ? gal[1] : gal[0]) || gal[0] || p.img, '', 'im', true)}</div>
+    <div class="arch lp-arch">${fimg(s, (hasCut ? gal[1] : gal[0]) || gal[0] || p.img, '', 'im', true)}</div>
     ${hasCut ? cut(s, p, 'lp-cut', true) : ''}${badges}
   </div>
   <div class="lp-txt">
@@ -354,16 +359,16 @@ function landing(s, p) {
     </form>
   </div>
 </div></section>
-${p.pain && p.pain.items ? `<section class="lp-pain"><div class="wrap"><div class="lp-pain-in">
-  <div class="lp-pain-q" data-rv>${p.pain.k ? `<p class="lp-chip">${CROCUS}<span>${esc(t(p.pain.k))}</span></p>` : ''}<h2 class="lp-h2">${esc(t(p.pain.h))}</h2>
-  <ul>${p.pain.items.map((x, i) => `<li data-rv style="--d:${i}"><i aria-hidden="true">✕</i><span>${esc(t(x))}</span></li>`).join('')}</ul></div>
-  <div class="lp-pain-fix" data-rv><span class="lp-pi">${icon('leaf')}</span><p>${esc(t(p.pain.fix))}</p><a class="lp-btn sm" href="#buy"><span>${esc(U.now)}</span></a></div>
-</div></div></section>` : ''}
+${p.pain && p.pain.items ? `<section class="lp-pain"><div class="wrap">
+  <div class="lp-hd">${p.pain.k ? `<p class="lp-chip">${CROCUS}<span>${esc(t(p.pain.k))}</span></p>` : ''}<h2 class="lp-h2" data-rv>${esc(t(p.pain.h))}</h2></div>
+  <ol class="lp-pain-l">${p.pain.items.map((x, i) => `<li data-rv style="--d:${i}"><p class="lp-pp"><i aria-hidden="true">✕</i><b>${esc(t(x.p))}</b></p><p class="lp-ps"><i aria-hidden="true">✓</i><span>${esc(t(x.s))}</span></p></li>`).join('')}</ol>
+  <p class="lp-pain-cta"><a class="lp-btn sm" href="#buy"><span>${esc(U.now)}</span></a></p>
+</div></section>` : ''}
 ${h.pts && h.pts.length ? `<section class="lp-pts"><div class="wrap"><ul>${h.pts.map((x, i) => `<li data-rv style="--d:${i}"><span class="lp-pi">${icon((p.ptIcons || [])[i] || ['sun', 'leaf', 'seal', 'heart'][i % 4])}</span><span>${esc(t(x))}</span></li>`).join('')}</ul></div></section>` : ''}
-${gal.length > 1 ? `<section class="lp-gal"><div class="wrap"><div class="lp-gal-in">${gal.map((k, i) => `<figure data-rv style="--d:${i}">${img(s, k, t(p.name), 'im')}</figure>`).join('')}</div></div></section>` : ''}
+${gal.length > 1 ? `<section class="lp-gal"><div class="wrap"><div class="lp-gal-in">${gal.map((k, i) => `<figure data-rv style="--d:${i}">${fimg(s, k, t(p.name), 'im')}</figure>`).join('')}</div></div></section>` : ''}
 ${p.taste ? `<section class="lp-taste"><div class="wrap lp-split">
-  <div class="arch lp-arch2" data-rv>${img(s, (hasCut ? gal[2] : gal[1]) || gal[0] || p.img, '', 'im')}</div>
-  <div><p class="lp-chip">${CROCUS}<span>${esc(U.tasteK)}</span></p><h2 class="lp-h2" data-rv>${esc(t(p.tasteH || '') || U.tasteH)}</h2><p class="lp-p" data-rv>${esc(t(p.taste))}</p>
+  <div class="arch lp-arch2" data-rv>${fimg(s, (hasCut ? gal[2] : gal[1]) || gal[0] || p.img, '', 'im')}</div>
+  <div><p class="lp-chip">${CROCUS}<span>${esc(t(p.tasteK || '') || U.tasteK)}</span></p><h2 class="lp-h2" data-rv>${esc(t(p.tasteH || '') || U.tasteH)}</h2><p class="lp-p" data-rv>${esc(t(p.taste))}</p>
   ${p.notes && p.notes.length ? `<ul class="lp-notes" data-rv>${p.notes.map(x => `<li>${esc(t(x))}</li>`).join('')}</ul>` : ''}
   <a class="lp-btn sm" href="#buy"><span>${esc(U.now)}</span></a></div>
 </div></section>` : ''}

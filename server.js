@@ -68,7 +68,7 @@ app.use(csrfCheck);
 // الأفيلييت بوحدو دابا: الأجنحة الأخرى مخبيين (ماشي ممسوحين). WINGS=all كيرجعهم.
 // وكيل واتساب (/wa، /admin/wa، /m/agents) ولا باين: طلب المستعمل 28/12.
 if (process.env.WINGS !== 'all') {
-  const HIDE = [/^\/m\/(studio|test|assistant|claude|own|stores|import|welcome|ai)(\/|$)/, /^\/mystore(\/|$)/, /^\/c(\/|$)/,
+  const HIDE = [/^\/m\/(studio|test|claude|own|stores|import|welcome|ai)(\/|$)/, /^\/mystore(\/|$)/, /^\/c(\/|$)/,
     /^\/admin\/(lab|dropship|clients|agency|markets|transfer)(\/|$)/, /^\/f\/lab(\/|$)/, /^\/(for|join)\/(coop|business)(\/|$)/];
   const HOMES = { admin: '/admin', marketer: '/m/home', factory: '/f/products', agent: '/agent', warehouse: '/warehouse', client: '/wakala#app' };
   app.use((req, res, next) => {
@@ -90,6 +90,7 @@ app.use(require('./src/routes/wakala').router);
 app.use(require('./src/routes/wakala-dash').router);
 app.use(require('./src/routes/hub').router);
 app.use(require('./src/routes/runs'));
+app.use(require('./src/routes/waauth').router);
 app.use(require('./src/routes/common').router);
 app.use(require('./src/routes/agency').pub);
 app.use('/mystore', require('./src/routes/store').me);
@@ -97,6 +98,7 @@ app.use('/c', require('./src/routes/agency').client);
 app.use('/wa', require('./src/routes/wa').team);
 app.use('/m/agents', require('./src/routes/wa').mk);
 app.use('/m/test', require('./src/auth').requireRole('marketer'), require('./src/routes/testlab'));
+app.use('/m/ads', require('./src/routes/adeliads'));
 app.use('/m', require('./src/routes/mhome'));
 app.use('/m', require('./src/routes/launch'));
 app.use('/m', require('./src/routes/studio'));

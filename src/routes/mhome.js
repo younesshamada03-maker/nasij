@@ -43,7 +43,7 @@ r.get('/home', (req, res) => {
   <div class="welcome"><div class="orb live">${icon('spark')}</div>
     <h2>${X(`مرحبًا ${h(first)}، أنا وكيلك الذكي`, `مرحبا ${h(first)}، أنا الـ <bdi>agent AI</bdi> ديالك`, `Hi ${h(first)}, I’m your AI agent`)}</h2>
     <p>${h(X('سأرافقك من أول موديل حتى أول تحويل. اختر موديلًا، وأنا أتكفل بالصور وصفحة البيع والفيديوهات.', 'غادي نكون معاك من أول موديل حتى أول خلاص. ختار موديل، وأنا نتكلف بالتصاور وصفحة البيع والفيديوهات.', 'I’ll be with you from your first product to your first payout. Pick a product and I’ll handle the photos, the sales page and the videos.'))}</p>
-    <a class="btn" href="/m/catalog">${h(launches ? X('أطلق موديلًا آخر', 'طلق موديل آخر', 'Launch another product') : X('اختر موديلك الأول', 'ختار أول موديل', 'Pick your first product'))} ${icon('spark', 'sm')}</a></div>
+    <a class="btn" href="/m/catalog">${h(launches ? X('أطلق موديلًا آخر', 'طلق موديل آخر', 'Launch another product') : X('اختر موديلك الأول', 'ختار أول موديل', 'Pick your first product'))} ${icon('spark', 'sm')}</a> <a class="btn ghost" href="/m/assistant">${h(X('تحدث مع الوكيل', 'هضر مع الوكيل', 'Talk to the agent'))}</a></div>
   <div class="dkk">${kpi(X('الطلبات', 'الطلبيات', 'Orders'), c.total || 0)}${kpi(X('المؤكدة', 'المأكدة', 'Confirmed'), c.confirmed || 0)}${kpi(X('الموصلة', 'اللي توصلات', 'Delivered'), c.delivered || 0)}${kpi(X('أرباحك', 'الربح ديالك', 'Your profit'), money(profit), 'ok')}</div>
   <div class="dk2">
     <div class="dkcard"><h3>${icon('box', 'sm')} ${h(X('آخر الطلبات', 'آخر الطلبيات', 'Latest orders'))}</h3>

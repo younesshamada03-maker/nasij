@@ -243,6 +243,7 @@ ${['admin', 'agent'].includes(role) && next.length ? `<div class="card">
     <div class="grid2"><label>ملاحظة<input name="note" placeholder="اختياري"></label>
     <label>تأجيل إلى (للطلبيات المؤجلة)<input type="datetime-local" name="postponed_to"></label></div>
   </form></div>` : ''}
+${['marketer', 'admin'].includes(role) ? `<div class="ot-row">${require('./ordertrack').confirmCard(o)}${require('./ordertrack').trackCard(o)}</div>` : ''}
 ${role === 'admin' && ['shipped'].includes(o.status) ? `<div class="card"><h3>تحديث من شركة التوصيل (يدوي)</h3>
   <form method="post" action="/orders/${o.id}/carrier" class="form inline">${csrfInput(req)}<label>حالة الشركة<input name="carrier_status" placeholder="Livré / Retour / En cours"></label><button class="btn sm">تطبيق</button></form></div>` : ''}
 <div class="card"><h3>سجل الطلبية</h3>

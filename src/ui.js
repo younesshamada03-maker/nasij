@@ -57,7 +57,7 @@ const NAV = {
     ['/admin/users', 'الحسابات', 'users'], ['/admin/wakala', 'الوكالة', 'spark'], ['/admin/payouts', 'الخلاص', 'cash'], ['/admin/health', 'المفاتيح والتجربة', 'spark'], ['/admin/backup', 'النسخة الاحتياطية', 'box'], ['/admin/settings', 'الإعدادات', 'gear'],
   ],
   marketer: [
-    ['/m/home', 'الرئيسية', 'home'], ['/m/catalog', 'الموديلات', 'tag'], ['/m/launches', 'الإطلاقات ديالي', 'spark'], ['/m/orders', 'الطلبيات', 'box'], ['/m/agents', 'وكيل واتساب', 'phone'], ['/beauty/app', 'الكوسميتيك', 'spark'], ['/wallet', 'الفلوس', 'cash'], ['/m/setup', 'الحساب', 'user'],
+    ['/m/home', 'الرئيسية', 'home'], ['/m/catalog', 'الموديلات', 'tag'], ['/m/assistant', 'الـ agent AI', 'spark'], ['/m/launches', 'الإطلاقات ديالي', 'spark'], ['/m/ads', 'الإعلانات', 'mega'], ['/m/orders', 'الطلبيات', 'box'], ['/m/agents', 'وكيل واتساب', 'phone'], ['/beauty/app', 'الكوسميتيك', 'spark'], ['/wallet', 'الفلوس', 'cash'], ['/m/setup', 'الحساب', 'user'],
   ],
   factory: [
     ['/f/products', 'الموديلات ديالي', 'tag'], ['/f/stock', 'الستوك', 'pack'], ['/f/orders', 'المبيعات', 'box'], ['/wallet', 'الخلاص', 'cash'],
@@ -182,7 +182,7 @@ ${user ? `
 // القائمة التحتانية ديال البائع فالتيليفون (بحال الديمو): 4 خانات والوكيل فالوسط
 function bottomNav(req, path) {
   const beauty = req.user.wing === 'beauty';
-  const it = [['/m/home', 'الرئيسية', 'home'], [beauty ? '/beauty/app' : '/m/catalog', beauty ? 'الكوسميتيك' : 'الموديلات', 'tag'], ['/m/launches', 'الـ agent AI', 'spark', 1], ['/m/orders', 'الطلبيات', 'box'], ['/wallet', 'الفلوس', 'cash']];
+  const it = [['/m/home', 'الرئيسية', 'home'], [beauty ? '/beauty/app' : '/m/catalog', beauty ? 'الكوسميتيك' : 'الموديلات', 'tag'], ['/m/assistant', 'الـ agent AI', 'spark', 1], ['/m/orders', 'الطلبيات', 'box'], ['/wallet', 'الفلوس', 'cash']];
   return `<nav class="bnav" aria-label="القائمة">${it.map(([href, t, ic, mid]) => `<a href="${href}" class="${mid ? 'mid' : ''}${path === href || path.startsWith(href + '/') ? ' on' : ''}">${mid ? `<span class="orb">${icon(ic)}</span>` : icon(ic)}<span>${I.tr(req, t)}</span></a>`).join('')}</nav>`;
 }
 

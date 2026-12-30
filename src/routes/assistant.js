@@ -11,7 +11,7 @@ const A = require('../assistant');
 const r = express.Router();
 r.use(requireRole('marketer'));
 
-const SUGGEST = ['أطلق موديلاً جديداً', 'ما هي أفضل الموديلات المجرّبة هذا الأسبوع؟', 'كيف هي طلبياتي في آخر 7 أيام؟', 'هل إعلاناتي داخل القواعد؟'];
+const SUGGEST = ['طلق ليا موديل جديد', 'شنو أحسن الموديلات المجربين هاد السيمانة؟', 'كيف داير الطلبيات ديالي فآخر 7 أيام؟', 'واش الإعلانات ديالي داخل القواعد؟'];
 
 // نص Claude: نهرّب كل شيء، ثم نسمح فقط بالخط العريض والروابط الداخلية أو https
 function fmt(t) {
@@ -49,23 +49,32 @@ r.get('/assistant', (req, res) => {
   const busy = A.isBusy(u);
   const on = AI.textEnabled() && setting('ai_chat_enabled') !== '0';
   const price = AI.priceFor('chat');
-  res.send(layout(req, 'Claude', `
+  const first = String(u.name || '').trim().split(/\s+/)[0] || '';
+  // الكانفا (PC): آخر صفحة بيع ديال البائع، بحال الديمو
+  const lp = q.get('SELECT id, slug FROM landing_pages WHERE marketer_id = ? ORDER BY id DESC LIMIT 1', u.id);
+  const ic = n => require('../ui').icon(n, 'sm');
+  const welcome = `<div class="msg ai">مرحبا ${h(first)} 👋 أنا الـ <bdi>agent AI</bdi> ديالك، واجد ليك من نهار حليتي الحساب.<br><br>نقدر نطلق ليك موديل (التصاور، صفحة البيع، الفيديو)، نشوف الطلبيات والأرباح ديالك، ونراقب الإعلانات بالقواعد. ما كنصرف حتى درهم وما كنطلق حتى حاجة حتى توافق نتا.</div>`;
+  res.send(layout(req, 'الـ agent AI', `
+  <div class="agentv${lp ? '' : ' nocv'}">
   <div class="chat card">
-    <div class="chat-h"><div><b>Claude داخل ${h(setting('platform_name'))}</b><small class="muted">يطلق الموديلات، يولّد الصور، يصاوب الصفحة ويتابع الإعلانات. لا يصرف ولا ينشر إلا بعد ضغطك على «تأكيد».</small></div>
+    <div class="chat-h"><div class="ag-h"><span class="orb${busy ? ' live' : ''}">${ic('spark')}</span><div><b>الـ <bdi>agent AI</bdi> ديالك</b>${on ? '<small class="ag-on">متصل · خدام ليك</small>' : '<small class="ag-off">مازال ما مربوط</small>'}</div></div>
       ${rows.length ? `<form method="post" action="/m/assistant/new">${csrfInput(req)}<button class="btn ghost sm">محادثة جديدة</button></form>` : ''}</div>
     <div class="chat-log">
-      ${rows.length ? bubbles(rows) : `<div class="chat-empty"><b>مرحباً ${h(u.name)}</b><p>اكتب لـ Claude بالدارجة أو العربية أو الفرنسية، مثلاً:</p></div>`}
-      ${pend.map(p => `<div class="msg confirm"><b>هل تؤكد هذه الخطوة؟</b><p>${h(p.summary)}</p>
+      ${welcome}
+      ${rows.length ? bubbles(rows) : ''}
+      ${pend.map(p => `<div class="msg confirm"><b>واش نكمل هاد الخطوة؟</b><p>${h(p.summary)}</p>
         <form method="post" action="/m/assistant/confirm/${p.id}" class="inline">${csrfInput(req)}<button class="btn sm" name="op" value="yes">تأكيد</button><button class="btn ghost sm" name="op" value="no">إلغاء</button></form></div>`).join('')}
       ${busy ? '<div class="msg ai typing"><i></i><i></i><i></i></div>' : ''}
       ${u.chat_error ? `<div class="msg sys err">${h(u.chat_error)}</div>` : ''}
     </div>
     ${!rows.length && on ? `<div class="chips-row">${SUGGEST.map(s => `<form method="post" action="/m/assistant">${csrfInput(req)}<input type="hidden" name="text" value="${h(s)}"><button class="chip-btn">${h(s)}</button></form>`).join('')}</div>` : ''}
     ${on ? `<form method="post" action="/m/assistant" class="chat-in">${csrfInput(req)}
-      <textarea name="text" rows="1" maxlength="4000" required placeholder="اكتب لـ Claude…" ${busy ? 'disabled' : ''}></textarea>
-      <button class="btn" ${busy ? 'disabled' : ''}>إرسال</button></form>
-      ${price ? `<small class="muted">كل رسالة تُخصم من رصيدك: ${price} ${h(setting('currency'))}.</small>` : ''}`
-    : '<div class="hint">Claude داخل المنصة غير مفعّل بعد. تضيفه الإدارة بمفتاح Anthropic في إعدادات الخادم.</div>'}
+      <textarea name="text" rows="1" maxlength="4000" required placeholder="كتب الطلب ديالك للوكيل…" ${busy ? 'disabled' : ''}></textarea>
+      <button class="btn ai" ${busy ? 'disabled' : ''} aria-label="صيفط">${ic('spark')} صيفط</button></form>
+      ${price ? `<small class="muted ag-price">كل رسالة كتنقص من الرصيد ديالك: ${price} ${h(setting('currency'))}.</small>` : ''}`
+    : '<div class="dkoff ag-offmsg">الوكيل واجد للحساب ديالك، ولكن الشات مازال ما مربوط فالمنصة. ملي يتربط، كتكتب ليه هنا وهو يخدم.</div>'}
+  </div>
+  ${lp ? `<div class="canvas"><div class="cbar"><i></i><i></i><i></i><span class="url">${h(lp.slug ? lp.slug : 'lp-' + lp.id)}</span><a class="btn ghost sm" href="/m/lp/${lp.id}">فتح</a></div><iframe src="/m/lp/${lp.id}/preview" loading="lazy" title="صفحة البيع"></iframe></div>` : ''}
   </div>`, { head: busy ? '<meta http-equiv="refresh" content="3">' : '' }));
 });
 

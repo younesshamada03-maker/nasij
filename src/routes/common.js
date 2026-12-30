@@ -42,7 +42,7 @@ function authPage(req, title, inner) {
   return LP.authShell(req, title, h(title), '', inner);
 }
 r.get('/login', (req, res) => {
-  res.send(LP.authShell(req, 'تسجيل الدخول', I.tr(req, 'مرحباً بعودتك'), I.tr(req, 'ادخل إلى حسابك لمتابعة طلبياتك وأرباحك.'), I.trHtml(req, `
+  res.send(LP.authShell(req, 'تسجيل الدخول', I.tr(req, 'مرحباً بعودتك'), I.tr(req, 'ادخل إلى حسابك لمتابعة طلبياتك وأرباحك.'), require('./waauth').block(req, 'login') + I.trHtml(req, `
   <form method="post" action="/login" class="form">
     <input type="hidden" name="next" value="${h(req.query.next)}">
     <label>البريد الإلكتروني أو الهاتف<input name="login" required autocomplete="username" dir="ltr"></label>
@@ -84,7 +84,7 @@ function registerPage(req, res, want) {
   const sub = { marketer: 'أطلق منتجاتك بنقرة: الصور والفيديو وصفحة الهبوط، والتأكيد والتوصيل علينا.', factory: 'سجّل مصنعك وأضف منتجاتك ليبيعها المسوّقون.', coop: 'متجر لمنتجات تعاونيتك: رابط واحد، صفحة لكل منتج، والتأكيد والتوصيل علينا.', client: 'موقع، صور وفيديوهات، إدارة إنستغرام وإعلانات لمطعمك أو مقهاك أو فندقك.' }[role];
   const org = role === 'factory' ? 'اسم المصنع' : role === 'coop' ? 'اسم التعاونية' : role === 'client' ? 'اسم المحل' : '';
   const needEmail = role === 'factory' || role === 'coop';
-  res.send(LP.authShell(req, 'إنشاء حساب', I.tr(req, 'أنشئ حسابك مجاناً'), I.tr(req, sub), I.trHtml(req, `
+  res.send(LP.authShell(req, 'إنشاء حساب', I.tr(req, 'أنشئ حسابك مجاناً'), I.tr(req, sub), (role === 'marketer' ? require('./waauth').block(req, 'signup') : '') + I.trHtml(req, `
   <form method="post" action="/register" class="form">
     <input type="hidden" name="role" value="${role}">
     <label>${org ? 'اسم المسؤول' : 'الاسم الكامل'}<input name="name" required></label>
@@ -120,6 +120,7 @@ r.post('/register', (req, res) => {
   const ins = q.run('INSERT INTO users(role, kind, country, name, company, phone, email, city, password_hash, status) VALUES (?,?,?,?,?,?,?,?,?,?)',
     role, kind, country, b.name.trim(), b.company || null, phone, email, b.city || null, hashPassword(b.password), status);
   L.notifyRole('admin', { factory: kind === 'coop' ? 'تعاونية جديدة سجلت' : 'مصنع جديد سجل', client: 'زبون جديد للوكالة', marketer: 'مسوّق جديد سجل' }[role], `${b.name}${b.company ? ' · ' + b.company : ''}`, role === 'client' ? '/admin/clients' : '/admin/users');
+  try { require('../agentwelcome').onSignup(q.get('SELECT * FROM users WHERE id = ?', Number(ins.lastInsertRowid))); } catch (e) { console.error('agent welcome', e.message); }
   if (status !== 'active') return redirectMsg(res, '/login', 'تم إنشاء الحساب، في انتظار تفعيله من الإدارة');
   if (req.user) destroySession(req, res);
   createSession(res, Number(ins.lastInsertRowid), req.secure);

@@ -1617,3 +1617,17 @@ body.app .side .side-lsw a.on{background:var(--ink);border-color:var(--ink)}
 .fac-mx td input.zero{border-color:rgba(248,113,113,.6)!important;color:#fecaca!important}
 .fac-add{margin:.8rem 0 .3rem}.fac-add summary{cursor:pointer;color:#a5f3fc;font-weight:700}.fac-add .grid2{margin-top:.6rem}
 .fac form.card .actions{margin-top:.6rem}
+/* التسجيل والدخول بالواتساب */
+.wa-auth{margin:0 0 .4rem}
+.wa-auth-h{display:flex;align-items:center;gap:.5rem;margin-bottom:.6rem;font-size:1rem}
+.wa-auth-h .ic{color:#25D366}
+.wa-auth .btn.wa-go{background:#25D366!important;color:#04140d!important;border:0;display:flex;align-items:center;justify-content:center;gap:.5rem}
+.wa-auth .btn.wa-go .ic{color:#04140d}
+.wa-auth.off{padding:.8rem .9rem;border-radius:16px;background:#f6f7f9;border:1px dashed #cfd5df;margin-bottom:1rem}
+.wa-auth.off p{margin:0;color:#5b6272;font-size:.88rem}
+.wa-soon{margin-inline-start:auto;font-size:.75rem;padding:.15rem .55rem;border-radius:999px;background:#fff4dc;color:#92400e;white-space:nowrap}
+.wa-note{display:flex;gap:.5rem;align-items:center;padding:.6rem .8rem;border-radius:14px;background:rgba(37,211,102,.08);border:1px solid rgba(37,211,102,.3);font-size:.9rem;margin-bottom:.8rem}
+.wa-note .ic{color:#25D366}
+.otp-in{width:100%;height:62px;text-align:center;font-size:2rem;letter-spacing:.6em;font-weight:700;border-radius:16px}
+.au-or{display:flex;align-items:center;gap:.7rem;margin:.9rem 0;color:#8a90a0;font-size:.85rem}
+.au-or:before,.au-or:after{content:"";flex:1;height:1px;background:#e5e7eb}

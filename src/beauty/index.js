@@ -95,10 +95,17 @@ function page() {
   return PAGE;
 }
 const json = o => JSON.stringify(o).replace(/</g, '\\u003c').replace(/\u2028|\u2029/g, '');
+// الألوان البرتقاليين ديال الواجهة كيولو وردي/بنفسجي (هوية الكوسميتيك فالديمو)
+const BT_PINK = [[/#ffb020/gi, '#F472B6'], [/#ff8a1a|#ff9a1f|#ff7a1a/gi, '#E879B9'], [/#ff5f1f/gi, '#C084FC'], [/#ffc24d|#ffd166/gi, '#F9A8D4'], [/#ffe1b0|#ffe0a3/gi, '#FBCFE8'],
+  [/rgb\(255 176 32/g, 'rgb(244 114 182'], [/rgb\(255 1[2-7]\d \d\d\//g, 'rgb(232 121 185/'], [/rgb\(255 1[2-7]\d \d\d\)/g, 'rgb(232 121 185)']];
 function render(tj, { pixHead = '', pixBody = '' } = {}) {
   const base = { del: num('beauty_del'), lead: num('beauty_lead'), upsell: num('beauty_upsell'), cities: q.all("SELECT name FROM cities WHERE active = 1 AND COALESCE(market, 'MA') = 'MA' ORDER BY name").map(c => c.name),
     brands: [], orders: [], daily: [], sci: sciOverrides(), ...tj };
-  return page().replace('<!--PIXHEAD-->', pixHead).replace('<!--TJ-->', `<script>window.TJ=${json(base)}</script>${pixBody}`);
+  // لون الكوسميتيك بحال فيديوهات الديمو (وردي) فالواجهة والداشبورد، صفحة البيع ديال البائع كتبقى بالهوية ديالها
+  const pink = base.mode === 'lp' ? '' : '<style>html:root{--amb:#F472B6;--g1:#F9A8D4;--g2:#F472B6;--g3:#A78BFA}</style>';
+  let html = page();
+  if (pink) for (const [a, b] of BT_PINK) html = html.replace(a, b);
+  return html.replace('<!--PIXHEAD-->', pixHead + pink).replace('<!--TJ-->', `<script>window.TJ=${json(base)}</script>${pixBody}`);
 }
 
 // ───── أرقام البائع ─────

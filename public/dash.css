@@ -1,0 +1,138 @@
+/* داشبورد البائع: الستيل الكحل بحال فيديوهات الديمو (body.dk). صفحات البيع ديال البائع (lp) كيبقاو بيض. */
+body.app.dk{color-scheme:dark;--bg:#07080C;--bg2:#0B0D14;--card:#10131C;--card2:#161B28;--text:#F4F5F8;--muted:#AEB3C2;--dim:#7E8498;--line:rgba(255,255,255,.09);--line2:rgba(255,255,255,.16);--ink:#F4F5F8;--link:#FFB84D;--ac:#FF9F0A;--ac2:#FFB84D;--or:#FF9F0A;--or2:#FFB84D;--ok:#34D399;--bad:#FB7185;--ai:linear-gradient(115deg,#FF9F0A 0%,#E2609B 50%,#8B6CFF 100%);--green:#34D399;--red:#FB7185;--amber:#FBBF24;
+ background:radial-gradient(60vw 50vh at 85% -10%,rgba(255,159,10,.13),transparent 70%),radial-gradient(50vw 50vh at 0% 110%,rgba(139,108,255,.14),transparent 70%),#07080C fixed;color:var(--text);font-family:"IBM Plex Sans Arabic","Readex Pro",system-ui,sans-serif}
+body.app.dk.bt{--ac:#F472B6;--ac2:#F9A8D4;--or:#F472B6;--or2:#F9A8D4;--link:#F9A8D4;--ai:linear-gradient(115deg,#F472B6 0%,#C084FC 55%,#8B6CFF 100%);background:radial-gradient(60vw 50vh at 85% -10%,rgba(244,114,182,.13),transparent 70%),radial-gradient(50vw 50vh at 0% 110%,rgba(139,108,255,.14),transparent 70%),#07080C fixed}
+body.app.dk h1,body.app.dk h2,body.app.dk h3,body.app.dk h4{color:var(--text);font-family:"Readex Pro","IBM Plex Sans Arabic",system-ui,sans-serif}
+body.app.dk small,body.app.dk .muted{color:var(--muted)}
+body.app.dk a{color:var(--link)}
+body.app.dk code{background:rgba(255,255,255,.08);color:var(--text)}
+/* الجنب */
+body.app.dk .side{background:rgba(11,13,20,.96);color:var(--text);border-left:1px solid var(--line);border-right:0;box-shadow:none}
+body.app.dk .brand{color:#fff}
+body.app.dk .brand .logo{border-radius:11px;box-shadow:0 6px 20px -6px var(--ac)}
+body.app.dk .nav-a{position:relative;color:var(--muted);border-radius:13px;padding:.7rem .8rem;transition:background .2s,color .2s}
+body.app.dk .nav-a:hover{background:rgba(255,255,255,.05);color:#fff}
+body.app.dk .nav-a.active{background:rgba(255,255,255,.06);color:#fff;box-shadow:inset 0 0 0 1px var(--line2);font-weight:600}
+body.app.dk .nav-a.active:before{content:"";position:absolute;inset-inline-start:-9px;top:10px;bottom:10px;width:3px;border-radius:3px;background:var(--ac)}
+body.app.dk .nav-a.active svg{color:var(--ac)}
+body.app.dk .nav-a.ai-a svg{color:#fff;background:var(--ai);border-radius:50%;padding:3px;width:24px;height:24px}
+body.app.dk .side .side-lsw a,body.app.dk .lsw a{color:var(--muted)}
+body.app.dk .side .side-lsw a.on,body.app.dk .lsw a.on{background:rgba(255,255,255,.1);color:#fff;border-color:var(--line2)}
+body.app.dk .side-plan{margin:auto .8rem 1rem;padding:14px;border-radius:16px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);font-size:12.5px;color:var(--muted)}
+body.app.dk .side-plan b{display:block;color:#fff;font-size:14px;margin-bottom:2px}
+/* الفوق */
+body.app.dk .top{background:rgba(9,10,16,.85);border-bottom:1px solid var(--line);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+body.app.dk .top h1{color:#fff}
+body.app.dk .who span{color:#fff}
+body.app.dk .bell{background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px var(--line2);border-radius:50%;color:#fff}
+body.app.dk .burger span{background:#fff}
+body.app.dk .bal{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;background:rgba(52,211,153,.12);box-shadow:inset 0 0 0 1px rgba(52,211,153,.35);font-size:13px;color:var(--text);text-decoration:none;white-space:nowrap}
+body.app.dk .bal b{color:var(--ok)}
+/* الكارطات والجداول */
+body.app.dk .card,body.app.dk .stat,body.app.dk .pcard,body.app.dk .td-card,body.app.dk .setup-i,body.app.dk .lay-card,body.app.dk .style-card,body.app.dk .rs,body.app.dk .rs-it,body.app.dk .stock-cell,body.app.dk .au-card,body.app.dk .invoice{background:var(--card);color:var(--text);border-color:var(--line);box-shadow:inset 0 0 0 1px var(--line)}
+body.app.dk .card{border-radius:18px}
+body.app.dk .stat strong{color:#fff}
+body.app.dk .tbl-wrap{background:var(--card);border-color:var(--line);border-radius:16px}
+body.app.dk .tbl th{background:rgba(255,255,255,.03);color:var(--muted);border-color:var(--line)}
+body.app.dk .tbl td{border-color:var(--line);color:var(--text)}
+body.app.dk .tbl tr{background:transparent}
+body.app.dk .tbl tbody tr:hover{background:rgba(255,255,255,.03)}
+body.app.dk .empty{background:rgba(255,255,255,.03);color:var(--muted);border-color:var(--line2)}
+body.app.dk hr{border-color:var(--line)}
+/* الفورمات */
+body.app.dk input:not([type=checkbox]):not([type=radio]):not([type=range]),body.app.dk select,body.app.dk textarea{background:rgba(255,255,255,.05);color:var(--text);border:1px solid var(--line2);border-radius:14px}
+body.app.dk input::placeholder,body.app.dk textarea::placeholder{color:var(--dim)}
+body.app.dk select option{background:#161B28;color:#fff}
+body.app.dk input:focus,body.app.dk select:focus,body.app.dk textarea:focus{outline:2px solid var(--ac);border-color:var(--ac)}
+body.app.dk label{color:var(--text)}
+/* البوطونات: كيتحركو */
+body.app.dk .btn{background:var(--ac);color:#0b0700;border:0;border-radius:999px;font-weight:700;box-shadow:0 8px 28px -12px var(--ac);transition:transform .15s,filter .2s,box-shadow .3s}
+body.app.dk .btn:hover{background:var(--ac2);transform:translateY(-1px);box-shadow:0 12px 30px -10px var(--ac)}
+body.app.dk .btn:active{transform:scale(.96)}
+body.app.dk .btn.ai,body.app.dk .btn.launch{background:var(--ai);color:#fff}
+body.app.dk .btn.ghost{background:rgba(255,255,255,.06);color:var(--text);border:0;box-shadow:inset 0 0 0 1px var(--line2)}
+body.app.dk .btn.ghost:hover{background:rgba(255,255,255,.1)}
+body.app.dk .btn.danger,body.app.dk .btn.ghost.danger{background:rgba(251,113,133,.14);color:var(--bad);box-shadow:inset 0 0 0 1px rgba(251,113,133,.4)}
+body.app.dk .btn[disabled]{opacity:.45}
+body.app.dk.bt .btn{color:#1a0610}
+body.app.dk .seg a,body.app.dk .seg span,body.app.dk .tabs a,body.app.dk .chip,body.app.dk .chip-btn{background:rgba(255,255,255,.05);color:var(--text);border-color:var(--line2)}
+body.app.dk .seg a.on,body.app.dk .tabs a.on,body.app.dk .tabs a.active{background:color-mix(in srgb,var(--ac) 22%,transparent);color:#fff;box-shadow:inset 0 0 0 1.5px var(--ac)}
+body.app.dk .flash.ok{background:rgba(52,211,153,.12);color:#A7F3D0;border-color:rgba(52,211,153,.35)}
+body.app.dk .flash.err{background:rgba(251,113,133,.12);color:#FECDD3;border-color:rgba(251,113,133,.35)}
+body.app.dk .badge{border:0}
+body.app.dk .b-blue{background:rgba(96,165,250,.15);color:#93C5FD}
+body.app.dk .b-amber{background:rgba(251,191,36,.15);color:#FCD34D}
+body.app.dk .b-teal{background:rgba(45,212,191,.15);color:#5EEAD4}
+body.app.dk .b-green{background:rgba(52,211,153,.15);color:#6EE7B7}
+body.app.dk .b-red{background:rgba(251,113,133,.15);color:#FDA4AF}
+body.app.dk .b-purple{background:rgba(167,139,250,.18);color:#C4B5FD}
+body.app.dk .b-gray{background:rgba(255,255,255,.08);color:var(--muted)}
+body.app.dk .msg.ai,body.app.dk .wa-msg.in{background:var(--card2);color:var(--text)}
+body.app.dk .asbar{background:rgba(255,159,10,.1);color:var(--text);border-color:rgba(255,159,10,.3)}
+body.app.dk .pager span{color:var(--muted)}
+/* ===== الرئيسية ديال البائع ===== */
+.dkh{display:grid;gap:14px}
+.dkh .welcome{position:relative;overflow:hidden;padding:20px;border-radius:22px;background:linear-gradient(135deg,color-mix(in srgb,var(--ac) 22%,transparent),rgba(139,108,255,.16));box-shadow:inset 0 0 0 1px var(--line2)}
+.dkh .welcome h2{font-size:21px;margin:10px 0 6px}
+.dkh .welcome p{color:#d9dbe4;font-size:14.5px;max-width:640px}
+.dkh .welcome .btn{margin-top:14px}
+.orb{width:42px;height:42px;border-radius:50%;background:var(--ai);display:grid;place-items:center;flex:none;position:relative;color:#fff}
+.orb .ic{width:20px;height:20px}
+.orb.live:after{content:"";position:absolute;inset:-4px;border-radius:50%;border:2px solid transparent;border-top-color:var(--ac);animation:dksp 1.1s linear infinite}
+@keyframes dksp{to{transform:rotate(360deg)}}
+.dkk{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(min-width:900px){.dkk{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.dkk .kpi{padding:14px;border-radius:16px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line)}
+.dkk .kpi small{color:var(--muted);font-size:12.5px;display:block}
+.dkk .kpi b{display:block;font-family:"Readex Pro",sans-serif;font-size:24px;margin-top:4px;color:#fff;font-variant-numeric:tabular-nums}
+.dkk .kpi b.ok{color:var(--ok)}
+.dk2{display:grid;gap:14px}
+@media(min-width:900px){.dk2{grid-template-columns:1.25fr 1fr}}
+.dkcard{padding:16px;border-radius:18px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line)}
+.dkcard h3{font-size:15.5px;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+.dkcard h3 .ic{color:var(--ac)}
+.chk{display:flex;flex-direction:column;gap:2px}
+.chk a,.chk div{display:flex;gap:12px;align-items:center;padding:9px 4px;font-size:14px;color:var(--muted);text-decoration:none}
+.chk i{width:26px;height:26px;border-radius:50%;flex:none;display:grid;place-items:center;box-shadow:inset 0 0 0 1.5px var(--line2);font-style:normal;font-size:12px}
+.chk .d{color:#fff}
+.chk .d i{background:var(--ok);box-shadow:none;color:#04140d}
+.chk .cur{color:#fff}
+.chk .cur i{box-shadow:inset 0 0 0 2px var(--ac);animation:dkpul 1.4s infinite}
+@keyframes dkpul{50%{box-shadow:inset 0 0 0 2px var(--ac),0 0 0 6px color-mix(in srgb,var(--ac) 20%,transparent)}}
+.dkrow{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.dkrow:last-child{border:0}
+.dkrow img{width:44px;height:44px;border-radius:11px;object-fit:cover;flex:none}
+.dkrow .t{flex:1;min-width:0}
+.dkrow .t b{display:block;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dkrow .t span{color:var(--muted);font-size:12.5px}
+.dkoff{display:flex;gap:10px;align-items:center;padding:12px 14px;border-radius:14px;background:rgba(251,191,36,.08);box-shadow:inset 0 0 0 1px rgba(251,191,36,.3);font-size:13.5px;color:#FDE68A}
+.dkoff .ic{color:var(--amber);flex:none}
+.pfm{width:30px;height:30px;border-radius:9px;display:inline-grid;place-items:center;font-weight:700;font-size:12px;flex:none;color:#fff}
+.pfm.tt{background:#111;box-shadow:inset 0 0 0 1px #333}.pfm.mt{background:#1b4fd8}.pfm.sc{background:#FFFC00;color:#000}
+.dkrules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:8px}
+@media(min-width:900px){.dkrules{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.dkrules span{padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.04);box-shadow:inset 0 0 0 1px var(--line);font-size:12.5px;display:flex;justify-content:space-between;gap:6px}
+.dkrules span b{direction:ltr;unicode-bidi:isolate}
+@media(prefers-reduced-motion:reduce){.orb.live:after,.chk .cur i{animation:none}}
+body.app.dk .chk a{color:var(--muted)}
+body.app.dk .chk a.d,body.app.dk .chk a.cur{color:#fff}
+body.app.dk .chk a:hover{color:#fff}
+body.app.dk .pcard a:not(.btn),body.app.dk .pcard h3,body.app.dk .pcard b{color:#fff}
+body.app.dk .dkrow{color:var(--text)}
+/* القائمة التحتانية فالتيليفون بحال الديمو */
+.bnav{display:none}
+@media(max-width:900px){
+ body.app.dk .bnav{position:fixed;bottom:0;inset-inline:0;z-index:40;display:grid;grid-template-columns:repeat(5,1fr);padding:6px 4px calc(8px + env(safe-area-inset-bottom));background:rgba(9,10,16,.96);border-top:1px solid var(--line);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+ body.app.dk .bnav a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;font-size:11px;color:var(--dim);text-decoration:none;border-radius:12px}
+ body.app.dk .bnav a.on{color:var(--ac)}
+ body.app.dk .bnav a .orb{width:46px;height:46px;margin-top:-22px;box-shadow:0 8px 24px -6px var(--ac),0 0 0 5px #07080C}
+ body.app.dk .bnav a.mid{color:#fff}
+ body.app.dk .content{padding-bottom:96px}
+}
+body.app.dk .notif{color:var(--text)}
+body.app.dk .notif.unread{background:rgba(255,159,10,.08)}
+body.app.dk .lf-profit{background:rgba(52,211,153,.1);color:#A7F3D0;box-shadow:inset 0 0 0 1px rgba(52,211,153,.3)}
+body.app.dk .lf-opt{background:rgba(255,255,255,.03);border-color:var(--line2);color:var(--text)}
+body.app.dk .lf-opt:has(input:checked){background:color-mix(in srgb,var(--ac) 14%,transparent);border-color:var(--ac);box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 20%,transparent)}
+body.app.dk .lf-bar{background:rgba(9,10,16,.96);border-color:var(--line);color:var(--text);backdrop-filter:blur(10px)}
+@media(max-width:900px){body.app.dk:has(.lf-bar) .bnav{display:none}}

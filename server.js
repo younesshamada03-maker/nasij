@@ -70,7 +70,7 @@ app.use(csrfCheck);
 if (process.env.WINGS !== 'all') {
   const HIDE = [/^\/m\/(studio|test|assistant|claude|own|stores|import|welcome|ai)(\/|$)/, /^\/mystore(\/|$)/, /^\/c(\/|$)/,
     /^\/admin\/(lab|dropship|clients|agency|markets|transfer)(\/|$)/, /^\/f\/lab(\/|$)/, /^\/(for|join)\/(coop|business)(\/|$)/];
-  const HOMES = { admin: '/admin', marketer: '/m/catalog', factory: '/f/products', agent: '/agent', warehouse: '/warehouse', client: '/wakala#app' };
+  const HOMES = { admin: '/admin', marketer: '/m/home', factory: '/f/products', agent: '/agent', warehouse: '/warehouse', client: '/wakala#app' };
   app.use((req, res, next) => {
     if (req.method !== 'GET') return next();
     if (req.path === '/m' || req.path === '/m/') return res.redirect(HOMES.marketer);
@@ -97,6 +97,7 @@ app.use('/c', require('./src/routes/agency').client);
 app.use('/wa', require('./src/routes/wa').team);
 app.use('/m/agents', require('./src/routes/wa').mk);
 app.use('/m/test', require('./src/auth').requireRole('marketer'), require('./src/routes/testlab'));
+app.use('/m', require('./src/routes/mhome'));
 app.use('/m', require('./src/routes/launch'));
 app.use('/m', require('./src/routes/studio'));
 app.use('/m', require('./src/routes/assistant'));

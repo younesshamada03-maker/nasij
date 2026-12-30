@@ -46,9 +46,21 @@ async function daily() {
   } catch (e) { console.error('backup', e.message); }
 }
 
+// نسخة ملي كيطلع السيرفر (يعني قبل ما الكود الجديد يخدم بالداتا): كنخليو آخر 3
+function bootSnapshot() {
+  try {
+    const f = path.join(DIR, `deploy-${new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-')}.db`);
+    snapshot(f);
+    const files = fs.readdirSync(DIR).filter(x => /^deploy-.*\.db$/.test(x)).sort();
+    for (const x of files.slice(0, Math.max(0, files.length - KEEP))) fs.unlinkSync(path.join(DIR, x));
+    audit('system', 'backup', JSON.stringify({ file: path.basename(f), size: fs.statSync(f).size, where: 'deploy' }));
+  } catch (e) { console.error('backup boot', e.message); }
+}
+
 function start() {
+  bootSnapshot();
   setTimeout(daily, 60e3).unref?.();
   setInterval(daily, 24 * 3600e3).unref?.();
 }
 
-module.exports = { start, daily, snapshot, DIR };
+module.exports = { start, bootSnapshot, daily, snapshot, DIR };

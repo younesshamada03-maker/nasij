@@ -24,11 +24,11 @@ const upload = multer({
   fileFilter: (req, f, cb) => cb(null, require('../safefile').okMime(f.mimetype, /^(image|video)\//)),
 });
 
-const HOME = { admin: '/admin', marketer: '/m/catalog', factory: '/f/products', agent: '/agent', warehouse: '/warehouse', client: '/c' };
+const HOME = { admin: '/admin', marketer: '/m/home', factory: '/f/products', agent: '/agent', warehouse: '/warehouse', client: '/c' };
 
 r.get('/', (req, res) => {
   if (req.user) return res.redirect(HOME[req.user.role]);
-  res.send(process.env.WINGS === 'all' ? require('../home').landing(req) : require('../homeaff').home(req));
+  res.send(process.env.WINGS === 'all' ? require('../home').landing(req) : require('../homedk').home(req));
 });
 // صفحة عامة لكل فئة: كل واحد كيشوف غير الصفحة ديالو
 r.get('/for/:who', (req, res, next) => {

@@ -57,7 +57,7 @@ const NAV = {
     ['/admin/users', 'الحسابات', 'users'], ['/admin/wakala', 'الوكالة', 'spark'], ['/admin/payouts', 'الخلاص', 'cash'], ['/admin/health', 'المفاتيح والتجربة', 'spark'], ['/admin/backup', 'النسخة الاحتياطية', 'box'], ['/admin/settings', 'الإعدادات', 'gear'],
   ],
   marketer: [
-    ['/m/catalog', 'الموديلات', 'tag'], ['/m/launches', 'الإطلاقات ديالي', 'spark'], ['/m/orders', 'الطلبيات', 'box'], ['/m/agents', 'وكيل واتساب', 'phone'], ['/beauty/app', 'الكوسميتيك', 'spark'], ['/wallet', 'الفلوس', 'cash'], ['/m/setup', 'الحساب', 'user'],
+    ['/m/home', 'الرئيسية', 'home'], ['/m/catalog', 'الموديلات', 'tag'], ['/m/launches', 'الإطلاقات ديالي', 'spark'], ['/m/orders', 'الطلبيات', 'box'], ['/m/agents', 'وكيل واتساب', 'phone'], ['/beauty/app', 'الكوسميتيك', 'spark'], ['/wallet', 'الفلوس', 'cash'], ['/m/setup', 'الحساب', 'user'],
   ],
   factory: [
     ['/f/products', 'الموديلات ديالي', 'tag'], ['/f/stock', 'الستوك', 'pack'], ['/f/orders', 'المبيعات', 'box'], ['/wallet', 'الخلاص', 'cash'],
@@ -88,6 +88,7 @@ const ICONS = {
   gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>',
   link: '<path d="M10 14a5 5 0 007 0l3-3a5 5 0 00-7-7l-1 1M14 10a5 5 0 00-7 0l-3 3a5 5 0 007 7l1-1"/>',
   user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-7 8-7s8 3 8 7"/>',
+  home: '<path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z"/>',
   bell: '<path d="M6 8a6 6 0 0112 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 004 0"/>',
 };
 const icon = (n, cls = '') => `<svg class="ic ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n] || ''}</svg>`;
@@ -134,7 +135,9 @@ function layout(req, title, body, opts = {}) {
       const active = href === best ? ' active' : '';
       return `<a class="nav-a${active}" href="${href}">${icon(ic)}<span>${I.tr(req, label)}</span></a>`;
     }).join('');
-    top = `
+    const dk = user.role === 'marketer';
+    const bal = dk ? `<a class="bal" href="/wallet">${icon('cash', 'sm')}<b>${money(Math.max(0, require('./logic').balance(user.id)))}</b></a>` : '';
+    top = `${bal}
       <a class="bell" href="/notifications" title="الإشعارات">${icon('bell')}${unread ? `<b>${unread > 99 ? '99+' : unread}</b>` : ''}</a>
       <div class="who"><span>${h(user.name)}</span><small>${I.tr(req, ROLE[user.role])}</small></div>
       <form method="post" action="/logout">${csrfInput(req)}<button class="btn ghost sm">${I.tr(req, 'تسجيل الخروج')}</button></form>`;
@@ -150,9 +153,10 @@ function layout(req, title, body, opts = {}) {
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Readex+Pro:wght@400;600;700;800&display=swap">
 <link rel="stylesheet" href="/static/style.css?v=${require('./assetver')}">
+${user && user.role === 'marketer' ? `<link rel="stylesheet" href="/static/dash.css?v=${require('./assetver')}">` : ''}
 ${opts.head || ''}
 </head>
-<body class="${user ? 'app' : 'public'}${opts.bodyClass ? ' ' + opts.bodyClass : ''}">
+<body class="${user ? 'app' : 'public'}${user && user.role === 'marketer' ? ' dk' + (user.wing === 'beauty' || /^\/beauty/.test(req.path || '') ? ' bt' : '') : ''}${opts.bodyClass ? ' ' + opts.bodyClass : ''}">
 ${user ? `
 <input type="checkbox" id="navtoggle" hidden>
 <aside class="side">
@@ -168,10 +172,18 @@ ${user ? `
     <div class="top-r">${top}</div>
   </header>
   ${(() => { const a = user.role !== 'admin' && require('./routes/hub').backAdmin(req); return a ? `<div class="asbar"><span>${I.x(req, 'أنت ترى المنصة كـ', 'كتشوف المنصة كـ', 'You are viewing as')} <b>${h(user.name)}</b> · ${I.tr(req, ROLE[user.role])}</span><form method="post" action="/admin/back">${csrfInput(req)}<button class="btn sm">${I.x(req, 'رجوع للإدارة', 'رجع للإدارة', 'Back to admin')}</button></form></div>` : ''; })()}
+  ${user.role === 'marketer' ? bottomNav(req, (((req.originalUrl || req.url || '/').split('?')[0]).replace(/\/+$/, '') || '/')) : ''}
   <main class="content">${sellerHtml(req, flash(req) + I.trHtml(req, body))}</main>
 </div>` : `<main class="public-main">${flash(req)}${body}</main>`}
 <script src="/static/app.js?v=${require('./assetver')}" defer></script>
 </body></html>`;
+}
+
+// القائمة التحتانية ديال البائع فالتيليفون (بحال الديمو): 4 خانات والوكيل فالوسط
+function bottomNav(req, path) {
+  const beauty = req.user.wing === 'beauty';
+  const it = [['/m/home', 'الرئيسية', 'home'], [beauty ? '/beauty/app' : '/m/catalog', beauty ? 'الكوسميتيك' : 'الموديلات', 'tag'], ['/m/launches', 'الـ agent AI', 'spark', 1], ['/m/orders', 'الطلبيات', 'box'], ['/wallet', 'الفلوس', 'cash']];
+  return `<nav class="bnav" aria-label="القائمة">${it.map(([href, t, ic, mid]) => `<a href="${href}" class="${mid ? 'mid' : ''}${path === href || path.startsWith(href + '/') ? ' on' : ''}">${mid ? `<span class="orb">${icon(ic)}</span>` : icon(ic)}<span>${I.tr(req, t)}</span></a>`).join('')}</nav>`;
 }
 
 function table(headers, rows, empty = 'لا توجد بيانات بعد.') {

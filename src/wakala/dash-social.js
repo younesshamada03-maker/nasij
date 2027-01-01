@@ -101,7 +101,7 @@ function view(req, c) {
   const a = acct(c.p.id), on = ADS.metaEnabled();
   const posts = q.all('SELECT * FROM wakala_ig_posts WHERE project_id = ? ORDER BY id DESC LIMIT 40', c.p.id);
   const media = mediaChoices(c);
-  const card = !on ? `<p class="mute">الربط مع Instagram غير متاح بعد، وستفعّله الوكالة قريبًا. يمكنك من الآن تجهيز المنشورات هنا أو عبر المساعد، وتنشرها بعد الربط.</p><p class="st mute">غير مربوط</p>`
+  const card = !on ? `<p class="mute">الربط مع Instagram غير متاح بعد، وستفعّله الوكالة قريبًا. يمكنك من الآن تجهيز المنشورات هنا أو عبر المساعد، وتنشرها بعد الربط.</p><p><span class="st mute">غير مربوط</span></p>`
     : !a ? `<p class="mute">اربط حساب Instagram الاحترافي (المرتبط بصفحة فيسبوك) لتنشر منه مباشرة.</p><a class="btn" href="/wakala/dash/ig/connect?p=${c.p.id}">ربط Instagram</a>`
     : !a.account_id ? `<p>تم الربط، لكن لم نجد حساب Instagram احترافيًا مرتبطًا بصفحاتك.</p><div class="row"><a class="btn line sm" href="/wakala/dashboard/instagram/account?p=${c.p.id}">اختيار الحساب</a><button class="btn ghost sm danger" data-ig-disconnect>إلغاء الربط</button></div>`
     : `<p>الحساب: <b dir="ltr">@${h(a.account_name || a.account_id)}</b>${a.page_name ? `<br>الصفحة: <b>${h(a.page_name)}</b>` : ''}</p><div class="row"><a class="btn line sm" href="/wakala/dashboard/instagram/account?p=${c.p.id}">تغيير الحساب</a><button class="btn ghost sm danger" data-ig-disconnect>إلغاء الربط</button></div>`;
@@ -114,7 +114,7 @@ function view(req, c) {
   <fieldset class="srcpick"><legend>اختر صورة أو فيديو</legend>
     <div class="srcs">${media.map(m => `<label class="src">${m.kind === 'video' ? `<video src="${h(m.url)}" muted playsinline preload="metadata"></video><i>فيديو</i>` : `<img src="${h(m.url)}" alt="" loading="lazy">`}<input type="radio" name="media" value="${h(m.kind + ':' + m.file)}" required></label>`).join('') || '<p class="mute">لا توجد صور بعد.</p>'}</div>
   </fieldset>
-  <label class="f">نص المنشور<textarea name="caption" rows="5" maxlength="${CAP_MAX}" placeholder="اكتب النص والوسوم (#)…"></textarea></label>
+  <label class="f">نص المنشور<textarea name="caption" dir="auto" rows="5" maxlength="${CAP_MAX}" placeholder="اكتب النص والوسوم (#)…"></textarea></label>
   <button class="btn">حفظ كمسودة</button>
 </form>
 <h2 class="sech">المنشورات</h2>
@@ -123,7 +123,7 @@ function view(req, c) {
   return `<article class="card camp igp" data-igp="${x.id}">
   <div class="igm">${x.kind === 'video' ? `<video src="${h(u)}" muted playsinline controls preload="metadata"></video>` : `<img src="${h(u)}" alt="" loading="lazy">`}</div>
   <div><div class="row"><span class="st ${s[1]}">${h(s[0])}</span><small class="mute">${x.by_agent ? 'من المساعد · ' : ''}${h(String(x.created_at).slice(0, 16))}</small></div>
-  <p class="igc">${h(x.caption) || '<span class="mute">بدون نص</span>'}</p>
+  <p class="igc" dir="auto">${h(x.caption) || '<span class="mute">بدون نص</span>'}</p>
   ${x.error ? `<p class="alert">${h(x.error)}</p>` : ''}
   <div class="row">${x.status === 'draft' || x.status === 'failed' ? `<button class="btn sm" data-ig-pub${ready ? '' : ' disabled title="اربط Instagram أولًا"'}>تأكيد النشر</button><button class="btn ghost sm danger" data-ig-del>حذف المسودة</button>` : ''}
   ${ext && ext.permalink ? `<a class="btn line sm" target="_blank" rel="noopener" href="${h(ext.permalink)}">فتح في Instagram ↗</a>` : ''}</div></div></article>`;

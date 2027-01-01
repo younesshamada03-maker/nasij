@@ -313,3 +313,4 @@ table{width:100%;border-collapse:collapse;font-size:.95rem}th,td{padding:14px 18
 @media (max-width:560px){.fab-ai span{display:none}.fab-ai{padding:10px 14px}.fab-wa{bottom:84px}}
 .ba-s .sm-note{margin-top:22px;text-align:center}
 .aip .aip-chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:12px}.aip .aip-chips::-webkit-scrollbar{display:none}.aip .aip-chips .chip{flex:0 0 auto;white-space:nowrap}
+[data-lo],[data-hi],[data-mo],[data-ap],[data-count]{unicode-bidi:isolate;direction:ltr;display:inline-block}

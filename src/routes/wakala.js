@@ -343,20 +343,23 @@ r.get('/wakala/login', (req, res) => {
 });
 const tries = new Map();
 r.post('/wakala/login', (req, res) => {
+  const nx = /^\/wakala\/s\/[\w-]{1,80}\/admin$/.test(String((req.body || {}).next || '')) ? String(req.body.next) : '';
+  const back = nx ? nx + '/login' : '/wakala/login';
   const t = tries.get(req.ip) || { n: 0, at: Date.now() };
   if (Date.now() - t.at > 15 * 60e3) { t.n = 0; t.at = Date.now(); }
-  if (t.n >= 10) return redirectMsg(res, '/wakala/login', 'محاولات بزاف، عاود من بعد 15 دقيقة', true);
+  if (t.n >= 10) return nx ? res.redirect(303, back + '?err=' + encodeURIComponent('محاولات كثيرة، أعد المحاولة بعد 15 دقيقة')) : redirectMsg(res, '/wakala/login', 'محاولات بزاف، عاود من بعد 15 دقيقة', true);
   const login = clip((req.body || {}).login, 120);
   const ph = /\d/.test(login) && !login.includes('@') ? L.normPhone(login) : '';
   const u = q.get('SELECT * FROM users WHERE email = ? COLLATE NOCASE', login) || (ph ? q.get('SELECT * FROM users WHERE phone = ?', ph) : null);
-  if (!u || !verifyPassword(req.body.password, u.password_hash)) { t.n++; tries.set(req.ip, t); return redirectMsg(res, '/wakala/login', 'المعلومات غالطة', true); }
-  if (u.status !== 'active') return redirectMsg(res, '/wakala/login', 'الحساب موقوف، تواصل مع الوكالة', true);
+  if (!u || !verifyPassword(req.body.password, u.password_hash)) { t.n++; tries.set(req.ip, t); return nx ? res.redirect(303, back + '?err=' + encodeURIComponent('المعلومات غير صحيحة')) : redirectMsg(res, '/wakala/login', 'المعلومات غالطة', true); }
+  if (u.status !== 'active') return nx ? res.redirect(303, back + '?err=' + encodeURIComponent('الحساب موقوف')) : redirectMsg(res, '/wakala/login', 'الحساب موقوف، تواصل مع الوكالة', true);
   tries.delete(req.ip);
   if (req.user) destroySession(req, res);
   createSession(res, u.id, req.secure);
+  if (nx) return res.redirect(303, nx);
   res.redirect(303, u.role === 'client' ? (DASH().hasDash(u) ? '/wakala/dashboard' : '/wakala#app') : u.role === 'admin' ? '/admin/wakala' : '/');
 });
-r.post('/wakala/logout', (req, res) => { destroySession(req, res); res.redirect(303, '/wakala'); });
+r.post('/wakala/logout', (req, res) => { destroySession(req, res); const nx = /^\/wakala\/s\/[\w-]{1,80}\/admin$/.test(String((req.body || {}).next || '')) ? String(req.body.next) : ''; res.redirect(303, nx ? nx + '/login' : '/wakala'); });
 
 // ═════════ API ديال الكليان ═════════
 const api = express.Router();

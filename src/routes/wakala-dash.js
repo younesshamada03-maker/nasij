@@ -94,6 +94,7 @@ const msg = req => req.query.err ? `<p class="alert" role="alert">${h(req.query.
 const clip = (s, n) => String(s ?? '').trim().slice(0, n);
 
 const r = express.Router();
+r.use((req, res, next) => require('../wakala/dash-lyne').alias(req, res, next));
 
 // رابط الدعوة: الكليان كيحط كلمة السر ديالو
 function inviteOf(token) {
@@ -164,6 +165,7 @@ r.get('/wakala/dashboard', (req, res) => {
     if (req.user.role === 'admin') return res.redirect('/admin/wakala');
     return res.send(shell(req, 'لوحة التحكم', `<section class="card authc"><h1>لا توجد لوحة تحكم بعد</h1><p class="sub">ستظهر هنا فور ربط الوكالة مشروعك بحسابك.</p><p><a class="btn block line" href="/wakala#app">العودة إلى مشروعك</a></p></section>`, logoutBtn(req)));
   }
+  if (c.d && c.d.theme === 'lyne') { C.noStore(res); return res.send(C.page(req, c, 'home', 'لوحة القيادة', require('../wakala/dash-lyne').home(req, c, WALLET))); }
   const { p, st } = c;
   const bal = balance(p.id), isLow = low(p.id), zero = bal <= 0;
   const moves = q.all('SELECT id, kind, amount, service, method, note, created_at FROM wakala_ledger WHERE project_id = ? ORDER BY id DESC LIMIT 30', p.id);
@@ -210,6 +212,7 @@ require('../wakala/dash-media')(r, WALLET);
 require('../wakala/dash-ads')(r);
 require('../wakala/dash-social')(r);
 require('../wakala/dash-montage')(r);
+require('../wakala/dash-lyne')(r);
 
 function logoutBtn(req) {
   return `<form method="post" action="/wakala/logout" style="margin:0">${csrfInput(req)}<button class="btn ghost sm">خروج</button></form>`;

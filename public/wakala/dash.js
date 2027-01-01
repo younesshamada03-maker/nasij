@@ -337,4 +337,63 @@
     }
   }));
   if (/جارٍ النشر/.test(($('.igp .st.mute') || {}).textContent || '')) setTimeout(() => location.reload(), 8000);
+  // المونتاج: الاختيار بالترتيب، رفع فيديو، النص كيترسم فالمتصفح (PNG شفاف)
+  const mtf = $('[data-mt-new]');
+  if (mtf) {
+    const FMT = { reel: [720, 1280], square: [1080, 1080], wide: [1280, 720] };
+    let order = [];
+    const box = $('[data-mt-srcs]', mtf);
+    const paint = () => {
+      $$('input[type=checkbox]', box).forEach(i => { const n = order.indexOf(i); const b = i.parentElement.querySelector('.ord'); if (b) b.textContent = n >= 0 ? n + 1 : ''; });
+      const im = order.filter(i => i.dataset.kind === 'image').length, vd = order.length - im;
+      $('[data-mt-sum]', mtf).textContent = order.length ? `${order.length} عناصر: ${im} صور و${vd} فيديوهات، بالترتيب الظاهر على كل عنصر.` : 'لم تختر أي عنصر بعد.';
+    };
+    box.addEventListener('change', e => {
+      const i = e.target.closest('input[type=checkbox]'); if (!i) return;
+      if (i.checked) { if (order.length >= 12) { i.checked = false; return toast('الحد الأقصى 12 عنصرًا', true); } order.push(i); } else order = order.filter(x => x !== i);
+      paint();
+    });
+    const up = $('[data-mt-up]', mtf);
+    if (up) up.addEventListener('change', async () => {
+      const f = up.files[0]; if (!f) return;
+      if (f.size > 60 * 1024 * 1024) { up.value = ''; return toast('حجم الفيديو أكبر من 60 ميغابايت', true); }
+      const lab = up.closest('label'); lab.classList.add('busy');
+      try {
+        const r = await api('/wakala/dash/api/montage/upload', null, f);
+        const l = document.createElement('label'); l.className = 'src';
+        l.innerHTML = '<video muted playsinline preload="metadata"></video><i>فيديو</i><input type="checkbox" data-kind="video"><b class="ord" aria-hidden="true"></b>';
+        l.querySelector('video').src = r.url; const inp = l.querySelector('input'); inp.value = r.file; inp.checked = true;
+        box.prepend(l); order.push(inp); paint(); toast('تم رفع الفيديو');
+      } catch (e) { toast(e.message, true); }
+      finally { lab.classList.remove('busy'); up.value = ''; }
+    });
+    async function overlay(text, fmt, pos) {
+      const [W, H] = FMT[fmt] || FMT.reel, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+      const x = cv.getContext('2d'), fs = Math.round(Math.min(W, H) * 0.07), font = `700 ${fs}px "IBM Plex Sans Arabic", "DM Sans", sans-serif`;
+      try { await document.fonts.load(font, text); } catch {}
+      x.font = font; x.direction = /[\u0600-\u06FF]/.test(text) ? 'rtl' : 'ltr'; x.textAlign = 'center'; x.textBaseline = 'middle';
+      const maxW = W * 0.84, words = text.split(/\s+/), lines = [];
+      let cur = '';
+      for (const w of words) { const t = cur ? cur + ' ' + w : w; if (x.measureText(t).width > maxW && cur) { lines.push(cur); cur = w; } else cur = t; }
+      if (cur) lines.push(cur);
+      const lh = fs * 1.35, bh = lines.length * lh + fs * 0.9, bw = Math.min(W * 0.92, Math.max(...lines.map(l => x.measureText(l).width)) + fs * 1.4);
+      const cy = pos === 'bottom' ? H - H * 0.14 - bh / 2 : pos === 'center' ? H / 2 : H * 0.12 + bh / 2;
+      x.fillStyle = 'rgba(8,14,28,.62)';
+      const rx = (W - bw) / 2, ry = cy - bh / 2, rr = fs * 0.5;
+      x.beginPath(); x.moveTo(rx + rr, ry); x.arcTo(rx + bw, ry, rx + bw, ry + bh, rr); x.arcTo(rx + bw, ry + bh, rx, ry + bh, rr); x.arcTo(rx, ry + bh, rx, ry, rr); x.arcTo(rx, ry, rx + bw, ry, rr); x.closePath(); x.fill();
+      x.fillStyle = '#fff';
+      lines.forEach((l, i) => x.fillText(l, W / 2, cy - (lines.length - 1) * lh / 2 + i * lh));
+      return cv.toDataURL('image/png');
+    }
+    mtf.addEventListener('submit', async e => {
+      e.preventDefault();
+      if (!order.length) return toast('اختر صورة أو فيديو أولًا', true);
+      const fd = new FormData(mtf), is = Number(fd.get('img_sec')) || 3, vs = Number(fd.get('vid_sec')) || 8, title = String(fd.get('title') || '').trim();
+      const body = { format: fd.get('format'), audio: !!fd.get('audio'), title, items: order.map(i => ({ kind: i.dataset.kind, file: i.value, seconds: i.dataset.kind === 'image' ? is : vs })) };
+      if (title) body.overlay = await overlay(title, body.format, fd.get('pos'));
+      const r = await act($('button:last-of-type', mtf), () => api('/wakala/dash/api/montage/new', body), 'بدأ تركيب الفيديو، يستغرق دقيقة تقريبًا');
+      if (r) setTimeout(() => location.reload(), 1200);
+    });
+  }
+  if ($$('[data-mt] .st.mute').some(x => /في الانتظار|جارٍ التركيب/.test(x.textContent))) setTimeout(() => location.reload(), 6000);
 })();

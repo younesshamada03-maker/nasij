@@ -46,6 +46,7 @@ const TOOLS = [
   { name: 'list_site_photos', description: 'أماكن الصور فصفحات السيت (path) مع الصورة الحالية (key). استعملها قبل set_site_photo.', input_schema: { type: 'object', properties: {}, additionalProperties: false } },
   { name: 'set_site_photo', description: 'بدل صورة فبلاصة من السيت (path من list_site_photos) بصورة أخرى (key من list_photos ولا التصويرة اللي صيفط الكليان).', input_schema: { type: 'object', properties: { path: { type: 'string' }, key: { type: 'string' } }, required: ['path', 'key'], additionalProperties: false } },
   { name: 'list_instagram_media', description: 'الصور (JPEG) والفيديوهات اللي يقدر الكليان ينشرهم فInstagram: kind و file.', input_schema: { type: 'object', properties: {}, additionalProperties: false } },
+  { name: 'create_montage', description: 'كتركب فيديو (مونتاج) من صور وفيديوهات بالترتيب (kind و file من list_instagram_media). مجاني. format: reel (9:16) ولا square ولا wide. seconds: مدة كل عنصر. audio: تخلي صوت الفيديوهات. الفيديو كيبان فقسم «المونتاج» ملي يسالي.', input_schema: { type: 'object', properties: { format: { type: 'string', enum: ['reel', 'square', 'wide'] }, audio: { type: 'boolean' }, items: { type: 'array', maxItems: 12, items: { type: 'object', properties: { kind: { type: 'string', enum: ['image', 'video'] }, file: { type: 'string' }, seconds: { type: 'number' }, start: { type: 'number' } }, required: ['kind', 'file'], additionalProperties: false } } }, required: ['items'], additionalProperties: false } },
   { name: 'prepare_instagram_post', description: 'كتوجد مسودة منشور Instagram (صورة ولا فيديو + النص). ما كتنشرش: الكليان هو اللي كيضغط «تأكيد النشر» فقسم Instagram.', input_schema: { type: 'object', properties: { kind: { type: 'string', enum: ['image', 'video'] }, file: { type: 'string', description: 'file من list_instagram_media' }, caption: { type: 'string' } }, required: ['kind', 'file', 'caption'], additionalProperties: false } },
 ];
 
@@ -95,6 +96,7 @@ function runTool(c, name, inp, ch, uid) {
       f.par[f.k] = k; changed('تغيير صورة: ' + f.path); return 'تم تغيير الصورة';
     }
     case 'list_instagram_media': return require('./dash-social').mediaChoices(c).slice(0, 150).map(x => ({ kind: x.kind, file: x.file }));
+    case 'create_montage': { const id = require('./dash-montage').start(c, inp, uid, true); return `بدأ تركيب الفيديو رقم ${id}. سيظهر في قسم «المونتاج» بعد دقيقة أو دقيقتين، ثم يمكن نشره عبر prepare_instagram_post بعد أن يجهز.`; }
     case 'prepare_instagram_post': { const id = require('./dash-social').createDraft(c, inp, uid, true); return `تم حفظ المسودة رقم ${id} في قسم Instagram. لن تُنشر حتى يضغط العميل «تأكيد النشر».`; }
     default: throw new Error('أداة غير معروفة');
   }
@@ -125,6 +127,7 @@ function systemFor(c) {
 - الكتبة اللي كتكتب فالسيت: بلغة السيت (العربية الفصحى البسيطة ولا اللغة اللي طلب)، علمية ومقنعة: سمي المكونات وكيفاش كيخدمو، بلا مبالغة وبلا وعود طبية.
 - السيت فيه هاد اللغات: ${(c.d.langs || ['ar']).join(', ')}. إلا بدلتي كتبة وكاينين لغات أخرى، بدلها فكاع اللغات إلا طلب الكليان.
 - باش تبدل صورة فالسيت: list_site_photos ثم set_site_photo. الصور الجديدة ديال الذكاء الاصطناعي كتصاوب فقسم «الصور».
+- إلا طلب فيديو مونتاج (يجمع صور وفيديوهات): list_instagram_media ثم create_montage بالترتيب اللي طلب. النص فوق الفيديو كيزيدو هو من قسم «المونتاج».
 - إلا طلب الكليان ينشر فInstagram: list_instagram_media ثم prepare_instagram_post بنص مقنع بلغة الحساب. أنت ما كتنشرش أبدًا: قول ليه المسودة واجدة فقسم Instagram وخاصو يضغط «تأكيد النشر».
 - فالأخير قول للكليان شنو تبدل بالضبط فجملة ولا جوج.`;
 }

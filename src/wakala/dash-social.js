@@ -41,13 +41,7 @@ const STATUS = { draft: ['مسودة بانتظار تأكيدك', 'warn'], publ
 const CAP_MAX = 2200;
 
 // الصور والفيديوهات اللي يقدر ينشر: صور الموقع (JPEG) + الفيديوهات المصنوعة بالذكاء الاصطناعي
-function mediaChoices(c) {
-  const out = [];
-  if (!c.st) return out;
-  for (const im of C.imagesOf(c.st).filter(x => x.ext === 'jpg').slice(0, 120)) out.push({ kind: 'image', file: im.file, url: im.url });
-  try { for (const j of q.all("SELECT file FROM wakala_ai_jobs WHERE project_id = ? AND kind = 'video' AND status = 'done' ORDER BY id DESC LIMIT 20", c.p.id)) if (j.file) out.unshift({ kind: 'video', file: j.file, url: `/wakala/s/${c.st.slug}/m/${encodeURIComponent(j.file)}` }); } catch {}
-  return out;
-}
+function mediaChoices(c) { return require('./dash-montage').mediaChoices(c); }
 function fileOk(c, kind, file) {
   const f = path.basename(String(file || ''));
   if (!c.st || !f) return '';

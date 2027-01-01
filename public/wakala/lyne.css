@@ -1,6 +1,7 @@
 /* LYNE MEDICAL — «من المخطط إلى العيادة». حبر كحلي + بورسلين + أزرق كهربائي. كل شي كيخدم فالتليفون والبيسي. */
 :root{--ink:#081427;--navy:#0d2142;--deep:#12305c;--blue:#2f6bff;--cyan:#5ad1ff;--ice:#e8effb;--porcelain:#f5f7fb;--line:#d6e0ef;--text:#0b1730;--muted:#596a86;--white:#ffffff;--ok:#1fb57a}
 *,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 body{margin:0;font-family:Alexandria,system-ui,sans-serif;color:var(--text);background:var(--porcelain);line-height:1.65;font-size:16px;overflow-x:clip}

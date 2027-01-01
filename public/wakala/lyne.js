@@ -4,7 +4,7 @@
   var C = window.LYNE || {}, L = C.L || 'ar', RTL = document.documentElement.dir === 'rtl';
   var $ = function (s, r) { return (r || document).querySelector(s); }, $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var fmt = function (n) { return Math.round(n).toLocaleString('fr-MA').replace(/\u202f/g, ' '); };
+  var fmt = function (n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0'); };
   var px = function (ev, data) { try { if (window.fbq) fbq('track', ev, data || {}); if (window.ttq) ttq.track(ev === 'Lead' ? 'SubmitForm' : ev === 'Contact' ? 'Contact' : ev, data || {}); } catch (e) {} };
 
   // ── الهيدر: شريط التقدم، القائمة، الدرج ──

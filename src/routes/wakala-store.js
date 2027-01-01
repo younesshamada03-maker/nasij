@@ -15,6 +15,7 @@ const V6 = require('../wakala/store-v6');
 const V7 = require('../wakala/store-v7');
 const VC = require('../wakala/store-clinic'); // سيت العيادة (theme 'clinic'): حجز موعد بلاصة السلة
 const VC2 = require('../wakala/store-clinic2');
+const VL = require('../wakala/store-lyne'); // LYNE MEDICAL (theme 'lyne'): شريك فتح العيادات، طلبات دراسة (kind 'lead') ومستشار ذكي
 const V8 = require('../wakala/store-v8'); const V10 = require('../wakala/store-v10'); // آيت بوولي (theme '10'): «ثلج وزعفران»، 8 لغات
 const V11 = require('../wakala/store-v11'); // آيت بوولي نسخة 2 (theme '11'): «ليل الأطلس»، فيديو فالخلفية
  const V9 = require('../wakala/store-v9'); // تيروار أزيلال النسخة 2 (theme '9'): «متحف الجوراسي»، الجيوبارك والديناصورات، عربية + فرنسية
@@ -241,6 +242,7 @@ r.get('/wakala/s/:slug/m/:file', (req, res) => {
 r.get('/wakala/s/:slug', (req, res, next) => {
   const s = getStore(req.params.slug);
   if (!visible(req, s)) return next();
+  if (s.d.theme === 'lyne') { s.L = lang(req, s.d); return res.send(VL.shell(s, '', VL.home(s))); }
   if (is4(s)) { s.L = lang(req, s.d); const c = s.d.cats.find(x => x.id === req.query.c); return res.send(VX(s).shell(s, `${ttl(s, s.d.brand.name)} · ${ttl(s, s.d.hero.title)}`, VX(s).home(s, c ? c.id : ''))); }
   if (s.d.v === 2 && use3(req, s)) { const c = s.d.cats.find(x => x.id === req.query.c), q = q3(req, s); return res.send(V3.shell(s, `${s.d.brand.name} · ${s.d.hero.title}`, V3.home(s, c ? c.id : '', q), q)); }
   if (s.d.v === 2) { const c = s.d.cats.find(x => x.id === req.query.c); return res.send(V2.shell(s, `${s.d.brand.name} · ${s.d.hero.title}`, V2.home(s, c ? c.id : ''))); }
@@ -250,6 +252,12 @@ r.get('/wakala/s/:slug', (req, res, next) => {
 r.get('/wakala/s/:slug/p/:pid', (req, res, next) => {
   const s = getStore(req.params.slug);
   if (!visible(req, s)) return next();
+  if (s.d.theme === 'lyne') {
+    const pg = (s.d.pages || []).find(x => x.id === req.params.pid); if (!pg) return next();
+    s.L = lang(req, s.d); const body = VL.product(s, pg);
+    const vc = `window.WKVC=${JSON.stringify({ id: pg.id, name: ttl(s, pg.title), value: 0 })};`;
+    return res.send(VL.shell(s, s._title, body, { js: vc.replace(/</g, '\\u003c'), self: '/p/' + pg.id, cls: 'inner' }));
+  }
   const p = s.d.products.find(x => x.id === req.params.pid);
   if (!p) return next();
   if (is4(s)) {
@@ -276,6 +284,7 @@ r.get('/wakala/s/:slug/merci/:token', (req, res, next) => {
   if (!o) return next();
   const L = LANGS[o.lang] && s.d.langs.includes(o.lang) ? o.lang : 'ar', u = UI[L], lq = L === 'ar' ? '' : '?l=' + L;
   const items = json(o.items, []);
+  if (s.d.theme === 'lyne') { s.L = L; return res.send(VL.shell(s, VL.title(s, L), VL.merci(s, o), { js: `window.WKLEAD=${JSON.stringify({ id: o.token })};`.replace(/</g, '\\u003c'), cls: 'inner' })); }
   if (is4(s)) { s.L = o.lang; const body = VX(s).merci(s, o, items); return res.send(VX(s).shell(s, s.d.theme === '11' ? V11.title(s, o.lang) : s.d.theme === '10' ? V10.title(s, o.lang) : (s.d.theme === '8' || s.d.theme === '9') && o.lang === 'fr' ? 'Merci' : V2.UI2.thanks, body, { js: `window.WKBUY=${JSON.stringify({ id: o.token, value: o.total, ids: items.map(i => i.pid) })};`.replace(/</g, '\\u003c') })); }
   if (s.d.v === 2 && use3(req, s)) return res.send(V3.shell(s, V2.UI2.thanks, V3.merci(s, o, items, q3(req, s)), q3(req, s), { js: `window.WKBUY=${JSON.stringify({ id: o.token, value: o.total, ids: items.map(i => i.pid) })};`.replace(/</g, '\\u003c') }));
   if (s.d.v === 2) return res.send(V2.shell(s, V2.UI2.thanks, V2.merci(s, o, items), { js: `window.WKBUY=${JSON.stringify({ id: o.token, value: o.total, ids: items.map(i => i.pid) })};`.replace(/</g, '\\u003c') }));
@@ -291,6 +300,22 @@ r.get('/wakala/s/:slug/merci/:token', (req, res, next) => {
 
 const clip = (v, n) => String(v == null ? '' : v).trim().slice(0, n);
 const hits = new Map();
+function saveLead(s, x) {
+  const token = crypto.randomBytes(12).toString('hex');
+  const parts = [x.who && `الملف: ${clip(x.who, 80)}`, x.what && `المشروع: ${clip(x.what, 80)}`, x.when && `الموعد: ${clip(x.when, 60)}`, x.email && `البريد: ${clip(x.email, 120)}`, x.sim && `الحاسبة: ${clip(x.sim, 300)}`, x.note && clip(x.note, 600)].filter(Boolean);
+  q.run('INSERT INTO wakala_orders(store_id, kind, token, items, subtotal, delivery, total, name, phone, city, address, country, note, lang) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+    s.id, 'lead', token, JSON.stringify([{ pid: 'lead', size: clip(x.when, 60), si: 0, qty: 1, price: 0, name: clip(x.what, 80) || 'طلب دراسة' }]), 0, 0, 0, clip(x.name, 80), clip(x.phone, 20), clip(x.city, 60), '', '', clip(parts.join(' · '), 1200), s.d.langs.includes(x.lang) ? x.lang : 'ar');
+  try { require('../logic').notifyRole('admin', 'طلب دراسة جديد', `${s.slug}: ${clip(x.name, 80)} · ${clip(x.what, 80)}`, '/admin/wakala/store/' + s.id); } catch {}
+  console.log('wakala lead', JSON.stringify({ store: s.slug, what: clip(x.what, 40) }));
+  return token;
+}
+r.post('/wakala/s/:slug/ai', express.json({ limit: '30kb' }), async (req, res) => {
+  const s = getStore(req.params.slug);
+  if (!visible(req, s) || s.d.theme !== 'lyne') return res.status(404).json({ ok: false });
+  const ip = String(req.headers['x-forwarded-for'] || req.ip || '').split(',')[0];
+  try { res.json(await VL.advise(s, req.body || {}, ip, x => saveLead(s, x))); }
+  catch (e) { console.error('lyne ai route', e.message); res.json({ ok: true, mode: 'local' }); }
+});
 r.post('/wakala/s/:slug/order', express.json({ limit: '20kb' }), (req, res) => {
   const s = getStore(req.params.slug);
   if (!visible(req, s)) return res.status(404).json({ ok: false });
@@ -304,6 +329,11 @@ r.post('/wakala/s/:slug/order', express.json({ limit: '20kb' }), (req, res) => {
   const kind = b.kind === 'wholesale' ? 'wholesale' : b.kind === 'subscription' ? 'subscription' : 'order';
   const name = clip(b.name, 80), phone = clip(b.phone, 20).replace(/[^\d+ ]/g, '');
   if (name.length < 2 || phone.replace(/\D/g, '').length < 8) return res.status(400).json({ ok: false, error: u.name + ' / ' + u.phone });
+  // LYNE MEDICAL: طلب دراسة (الملف، المشروع، الموعد، المدينة، تقدير الحاسبة)
+  if (b.kind === 'lead' && s.d.theme === 'lyne') {
+    const token = saveLead(s, { name, phone, city: b.city, who: b.who, what: b.what, when: b.when, email: b.email, sim: b.sim, note: b.note, lang: L });
+    return res.json({ ok: true, url: `/wakala/s/${s.slug}/merci/${token}` });
+  }
   // العيادة: طلب موعد (العلاج + النهار + الساعة)، بلا سلة ولا توصيل
   if (b.kind === 'booking' && (s.d.theme === 'clinic' || s.d.theme === 'clinic2')) {
     const p = s.d.products.find(x => x.id === b.service), day = clip(b.day, 10), slot = clip(b.slot, 5), BL = s.d.theme === 'clinic2' ? L : 'ar';
@@ -351,7 +381,7 @@ const { requireRole } = require('../auth');
 const { h, layout, table, csrfInput, redirectMsg } = require('../ui');
 const admin = express.Router();
 admin.use(requireRole('admin'));
-const KIND = { order: 'طلب', wholesale: 'جملة', subscription: 'اشتراك', booking: 'موعد' };
+const KIND = { order: 'طلب', wholesale: 'جملة', subscription: 'اشتراك', booking: 'موعد', lead: 'طلب دراسة' };
 const OST = { new: 'جديد', progress: 'في طور', confirmed: 'تأكد', shipped: 'تصيفط', delivered: 'وصل', returned: 'رجع', cancelled: 'تلغى' };
 admin.get('/:id', (req, res, next) => {
   const s = q.get('SELECT * FROM wakala_stores WHERE id = ?', Number(req.params.id) || 0);
@@ -431,6 +461,8 @@ setTimeout(() => {
       desc: 'تعاونية آيت بوولي، النسخة 3: نفس تصميم النسخة 1، وكل منتج عندو صفحة كاملة: المذاق، شنو كيدير ف الجسم مع الدراسات، المواد والفيتامينات، ولمن كيصلح، ب 8 لغات.', source: 'claude-chat 2026-12-27 (ait-bououlli v3 rich copy)' });
     seedClient(seedDir, setting, setSetting, { file: 'terroir-azilal-v2.json', key: 'wakala_store_terroir_azilal_v2', name: 'تيروار أزيلال (نسخة 2)', city: 'أزيلال',
       desc: 'تيروار أزيلال، النسخة 2: ديزاين «متحف الجوراسي» مستوحى من متحف أزيلال وجيوبارك مكون (الديناصورات، الآثار، طبقات الزمن، خريطة المواقع، مناظر الإقليم). نفس المنتوجات، الأثمنة مؤقتة.', source: 'claude-chat 2026-12-25 (terroir v9)' });
+    seedClient(seedDir, setting, setSetting, { file: 'lyne-medical.json', key: 'wakala_store_lyne_medical', name: 'LYNE MEDICAL', city: 'الدار البيضاء', niche: 'serv',
+      desc: 'LYNE MEDICAL: شريك متكامل كيعاون أطباء الأسنان يحلو ويجهزو ويمولو عياداتهم (9 مراحل). السيت كيجمع طلبات الدراسة، فيه حاسبة الميزانية ومستشار ذكي، ب 3 لغات.', source: 'claude-chat 2027-01-01 (lyne theme)' });
   } catch (e) { console.error('wakala store seed', e.message); }
 }, 7000);
 

@@ -7,7 +7,7 @@ const C = require('./dash-core');
 
 const CONF = { pending: 'جديد', progress: 'قيد المعالجة', confirmed: 'مؤكَّد', cancelled: 'ملغى' };
 const SHIP = { ongoing: 'قيد التوصيل', delivered: 'تم التسليم', returned: 'مرتجع' };
-const KIND = { order: 'طلب', wholesale: 'بيع بالجملة', subscription: 'اشتراك', booking: 'موعد' };
+const KIND = { order: 'طلب', wholesale: 'بيع بالجملة', subscription: 'اشتراك', booking: 'موعد', lead: 'طلب دراسة' };
 // الحالة القديمة اللي كتبان فلوحة الإدارة
 const legacy = (c, s) => s === 'delivered' ? 'delivered' : s === 'returned' ? 'returned' : s === 'ongoing' ? 'shipped' : c === 'cancelled' ? 'cancelled' : c === 'confirmed' ? 'confirmed' : c === 'progress' ? 'progress' : 'new';
 const fromLegacy = o => {
@@ -42,7 +42,7 @@ module.exports = function (r) {
     C.noStore(res);
     if (!c.st) return res.send(C.page(req, c, 'orders', 'الطلبات', '<section class="card"><h1>الطلبات</h1><p class="mute">لم يُنشأ موقعك بعد. ستظهر الطلبات هنا فور إطلاق الموقع.</p></section>'));
     const booking = c.d.theme === 'clinic' || c.d.theme === 'clinic2' || c.d.kind === 'salon' || c.d.kind === 'cars';
-    const word = booking ? 'المواعيد' : 'الطلبات';
+    const word = c.d.theme === 'lyne' ? 'طلبات الدراسة' : booking ? 'المواعيد' : 'الطلبات';
     const per = PERIODS[req.query.t] != null ? req.query.t : '30';
     const s = stats(c.st, PERIODS[per]);
     const f = FILTERS.find(x => x[0] === req.query.f) ? req.query.f : 'all';

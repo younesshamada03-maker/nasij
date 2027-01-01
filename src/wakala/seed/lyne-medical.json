@@ -1,0 +1,3693 @@
+{
+ "v": 2,
+ "theme": "lyne",
+ "slug": "lyne-medical",
+ "langs": [
+  "ar",
+  "fr",
+  "en"
+ ],
+ "mediaDir": "lyne-medical",
+ "brand": {
+  "name": "LYNE MEDICAL",
+  "phone": "+212664411128",
+  "whatsapp": "212664411128",
+  "email": "contact@lynemedical.com",
+  "city": {
+   "ar": "الدار البيضاء، المغرب",
+   "fr": "Casablanca, Maroc",
+   "en": "Casablanca, Morocco"
+  },
+  "instagram": "lynemedical",
+  "founder_ig": "jabiri_hamza",
+  "tiktok": "lyne.medical",
+  "linkedin": "https://www.linkedin.com/company/110399962/",
+  "facebook": "https://www.facebook.com/profile.php?id=100083103682364",
+  "tag": {
+   "ar": "شريكك المتكامل لفتح عيادة الأسنان",
+   "fr": "Votre partenaire clé en main pour cabinets dentaires",
+   "en": "Your turnkey partner for dental practices"
+  }
+ },
+ "ui": {
+  "skip": {
+   "ar": "انتقل إلى المحتوى",
+   "fr": "Aller au contenu",
+   "en": "Skip to content"
+  },
+  "nav": [
+   {
+    "ar": "المراحل",
+    "fr": "Parcours",
+    "en": "Journey"
+   },
+   {
+    "ar": "الميزانية",
+    "fr": "Budget",
+    "en": "Budget"
+   },
+   {
+    "ar": "المعدات",
+    "fr": "Équipements",
+    "en": "Equipment"
+   },
+   {
+    "ar": "التمويل",
+    "fr": "Financement",
+    "en": "Financing"
+   },
+   {
+    "ar": "من نحن",
+    "fr": "À propos",
+    "en": "About"
+   }
+  ],
+  "solutions": {
+   "ar": "الحلول",
+   "fr": "Solutions",
+   "en": "Solutions"
+  },
+  "cta": {
+   "ar": "دراسة مجانية",
+   "fr": "Étude gratuite",
+   "en": "Free study"
+  },
+  "wa": {
+   "ar": "واتساب",
+   "fr": "WhatsApp",
+   "en": "WhatsApp"
+  },
+  "call": {
+   "ar": "اتصل بنا",
+   "fr": "Appeler",
+   "en": "Call us"
+  },
+  "more": {
+   "ar": "اكتشف التفاصيل",
+   "fr": "Voir le détail",
+   "en": "See details"
+  },
+  "back": {
+   "ar": "العودة إلى الرئيسية",
+   "fr": "Retour à l'accueil",
+   "en": "Back to home"
+  },
+  "ph": {
+   "ar": "صورة مؤقتة",
+   "fr": "Photo provisoire",
+   "en": "Temporary photo"
+  },
+  "ill": {
+   "ar": "صورة توضيحية",
+   "fr": "Illustration",
+   "en": "Illustration"
+  },
+  "week": {
+   "ar": "الأسبوع",
+   "fr": "Semaine",
+   "en": "Week"
+  },
+  "dur": {
+   "ar": "المدة",
+   "fr": "Durée",
+   "en": "Duration"
+  },
+  "deliv": {
+   "ar": "ما تستلمه",
+   "fr": "Ce que vous recevez",
+   "en": "What you get"
+  },
+  "step": {
+   "ar": "المرحلة",
+   "fr": "Étape",
+   "en": "Step"
+  },
+  "of9": {
+   "ar": "من 9",
+   "fr": "sur 9",
+   "en": "of 9"
+  },
+  "brands": {
+   "ar": "علامات نعمل معها",
+   "fr": "Marques que nous intégrons",
+   "en": "Brands we integrate"
+  },
+  "drag": {
+   "ar": "اسحب للمقارنة",
+   "fr": "Glissez pour comparer",
+   "en": "Drag to compare"
+  },
+  "before": {
+   "ar": "قبل",
+   "fr": "Avant",
+   "en": "Before"
+  },
+  "after": {
+   "ar": "بعد",
+   "fr": "Après",
+   "en": "After"
+  },
+  "faq_h": {
+   "ar": "أسئلة يطرحها الأطباء قبل البدء",
+   "fr": "Les questions que posent les dentistes avant de se lancer",
+   "en": "Questions dentists ask before they start"
+  },
+  "ft_note": {
+   "ar": "معاينة خاصة أعدّتها الوكالة. الأرقام مأخوذة من LYNE MEDICAL وهي تقديرية؛ كل مشروع يخضع لدراسة خاصة.",
+   "fr": "Aperçu privé préparé par l'agence. Chiffres communiqués par LYNE MEDICAL, à titre indicatif ; chaque projet fait l'objet d'une étude personnalisée.",
+   "en": "Private preview prepared by the agency. Figures provided by LYNE MEDICAL and indicative; every project gets its own study."
+  },
+  "rights": {
+   "ar": "جميع الحقوق محفوظة",
+   "fr": "Tous droits réservés",
+   "en": "All rights reserved"
+  },
+  "menu": {
+   "ar": "القائمة",
+   "fr": "Menu",
+   "en": "Menu"
+  },
+  "close": {
+   "ar": "إغلاق",
+   "fr": "Fermer",
+   "en": "Close"
+  },
+  "mad": {
+   "ar": "درهم",
+   "fr": "DH",
+   "en": "MAD"
+  },
+  "per_m": {
+   "ar": "درهم / شهريًا",
+   "fr": "DH / mois",
+   "en": "MAD / month"
+  }
+ },
+ "hero": {
+  "kicker": {
+   "ar": "من المحل الفارغ إلى أول مريض",
+   "fr": "Du local nu au premier patient",
+   "en": "From bare walls to your first patient"
+  },
+  "h1": {
+   "ar": "نبني عيادة أسنانك\nمن الفكرة إلى الافتتاح",
+   "fr": "Nous construisons votre cabinet\nde l'idée à l'ouverture",
+   "en": "We build your dental practice\nfrom idea to opening day"
+  },
+  "sub": {
+   "ar": "محاور واحد يتكفّل بالمحل والتراخيص والتصميم ثنائي وثلاثي الأبعاد والمعدات والتمويل والتوظيف والتسويق، لتتفرغ أنت للطب.",
+   "fr": "Un seul interlocuteur pour le local, les autorisations, les plans 2D/3D, le matériel, le financement, le recrutement et le marketing. Vous vous concentrez sur la médecine.",
+   "en": "One partner for the premises, permits, 2D/3D plans, equipment, financing, hiring and marketing, so you can focus on dentistry."
+  },
+  "cta2": {
+   "ar": "احسب ميزانيتك في دقيقتين",
+   "fr": "Estimer mon budget en 2 min",
+   "en": "Estimate my budget in 2 min"
+  },
+  "plan": {
+   "ar": "مخطط عيادة بكرسيين: استقبال، انتظار، غرفتا علاج، تعقيم، أشعة، غرفة تقنية",
+   "fr": "Plan d'un cabinet 2 fauteuils : accueil, attente, 2 salles de soins, stérilisation, radiologie, local technique",
+   "en": "Plan of a 2-chair practice: reception, waiting, 2 operatories, sterilisation, X-ray, plant room"
+  },
+  "rooms": [
+   {
+    "ar": "استقبال",
+    "fr": "Accueil",
+    "en": "Reception"
+   },
+   {
+    "ar": "انتظار",
+    "fr": "Attente",
+    "en": "Waiting"
+   },
+   {
+    "ar": "علاج 1",
+    "fr": "Soins 1",
+    "en": "Op 1"
+   },
+   {
+    "ar": "علاج 2",
+    "fr": "Soins 2",
+    "en": "Op 2"
+   },
+   {
+    "ar": "تعقيم",
+    "fr": "Stérilisation",
+    "en": "Sterile"
+   },
+   {
+    "ar": "أشعة",
+    "fr": "Radio",
+    "en": "X-ray"
+   },
+   {
+    "ar": "تقني",
+    "fr": "Technique",
+    "en": "Plant"
+   }
+  ],
+  "live": {
+   "ar": "ورش مباشر",
+   "fr": "Chantier en cours",
+   "en": "Build in progress"
+  },
+  "done": {
+   "ar": "جاهز للافتتاح",
+   "fr": "Prêt à ouvrir",
+   "en": "Ready to open"
+  }
+ },
+ "stats": [
+  {
+   "n": 10,
+   "pre": "+",
+   "suf": "",
+   "l": {
+    "ar": "سنوات من الخبرة",
+    "fr": "ans d'expérience",
+    "en": "years of experience"
+   }
+  },
+  {
+   "n": 50,
+   "pre": "",
+   "suf": "+",
+   "l": {
+    "ar": "عيادة رافقناها",
+    "fr": "cabinets accompagnés",
+    "en": "practices delivered"
+   }
+  },
+  {
+   "n": 25,
+   "pre": "",
+   "suf": "%",
+   "l": {
+    "ar": "توفير متوسط على الكلفة الإجمالية",
+    "fr": "d'économies sur le coût global",
+    "en": "average savings on total cost"
+   }
+  },
+  {
+   "n": 3,
+   "pre": "2–",
+   "suf": "",
+   "l": {
+    "ar": "أشهر حتى الافتتاح",
+    "fr": "mois pour ouvrir",
+    "en": "months to open"
+   }
+  }
+ ],
+ "mani": {
+  "ar": "طبيب الأسنان يتفرغ للطب، ونحن نبني المشروع الذي يحمله.",
+  "fr": "Le dentiste se concentre sur la médecine. Nous construisons l'entreprise qui la porte.",
+  "en": "The dentist focuses on dentistry. We build the business around it."
+ },
+ "entrances": {
+  "h": {
+   "ar": "مدخلان، وشريك واحد",
+   "fr": "Deux entrées, un seul partenaire",
+   "en": "Two doors, one partner"
+  },
+  "items": [
+   {
+    "id": "cab",
+    "img": "site-plan",
+    "href": "ouvrir",
+    "k": {
+     "ar": "حلول العيادات",
+     "fr": "Solutions Cabinet",
+     "en": "Practice solutions"
+    },
+    "t": {
+     "ar": "عيادة أسنان متكاملة من مصدر واحد",
+     "fr": "One Stop Shop – Clinique dentaire",
+     "en": "One-stop shop for dental clinics"
+    },
+    "p": {
+     "ar": "نصمّم عيادات أسنان مربحة ونجهّزها ونطلقها.",
+     "fr": "Nous concevons, structurons et lançons des cabinets dentaires performants.",
+     "en": "We design, structure and launch high-performing dental practices."
+    },
+    "list": [
+     {
+      "ar": "دراسة المشروع وهيكلته",
+      "fr": "Étude & structuration du projet",
+      "en": "Project study & structuring"
+     },
+     {
+      "ar": "التصميم والتهيئة",
+      "fr": "Conception & aménagement",
+      "en": "Design & fit-out"
+     },
+     {
+      "ar": "المعدات ومركز الشراء",
+      "fr": "Équipement & centrale d'achat",
+      "en": "Equipment & purchasing centre"
+     },
+     {
+      "ar": "التمويل والإطلاق",
+      "fr": "Financement & lancement",
+      "en": "Financing & launch"
+     },
+     {
+      "ar": "النمو والتحسين",
+      "fr": "Croissance & optimisation",
+      "en": "Growth & optimisation"
+     }
+    ]
+   },
+   {
+    "id": "b2b",
+    "img": "b2b",
+    "href": "b2b",
+    "k": {
+     "ar": "حلول الشركات",
+     "fr": "Solutions Entreprise",
+     "en": "Business solutions"
+    },
+    "t": {
+     "ar": "تطوير تجاري كخدمة",
+     "fr": "Business Development as a Service",
+     "en": "Business Development as a Service"
+    },
+    "p": {
+     "ar": "نبني مشاريع الصحة وننمّيها على نطاق واسع.",
+     "fr": "Nous construisons et développons des projets santé à grande échelle.",
+     "en": "We build and grow healthcare projects at scale."
+    },
+    "list": [
+     {
+      "ar": "الانتشار في عدة مواقع",
+      "fr": "Déploiement multi-sites",
+      "en": "Multi-site roll-out"
+     },
+     {
+      "ar": "هيكلة الأعمال والعمليات",
+      "fr": "Structuration business & opérations",
+      "en": "Business & operations structuring"
+     },
+     {
+      "ar": "استشارات استراتيجية",
+      "fr": "Conseil stratégique",
+      "en": "Strategy consulting"
+     },
+     {
+      "ar": "تسريع المبيعات",
+      "fr": "Accélération commerciale",
+      "en": "Sales acceleration"
+     },
+     {
+      "ar": "التوسع والأداء",
+      "fr": "Expansion & performance",
+      "en": "Expansion & performance"
+     }
+    ]
+   }
+  ]
+ },
+ "steps": {
+  "h": {
+   "ar": "تسع مراحل، ومحاور واحد",
+   "fr": "Neuf étapes, un seul interlocuteur",
+   "en": "Nine steps, one point of contact"
+  },
+  "p": {
+   "ar": "من اختيار المحل إلى المتابعة بعد الافتتاح. انقر على أي مرحلة لترى ما تستلمه فيها.",
+   "fr": "Du choix du local au suivi post-ouverture. Touchez une étape pour voir ce que vous recevez.",
+   "en": "From choosing the premises to post-opening follow-up. Tap a step to see what you get."
+  },
+  "items": [
+   {
+    "t": {
+     "ar": "اختيار المحل",
+     "fr": "Choix du local",
+     "en": "Premises"
+    },
+    "p": {
+     "ar": "البحث عن موقع استراتيجي واختياره وفق حركة المرضى والمنافسة في الحي.",
+     "fr": "Recherche et sélection de l'emplacement stratégique idéal pour votre cabinet.",
+     "en": "Finding and selecting the right strategic location for your practice."
+    },
+    "d": [
+     {
+      "ar": "معاينة تقنية للمحل: المساحة والمداخل والشبكات الموجودة",
+      "fr": "Relevé technique du local (dimensions, accès, réseaux)",
+      "en": "Technical survey of the unit (size, access, existing networks)"
+     },
+     {
+      "ar": "مقارنة بين المحلات المقترحة",
+      "fr": "Comparatif des locaux proposés",
+      "en": "Comparison of shortlisted units"
+     }
+    ]
+   },
+   {
+    "t": {
+     "ar": "التراخيص الإدارية",
+     "fr": "Autorisations administratives",
+     "en": "Permits"
+    },
+    "p": {
+     "ar": "ترخيص مزاولة المهنة من الهيئة الوطنية لأطباء الأسنان، وملفات الوكالات المعنية.",
+     "fr": "Autorisation d'exercer auprès du CNOM, dossiers AMSSNUR…",
+     "en": "Licence to practise from the national dental council (CNOM) and AMSSNUR files."
+    },
+    "d": [
+     {
+      "ar": "قائمة الوثائق وتسلسلها",
+      "fr": "Liste et séquence des documents",
+      "en": "Document list and sequence"
+     },
+     {
+      "ar": "متابعة الملف حتى القبول",
+      "fr": "Suivi du dossier",
+      "en": "File follow-up"
+     }
+    ]
+   },
+   {
+    "t": {
+     "ar": "الشكل القانوني",
+     "fr": "Forme juridique",
+     "en": "Legal setup"
+    },
+    "p": {
+     "ar": "اختيار الوضع القانوني (SARL أو SA)، والسجل التجاري، والضريبة المهنية، والضمان الاجتماعي، والضريبة على القيمة المضافة.",
+     "fr": "Choix du statut (SARL, SA), RC, Patente, CNSS, TVA.",
+     "en": "Choice of company form (SARL, SA), trade register, business tax, social security, VAT."
+    },
+    "d": [
+     {
+      "ar": "مقارنة الأوضاع القانونية",
+      "fr": "Comparatif des statuts",
+      "en": "Company forms compared"
+     },
+     {
+      "ar": "تسجيل الشركة",
+      "fr": "Immatriculation",
+      "en": "Company registration"
+     }
+    ]
+   },
+   {
+    "t": {
+     "ar": "التصميم والتهيئة",
+     "fr": "Conception & aménagement",
+     "en": "Design & fit-out"
+    },
+    "page": "conception",
+    "p": {
+     "ar": "مخططات ثنائية وثلاثية الأبعاد، وتنسيق الأشغال وتنفيذ تهيئة العيادة.",
+     "fr": "Plans 2D/3D, coordination des travaux et exécution de l'aménagement.",
+     "en": "2D/3D plans, works coordination and delivery of the fit-out."
+    },
+    "d": [
+     {
+      "ar": "مخطط ثنائي الأبعاد ومحاكاة ثلاثية الأبعاد",
+      "fr": "Plans 2D et rendus 3D",
+      "en": "2D plans and 3D renders"
+     },
+     {
+      "ar": "مدير ورش مخصص",
+      "fr": "Maître d'œuvre dédié",
+      "en": "Dedicated site manager"
+     }
+    ]
+   },
+   {
+    "t": {
+     "ar": "معدات الأسنان",
+     "fr": "Matériel dentaire",
+     "en": "Dental equipment"
+    },
+    "page": "equipements",
+    "p": {
+     "ar": "اختيار المعدات واقتناؤها عبر مركز الشراء الخاص بنا.",
+     "fr": "Sélection et acquisition des équipements via notre centrale d'achat.",
+     "en": "Selecting and buying equipment through our purchasing centre."
+    },
+    "d": [
+     {
+      "ar": "مقارنة علامات بلا اتفاق حصري",
+      "fr": "Comparatif multi-marques, sans exclusivité",
+      "en": "Multi-brand comparison, no exclusivity"
+     },
+     {
+      "ar": "أسعار مفاوض عليها",
+      "fr": "Prix négociés",
+      "en": "Negotiated prices"
+     }
+    ]
+   },
+   {
+    "t": {
+     "ar": "التمويل",
+     "fr": "Financement",
+     "en": "Financing"
+    },
+    "page": "financement",
+    "p": {
+     "ar": "خطة العمل، وإعداد الملف، ومرافقتك للحصول على التمويل.",
+     "fr": "Business plan, constitution du dossier et accompagnement jusqu'à l'obtention.",
+     "en": "Business plan, bank file and support until the loan is granted."
+    },
+    "d": [
+     {
+      "ar": "خطة عمل بتوقعات 3 إلى 5 سنوات",
+      "fr": "Business plan prévisionnel 3–5 ans",
+      "en": "3–5 year business plan"
+     },
+     {
+      "ar": "ملف بنكي جاهز",
+      "fr": "Dossier bancaire clé en main",
+      "en": "Ready-to-submit bank file"
+     }
+    ]
+   },
+   {
+    "t": {
+     "ar": "التركيب والتكوين",
+     "fr": "Installation & formation",
+     "en": "Installation & training"
+    },
+    "p": {
+     "ar": "تركيب المعدات وتشغيلها وتكوينك على استعمالها.",
+     "fr": "Mise en place des équipements et formation sur les outils.",
+     "en": "Installing and commissioning the equipment, and training you on it."
+    },
+    "d": [
+     {
+      "ar": "اختبار الضغط لشبكات الشفط والهواء والماء",
+      "fr": "Tests de pression des réseaux",
+      "en": "Pressure tests on suction, air and water"
+     },
+     {
+      "ar": "محضر تسليم",
+      "fr": "Procès-verbal de réception",
+      "en": "Handover report"
+     }
+    ]
+   },
+   {
+    "t": {
+     "ar": "توظيف الفريق",
+     "fr": "Recrutement du personnel",
+     "en": "Hiring"
+    },
+    "p": {
+     "ar": "المساعدة في توظيف مساعدي الأسنان والطاقم الإداري.",
+     "fr": "Aide au recrutement d'assistants dentaires et personnel administratif.",
+     "en": "Help recruiting dental assistants and front-desk staff."
+    },
+    "d": [
+     {
+      "ar": "تحديد المناصب",
+      "fr": "Cadrage des profils",
+      "en": "Role profiles"
+     },
+     {
+      "ar": "مسار الانتقاء",
+      "fr": "Processus de sélection",
+      "en": "Selection process"
+     }
+    ]
+   },
+   {
+    "t": {
+     "ar": "استراتيجية التسويق",
+     "fr": "Stratégie marketing",
+     "en": "Marketing strategy"
+    },
+    "page": "marketing",
+    "p": {
+     "ar": "الهوية البصرية والحضور الرقمي واستقطاب أول المرضى.",
+     "fr": "Identité visuelle, présence digitale et acquisition des premiers patients.",
+     "en": "Brand identity, digital presence and your first patients."
+    },
+    "d": [
+     {
+      "ar": "حساب Google Business وموقع ومواقع تواصل",
+      "fr": "Google My Business, site et réseaux sociaux",
+      "en": "Google Business Profile, website and social media"
+     },
+     {
+      "ar": "حملة الافتتاح",
+      "fr": "Campagne d'inauguration",
+      "en": "Opening campaign"
+     }
+    ]
+   }
+  ]
+ },
+ "why": {
+  "h": {
+   "ar": "لماذا LYNE MEDICAL",
+   "fr": "Pourquoi LYNE MEDICAL",
+   "en": "Why LYNE MEDICAL"
+  },
+  "items": [
+   {
+    "t": {
+     "ar": "محاور واحد",
+     "fr": "Un seul interlocuteur",
+     "en": "One point of contact"
+    },
+    "p": {
+     "ar": "لا تنسيق مرهق بين مقاولين ومورّدين وبنوك. نتكفّل بكل شيء.",
+     "fr": "Fini la coordination complexe entre prestataires. Nous gérons tout.",
+     "en": "No more juggling contractors, suppliers and banks. We handle it all."
+    }
+   },
+   {
+    "t": {
+     "ar": "خبرة خاصة بالأسنان",
+     "fr": "Expertise dentaire",
+     "en": "Dental expertise"
+    },
+    "p": {
+     "ar": "نعرف متطلبات القطاع ومساراته الثلاثة الإلزامية: المريض، والطبيب، والتعقيم.",
+     "fr": "Nous connaissons les exigences du secteur et ses 3 circuits obligatoires : patient, praticien, stérilisation.",
+     "en": "We know the sector's rules, including its 3 mandatory circuits: patient, clinician, sterilisation."
+    }
+   },
+   {
+    "t": {
+     "ar": "استقلال تام",
+     "fr": "Indépendance totale",
+     "en": "Full independence"
+    },
+    "p": {
+     "ar": "لا اتفاق حصري مع أي مورد. توصياتنا موضوعية.",
+     "fr": "Aucun accord exclusif avec les fournisseurs. Nos recommandations sont objectives.",
+     "en": "No exclusive deal with any supplier. Our advice is objective."
+    }
+   },
+   {
+    "t": {
+     "ar": "توفير مضمون",
+     "fr": "Économies garanties",
+     "en": "Real savings"
+    },
+    "p": {
+     "ar": "يوفّر مركز الشراء في المتوسط 25٪ من الكلفة الإجمالية، إضافة إلى وقتك وجهدك.",
+     "fr": "Notre centrale d'achat vous fait économiser en moyenne 25 % sur le coût global, ainsi que votre temps.",
+     "en": "Our purchasing centre saves you 25% on average on total cost, plus your time."
+    }
+   }
+  ]
+ },
+ "sim": {
+  "h": {
+   "ar": "احسب ميزانية عيادتك في دقيقتين",
+   "fr": "Estimez le budget de votre cabinet en 2 minutes",
+   "en": "Estimate your practice budget in 2 minutes"
+  },
+  "p": {
+   "ar": "نطاق تقديري محسوب بأسعار مركز الشراء. اختر، وسترى الميزانية والقسط الشهري فورًا.",
+   "fr": "Une fourchette indicative, calculée avec les prix négociés de la centrale d'achat. Choisissez, le budget et la mensualité s'affichent tout de suite.",
+   "en": "An indicative range based on purchasing-centre prices. Pick your options and see the budget and monthly payment instantly."
+  },
+  "q_type": {
+   "ar": "نوع العيادة",
+   "fr": "Type de cabinet",
+   "en": "Practice type"
+  },
+  "types": [
+   {
+    "id": "gen",
+    "m": 1.0,
+    "l": {
+     "ar": "عامة",
+     "fr": "Généraliste",
+     "en": "General"
+    }
+   },
+   {
+    "id": "spe",
+    "m": 1.12,
+    "l": {
+     "ar": "متخصصة",
+     "fr": "Spécialisé",
+     "en": "Specialist"
+    }
+   },
+   {
+    "id": "pre",
+    "m": 1.25,
+    "l": {
+     "ar": "راقية",
+     "fr": "Premium",
+     "en": "Premium"
+    }
+   }
+  ],
+  "q_chairs": {
+   "ar": "عدد الكراسي",
+   "fr": "Nombre de fauteuils",
+   "en": "Number of chairs"
+  },
+  "chairs": [
+   1,
+   2,
+   3,
+   4
+  ],
+  "next_chair": 0.62,
+  "q_level": {
+   "ar": "مستوى المعدات",
+   "fr": "Niveau d'équipement",
+   "en": "Equipment level"
+  },
+  "levels": [
+   {
+    "id": "eco",
+    "r": [
+     160000,
+     205000
+    ],
+    "l": {
+     "ar": "اقتصادي",
+     "fr": "Économique",
+     "en": "Economy"
+    }
+   },
+   {
+    "id": "std",
+    "r": [
+     198000,
+     253000
+    ],
+    "l": {
+     "ar": "قياسي",
+     "fr": "Standard",
+     "en": "Standard"
+    }
+   },
+   {
+    "id": "pre",
+    "r": [
+     290000,
+     370000
+    ],
+    "l": {
+     "ar": "ممتاز",
+     "fr": "Premium",
+     "en": "Premium"
+    }
+   }
+  ],
+  "q_tech": {
+   "ar": "تقنيات إضافية",
+   "fr": "Technologies souhaitées",
+   "en": "Extra technology"
+  },
+  "techs": [
+   {
+    "id": "scan",
+    "r": [
+     120000,
+     190000
+    ],
+    "l": {
+     "ar": "ماسح داخل الفم",
+     "fr": "Scanner intra-oral",
+     "en": "Intraoral scanner"
+    }
+   },
+   {
+    "id": "cbct",
+    "r": [
+     280000,
+     450000
+    ],
+    "l": {
+     "ar": "أشعة مقطعية CBCT",
+     "fr": "CBCT",
+     "en": "CBCT"
+    }
+   },
+   {
+    "id": "impl",
+    "r": [
+     45000,
+     80000
+    ],
+    "l": {
+     "ar": "زراعة الأسنان",
+     "fr": "Implantologie",
+     "en": "Implantology"
+    }
+   },
+   {
+    "id": "lab",
+    "r": [
+     150000,
+     260000
+    ],
+    "l": {
+     "ar": "مختبر رقمي",
+     "fr": "Digital lab",
+     "en": "Digital lab"
+    }
+   }
+  ],
+  "q_fin": {
+   "ar": "طريقة التمويل",
+   "fr": "Mode de financement",
+   "en": "Financing"
+  },
+  "fins": [
+   {
+    "id": "bank",
+    "rate": 6.3,
+    "years": 7,
+    "l": {
+     "ar": "قرض بنكي · 7 سنوات",
+     "fr": "Crédit bancaire · 7 ans",
+     "en": "Bank loan · 7 years"
+    }
+   },
+   {
+    "id": "intelaka",
+    "rate": 2,
+    "years": 7,
+    "l": {
+     "ar": "برنامج انطلاقة · 2٪",
+     "fr": "Programme Intelaka · 2 %",
+     "en": "Intelaka programme · 2%"
+    }
+   },
+   {
+    "id": "part",
+    "rate": 6.3,
+    "years": 12,
+    "l": {
+     "ar": "بنك تشاركي · 12 سنة",
+     "fr": "Banque participative · 12 ans",
+     "en": "Participative bank · 12 years"
+    }
+   }
+  ],
+  "apport": 0.2,
+  "out_budget": {
+   "ar": "الميزانية التقديرية",
+   "fr": "Budget estimé",
+   "en": "Estimated budget"
+  },
+  "out_month": {
+   "ar": "القسط الشهري التقريبي",
+   "fr": "Mensualité estimée",
+   "en": "Estimated monthly payment"
+  },
+  "out_apport": {
+   "ar": "المساهمة الشخصية (20٪)",
+   "fr": "Apport personnel (20 %)",
+   "en": "Personal contribution (20%)"
+  },
+  "out_note": {
+   "ar": "الميزانية محسّنة بفضل مركز الشراء وأسعارنا المفاوض عليها. القسط محسوب على 80٪ من الحد الأدنى للميزانية.",
+   "fr": "Budget optimisé grâce à notre centrale d'achat et nos prix négociés. Mensualité calculée sur 80 % du bas de fourchette.",
+   "en": "Budget optimised by our purchasing centre and negotiated prices. Payment based on 80% of the low end of the range."
+  },
+  "split": [
+   {
+    "ar": "المعدات",
+    "fr": "Équipements",
+    "en": "Equipment"
+   },
+   {
+    "ar": "التقنيات",
+    "fr": "Technologies",
+    "en": "Technology"
+   },
+   {
+    "ar": "التهيئة والتركيب",
+    "fr": "Aménagement & installation",
+    "en": "Fit-out & installation"
+   }
+  ],
+  "get": {
+   "ar": "أريد الدراسة المفصلة مجانًا",
+   "fr": "Recevoir mon étude détaillée gratuite",
+   "en": "Get my free detailed study"
+  },
+  "gets": [
+   {
+    "ar": "مخطط التجهيز",
+    "fr": "Plan d'équipement",
+    "en": "Equipment plan"
+   },
+   {
+    "ar": "المردودية المتوقعة",
+    "fr": "ROI estimé",
+    "en": "Estimated ROI"
+   },
+   {
+    "ar": "العلامات المقترحة",
+    "fr": "Marques recommandées",
+    "en": "Recommended brands"
+   }
+  ]
+ },
+ "equip": {
+  "h": {
+   "ar": "مركز شراء مستقل لمعدات الأسنان",
+   "fr": "Une centrale d'achat dentaire indépendante",
+   "en": "An independent dental purchasing centre"
+  },
+  "p": {
+   "ar": "نقارن بين العلامات دون أي اتفاق حصري، ونفاوض باسم مجموعة، ثم نتكفّل بالتسليم والتركيب والصيانة.",
+   "fr": "Nous comparons les marques sans aucune exclusivité, négocions en volume, puis gérons livraison, installation et maintenance.",
+   "en": "We compare brands with no exclusivity, negotiate as a group, then handle delivery, installation and maintenance."
+  },
+  "cats": [
+   {
+    "img": "eq-unit",
+    "t": {
+     "ar": "وحدات الأسنان",
+     "fr": "Unités dentaires",
+     "en": "Dental units"
+    },
+    "b": [
+     "Planmeca",
+     "Sirona",
+     "Castellini",
+     "Stern Weber",
+     "Miglionico",
+     "Coxo",
+     "Ajax"
+    ]
+   },
+   {
+    "img": "eq-xray",
+    "t": {
+     "ar": "الأشعة داخل الفم",
+     "fr": "Radiologie intra-orale",
+     "en": "Intraoral X-ray"
+    },
+    "b": [
+     "Dürr Dental",
+     "Castellini",
+     "XLINE",
+     "Vatech",
+     "Runyes",
+     "Eighteeth"
+    ]
+   },
+   {
+    "img": "eq-cbct",
+    "t": {
+     "ar": "التصوير خارج الفم وCBCT",
+     "fr": "Imagerie extra-orale",
+     "en": "Extraoral imaging & CBCT"
+    },
+    "b": [
+     "Planmeca",
+     "Vatech",
+     "Dürr Dental",
+     "XLINE",
+     "Owandy",
+     "LargeV",
+     "MyRay"
+    ]
+   },
+   {
+    "img": "eq-scan",
+    "t": {
+     "ar": "الماسح داخل الفم",
+     "fr": "Scanner intra-oral",
+     "en": "Intraoral scanners"
+    },
+    "b": [
+     "3Shape",
+     "Shining 3D",
+     "Medit",
+     "Runyes",
+     "Eighteeth",
+     "BLZ"
+    ]
+   },
+   {
+    "img": "eq-steri",
+    "t": {
+     "ar": "التعقيم",
+     "fr": "Stérilisation",
+     "en": "Sterilisation"
+    },
+    "b": [
+     "MELAG",
+     "Euronda",
+     "Castellini"
+    ]
+   },
+   {
+    "img": "eq-lab",
+    "t": {
+     "ar": "مختبر الأسنان",
+     "fr": "Laboratoire dentaire",
+     "en": "Dental lab"
+    },
+    "b": [
+     "Sirona",
+     "Imes-icore",
+     "VHF",
+     "DeguDent",
+     "Asiga",
+     "Roland"
+    ]
+   },
+   {
+    "img": "eq-implant",
+    "t": {
+     "ar": "زراعة الأسنان",
+     "fr": "Implantologie",
+     "en": "Implantology"
+    },
+    "b": [
+     "Straumann",
+     "Biotech",
+     "ETK",
+     "MegaGen",
+     "Implant Swiss"
+    ]
+   },
+   {
+    "img": "eq-furniture",
+    "t": {
+     "ar": "الأثاث الطبي",
+     "fr": "Mobilier",
+     "en": "Furniture"
+    },
+    "b": [
+     {
+      "ar": "أثاث حسب الطلب",
+      "fr": "Sur mesure",
+      "en": "Made to measure"
+     }
+    ]
+   }
+  ],
+  "brands": [
+   "Planmeca",
+   "Dentsply Sirona",
+   "Castellini",
+   "Stern Weber",
+   "A-dec",
+   "Dürr Dental",
+   "MELAG",
+   "Euronda",
+   "W&H",
+   "NSK",
+   "Morita",
+   "3Shape",
+   "Shining 3D",
+   "Vatech",
+   "Carestream Dental",
+   "NewTom",
+   "Owandy",
+   "Acteon",
+   "Woodpecker",
+   "Ivoclar",
+   "GC",
+   "VHF",
+   "imes-icore",
+   "XLINE",
+   "COXO",
+   "DTE"
+  ],
+  "proc": [
+   {
+    "ar": "تحليل الاحتياجات",
+    "fr": "Analyse des besoins",
+    "en": "Needs analysis"
+   },
+   {
+    "ar": "توصيات مع مقارنة",
+    "fr": "Recommandations comparées",
+    "en": "Compared recommendations"
+   },
+   {
+    "ar": "التفاوض",
+    "fr": "Négociation",
+    "en": "Negotiation"
+   },
+   {
+    "ar": "التسليم والتركيب",
+    "fr": "Livraison & installation",
+    "en": "Delivery & installation"
+   }
+  ]
+ },
+ "fin": {
+  "h": {
+   "ar": "التمويل لا يجب أن يوقف مشروعك",
+   "fr": "Le financement ne doit pas freiner votre projet",
+   "en": "Financing should not hold your project back"
+  },
+  "p": {
+   "ar": "80٪ من حالات رفض القروض البنكية سببها ملف غير مكتمل. نعدّ الملف معك ونرافقك إلى البنك.",
+   "fr": "80 % des refus bancaires sont liés à un dossier incomplet. Nous montons le dossier avec vous et vous accompagnons à la banque.",
+   "en": "80% of bank refusals come from an incomplete file. We build the file with you and go to the bank with you."
+  },
+  "items": [
+   {
+    "t": {
+     "ar": "برنامج انطلاقة",
+     "fr": "Programme Intelaka",
+     "en": "Intelaka programme"
+    },
+    "n": "2%",
+    "p": {
+     "ar": "قرض بسعر تفضيلي للمقاولين الشباب، مع ضمان يصل إلى 80٪.",
+     "fr": "Crédit à taux préférentiel pour jeunes entrepreneurs, garantie CCG jusqu'à 80 %.",
+     "en": "Preferential-rate loan for young entrepreneurs, with a CCG guarantee of up to 80%."
+    }
+   },
+   {
+    "t": {
+     "ar": "البنك التشاركي",
+     "fr": "Banque participative",
+     "en": "Participative banking"
+    },
+    "n": {
+     "ar": "12 سنة",
+     "fr": "12 ans",
+     "en": "12 yrs"
+    },
+    "p": {
+     "ar": "ملفات تمويل متوافقة مع الصيغ التشاركية، بمدد تصل إلى 12 سنة.",
+     "fr": "Dossiers conformes pour le financement participatif, jusqu'à 12 ans.",
+     "en": "Compliant files for participative financing, up to 12 years."
+    }
+   },
+   {
+    "t": {
+     "ar": "الإيجار مع خيار الشراء",
+     "fr": "Leasing équipements",
+     "en": "Equipment leasing"
+    },
+    "n": {
+     "ar": "0 مساهمة",
+     "fr": "Trésorerie",
+     "en": "Cash kept"
+    },
+    "p": {
+     "ar": "تحافظ على السيولة، مع خصم ضريبي ومعدات من الجيل الأخير.",
+     "fr": "Préservation de la trésorerie, déductibilité fiscale, équipements dernière génération.",
+     "en": "Keeps your cash, tax-deductible, latest-generation equipment."
+    }
+   }
+  ],
+  "ex_h": {
+   "ar": "مثال محاكاة: عيادة نموذجية في الدار البيضاء",
+   "fr": "Exemple de simulation : cabinet type à Casablanca",
+   "en": "Example: a typical practice in Casablanca"
+  },
+  "ex": [
+   [
+    {
+     "ar": "الاستثمار الإجمالي",
+     "fr": "Investissement total",
+     "en": "Total investment"
+    },
+    "800 000"
+   ],
+   [
+    {
+     "ar": "المساهمة الشخصية (20٪)",
+     "fr": "Apport personnel (20 %)",
+     "en": "Personal contribution (20%)"
+    },
+    "160 000"
+   ],
+   [
+    {
+     "ar": "القرض البنكي",
+     "fr": "Crédit bancaire",
+     "en": "Bank loan"
+    },
+    "640 000"
+   ],
+   [
+    {
+     "ar": "القسط الشهري (7 سنوات)",
+     "fr": "Mensualité (7 ans)",
+     "en": "Monthly payment (7 yrs)"
+    },
+    "~9 500"
+   ],
+   [
+    {
+     "ar": "رقم المعاملات الشهري المتوقع",
+     "fr": "CA mensuel estimé",
+     "en": "Estimated monthly revenue"
+    },
+    "80 000 – 120 000"
+   ]
+  ],
+  "kpi": [
+   {
+    "n": "80%",
+    "l": {
+     "ar": "من حالات الرفض سببها ملف ناقص",
+     "fr": "des refus viennent d'un dossier incomplet",
+     "en": "of refusals come from an incomplete file"
+    }
+   },
+   {
+    "n": "98%",
+    "l": {
+     "ar": "نسبة القبول بخطة عمل LYNE MEDICAL",
+     "fr": "d'acceptation avec un BP LYNE MEDICAL",
+     "en": "acceptance with a LYNE MEDICAL business plan"
+    }
+   },
+   {
+    "n": {
+     "ar": "18–24 شهرًا",
+     "fr": "18–24 mois",
+     "en": "18–24 mo"
+    },
+    "l": {
+     "ar": "متوسط عتبة المردودية",
+     "fr": "seuil de rentabilité moyen",
+     "en": "average break-even"
+    }
+   },
+   {
+    "n": {
+     "ar": "4–6",
+     "fr": "4–6",
+     "en": "4–6"
+    },
+    "l": {
+     "ar": "مرضى يوميًا لبلوغ التوازن",
+     "fr": "patients / jour pour l'équilibre",
+     "en": "patients a day to break even"
+    }
+   }
+  ],
+  "tip": {
+   "ar": "نصيحة من الميدان: تجنّب الدفع نقدًا أثناء الأشغال، حتى تتمكن من إثبات مساهمتك الشخصية أمام البنك.",
+   "fr": "Conseil terrain : évitez les paiements en cash pendant l'aménagement, pour pouvoir justifier votre apport personnel auprès de la banque.",
+   "en": "Field tip: avoid cash payments during the fit-out, so you can prove your personal contribution to the bank."
+  },
+  "tip_src": {
+   "ar": "من منشورات حمزة جابري، نونبر 2026",
+   "fr": "Hamza Jabiri sur Instagram, novembre 2026",
+   "en": "Hamza Jabiri on Instagram, November 2026"
+  }
+ },
+ "ba": {
+  "h": {
+   "ar": "من الورش إلى العيادة المسلَّمة",
+   "fr": "Du chantier au cabinet livré",
+   "en": "From building site to finished practice"
+  },
+  "p": {
+   "ar": "هكذا يتحوّل المحل الخام إلى عيادة جاهزة لاستقبال المرضى.",
+   "fr": "Voici comment un local brut devient un cabinet prêt à recevoir ses patients.",
+   "en": "This is how a bare unit becomes a practice ready for patients."
+  },
+  "pairs": [
+   {
+    "before": "site-plan",
+    "after": "equip-hall",
+    "ph": true,
+    "t": {
+     "ar": "الورش وتركيب المعدات",
+     "fr": "Chantier et installation",
+     "en": "Works and installation"
+    }
+   },
+   {
+    "before": "design-3d",
+    "after": "eq-unit",
+    "ph": true,
+    "t": {
+     "ar": "من المخطط ثلاثي الأبعاد إلى غرفة العلاج",
+     "fr": "Du rendu 3D à la salle de soins",
+     "en": "From 3D render to operatory"
+    }
+   }
+  ],
+  "note": {
+   "ar": "ستُستبدل هذه الصور بفيديوهات ورش حقيقي أنجزته LYNE MEDICAL (من الأشغال الخام إلى كرسي Runyes).",
+   "fr": "Ces visuels seront remplacés par les vidéos d'un vrai chantier LYNE MEDICAL (du gros œuvre au fauteuil Runyes).",
+   "en": "These visuals will be replaced with videos of a real LYNE MEDICAL build (from bare works to the Runyes chair)."
+  }
+ },
+ "proof": {
+  "h": {
+   "ar": "حاضرون في الميدان",
+   "fr": "Sur le terrain",
+   "en": "On the ground"
+  },
+  "items": [
+   {
+    "d": {
+     "ar": "يوليوز 2026",
+     "fr": "Juillet 2026",
+     "en": "July 2026"
+    },
+    "t": {
+     "ar": "افتتاح Pure Dental Center",
+     "fr": "Ouverture de Pure Dental Center",
+     "en": "Pure Dental Center opens"
+    },
+    "p": {
+     "ar": "رافقنا الدكتور أحمد ابن الخياط في افتتاح عيادته @pure.dentalcenter.",
+     "fr": "Nous avons accompagné le Dr Ahmed Ibn Lkhayat pour l'ouverture de @pure.dentalcenter.",
+     "en": "We supported Dr Ahmed Ibn Lkhayat through the opening of @pure.dentalcenter."
+    }
+   },
+   {
+    "d": {
+     "ar": "ماي 2026",
+     "fr": "Mai 2026",
+     "en": "May 2026"
+    },
+    "t": {
+     "ar": "معرض Morocco Dental Expo",
+     "fr": "Morocco Dental Expo",
+     "en": "Morocco Dental Expo"
+    },
+    "p": {
+     "ar": "رواق D9c: لقاءات مع أطباء شباب يكتشفون طريقة جديدة لفتح عياداتهم.",
+     "fr": "Stand D9c : de jeunes dentistes ont découvert une nouvelle façon d'ouvrir leur cabinet.",
+     "en": "Stand D9c: young dentists discovered a new way to open their practice."
+    }
+   },
+   {
+    "d": {
+     "ar": "أبريل 2026",
+     "fr": "Avril 2026",
+     "en": "April 2026"
+    },
+    "t": {
+     "ar": "GITEX Africa · Morocco 300",
+     "fr": "GITEX Africa · Morocco 300",
+     "en": "GITEX Africa · Morocco 300"
+    },
+    "p": {
+     "ar": "اختيرت LYNE MEDICAL ضمن Morocco 300 للمشاركة في GITEX Africa.",
+     "fr": "LYNE MEDICAL sélectionnée parmi les Morocco 300 pour GITEX Africa.",
+     "en": "LYNE MEDICAL was selected among the Morocco 300 for GITEX Africa."
+    }
+   },
+   {
+    "d": {
+     "ar": "أبريل 2026",
+     "fr": "Avril 2026",
+     "en": "April 2026"
+    },
+    "t": {
+     "ar": "حوار مع LE MATIN بشراكة مع APEBI",
+     "fr": "Interview LE MATIN × APEBI",
+     "en": "LE MATIN × APEBI interview"
+    },
+    "p": {
+     "ar": "حوار مع حمزة جابري، المؤسس والرئيس التنفيذي.",
+     "fr": "Entretien avec Hamza Jabiri, fondateur et CEO.",
+     "en": "Interview with founder and CEO Hamza Jabiri."
+    }
+   }
+  ],
+  "reel": {
+   "n": "58 800",
+   "l": {
+    "ar": "مشاهدة لفيديو «قصة طبيب فتح عيادته: أخطاء يجب تجنبها»",
+    "fr": "vues sur « Histoire d'un dentiste qui a ouvert son cabinet : erreurs à éviter »",
+    "en": "views on “A dentist who opened his practice: mistakes to avoid”"
+   }
+  }
+ },
+ "founder": {
+  "img": "founder",
+  "name": "Hamza Jabiri",
+  "role": {
+   "ar": "المؤسس والرئيس التنفيذي",
+   "fr": "Fondateur & CEO",
+   "en": "Founder & CEO"
+  },
+  "h": {
+   "ar": "من قاد المبيعات في شركات متعددة الجنسيات، إلى بناء العيادات",
+   "fr": "Des multinationales à la construction de cabinets",
+   "en": "From multinational sales leadership to building practices"
+  },
+  "p": [
+   {
+    "ar": "أكثر من 10 سنوات في تطوير الأعمال داخل شركات متعددة الجنسيات في قطاعات المعلوميات وإنترنت الأشياء والمعدات الطبية، وأكثر من 10 ملايين دولار من رقم المعاملات المحقق.",
+    "fr": "Plus de 10 ans de développement commercial au sein de multinationales IT, IoT et médicales, et plus de 10 millions de dollars de chiffre d'affaires généré.",
+    "en": "Over 10 years of business development inside multinationals in IT, IoT and medical devices, and more than $10M in revenue generated."
+   },
+   {
+    "ar": "أسّس LYNE MEDICAL ليعيد تعريف طريقة إنشاء عيادات الأسنان في إفريقيا وهيكلتها وتطويرها.",
+    "fr": "Il fonde LYNE MEDICAL pour redéfinir la façon dont les cabinets dentaires sont créés, structurés et développés en Afrique.",
+    "en": "He founded LYNE MEDICAL to redefine how dental practices are created, structured and grown in Africa."
+   }
+  ],
+  "q": {
+   "ar": "«الأسوأ أن أربح، والأفضل أن أربح كثيرًا.»",
+   "fr": "« Worst case, I win. Best case, I win big. »",
+   "en": "“Worst case, I win. Best case, I win big.”"
+  },
+  "pillars": [
+   {
+    "ar": "البنية التحتية والمعدات",
+    "fr": "Infrastructure & équipement",
+    "en": "Infrastructure & equipment"
+   },
+   {
+    "ar": "هيكلة الأعمال",
+    "fr": "Structuration business",
+    "en": "Business structuring"
+   },
+   {
+    "ar": "النمو والتوسع",
+    "fr": "Croissance & expansion",
+    "en": "Growth & expansion"
+   }
+  ]
+ },
+ "faq": [
+  {
+   "q": {
+    "ar": "كم يستغرق فتح عيادة؟",
+    "fr": "Combien de temps faut-il pour ouvrir un cabinet ?",
+    "en": "How long does it take to open a practice?"
+   },
+   "a": {
+    "ar": "نعمل عادة على شهرين إلى ثلاثة أشهر بعد تحديد المحل. المدة الفعلية تتوقف على التراخيص والأشغال، ونسلّمك جدولًا مفصلًا منذ أول لقاء.",
+    "fr": "Nous visons 2 à 3 mois une fois le local choisi. Le délai réel dépend des autorisations et des travaux : nous établissons un planning détaillé dès le cadrage.",
+    "en": "We aim for 2–3 months once the premises are chosen. The actual timing depends on permits and works; you get a detailed schedule from the first meeting."
+   }
+  },
+  {
+   "q": {
+    "ar": "كم تكلّف عيادة أسنان؟",
+    "fr": "Quel budget pour un cabinet dentaire ?",
+    "en": "What does a dental practice cost?"
+   },
+   "a": {
+    "ar": "تتراوح ميزانية التهيئة بين 175 000 و345 000 درهم دون احتساب الضريبة لعيادة من 80 إلى 120 م² بكرسيين أو ثلاثة. المعدات وحدها بين 400 000 و600 000 درهم. جرّب الحاسبة أعلاه لحالتك.",
+    "fr": "Pour 80–120 m² et 2–3 fauteuils, l'aménagement se situe entre 175 000 et 345 000 DH HT, les équipements entre 400 000 et 600 000 DH. Utilisez le simulateur pour votre cas.",
+    "en": "For 80–120 m² and 2–3 chairs, the fit-out runs 175,000–345,000 MAD excl. VAT and equipment 400,000–600,000 MAD. Use the simulator for your case."
+   }
+  },
+  {
+   "q": {
+    "ar": "هل ترافقونني في الحصول على القرض؟",
+    "fr": "Accompagnez-vous le financement ?",
+    "en": "Do you help with financing?"
+   },
+   "a": {
+    "ar": "نعم. نعد خطة العمل والملف البنكي ونرافقك إلى المواعيد، سواء عبر برنامج انطلاقة أو البنك التشاركي أو الإيجار مع خيار الشراء.",
+    "fr": "Oui. Business plan, dossier bancaire et accompagnement aux rendez-vous : Intelaka, banque participative ou leasing.",
+    "en": "Yes. Business plan, bank file and support at meetings: Intelaka, participative banking or leasing."
+   }
+  },
+  {
+   "q": {
+    "ar": "هل أنتم مرتبطون بعلامة معدات معينة؟",
+    "fr": "Êtes-vous liés à une marque ?",
+    "en": "Are you tied to a brand?"
+   },
+   "a": {
+    "ar": "لا. ليس لدينا أي اتفاق حصري، ونقترح العلامات حسب تخصصك وحجم نشاطك وميزانيتك.",
+    "fr": "Non. Aucun accord exclusif : nous proposons les marques selon votre positionnement, votre volume et votre budget.",
+    "en": "No. We have no exclusive deal and recommend brands based on your positioning, volume and budget."
+   }
+  },
+  {
+   "q": {
+    "ar": "هل تتكفلون بالتراخيص؟",
+    "fr": "Gérez-vous les autorisations ?",
+    "en": "Do you handle permits?"
+   },
+   "a": {
+    "ar": "نوجّهك في المسطرة والشروط المسبقة وتسلسل الوثائق المطلوبة، ونتابع الملف معك.",
+    "fr": "Nous vous orientons sur le processus, les prérequis et la séquence documentaire, et suivons le dossier avec vous.",
+    "en": "We guide you through the process, prerequisites and document sequence, and follow the file with you."
+   }
+  },
+  {
+   "q": {
+    "ar": "هل تعملون مع العيادات الموجودة؟",
+    "fr": "Travaillez-vous avec des cabinets existants ?",
+    "en": "Do you work with existing practices?"
+   },
+   "a": {
+    "ar": "نعم: إضافة كراسي، أو تخصص جديد، أو تحسين التدفقات والمردودية بعد الافتتاح.",
+    "fr": "Oui : ajout de fauteuils, nouvelle spécialité, optimisation des flux et de la rentabilité.",
+    "en": "Yes: adding chairs, a new specialty, or improving flow and profitability after opening."
+   }
+  },
+  {
+   "q": {
+    "ar": "هل تعملون خارج المغرب؟",
+    "fr": "Intervenez-vous hors du Maroc ?",
+    "en": "Do you work outside Morocco?"
+   },
+   "a": {
+    "ar": "نشاطنا الرئيسي في المغرب، ونتوسع نحو إفريقيا بشراكات دولية.",
+    "fr": "Notre activité principale est au Maroc, avec une expansion vers l'Afrique et des partenariats internationaux.",
+    "en": "Our main activity is in Morocco, expanding across Africa with international partners."
+   }
+  },
+  {
+   "q": {
+    "ar": "ماذا أحضّر قبل الاتصال بكم؟",
+    "fr": "Que préparer avant de vous contacter ?",
+    "en": "What should I prepare before contacting you?"
+   },
+   "a": {
+    "ar": "ملخص مشروعك، وميزانيتك التقريبية، والموعد الذي تستهدفه، وأهم القيود. هذا يسرّع الدراسة.",
+    "fr": "Un résumé du projet, le budget indicatif, le calendrier cible et vos contraintes principales.",
+    "en": "A short project summary, your rough budget, target timeline and main constraints."
+   }
+  }
+ ],
+ "lead": {
+  "h": {
+   "ar": "احصل على دراسة مشروعك مجانًا",
+   "fr": "Recevez l'étude de votre projet gratuitement",
+   "en": "Get your project study for free"
+  },
+  "p": {
+   "ar": "ثلاث خطوات قصيرة. نرد عليك خلال 48 ساعة بخطة أولى: المعدات، والميزانية، والجدول الزمني.",
+   "fr": "Trois étapes courtes. Nous revenons vers vous sous 48 h avec un premier plan : équipements, budget, planning.",
+   "en": "Three short steps. We get back to you within 48 hours with a first plan: equipment, budget, timeline."
+  },
+  "s1": {
+   "ar": "من أنت؟",
+   "fr": "Vous êtes…",
+   "en": "You are…"
+  },
+  "who": [
+   {
+    "ar": "طبيب أسنان حديث التخرج",
+    "fr": "Jeune dentiste",
+    "en": "Newly qualified dentist"
+   },
+   {
+    "ar": "طبيب لديه عيادة",
+    "fr": "Dentiste installé",
+    "en": "Practising dentist"
+   },
+   {
+    "ar": "مستثمر في الصحة",
+    "fr": "Investisseur santé",
+    "en": "Healthcare investor"
+   },
+   {
+    "ar": "مختبر أسنان",
+    "fr": "Laboratoire dentaire",
+    "en": "Dental lab"
+   },
+   {
+    "ar": "شركة معدات طبية",
+    "fr": "Entreprise MedTech",
+    "en": "MedTech company"
+   }
+  ],
+  "s2": {
+   "ar": "مشروعك",
+   "fr": "Votre projet",
+   "en": "Your project"
+  },
+  "what": [
+   {
+    "ar": "فتح عيادة",
+    "fr": "Ouvrir un cabinet",
+    "en": "Open a practice"
+   },
+   {
+    "ar": "تجهيز أو تجديد المعدات",
+    "fr": "Équiper / renouveler",
+    "en": "Equip / upgrade"
+   },
+   {
+    "ar": "تمويل المشروع",
+    "fr": "Financer le projet",
+    "en": "Finance the project"
+   },
+   {
+    "ar": "توسيع عيادتي",
+    "fr": "Étendre mon cabinet",
+    "en": "Expand my practice"
+   },
+   {
+    "ar": "مختبر أسنان",
+    "fr": "Laboratoire",
+    "en": "Dental lab"
+   },
+   {
+    "ar": "السياحة العلاجية",
+    "fr": "Tourisme médical",
+    "en": "Medical tourism"
+   },
+   {
+    "ar": "حلول الشركات",
+    "fr": "Solutions entreprise",
+    "en": "Business solutions"
+   }
+  ],
+  "when": {
+   "ar": "متى تريد الانطلاق؟",
+   "fr": "Quand voulez-vous démarrer ?",
+   "en": "When do you want to start?"
+  },
+  "whens": [
+   {
+    "ar": "خلال 3 أشهر",
+    "fr": "Sous 3 mois",
+    "en": "Within 3 months"
+   },
+   {
+    "ar": "3 إلى 6 أشهر",
+    "fr": "3 à 6 mois",
+    "en": "3–6 months"
+   },
+   {
+    "ar": "6 إلى 12 شهرًا",
+    "fr": "6 à 12 mois",
+    "en": "6–12 months"
+   },
+   {
+    "ar": "لم أحدد بعد",
+    "fr": "Pas encore décidé",
+    "en": "Not decided yet"
+   }
+  ],
+  "city": {
+   "ar": "المدينة",
+   "fr": "Ville",
+   "en": "City"
+  },
+  "s3": {
+   "ar": "كيف نتواصل معك؟",
+   "fr": "Comment vous joindre ?",
+   "en": "How can we reach you?"
+  },
+  "name": {
+   "ar": "الاسم الكامل",
+   "fr": "Nom complet",
+   "en": "Full name"
+  },
+  "phone": {
+   "ar": "رقم الهاتف (واتساب)",
+   "fr": "Téléphone (WhatsApp)",
+   "en": "Phone (WhatsApp)"
+  },
+  "email": {
+   "ar": "البريد الإلكتروني (اختياري)",
+   "fr": "E-mail (facultatif)",
+   "en": "Email (optional)"
+  },
+  "msg": {
+   "ar": "حدّثنا عن مشروعك (اختياري)",
+   "fr": "Parlez-nous de votre projet (facultatif)",
+   "en": "Tell us about your project (optional)"
+  },
+  "next": {
+   "ar": "التالي",
+   "fr": "Suivant",
+   "en": "Next"
+  },
+  "prev": {
+   "ar": "رجوع",
+   "fr": "Retour",
+   "en": "Back"
+  },
+  "send": {
+   "ar": "أرسل طلب الدراسة",
+   "fr": "Envoyer ma demande",
+   "en": "Send my request"
+  },
+  "simq": {
+   "ar": "تقدير الحاسبة مرفق بطلبك",
+   "fr": "Votre estimation du simulateur est jointe",
+   "en": "Your simulator estimate is attached"
+  },
+  "e_pick": {
+   "ar": "اختر خيارًا",
+   "fr": "Choisissez une option",
+   "en": "Pick an option"
+  },
+  "e_name": {
+   "ar": "اكتب اسمك",
+   "fr": "Indiquez votre nom",
+   "en": "Enter your name"
+  },
+  "e_phone": {
+   "ar": "اكتب رقمًا صحيحًا",
+   "fr": "Numéro invalide",
+   "en": "Enter a valid number"
+  },
+  "e_net": {
+   "ar": "تعذّر الإرسال، أعد المحاولة أو راسلنا على واتساب",
+   "fr": "Envoi impossible, réessayez ou écrivez-nous sur WhatsApp",
+   "en": "Could not send, try again or message us on WhatsApp"
+  },
+  "or": {
+   "ar": "أو راسلنا مباشرة على واتساب",
+   "fr": "Ou écrivez-nous directement sur WhatsApp",
+   "en": "Or message us directly on WhatsApp"
+  },
+  "privacy": {
+   "ar": "نستعمل بياناتك فقط للرد على طلبك.",
+   "fr": "Vos données servent uniquement à répondre à votre demande.",
+   "en": "Your details are used only to answer your request."
+  },
+  "ok_h": {
+   "ar": "وصلنا طلبك",
+   "fr": "Demande bien reçue",
+   "en": "Request received"
+  },
+  "ok_p": {
+   "ar": "سيتصل بك أحد خبراء LYNE MEDICAL خلال 48 ساعة لتحديد موعد التشخيص.",
+   "fr": "Un expert LYNE MEDICAL vous contacte sous 48 h pour fixer votre diagnostic.",
+   "en": "A LYNE MEDICAL expert will contact you within 48 hours to schedule your diagnosis."
+  },
+  "ok_next": [
+   {
+    "ar": "نقرأ مشروعك ونحضّر أسئلة التشخيص",
+    "fr": "Nous lisons votre projet et préparons le diagnostic",
+    "en": "We read your project and prepare the diagnosis"
+   },
+   {
+    "ar": "مكالمة لتحديد أولوياتك وقيودك",
+    "fr": "Un appel pour cadrer priorités et contraintes",
+    "en": "A call to frame your priorities and constraints"
+   },
+   {
+    "ar": "خطة أولى: المعدات والميزانية والجدول",
+    "fr": "Un premier plan : équipements, budget, planning",
+    "en": "A first plan: equipment, budget, timeline"
+   }
+  ],
+  "ok_wa": {
+   "ar": "أسرع؟ راسلنا على واتساب",
+   "fr": "Plus rapide ? Écrivez-nous sur WhatsApp",
+   "en": "Faster? Message us on WhatsApp"
+  },
+  "wa_text": {
+   "ar": "السلام عليكم، أريد فتح عيادة أسنان أو تطويرها.",
+   "fr": "Bonjour, je souhaite ouvrir ou développer mon cabinet dentaire.",
+   "en": "Hello, I would like to open or grow my dental practice."
+  }
+ },
+ "ai": {
+  "on": true,
+  "model": "claude-haiku-5-5",
+  "name": {
+   "ar": "مستشار LYNE الذكي",
+   "fr": "Conseiller IA LYNE",
+   "en": "LYNE AI advisor"
+  },
+  "h": {
+   "ar": "اسأل مستشارنا الذكي قبل أي خطوة",
+   "fr": "Posez vos questions à notre conseiller IA",
+   "en": "Ask our AI advisor before you take a step"
+  },
+  "p": {
+   "ar": "يجيبك فورًا عن الميزانية والتمويل والتراخيص والمعدات، بالأرقام التي نعمل بها، ثم يحوّلك إلى خبير عندما تكون جاهزًا.",
+   "fr": "Réponses immédiates sur le budget, le financement, les autorisations et le matériel, avec nos chiffres de terrain. Puis un expert prend le relais quand vous êtes prêt.",
+   "en": "Instant answers on budget, financing, permits and equipment, using our field numbers. An expert takes over when you are ready."
+  },
+  "hello": {
+   "ar": "مرحبًا، أنا مستشار LYNE MEDICAL. أخبرني عن مشروعك: هل تفتح عيادة جديدة، أم تجهّز عيادة قائمة؟",
+   "fr": "Bonjour, je suis le conseiller LYNE MEDICAL. Parlez-moi de votre projet : ouverture d'un nouveau cabinet ou équipement d'un cabinet existant ?",
+   "en": "Hi, I am the LYNE MEDICAL advisor. Tell me about your project: opening a new practice or equipping an existing one?"
+  },
+  "chips": [
+   {
+    "ar": "كم تكلّف عيادة بكرسيين؟",
+    "fr": "Quel budget pour 2 fauteuils ?",
+    "en": "Budget for 2 chairs?"
+   },
+   {
+    "ar": "كيف أحصل على قرض انطلاقة؟",
+    "fr": "Comment obtenir Intelaka ?",
+    "en": "How do I get Intelaka?"
+   },
+   {
+    "ar": "ما المساحة التي أحتاجها؟",
+    "fr": "Quelle surface me faut-il ?",
+    "en": "How much space do I need?"
+   },
+   {
+    "ar": "كم يستغرق الافتتاح؟",
+    "fr": "En combien de temps j'ouvre ?",
+    "en": "How fast can I open?"
+   }
+  ],
+  "ph": {
+   "ar": "اكتب سؤالك…",
+   "fr": "Écrivez votre question…",
+   "en": "Type your question…"
+  },
+  "send": {
+   "ar": "إرسال",
+   "fr": "Envoyer",
+   "en": "Send"
+  },
+  "open": {
+   "ar": "المستشار الذكي",
+   "fr": "Conseiller IA",
+   "en": "AI advisor"
+  },
+  "note": {
+   "ar": "مساعد آلي. أجوبته تقديرية، ويؤكدها خبير من الفريق.",
+   "fr": "Assistant automatique. Réponses indicatives, confirmées par un expert de l'équipe.",
+   "en": "Automated assistant. Answers are indicative and confirmed by a team expert."
+  },
+  "handoff": {
+   "ar": "هل تريد أن يتصل بك خبير؟ اترك اسمك ورقمك هنا.",
+   "fr": "Souhaitez-vous qu'un expert vous rappelle ? Laissez votre nom et numéro ici.",
+   "en": "Want an expert to call you? Leave your name and number here."
+  },
+  "lead_ok": {
+   "ar": "شكرًا، سجّلنا طلبك وسيتصل بك خبير خلال 48 ساعة.",
+   "fr": "Merci, votre demande est enregistrée. Un expert vous rappelle sous 48 h.",
+   "en": "Thank you, your request is saved. An expert will call you within 48 hours."
+  },
+  "kb": [
+   {
+    "k": [
+     "ميزاني",
+     "كلف",
+     "ثمن",
+     "سعر",
+     "budget",
+     "coût",
+     "cout",
+     "prix",
+     "cost",
+     "price",
+     "combien"
+    ],
+    "a": {
+     "ar": "لعيادة من 80 إلى 120 م² بكرسيين أو ثلاثة، تتراوح التهيئة بين 175 000 و345 000 درهم دون احتساب الضريبة، والمعدات بين 400 000 و600 000 درهم. كرسي واحد بمستوى قياسي يبدأ من 198 000 إلى 253 000 درهم. استعمل الحاسبة في الصفحة لحالتك بالضبط.",
+     "fr": "Pour 80–120 m² et 2–3 fauteuils : aménagement 175 000–345 000 DH HT, équipements 400 000–600 000 DH. Un fauteuil niveau standard démarre à 198 000–253 000 DH. Le simulateur de la page calcule votre cas.",
+     "en": "For 80–120 m² and 2–3 chairs: fit-out 175,000–345,000 MAD excl. VAT, equipment 400,000–600,000 MAD. One standard chair starts at 198,000–253,000 MAD. The simulator on the page computes your case."
+    }
+   },
+   {
+    "k": [
+     "انطلاقة",
+     "قرض",
+     "تمويل",
+     "بنك",
+     "intelaka",
+     "crédit",
+     "credit",
+     "financ",
+     "banque",
+     "loan",
+     "bank",
+     "leasing"
+    ],
+    "a": {
+     "ar": "ثلاثة حلول: برنامج انطلاقة بسعر 2٪ وضمان يصل إلى 80٪، أو البنك التشاركي حتى 12 سنة، أو الإيجار مع خيار الشراء. مثال: استثمار 800 000 درهم، مساهمة 160 000، وقسط قرابة 9 500 درهم شهريًا على 7 سنوات.",
+     "fr": "Trois voies : Intelaka à 2 % avec garantie CCG jusqu'à 80 %, banque participative jusqu'à 12 ans, ou leasing. Exemple : 800 000 DH investis, 160 000 DH d'apport, environ 9 500 DH/mois sur 7 ans.",
+     "en": "Three routes: Intelaka at 2% with up to 80% CCG guarantee, participative banking up to 12 years, or leasing. Example: 800,000 MAD invested, 160,000 MAD contribution, about 9,500 MAD/month over 7 years."
+    }
+   },
+   {
+    "k": [
+     "مساح",
+     "م²",
+     "متر",
+     "surface",
+     "m²",
+     "m2",
+     "space",
+     "size",
+     "local"
+    ],
+    "a": {
+     "ar": "نوصي بـ15 إلى 20 م² لكل غرفة علاج، و8 إلى 12 م² للاستقبال، و10 إلى 15 م² للانتظار، و6 إلى 10 م² للتعقيم، و4 إلى 8 م² للأشعة، و4 إلى 6 م² للغرفة التقنية. عيادة بكرسيين أو ثلاثة تحتاج عادة من 80 إلى 120 م².",
+     "fr": "Comptez 15–20 m² par salle de soins, 8–12 m² d'accueil, 10–15 m² d'attente, 6–10 m² de stérilisation, 4–8 m² de radiologie et 4–6 m² de local technique. Un cabinet 2–3 fauteuils fait en général 80–120 m².",
+     "en": "Plan 15–20 m² per operatory, 8–12 m² reception, 10–15 m² waiting, 6–10 m² sterilisation, 4–8 m² X-ray and 4–6 m² plant room. A 2–3 chair practice is usually 80–120 m²."
+    }
+   },
+   {
+    "k": [
+     "مدة",
+     "وقت",
+     "متى",
+     "شهر",
+     "délai",
+     "delai",
+     "temps",
+     "mois",
+     "quand",
+     "long",
+     "fast",
+     "time",
+     "month"
+    ],
+    "a": {
+     "ar": "نستهدف شهرين إلى ثلاثة أشهر بعد اختيار المحل: أربعة أسابيع للتصميم، وحوالي 12 أسبوعًا للأشغال والتركيب والتسليم، بالتوازي مع التراخيص والتمويل.",
+     "fr": "Nous visons 2 à 3 mois après le choix du local : 4 semaines de conception, environ 12 semaines de travaux, installation et réception, en parallèle des autorisations et du financement.",
+     "en": "We aim for 2–3 months after choosing the premises: 4 weeks of design, about 12 weeks of works, installation and handover, in parallel with permits and financing."
+    }
+   },
+   {
+    "k": [
+     "ترخيص",
+     "رخص",
+     "هيئة",
+     "autoris",
+     "cnom",
+     "permis",
+     "permit",
+     "licen"
+    ],
+    "a": {
+     "ar": "المرحلة الثانية تشمل ترخيص مزاولة المهنة من الهيئة الوطنية لأطباء الأسنان وملفات الوكالات المعنية. نعطيك قائمة الوثائق وتسلسلها، ونتابع الملف معك.",
+     "fr": "L'étape 2 couvre l'autorisation d'exercer auprès du CNOM et les dossiers associés. Nous vous donnons la liste et la séquence des documents et suivons le dossier.",
+     "en": "Step 2 covers the licence to practise from the CNOM and related files. We give you the document list and sequence and follow the file with you."
+    }
+   },
+   {
+    "k": [
+     "معد",
+     "كرسي",
+     "جهاز",
+     "علام",
+     "matériel",
+     "materiel",
+     "fauteuil",
+     "marque",
+     "scanner",
+     "cbct",
+     "equipment",
+     "chair",
+     "brand"
+    ],
+    "a": {
+     "ar": "مركز الشراء لدينا مستقل ولا يرتبط بأي علامة: Planmeca وSirona وCastellini وStern Weber للكراسي، وMELAG وEuronda للتعقيم، و3Shape وMedit وShining 3D للماسحات. التوفير المتوسط 25٪.",
+     "fr": "Notre centrale est indépendante : Planmeca, Sirona, Castellini, Stern Weber pour les units, MELAG et Euronda pour la stérilisation, 3Shape, Medit, Shining 3D pour les scanners. 25 % d'économies en moyenne.",
+     "en": "Our purchasing centre is independent: Planmeca, Sirona, Castellini, Stern Weber for units, MELAG and Euronda for sterilisation, 3Shape, Medit, Shining 3D for scanners. 25% average savings."
+    }
+   }
+  ],
+  "fallback": {
+   "ar": "سؤال مهم. أفضل من يجيبك عنه خبير من فريقنا: اترك اسمك ورقمك وسنتصل بك خلال 48 ساعة، أو راسلنا على واتساب.",
+   "fr": "Bonne question. Un expert de l'équipe y répondra au mieux : laissez votre nom et numéro, nous vous rappelons sous 48 h, ou écrivez-nous sur WhatsApp.",
+   "en": "Good question. A team expert is best placed to answer: leave your name and number and we will call within 48 hours, or message us on WhatsApp."
+  }
+ },
+ "pages": [
+  {
+   "id": "ouvrir",
+   "img": "site-plan",
+   "kicker": {
+    "ar": "مرافقة شاملة 360°",
+    "fr": "Accompagnement 360°",
+    "en": "360° support"
+   },
+   "title": {
+    "ar": "فتح عيادة أسنان",
+    "fr": "Ouvrir un cabinet dentaire",
+    "en": "Open a dental practice"
+   },
+   "lead": {
+    "ar": "من الفكرة إلى الافتتاح: مرافقة كاملة لإنشاء عيادة مربحة.",
+    "fr": "De l'idée à l'ouverture : un accompagnement complet pour créer un cabinet rentable.",
+    "en": "From idea to opening: complete support to create a profitable practice."
+   },
+   "sections": [
+    {
+     "type": "stats9"
+    },
+    {
+     "type": "steps9"
+    },
+    {
+     "type": "why"
+    },
+    {
+     "type": "sim"
+    }
+   ],
+   "cta": null
+  },
+  {
+   "id": "conception",
+   "img": "design-3d",
+   "kicker": {
+    "ar": "المرحلة 4 من 9",
+    "fr": "Étape 4 / 9",
+    "en": "Step 4 of 9"
+   },
+   "title": {
+    "ar": "التصميم والتهيئة",
+    "fr": "Conception & aménagement",
+    "en": "Design & fit-out"
+   },
+   "lead": {
+    "ar": "مخططات ثنائية وثلاثية الأبعاد لعيادة عملية ومريحة ومطابقة لأكثر المعايير الصحية صرامة.",
+    "fr": "Des plans 2D & 3D pour un cabinet fonctionnel, ergonomique et conforme aux normes sanitaires les plus exigeantes.",
+    "en": "2D & 3D plans for a practice that is functional, ergonomic and compliant with the strictest health standards."
+   },
+   "sections": [
+    {
+     "type": "text",
+     "h": {
+      "ar": "عيادتك مدروسة في أدق التفاصيل",
+      "fr": "Votre cabinet, pensé dans les moindres détails",
+      "en": "Your practice, planned down to the detail"
+     },
+     "p": {
+      "ar": "مسارات المرضى، وراحة الطبيب عند الكرسي، والشبكات التقنية (الشفط والهواء المضغوط والتكييف)، والمطابقة الصحية، وولوج ذوي الاحتياجات الخاصة: كل متر مربع يجب أن يُستغل.",
+      "fr": "Circuits patients, ergonomie au fauteuil, réseaux techniques (aspiration, compression, climatisation), conformité sanitaire, accessibilité PMR : chaque mètre carré doit être optimisé.",
+      "en": "Patient circuits, chairside ergonomics, technical networks (suction, compressed air, HVAC), health compliance and step-free access: every square metre has to work."
+     }
+    },
+    {
+     "type": "stats",
+     "items": [
+      {
+       "n": {
+        "ar": "15–20 م²",
+        "fr": "15–20 m²",
+        "en": "15–20 m²"
+       },
+       "l": {
+        "ar": "لكل غرفة علاج",
+        "fr": "par salle de soins",
+        "en": "per operatory"
+       }
+      },
+      {
+       "n": "+30%",
+       "l": {
+        "ar": "إنتاجية مع تهيئة محسّنة",
+        "fr": "de productivité avec un agencement optimisé",
+        "en": "productivity with an optimised layout"
+       }
+      },
+      {
+       "n": {
+        "ar": "2–4 أسابيع",
+        "fr": "2–4 sem.",
+        "en": "2–4 wks"
+       },
+       "l": {
+        "ar": "مدة التصميم",
+        "fr": "durée de conception",
+        "en": "design time"
+       }
+      },
+      {
+       "n": "3",
+       "l": {
+        "ar": "مسارات إلزامية: المريض، الطبيب، التعقيم",
+        "fr": "circuits obligatoires : patient, praticien, stérilisation",
+        "en": "mandatory circuits: patient, clinician, sterilisation"
+       }
+      }
+     ]
+    },
+    {
+     "type": "zones",
+     "h": {
+      "ar": "المساحات الأساسية في عيادتك",
+      "fr": "Les zones essentielles de votre cabinet",
+      "en": "The essential zones of your practice"
+     },
+     "items": [
+      {
+       "t": {
+        "ar": "الاستقبال",
+        "fr": "Accueil & réception",
+        "en": "Reception"
+       },
+       "m": "8–12",
+       "p": {
+        "ar": "أول انطباع لدى المريض: مكتب السكرتارية والملفات.",
+        "fr": "Premier contact : secrétariat, comptoir, dossiers.",
+        "en": "First impression: front desk, counter, records."
+       }
+      },
+      {
+       "t": {
+        "ar": "قاعة الانتظار",
+        "fr": "Salle d'attente",
+        "en": "Waiting room"
+       },
+       "m": "10–15",
+       "p": {
+        "ar": "إضاءة هادئة وشاشة وماء.",
+        "fr": "Éclairage doux, écran TV, distributeur d'eau.",
+        "en": "Soft light, TV screen, water."
+       }
+      },
+      {
+       "t": {
+        "ar": "غرفة العلاج",
+        "fr": "Salle de soins",
+        "en": "Operatory"
+       },
+       "m": "15–20",
+       "p": {
+        "ar": "وحدة الأسنان، وأثاث المساعد، والإضاءة الجراحية.",
+        "fr": "Unit dentaire, meuble assistant, éclairage opératoire.",
+        "en": "Dental unit, assistant cabinet, operating light."
+       }
+      },
+      {
+       "t": {
+        "ar": "التعقيم",
+        "fr": "Stérilisation",
+        "en": "Sterilisation"
+       },
+       "m": "6–10",
+       "p": {
+        "ar": "مسار من المتسخ إلى النظيف إلزامي: جهاز التعقيم بالبخار وحوض الموجات فوق الصوتية.",
+        "fr": "Circuit sale → propre obligatoire : autoclave, bac à ultrasons, thermodésinfecteur.",
+        "en": "Mandatory dirty → clean flow: autoclave, ultrasonic bath, washer-disinfector."
+       }
+      },
+      {
+       "t": {
+        "ar": "الأشعة",
+        "fr": "Radiologie",
+        "en": "X-ray"
+       },
+       "m": "4–8",
+       "p": {
+        "ar": "الأشعة البانورامية وCBCT مع الحماية الإشعاعية اللازمة.",
+        "fr": "Panoramique, CBCT, protection radiologique.",
+        "en": "Panoramic, CBCT, radiation shielding."
+       }
+      },
+      {
+       "t": {
+        "ar": "الغرفة التقنية",
+        "fr": "Local technique",
+        "en": "Plant room"
+       },
+       "m": "4–6",
+       "p": {
+        "ar": "الضاغط والشفط واللوحة الكهربائية والخادم.",
+        "fr": "Compresseur, aspiration, tableau électrique, serveur.",
+        "en": "Compressor, suction, electrical panel, server."
+       }
+      }
+     ]
+    },
+    {
+     "type": "cards",
+     "h": {
+      "ar": "مسار التصميم",
+      "fr": "Notre processus de conception",
+      "en": "Our design process"
+     },
+     "items": [
+      {
+       "t": {
+        "ar": "مخطط ثنائي الأبعاد",
+        "fr": "Plans 2D & agencement",
+        "en": "2D plans & layout"
+       },
+       "list": [
+        {
+         "ar": "معاينة تقنية كاملة للمحل",
+         "fr": "Relevé technique complet du local",
+         "en": "Full technical survey of the unit"
+        },
+        {
+         "ar": "فصل مسارات المريض والطبيب والتعقيم",
+         "fr": "Circuits séparés patient, praticien, stérilisation",
+         "en": "Separate patient, clinician and sterilisation circuits"
+        },
+        {
+         "ar": "مطابقة المعايير الصحية المغربية وتوصيات منظمة الصحة العالمية",
+         "fr": "Conformité aux normes marocaines et recommandations OMS",
+         "en": "Compliance with Moroccan standards and WHO guidance"
+        }
+       ]
+      },
+      {
+       "t": {
+        "ar": "محاكاة ثلاثية الأبعاد",
+        "fr": "Visualisation 3D photoréaliste",
+        "en": "Photorealistic 3D"
+       },
+       "list": [
+        {
+         "ar": "صور ثلاثية الأبعاد واقعية لكل فضاء",
+         "fr": "Rendus 3D de chaque espace",
+         "en": "3D renders of every room"
+        },
+        {
+         "ar": "جولة افتراضية 360°",
+         "fr": "Visite virtuelle 360°",
+         "en": "360° virtual tour"
+        },
+        {
+         "ar": "اختيار المواد: أرضيات قابلة للغسل ومانعة للانزلاق",
+         "fr": "Choix des matériaux lessivables, antidérapants",
+         "en": "Washable, non-slip materials"
+        }
+       ]
+      },
+      {
+       "t": {
+        "ar": "الاندماج التقني",
+        "fr": "Intégration technique",
+        "en": "Technical integration"
+       },
+       "list": [
+        {
+         "ar": "شبكة شفط مركزية حسب عدد الكراسي",
+         "fr": "Aspiration centralisée dimensionnée par fauteuil",
+         "en": "Central suction sized per chair"
+        },
+        {
+         "ar": "ضاغط هواء طبي معزول صوتيًا",
+         "fr": "Compresseur d'air médical insonorisé",
+         "en": "Sound-proofed medical air compressor"
+        },
+        {
+         "ar": "شبكة معلوماتية Cat6 لكل مركز عمل",
+         "fr": "Câblage Cat6 par poste",
+         "en": "Cat6 cabling per workstation"
+        }
+       ]
+      },
+      {
+       "t": {
+        "ar": "الديكور وتجربة المريض",
+        "fr": "Design & expérience patient",
+        "en": "Interior & patient experience"
+       },
+       "list": [
+        {
+         "ar": "ألوان تخفف قلق المريض",
+         "fr": "Palette apaisante",
+         "en": "Calming palette"
+        },
+        {
+         "ar": "عزل صوتي بين غرف العلاج",
+         "fr": "Isolation phonique entre salles",
+         "en": "Sound insulation between rooms"
+        },
+        {
+         "ar": "إضاءة LED محسّنة",
+         "fr": "Éclairage LED optimisé",
+         "en": "Optimised LED lighting"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "table",
+     "h": {
+      "ar": "توزيع نموذجي للميزانية",
+      "fr": "Répartition budgétaire type",
+      "en": "Typical budget split"
+     },
+     "p": {
+      "ar": "لعيادة من 80 إلى 120 م² بكرسيين أو ثلاثة",
+      "fr": "Pour un cabinet de 80–120 m² avec 2 à 3 fauteuils",
+      "en": "For an 80–120 m² practice with 2–3 chairs"
+     },
+     "head": [
+      {
+       "ar": "البند",
+       "fr": "Poste",
+       "en": "Item"
+      },
+      "%",
+      {
+       "ar": "التقدير (درهم)",
+       "fr": "Estimation (DH)",
+       "en": "Estimate (MAD)"
+      }
+     ],
+     "rows": [
+      [
+       {
+        "ar": "الأشغال الكبرى والهدم",
+        "fr": "Gros œuvre & démolition",
+        "en": "Structural & demolition"
+       },
+       "10–15",
+       "20 000 – 45 000"
+      ],
+      [
+       {
+        "ar": "الحواجز والجبس",
+        "fr": "Cloisonnement & plâtrerie",
+        "en": "Partitions & plaster"
+       },
+       "12–15",
+       "25 000 – 45 000"
+      ],
+      [
+       {
+        "ar": "الشبكات التقنية: الشفط والهواء والسباكة",
+        "fr": "Réseaux techniques (aspiration, air, plomberie)",
+        "en": "Technical networks (suction, air, plumbing)"
+       },
+       "20–25",
+       "40 000 – 75 000"
+      ],
+      [
+       {
+        "ar": "الكهرباء والشبكة المعلوماتية",
+        "fr": "Électricité & data",
+        "en": "Electrical & data"
+       },
+       "12–15",
+       "25 000 – 45 000"
+      ],
+      [
+       {
+        "ar": "الأرضيات والجدران",
+        "fr": "Revêtements sols & murs",
+        "en": "Floors & walls"
+       },
+       "10–12",
+       "20 000 – 35 000"
+      ],
+      [
+       {
+        "ar": "النجارة والأثاث المدمج",
+        "fr": "Menuiserie & mobilier intégré",
+        "en": "Joinery & built-in furniture"
+       },
+       "10–15",
+       "20 000 – 45 000"
+      ],
+      [
+       {
+        "ar": "التكييف والتهوية",
+        "fr": "Climatisation & ventilation",
+        "en": "HVAC"
+       },
+       "8–10",
+       "15 000 – 30 000"
+      ],
+      [
+       {
+        "ar": "التشطيبات ومصاريف أخرى",
+        "fr": "Finitions & divers",
+        "en": "Finishes & other"
+       },
+       "5–8",
+       "10 000 – 25 000"
+      ]
+     ],
+     "foot": {
+      "ar": "الميزانية الإجمالية التقديرية: 175 000 – 345 000 درهم دون احتساب الضريبة",
+      "fr": "Budget global estimé : 175 000 – 345 000 DH HT",
+      "en": "Estimated total: 175,000 – 345,000 MAD excl. VAT"
+     }
+    },
+    {
+     "type": "timeline",
+     "h": {
+      "ar": "مراحل الورش",
+      "fr": "Phases du chantier",
+      "en": "Works phases"
+     },
+     "items": [
+      {
+       "t": {
+        "ar": "الأسبوع 1–2",
+        "fr": "Semaine 1–2",
+        "en": "Week 1–2"
+       },
+       "p": {
+        "ar": "تحضير الورش والهدم وإخلاء الأنقاض.",
+        "fr": "Préparation, démolitions, évacuation des gravats.",
+        "en": "Site prep, demolition, debris removal."
+       }
+      },
+      {
+       "t": {
+        "ar": "الأسبوع 3–5",
+        "fr": "Semaine 3–5",
+        "en": "Week 3–5"
+       },
+       "p": {
+        "ar": "الأشغال الكبرى والحواجز ومرور القنوات.",
+        "fr": "Gros œuvre, cloisonnement, gaines et canalisations.",
+        "en": "Structure, partitions, ducts and pipes."
+       }
+      },
+      {
+       "t": {
+        "ar": "الأسبوع 6–8",
+        "fr": "Semaine 6–8",
+        "en": "Week 6–8"
+       },
+       "p": {
+        "ar": "الشبكات التقنية والجبس.",
+        "fr": "Réseaux techniques, second œuvre, plâtrerie.",
+        "en": "Technical networks, second fix, plaster."
+       }
+      },
+      {
+       "t": {
+        "ar": "الأسبوع 9–10",
+        "fr": "Semaine 9–10",
+        "en": "Week 9–10"
+       },
+       "p": {
+        "ar": "الأرضيات والصباغة والنجارة والتكييف.",
+        "fr": "Revêtements, peinture, menuiserie, climatisation.",
+        "en": "Floors, paint, joinery, HVAC."
+       }
+      },
+      {
+       "t": {
+        "ar": "الأسبوع 11–12",
+        "fr": "Semaine 11–12",
+        "en": "Week 11–12"
+       },
+       "p": {
+        "ar": "الاختبارات والتنظيف والتسليم ورفع التحفظات.",
+        "fr": "Tests, nettoyage, réception et levée de réserves.",
+        "en": "Tests, cleaning, handover and snagging."
+       }
+      }
+     ]
+    },
+    {
+     "type": "ba"
+    }
+   ],
+   "cta": {
+    "ar": "احصل على عرض التصميم خلال 48 ساعة",
+    "fr": "Recevez votre devis conception sous 48 h",
+    "en": "Get your design quote within 48 hours"
+   }
+  },
+  {
+   "id": "equipements",
+   "img": "equip-hall",
+   "kicker": {
+    "ar": "المرحلة 5 من 9",
+    "fr": "Étape 5 / 9",
+    "en": "Step 5 of 9"
+   },
+   "title": {
+    "ar": "معدات الأسنان ومركز الشراء",
+    "fr": "Équipements dentaires & centrale d'achat",
+    "en": "Dental equipment & purchasing centre"
+   },
+   "lead": {
+    "ar": "اختر معداتك بأفضل سعر عبر مركز شراء مستقل.",
+    "fr": "Choisissez vos équipements au meilleur prix grâce à notre centrale d'achat indépendante.",
+    "en": "Choose your equipment at the best price through our independent purchasing centre."
+   },
+   "sections": [
+    {
+     "type": "cards",
+     "h": {
+      "ar": "مزايا مركز الشراء",
+      "fr": "Les avantages de notre centrale d'achat",
+      "en": "Why our purchasing centre"
+     },
+     "items": [
+      {
+       "t": {
+        "ar": "اختيار مستقل",
+        "fr": "Sélection indépendante",
+        "en": "Independent selection"
+       },
+       "p": {
+        "ar": "لا اتفاق حصري مع المورّدين. هدفنا الوحيد أن نجد الأفضل لك.",
+        "fr": "Aucun accord exclusif. Notre seul objectif : le meilleur pour vous.",
+        "en": "No exclusive deals. Our only goal is the best fit for you."
+       }
+      },
+      {
+       "t": {
+        "ar": "توفير 25٪ في المتوسط",
+        "fr": "25 % d'économies en moyenne",
+        "en": "25% saved on average"
+       },
+       "p": {
+        "ar": "بفضل قوة التفاوض الجماعي.",
+        "fr": "Grâce à notre pouvoir de négociation groupé.",
+        "en": "Thanks to group negotiating power."
+       }
+      },
+      {
+       "t": {
+        "ar": "تركيب كامل",
+        "fr": "Installation complète",
+        "en": "Full installation"
+       },
+       "p": {
+        "ar": "من التسليم إلى التشغيل.",
+        "fr": "De la livraison à la mise en service.",
+        "en": "From delivery to commissioning."
+       }
+      },
+      {
+       "t": {
+        "ar": "دعم مستمر",
+        "fr": "Support continu",
+        "en": "Ongoing support"
+       },
+       "p": {
+        "ar": "عقود صيانة محسّنة ودعم تقني سريع.",
+        "fr": "Maintenance optimisée et support réactif.",
+        "en": "Optimised maintenance and fast support."
+       }
+      }
+     ]
+    },
+    {
+     "type": "equip"
+    },
+    {
+     "type": "sim"
+    }
+   ],
+   "cta": {
+    "ar": "اطلب عرض سعر واكتشف كم ستوفّر",
+    "fr": "Demandez un devis et découvrez vos économies",
+    "en": "Ask for a quote and see what you save"
+   }
+  },
+  {
+   "id": "financement",
+   "img": "finance",
+   "kicker": {
+    "ar": "المرحلة 6 من 9",
+    "fr": "Étape 6 / 9",
+    "en": "Step 6 of 9"
+   },
+   "title": {
+    "ar": "التمويل البنكي والقروض",
+    "fr": "Financement bancaire & crédit",
+    "en": "Bank financing & loans"
+   },
+   "lead": {
+    "ar": "احصل على قرضك لإنجاز مشروع عيادة أسنانك.",
+    "fr": "Obtenez votre crédit pour concrétiser votre cabinet dentaire.",
+    "en": "Get the loan that makes your dental practice happen."
+   },
+   "sections": [
+    {
+     "type": "fin"
+    },
+    {
+     "type": "cards",
+     "h": {
+      "ar": "مرافقتنا خطوة بخطوة",
+      "fr": "Notre accompagnement",
+      "en": "How we support you"
+     },
+     "items": [
+      {
+       "t": {
+        "ar": "1 · تشخيص مالي",
+        "fr": "1 · Diagnostic financier",
+        "en": "1 · Financial diagnosis"
+       },
+       "p": {
+        "ar": "تحليل وضعك وتحديد أنسب استراتيجية تمويل.",
+        "fr": "Analyse de votre situation et stratégie de financement optimale.",
+        "en": "Review of your situation and the best financing strategy."
+       }
+      },
+      {
+       "t": {
+        "ar": "2 · خطة العمل",
+        "fr": "2 · Business plan",
+        "en": "2 · Business plan"
+       },
+       "p": {
+        "ar": "دراسة سوق محلية، وتوقعات على 3 إلى 5 سنوات، وخطة خزينة وعتبة مردودية.",
+        "fr": "Étude de marché locale, prévisionnel 3–5 ans, trésorerie et seuil de rentabilité.",
+        "en": "Local market study, 3–5 year forecast, cash plan and break-even."
+       }
+      },
+      {
+       "t": {
+        "ar": "3 · إعداد الملف",
+        "fr": "3 · Constitution du dossier",
+        "en": "3 · Building the file"
+       },
+       "p": {
+        "ar": "تحضير كل الوثائق والتحقق المسبق منها.",
+        "fr": "Préparation et pré-validation de toutes les pièces.",
+        "en": "Preparing and pre-checking every document."
+       }
+      },
+      {
+       "t": {
+        "ar": "4 · التفاوض",
+        "fr": "4 · Négociation",
+        "en": "4 · Negotiation"
+       },
+       "p": {
+        "ar": "تقديم الملف للبنوك والتفاوض على أفضل الشروط.",
+        "fr": "Présentation aux banques et négociation des conditions.",
+        "en": "Presenting to banks and negotiating terms."
+       }
+      }
+     ]
+    },
+    {
+     "type": "table",
+     "h": {
+      "ar": "خطة العمل بالأرقام",
+      "fr": "Le business plan en chiffres",
+      "en": "The business plan in numbers"
+     },
+     "p": {
+      "ar": "مؤشرات نموذجية من ملفات LYNE MEDICAL",
+      "fr": "Repères types issus des dossiers LYNE MEDICAL",
+      "en": "Typical markers from LYNE MEDICAL files"
+     },
+     "head": [
+      {
+       "ar": "المؤشر",
+       "fr": "Indicateur",
+       "en": "Indicator"
+      },
+      {
+       "ar": "القيمة (درهم)",
+       "fr": "Valeur (DH)",
+       "en": "Value (MAD)"
+      }
+     ],
+     "rows": [
+      [
+       {
+        "ar": "الاستثمار الإجمالي",
+        "fr": "Investissement total",
+        "en": "Total investment"
+       },
+       "800 000 – 1 200 000"
+      ],
+      [
+       {
+        "ar": "منها المعدات",
+        "fr": "dont équipements",
+        "en": "of which equipment"
+       },
+       "400 000 – 600 000"
+      ],
+      [
+       {
+        "ar": "منها الأشغال والتهيئة",
+        "fr": "dont travaux & aménagement",
+        "en": "of which works & fit-out"
+       },
+       "200 000 – 350 000"
+      ],
+      [
+       {
+        "ar": "رأس مال التشغيل (6 أشهر)",
+        "fr": "Fonds de roulement (6 mois)",
+        "en": "Working capital (6 months)"
+       },
+       "150 000 – 250 000"
+      ],
+      [
+       {
+        "ar": "رقم المعاملات المتوقع، السنة 1",
+        "fr": "CA prévisionnel année 1",
+        "en": "Forecast revenue, year 1"
+       },
+       "600 000 – 900 000"
+      ],
+      [
+       {
+        "ar": "رقم المعاملات المتوقع، السنة 3",
+        "fr": "CA prévisionnel année 3",
+        "en": "Forecast revenue, year 3"
+       },
+       "1 200 000 – 1 800 000"
+      ],
+      [
+       {
+        "ar": "التكاليف الثابتة الشهرية",
+        "fr": "Charges fixes mensuelles",
+        "en": "Monthly fixed costs"
+       },
+       "35 000 – 55 000"
+      ],
+      [
+       {
+        "ar": "استرداد الاستثمار",
+        "fr": "Retour sur investissement",
+        "en": "Payback"
+       },
+       {
+        "ar": "18–30 شهرًا",
+        "fr": "18–30 mois",
+        "en": "18–30 months"
+       }
+      ]
+     ]
+    },
+    {
+     "type": "sim"
+    }
+   ],
+   "cta": {
+    "ar": "قيّم جدوى مشروعك مجانًا",
+    "fr": "Évaluez la faisabilité de votre projet",
+    "en": "Check your project's feasibility"
+   }
+  },
+  {
+   "id": "marketing",
+   "img": "team",
+   "kicker": {
+    "ar": "المرحلة 9 من 9",
+    "fr": "Étape 9 / 9",
+    "en": "Step 9 of 9"
+   },
+   "title": {
+    "ar": "استراتيجية التسويق",
+    "fr": "Stratégie marketing",
+    "en": "Marketing strategy"
+   },
+   "lead": {
+    "ar": "حضور رقمي قوي وصورة مهنية تجذب المرضى منذ اليوم الأول.",
+    "fr": "Une présence digitale forte et une image professionnelle qui attirent les patients dès le premier jour.",
+    "en": "A strong digital presence and professional image that bring patients from day one."
+   },
+   "sections": [
+    {
+     "type": "stats",
+     "items": [
+      {
+       "n": "78%",
+       "l": {
+        "ar": "من المرضى يبحثون عن طبيب أسنان عبر الإنترنت",
+        "fr": "des patients cherchent un dentiste en ligne",
+        "en": "of patients search for a dentist online"
+       }
+      },
+      {
+       "n": "67%",
+       "l": {
+        "ar": "يقرؤون التقييمات قبل الحجز",
+        "fr": "lisent les avis avant de réserver",
+        "en": "read reviews before booking"
+       }
+      },
+      {
+       "n": "8–12",
+       "l": {
+        "ar": "مريضًا يوميًا بكرسيين في السرعة القصوى",
+        "fr": "patients/jour en rythme de croisière (2 fauteuils)",
+        "en": "patients/day at cruising speed (2 chairs)"
+       }
+      },
+      {
+       "n": {
+        "ar": "3–6 أشهر",
+        "fr": "3–6 mois",
+        "en": "3–6 mo"
+       },
+       "l": {
+        "ar": "لبلوغ هذا الإيقاع",
+        "fr": "pour atteindre ce rythme",
+        "en": "to reach that pace"
+       }
+      }
+     ]
+    },
+    {
+     "type": "cards",
+     "h": {
+      "ar": "أركان استراتيجيتك",
+      "fr": "Les piliers de votre stratégie",
+      "en": "The pillars of your strategy"
+     },
+     "items": [
+      {
+       "t": {
+        "ar": "الهوية البصرية",
+        "fr": "Identité visuelle",
+        "en": "Brand identity"
+       },
+       "list": [
+        {
+         "ar": "شعار بثلاثة مقترحات وميثاق كامل",
+         "fr": "Logo (3 propositions) et charte complète",
+         "en": "Logo (3 options) and full guidelines"
+        },
+        {
+         "ar": "المطبوعات: البطاقات والوصفات والختم واللافتات",
+         "fr": "Imprimés : cartes, ordonnances, tampon, signalétique",
+         "en": "Print: cards, prescriptions, stamp, signage"
+        }
+       ]
+      },
+      {
+       "t": {
+        "ar": "موقع وتحسين محركات البحث",
+        "fr": "Site web & SEO",
+        "en": "Website & SEO"
+       },
+       "list": [
+        {
+         "ar": "تحسين محلي: «طبيب أسنان + المدينة»",
+         "fr": "SEO local « dentiste + ville »",
+         "en": "Local SEO: “dentist + city”"
+        },
+        {
+         "ar": "حجز المواعيد عبر الإنترنت",
+         "fr": "Prise de RDV en ligne",
+         "en": "Online booking"
+        }
+       ]
+      },
+      {
+       "t": {
+        "ar": "مواقع التواصل والمحتوى",
+        "fr": "Réseaux sociaux & contenu",
+        "en": "Social & content"
+       },
+       "list": [
+        {
+         "ar": "من 12 إلى 16 منشورًا شهريًا",
+         "fr": "12 à 16 publications / mois",
+         "en": "12–16 posts a month"
+        },
+        {
+         "ar": "فيديوهات قصيرة وصور للعيادة",
+         "fr": "Reels et photos du cabinet",
+         "en": "Reels and practice photos"
+        }
+       ]
+      },
+      {
+       "t": {
+        "ar": "Google Business والسمعة",
+        "fr": "Google My Business & e-réputation",
+        "en": "Google Business & reputation"
+       },
+       "list": [
+        {
+         "ar": "جمع التقييمات برمز QR في قاعة الانتظار",
+         "fr": "Collecte d'avis par QR code en salle d'attente",
+         "en": "Review collection via a waiting-room QR code"
+        },
+        {
+         "ar": "الرد على كل تقييم",
+         "fr": "Réponse à chaque avis",
+         "en": "A reply to every review"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "h": {
+      "ar": "خطة الإطلاق",
+      "fr": "Plan de lancement",
+      "en": "Launch plan"
+     },
+     "items": [
+      {
+       "t": {
+        "ar": "قبل الافتتاح بشهرين",
+        "fr": "Mois −2 à −1",
+        "en": "Month −2 to −1"
+       },
+       "p": {
+        "ar": "الهوية والموقع وGoogle Business وتشويق الافتتاح.",
+        "fr": "Identité, site, Google My Business, teasing.",
+        "en": "Identity, website, Google Business, teasers."
+       }
+      },
+      {
+       "t": {
+        "ar": "الشهر 1",
+        "fr": "Mois 1",
+        "en": "Month 1"
+       },
+       "p": {
+        "ar": "الافتتاح والأبواب المفتوحة وحملات الإعلانات وأول التقييمات.",
+        "fr": "Inauguration, portes ouvertes, campagnes Ads, premiers avis.",
+        "en": "Opening, open days, ad campaigns, first reviews."
+       }
+      },
+      {
+       "t": {
+        "ar": "الشهر 2–3",
+        "fr": "Mois 2–3",
+        "en": "Month 2–3"
+       },
+       "p": {
+        "ar": "شراكات مع الصيدليات والأطباء وبرنامج إحالة.",
+        "fr": "Partenariats pharmacies et médecins, parrainage.",
+        "en": "Pharmacy and doctor partnerships, referral scheme."
+       }
+      },
+      {
+       "t": {
+        "ar": "الشهر 4–6",
+        "fr": "Mois 4–6",
+        "en": "Month 4–6"
+       },
+       "p": {
+        "ar": "تحليل العائد لكل قناة وتعديل الميزانيات. الهدف: 6 إلى 8 مرضى يوميًا.",
+        "fr": "ROI par canal, ajustement des budgets. Objectif : 6–8 patients/jour.",
+        "en": "ROI per channel, budget tuning. Target: 6–8 patients a day."
+       }
+      }
+     ]
+    }
+   ],
+   "cta": {
+    "ar": "ابدأ استقطاب المرضى قبل الافتتاح",
+    "fr": "Faites-vous connaître avant même d'ouvrir",
+    "en": "Get known before you even open"
+   }
+  },
+  {
+   "id": "extension",
+   "img": "eq-furniture",
+   "kicker": {
+    "ar": "بعد الافتتاح",
+    "fr": "Après l'ouverture",
+    "en": "After opening"
+   },
+   "title": {
+    "ar": "المرافقة المستمرة والتوسعة",
+    "fr": "Accompagnement continu & extension",
+    "en": "Ongoing support & expansion"
+   },
+   "lead": {
+    "ar": "متابعة بعد الافتتاح، وتحسين مستمر، واستراتيجيات نمو تضمن استمرار نجاحك.",
+    "fr": "Suivi post-ouverture, optimisation et stratégies de croissance pour pérenniser votre succès.",
+    "en": "Post-opening follow-up, optimisation and growth strategies to keep you succeeding."
+   },
+   "sections": [
+    {
+     "type": "cards",
+     "h": {
+      "ar": "أربعة أركان للمرافقة",
+      "fr": "Nos 4 piliers",
+      "en": "Our 4 pillars"
+     },
+     "items": [
+      {
+       "t": {
+        "ar": "متابعة الأداء",
+        "fr": "Suivi de performance",
+        "en": "Performance tracking"
+       },
+       "list": [
+        {
+         "ar": "مؤشرات مالية: رقم المعاملات والهامش",
+         "fr": "KPI financiers : CA, marge",
+         "en": "Financial KPIs: revenue, margin"
+        },
+        {
+         "ar": "نسبة امتلاء المواعيد ورضا المرضى",
+         "fr": "Remplissage agenda, satisfaction (NPS)",
+         "en": "Diary fill rate, satisfaction (NPS)"
+        }
+       ]
+      },
+      {
+       "t": {
+        "ar": "تحسين مستمر",
+        "fr": "Optimisation continue",
+        "en": "Continuous optimisation"
+       },
+       "list": [
+        {
+         "ar": "تنظيم المواعيد ومسار المريض",
+         "fr": "Rendez-vous et parcours patient",
+         "en": "Bookings and patient journey"
+        },
+        {
+         "ar": "تقليص الوقت الإداري",
+         "fr": "Moins de temps administratif",
+         "en": "Less admin time"
+        }
+       ]
+      },
+      {
+       "t": {
+        "ar": "التوسعة والتنويع",
+        "fr": "Extension & diversification",
+        "en": "Expansion"
+       },
+       "list": [
+        {
+         "ar": "إضافة كراسي أو فضاءات",
+         "fr": "Ajout de fauteuils ou d'espaces",
+         "en": "More chairs or rooms"
+        },
+        {
+         "ar": "تخصصات جديدة: الزراعة والتقويم والتجميل",
+         "fr": "Nouvelles spécialités : implanto, ortho, esthétique",
+         "en": "New specialties: implants, ortho, aesthetics"
+        }
+       ]
+      },
+      {
+       "t": {
+        "ar": "استراتيجيات التطوير",
+        "fr": "Stratégies de développement",
+        "en": "Growth strategy"
+       },
+       "list": [
+        {
+         "ar": "تسويق رقمي مستمر وإحالة",
+         "fr": "Marketing digital, parrainage",
+         "en": "Digital marketing, referrals"
+        },
+        {
+         "ar": "تدريب في الإدارة والقيادة",
+         "fr": "Coaching business & leadership",
+         "en": "Business & leadership coaching"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "stats",
+     "items": [
+      {
+       "n": "+30%",
+       "l": {
+        "ar": "إنتاجية في المتوسط",
+        "fr": "de productivité en moyenne",
+        "en": "average productivity"
+       }
+      },
+      {
+       "n": "−20%",
+       "l": {
+        "ar": "وقت إداري",
+        "fr": "de temps administratif",
+        "en": "admin time"
+       }
+      },
+      {
+       "n": "+25%",
+       "l": {
+        "ar": "رضا المرضى",
+        "fr": "de satisfaction patients",
+        "en": "patient satisfaction"
+       }
+      },
+      {
+       "n": "+40%",
+       "l": {
+        "ar": "مردودية ممكنة",
+        "fr": "de rentabilité potentielle",
+        "en": "potential profitability"
+       }
+      }
+     ]
+    }
+   ],
+   "cta": {
+    "ar": "اطلب تشخيصًا لعيادتك",
+    "fr": "Demandez un diagnostic de votre cabinet",
+    "en": "Ask for a diagnosis of your practice"
+   }
+  },
+  {
+   "id": "laboratoires",
+   "img": "eq-lab",
+   "kicker": {
+    "ar": "مختبرات الأسنان",
+    "fr": "Laboratoires dentaires",
+    "en": "Dental labs"
+   },
+   "title": {
+    "ar": "حلول متكاملة للمختبرات",
+    "fr": "Solutions pour laboratoires",
+    "en": "Solutions for labs"
+   },
+   "lead": {
+    "ar": "مرافقة لإنشاء مختبر التركيبات السنية وتجهيزه وتطويره.",
+    "fr": "Un accompagnement clé en main pour créer, équiper et développer votre laboratoire de prothèses.",
+    "en": "Turnkey support to create, equip and grow your dental prosthetics lab."
+   },
+   "sections": [
+    {
+     "type": "cards",
+     "h": {
+      "ar": "مرافقتنا",
+      "fr": "Notre accompagnement",
+      "en": "What we do"
+     },
+     "items": [
+      {
+       "t": {
+        "ar": "إنشاء المختبر",
+        "fr": "Création de laboratoire",
+        "en": "Lab set-up"
+       },
+       "list": [
+        {
+         "ar": "دراسة السوق واختيار المحل",
+         "fr": "Étude de marché, choix du local",
+         "en": "Market study, premises"
+        },
+        {
+         "ar": "التهيئة التقنية والمطابقة",
+         "fr": "Aménagement technique, conformité",
+         "en": "Technical fit-out, compliance"
+        }
+       ]
+      },
+      {
+       "t": {
+        "ar": "التجهيز التقني",
+        "fr": "Équipement technique",
+        "en": "Technical equipment"
+       },
+       "list": [
+        {
+         "ar": "CAD/CAM والطباعة ثلاثية الأبعاد",
+         "fr": "CAD/CAM, impression 3D",
+         "en": "CAD/CAM, 3D printing"
+        },
+        {
+         "ar": "التشغيل الآلي وأفران الخزف",
+         "fr": "Usinage, four et céramique",
+         "en": "Milling, furnaces and ceramics"
+        }
+       ]
+      },
+      {
+       "t": {
+        "ar": "تنظيم سير العمل",
+        "fr": "Organisation workflow",
+        "en": "Workflow"
+       },
+       "list": [
+        {
+         "ar": "سير عمل رقمي وتتبع",
+         "fr": "Flux digital et traçabilité",
+         "en": "Digital flow and traceability"
+        },
+        {
+         "ar": "مراقبة الجودة وإدارة الطلبيات",
+         "fr": "Contrôle qualité, commandes",
+         "en": "Quality control, orders"
+        }
+       ]
+      },
+      {
+       "t": {
+        "ar": "التطوير التجاري",
+        "fr": "Développement commercial",
+        "en": "Sales growth"
+       },
+       "list": [
+        {
+         "ar": "استقطاب العيادات والشراكات",
+         "fr": "Prospection cabinets, partenariats",
+         "en": "Prospecting practices, partnerships"
+        },
+        {
+         "ar": "تحديد الأسعار والتواصل",
+         "fr": "Positionnement prix, communication",
+         "en": "Pricing and communication"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "cta": {
+    "ar": "لديك مشروع مختبر؟ لنتحدث",
+    "fr": "Un projet de laboratoire ? Parlons-en",
+    "en": "A lab project? Let's talk"
+   }
+  },
+  {
+   "id": "tourisme",
+   "img": "eq-scan",
+   "kicker": {
+    "ar": "مرضى من الخارج",
+    "fr": "Patients internationaux",
+    "en": "International patients"
+   },
+   "title": {
+    "ar": "السياحة العلاجية للأسنان",
+    "fr": "Tourisme médical dentaire",
+    "en": "Dental medical tourism"
+   },
+   "lead": {
+    "ar": "استقطب مرضى من أوروبا وإفريقيا وطوّر نشاطك.",
+    "fr": "Attirez des patients européens et africains et développez votre activité.",
+    "en": "Attract patients from Europe and Africa and grow your practice."
+   },
+   "sections": [
+    {
+     "type": "stats",
+     "items": [
+      {
+       "n": "−50%",
+       "l": {
+        "ar": "أقل كلفة مقارنة بأوروبا",
+        "fr": "moins cher qu'en Europe",
+        "en": "cheaper than Europe"
+       }
+      },
+      {
+       "n": "+30%",
+       "l": {
+        "ar": "نمو سنوي للقطاع",
+        "fr": "croissance annuelle du secteur",
+        "en": "annual sector growth"
+       }
+      },
+      {
+       "n": "100K+",
+       "l": {
+        "ar": "مريض سنويًا في المغرب",
+        "fr": "patients / an au Maroc",
+        "en": "patients a year in Morocco"
+       }
+      }
+     ]
+    },
+    {
+     "type": "cards",
+     "h": {
+      "ar": "مرافقتنا",
+      "fr": "Notre accompagnement",
+      "en": "What we do"
+     },
+     "items": [
+      {
+       "t": {
+        "ar": "التموضع",
+        "fr": "Positionnement",
+        "en": "Positioning"
+       },
+       "p": {
+        "ar": "تدقيق عرضك ومقارنة المنافسين وتحديد أسعار التصدير.",
+        "fr": "Audit de l'offre, benchmark, tarifs export.",
+        "en": "Offer audit, benchmark, export pricing."
+       }
+      },
+      {
+       "t": {
+        "ar": "الظهور الدولي",
+        "fr": "Visibilité internationale",
+        "en": "International visibility"
+       },
+       "p": {
+        "ar": "موقع متعدد اللغات وتحسين دولي وإعلانات موجهة.",
+        "fr": "Site multilingue, SEO international, publicité ciblée.",
+        "en": "Multilingual site, international SEO, targeted ads."
+       }
+      },
+      {
+       "t": {
+        "ar": "الشراكات",
+        "fr": "Partenariats",
+        "en": "Partnerships"
+       },
+       "p": {
+        "ar": "وكالات السياحة العلاجية والتأمينات الدولية.",
+        "fr": "Agences de tourisme médical, assurances internationales.",
+        "en": "Medical-tourism agencies, international insurers."
+       }
+      },
+      {
+       "t": {
+        "ar": "تجربة المريض",
+        "fr": "Expérience patient",
+        "en": "Patient experience"
+       },
+       "p": {
+        "ar": "الاستقبال في المطار والإقامة وتنسيق العلاج والمتابعة عن بعد.",
+        "fr": "Accueil aéroport, hébergement, coordination, suivi à distance.",
+        "en": "Airport pick-up, stay, care coordination, remote follow-up."
+       }
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "h": {
+      "ar": "مسار المريض",
+      "fr": "Parcours patient type",
+      "en": "Patient journey"
+     },
+     "items": [
+      {
+       "t": {
+        "ar": "أول تواصل",
+        "fr": "Premier contact",
+        "en": "First contact"
+       },
+       "p": {
+        "ar": "طلب عرض عبر الإنترنت",
+        "fr": "Demande de devis en ligne",
+        "en": "Online quote request"
+       }
+      },
+      {
+       "t": {
+        "ar": "استشارة عن بعد",
+        "fr": "Consultation virtuelle",
+        "en": "Virtual consultation"
+       },
+       "p": {
+        "ar": "التشخيص وخطة العلاج",
+        "fr": "Diagnostic et plan de traitement",
+        "en": "Diagnosis and treatment plan"
+       }
+      },
+      {
+       "t": {
+        "ar": "تنظيم الرحلة",
+        "fr": "Organisation du voyage",
+        "en": "Travel"
+       },
+       "p": {
+        "ar": "الطيران والإقامة والمواعيد",
+        "fr": "Vol, hébergement, agenda",
+        "en": "Flights, stay, schedule"
+       }
+      },
+      {
+       "t": {
+        "ar": "العلاج في المغرب",
+        "fr": "Soins au Maroc",
+        "en": "Treatment in Morocco"
+       },
+       "p": {
+        "ar": "العلاج والمتابعة",
+        "fr": "Traitement et suivi",
+        "en": "Treatment and follow-up"
+       }
+      },
+      {
+       "t": {
+        "ar": "متابعة عن بعد",
+        "fr": "Suivi à distance",
+        "en": "Remote follow-up"
+       },
+       "p": {
+        "ar": "تنسيق مع طبيب المريض في بلده",
+        "fr": "Coordination avec le dentiste local",
+        "en": "Coordination with the home dentist"
+       }
+      }
+     ]
+    }
+   ],
+   "cta": {
+    "ar": "ابدأ في استقبال المرضى الدوليين",
+    "fr": "Développez le tourisme dentaire",
+    "en": "Start welcoming international patients"
+   }
+  },
+  {
+   "id": "b2b",
+   "img": "b2b",
+   "kicker": {
+    "ar": "حلول الشركات",
+    "fr": "Solutions entreprise",
+    "en": "Business solutions"
+   },
+   "title": {
+    "ar": "تطوير تجاري كخدمة",
+    "fr": "Business Development as a Service",
+    "en": "Business Development as a Service"
+   },
+   "lead": {
+    "ar": "نحوّل استراتيجيتك إلى نمو دائم: نخطط، وندرّب فرقك، وننفّذ.",
+    "fr": "Nous transformons votre stratégie en croissance durable : analyse, formation des équipes, exécution.",
+    "en": "We turn your strategy into lasting growth: analysis, team training, execution."
+   },
+   "sections": [
+    {
+     "type": "stats",
+     "items": [
+      {
+       "n": {
+        "ar": "+5 ملايين درهم",
+        "fr": "5M+ DH",
+        "en": "5M+ MAD"
+       },
+       "l": {
+        "ar": "حققناها في فصل واحد",
+        "fr": "générés en un trimestre",
+        "en": "generated in one quarter"
+       }
+      },
+      {
+       "n": {
+        "ar": "+10 سنوات",
+        "fr": "10+ ans",
+        "en": "10+ yrs"
+       },
+       "l": {
+        "ar": "خبرة تشغيلية",
+        "fr": "d'expérience opérationnelle",
+        "en": "operational experience"
+       }
+      },
+      {
+       "n": "100%",
+       "l": {
+        "ar": "مقاربة حسب الطلب",
+        "fr": "sur-mesure",
+        "en": "tailored"
+       }
+      }
+     ]
+    },
+    {
+     "type": "timeline",
+     "h": {
+      "ar": "مراحلنا",
+      "fr": "Nos étapes clés",
+      "en": "Our key steps"
+     },
+     "items": [
+      {
+       "t": {
+        "ar": "تحليل إمكانات السوق",
+        "fr": "Analyse du potentiel marché",
+        "en": "Market potential"
+       },
+       "p": {
+        "ar": "الفرص والشرائح ورافعات النمو.",
+        "fr": "Opportunités, segments, leviers de croissance.",
+        "en": "Opportunities, segments, growth levers."
+       }
+      },
+      {
+       "t": {
+        "ar": "مقارنة وإتقان المنتج",
+        "fr": "Benchmark & maîtrise produit",
+        "en": "Benchmark & product"
+       },
+       "p": {
+        "ar": "منتجاتك ومنافسوك وتموضعهم.",
+        "fr": "Vos produits, vos concurrents, leur positionnement.",
+        "en": "Your products, competitors and their positioning."
+       }
+      },
+      {
+       "t": {
+        "ar": "تدريب الفرق",
+        "fr": "Formation des équipes",
+        "en": "Team training"
+       },
+       "p": {
+        "ar": "نقوّي فرقك التجارية ونوحّدها حول رؤيتك.",
+        "fr": "Nous formons vos commerciaux et les alignons sur votre vision.",
+        "en": "We train your sales teams and align them on your vision."
+       }
+      },
+      {
+       "t": {
+        "ar": "تنفيذ حسب الطلب",
+        "fr": "Exécution sur-mesure",
+        "en": "Tailored execution"
+       },
+       "p": {
+        "ar": "مع فرقك أو مع مستشارينا.",
+        "fr": "Avec vos équipes ou nos consultants.",
+        "en": "With your teams or our consultants."
+       }
+      }
+     ]
+    },
+    {
+     "type": "cards",
+     "h": {
+      "ar": "خدمات الشركات",
+      "fr": "Solutions entreprises",
+      "en": "Business services"
+     },
+     "items": [
+      {
+       "t": {
+        "ar": "تطوير تجاري كخدمة",
+        "fr": "Développement commercial en tant que service",
+        "en": "Business development as a service"
+       },
+       "p": {
+        "ar": "فريق تنفيذ تجاري جاهز.",
+        "fr": "Une force d'exécution commerciale prête.",
+        "en": "A ready-made sales execution team."
+       }
+      },
+      {
+       "t": {
+        "ar": "استشارات استراتيجية",
+        "fr": "Conseil en stratégie",
+        "en": "Strategy consulting"
+       },
+       "p": {
+        "ar": "للمورّدين والموزعين في قطاع الصحة.",
+        "fr": "Pour fabricants et distributeurs santé.",
+        "en": "For healthcare manufacturers and distributors."
+       }
+      },
+      {
+       "t": {
+        "ar": "تكوين تجاري لقطاع الأسنان",
+        "fr": "Formation commerciale secteur dentaire",
+        "en": "Dental-sector sales training"
+       },
+       "p": {
+        "ar": "لفرق البيع في الشركات الطبية.",
+        "fr": "Pour les équipes de vente MedTech.",
+        "en": "For MedTech sales teams."
+       }
+      }
+     ]
+    }
+   ],
+   "cta": {
+    "ar": "احجز موعدًا مع خبير",
+    "fr": "Prenez rendez-vous avec un expert",
+    "en": "Book a call with an expert"
+   }
+  },
+  {
+   "id": "a-propos",
+   "img": "founder",
+   "kicker": {
+    "ar": "من نحن",
+    "fr": "À propos",
+    "en": "About"
+   },
+   "title": {
+    "ar": "نبني شركات صحية، لا مجرد عيادات",
+    "fr": "Nous construisons des entreprises de santé, pas seulement des cabinets",
+    "en": "We build healthcare businesses, not just practices"
+   },
+   "lead": {
+    "ar": "شريك نمو استراتيجي لأطباء الأسنان ورواد الأعمال في القطاع الطبي بالمغرب وإفريقيا.",
+    "fr": "Un partenaire stratégique de croissance pour les dentistes et entrepreneurs de la santé au Maroc et en Afrique.",
+    "en": "A strategic growth partner for dentists and healthcare entrepreneurs in Morocco and Africa."
+   },
+   "sections": [
+    {
+     "type": "founder"
+    },
+    {
+     "type": "cards",
+     "h": {
+      "ar": "ما يميزنا",
+      "fr": "Ce qui nous différencie",
+      "en": "What sets us apart"
+     },
+     "items": [
+      {
+       "t": {
+        "ar": "مقاربة موجهة نحو الأعمال",
+        "fr": "Approche orientée business",
+        "en": "Business-first"
+       },
+       "p": {
+        "ar": "نفكر برقم المعاملات والمردودية وتدفق المرضى.",
+        "fr": "Chiffre d'affaires, rentabilité, flux patients.",
+        "en": "Revenue, profitability, patient flow."
+       }
+      },
+      {
+       "t": {
+        "ar": "رؤية منظومة",
+        "fr": "Vision écosystème",
+        "en": "Ecosystem view"
+       },
+       "p": {
+        "ar": "نربط الأطباء بالمورّدين والممولين والمختبرات.",
+        "fr": "Dentistes, fournisseurs, financeurs, laboratoires connectés.",
+        "en": "Dentists, suppliers, financers and labs connected."
+       }
+      },
+      {
+       "t": {
+        "ar": "قدرة على التنفيذ",
+        "fr": "Capacité d'exécution",
+        "en": "Execution"
+       },
+       "p": {
+        "ar": "لا نكتفي بالنصح، بل ننفّذ.",
+        "fr": "Nous ne conseillons pas seulement : nous exécutons.",
+        "en": "We do not just advise: we deliver."
+       }
+      },
+      {
+       "t": {
+        "ar": "طموح قاري",
+        "fr": "Ambition continentale",
+        "en": "Continental ambition"
+       },
+       "p": {
+        "ar": "المغرب اليوم، وإفريقيا غدًا، ثم منطقة الشرق الأوسط وشمال إفريقيا.",
+        "fr": "Le Maroc aujourd'hui, l'Afrique demain, puis la région MENA.",
+        "en": "Morocco today, Africa tomorrow, then MENA."
+       }
+      }
+     ]
+    },
+    {
+     "type": "proof"
+    }
+   ],
+   "cta": {
+    "ar": "لنبنِ مشروعك الصحي معًا",
+    "fr": "Construisons votre entreprise de santé ensemble",
+    "en": "Let's build your healthcare business together"
+   }
+  }
+ ],
+ "products": [],
+ "cats": [],
+ "pixels": {},
+ "sample": [
+  "simulator coefficients except the standard 1-chair range",
+  "before/after photos (temporary)",
+  "pixels"
+ ]
+}

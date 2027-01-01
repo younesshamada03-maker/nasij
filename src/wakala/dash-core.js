@@ -151,7 +151,7 @@ const imgUrlOf = (st, key) => {
 };
 
 // ═════════ ملف الألوان ديال الثيم ═════════
-const THEME_CSS = { '4': 'store4', '5': 'store5', '6': 'store6', '7': 'store7', '8': 'store8', '9': 'store9', '10': 'store10', '11': 'store11', clinic: 'clinic', clinic2: 'clinic2', s1: 'salon1', s2: 'salon2', c1: 'cars1', '3': 'store3' };
+const THEME_CSS = { '4': 'store4', '5': 'store5', '6': 'store6', '7': 'store7', '8': 'store8', '9': 'store9', '10': 'store10', '11': 'store11', clinic: 'clinic', clinic2: 'clinic2', lyne: 'lyne', s1: 'salon1', s2: 'salon2', c1: 'cars1', '3': 'store3' };
 function cssFileOf(d) {
   const n = THEME_CSS[d.theme] || (d.kind === 'salon' ? (d.v === 2 ? 'salon2' : 'salon1') : d.kind === 'cars' ? 'cars1' : d.v === 2 ? 'store2' : 'store');
   return path.join(__dirname, '..', '..', 'public', 'wakala', n + '.css');

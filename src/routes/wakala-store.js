@@ -211,7 +211,7 @@ function productBody(s, L, p) {
 }
 
 const r = express.Router();
-const lang = (req, d) => (d.langs.includes(req.query.l) && LANGS[req.query.l]) ? req.query.l : 'ar';
+const lang = (req, d) => (d.langs.includes(req.query.l) && LANGS[req.query.l]) ? req.query.l : (d.lang_default && d.langs.includes(d.lang_default) ? d.lang_default : 'ar');
 // السيت اللي مازال ماشي «live» كيبان غير للإدارة وللكليان مول المشروع (من الداشبورد ديالو)
 function visible(req, s) {
   if (!s) return false;
@@ -325,7 +325,7 @@ r.post('/wakala/s/:slug/order', express.json({ limit: '20kb' }), (req, res) => {
   const now = Date.now(), h = (hits.get(ip) || []).filter(x => now - x < 3600e3);
   if (h.length >= 20) return res.status(429).json({ ok: false, error: 'too many' });
   h.push(now); hits.set(ip, h);
-  const L = s.d.langs.includes(b.lang) ? b.lang : 'ar', u = s.d.v === 2 ? V2.UI2 : UI[L], t = x => (x == null ? '' : typeof x === 'string' ? x : (x[L] || x.ar || ''));
+  const L = s.d.langs.includes(b.lang) ? b.lang : (s.d.lang_default && s.d.langs.includes(s.d.lang_default) ? s.d.lang_default : 'ar'), u = s.d.v === 2 ? V2.UI2 : UI[L], t = x => (x == null ? '' : typeof x === 'string' ? x : (x[L] || x.ar || ''));
   const kind = b.kind === 'wholesale' ? 'wholesale' : b.kind === 'subscription' ? 'subscription' : 'order';
   const name = clip(b.name, 80), phone = clip(b.phone, 20).replace(/[^\d+ ]/g, '');
   if (name.length < 2 || phone.replace(/\D/g, '').length < 8) return res.status(400).json({ ok: false, error: u.name + ' / ' + u.phone });

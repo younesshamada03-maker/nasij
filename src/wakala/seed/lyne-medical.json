@@ -3,10 +3,11 @@
  "theme": "lyne",
  "slug": "lyne-medical",
  "langs": [
-  "ar",
   "fr",
+  "ar",
   "en"
  ],
+ "lang_default": "fr",
  "mediaDir": "lyne-medical",
  "brand": {
   "name": "LYNE MEDICAL",

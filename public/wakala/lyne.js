@@ -150,7 +150,7 @@
       var g = function (n) { var x = f.querySelector('[name="' + n + '"]:checked'); return x ? x.value : ''; };
       var body = { kind: 'lead', lang: L, who: g('who'), what: g('what'), when: g('when'), city: f.city.value, name: f.name.value, phone: f.phone.value, email: f.email.value, note: f.note.value, sim: showSim(), website: f.website.value };
       fetch('/wakala/s/' + C.slug + '/order', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
-        .then(function (r) { return r.json(); }).then(function (j) { if (j && j.ok && j.url) { location.href = j.url + (L === 'ar' ? '' : '?l=' + L); } else { send.disabled = false; bad((j && j.error) || C.lead.e_net); } })
+        .then(function (r) { return r.json(); }).then(function (j) { if (j && j.ok && j.url) { location.href = j.url + '?l=' + L; } else { send.disabled = false; bad((j && j.error) || C.lead.e_net); } })
         .catch(function () { send.disabled = false; bad(C.lead.e_net); });
     });
     show(0);

@@ -6,13 +6,13 @@ const V2 = require('./store-v2');
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const DIR = { ar: 'rtl', fr: 'ltr', en: 'ltr' };
 const LN = { ar: 'ع', fr: 'FR', en: 'EN' }, LF = { ar: 'العربية', fr: 'Français', en: 'English' };
-const VER = '5';
+const VER = '6';
 
 function ctx(s) {
-  const d = s.d, L = d.langs.includes(s.L) ? s.L : 'ar';
+  const d = s.d, DEF = d.langs.includes(d.lang_default) ? d.lang_default : 'ar', L = d.langs.includes(s.L) ? s.L : DEF;
   const t = x => (x == null ? '' : typeof x === 'string' || typeof x === 'number' ? String(x) : (x[L] != null ? x[L] : x.ar || ''));
   const U = k => t(d.ui[k]);
-  const base = `/wakala/s/${s.slug}`, lq = L === 'ar' ? '' : '?l=' + L;
+  const base = `/wakala/s/${s.slug}`, lq = L === DEF ? '' : '?l=' + L;
   const href = (p, h) => `${base}${p || ''}${lq}${h ? '#' + h : ''}`;
   function img(key, alt, cls, o = {}) {
     const u = V2.mediaUrl(s, key + '.jpg');
@@ -20,7 +20,7 @@ function ctx(s) {
     return `<figure class="pic ${o.ph ? 'is-ph ' : ''}${cls || ''}">${im}${o.ph ? `<span class="badge">${esc(U('ph'))}</span>` : ''}</figure>`;
   }
   const wa = (txt) => `https://wa.me/${esc(d.brand.whatsapp)}?text=${encodeURIComponent(txt || t(d.lead.wa_text))}`;
-  return { s, d, L, t, U, base, lq, href, img, wa, dir: DIR[L] };
+  return { s, d, L, DEF, t, U, base, lq, href, img, wa, dir: DIR[L] };
 }
 
 const LOGO = `<svg class="lm" viewBox="0 0 64 48" aria-hidden="true"><path d="M6 4h7v34h15v6H6z"/><path d="M22 4h6l12 26L52 4h6v40h-6V16L42 38h-4L28 16v22h-6z" opacity=".92"/></svg>`;
@@ -34,9 +34,9 @@ const ICON = {
 const btn = (href, label, cls, attrs) => `<a class="bt ${cls || ''}" href="${href}"${attrs || ''}><span>${esc(label)}</span>${/ghost|wa/.test(cls || '') ? '' : `<i class="bt-ar">${ICON.arrow}</i>`}</a>`;
 
 function shell(s, title, body, extra) {
-  const c = ctx(s), { d, L, U, t, href } = c, b = d.brand;
+  const c = ctx(s), { d, L, DEF, U, t, href } = c, b = d.brand;
   const self = (extra && extra.self) || '';
-  const langs = d.langs.map(x => `<a href="/wakala/s/${s.slug}${self}${x === 'ar' ? '' : '?l=' + x}" hreflang="${x}" lang="${x}" title="${LF[x]}"${x === L ? ' aria-current="true"' : ''}>${LN[x]}</a>`).join('');
+  const langs = d.langs.map(x => `<a href="/wakala/s/${s.slug}${self}${x === DEF ? '' : '?l=' + x}" hreflang="${x}" lang="${x}" title="${LF[x]}"${x === L ? ' aria-current="true"' : ''}>${LN[x]}</a>`).join('');
   const navIds = ['journey', 'budget', 'equipment', 'financing', 'about'];
   const nav = d.ui.nav.map((n, i) => `<a href="${i === 4 ? href('/p/a-propos') : href('', navIds[i])}">${esc(t(n))}</a>`).join('');
   const sol = d.pages.filter(p => p.id !== 'a-propos').map(p => `<a href="${href('/p/' + p.id)}"><b>${esc(t(p.title))}</b><small>${esc(t(p.kicker))}</small></a>`).join('');
@@ -324,7 +324,7 @@ const AI_TOOLS = [{ name: 'save_lead', description: 'Enregistre la demande de ra
 
 async function advise(s, body, ip, saveLead) {
   const d = s.d, clip = (v, n) => String(v == null ? '' : v).trim().slice(0, n);
-  const L = d.langs.includes(body.lang) ? body.lang : 'ar';
+  const L = d.langs.includes(body.lang) ? body.lang : (d.langs.includes(d.lang_default) ? d.lang_default : 'ar');
   const q_ = clip(body.q, 600);
   if (!q_) return { ok: false };
   const now = Date.now(), h = (aiHits.get(ip) || []).filter(x => now - x < 3600e3);

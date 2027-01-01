@@ -81,12 +81,13 @@
   $$('[data-jr]').forEach(function (jr) {
     var tr = $('.jr-track', jr), cards = $$('.jr-c', jr), rail = $('.jr-rail i', jr), cnt = $('.jr-count b', jr), cur = 0;
     function set(i) { cur = Math.max(0, Math.min(cards.length - 1, i)); cards.forEach(function (c, k) { c.classList.toggle('on', k === cur); }); if (rail) rail.style.setProperty('--p', ((cur + 1) / cards.length).toFixed(3)); if (cnt) cnt.textContent = String(cur + 1).padStart(2, '0'); }
-    function go(i) { set(i); var c = cards[cur]; tr.scrollTo({ left: c.offsetLeft - tr.offsetLeft - (RTL ? tr.clientWidth - c.clientWidth : 0), behavior: reduce ? 'auto' : 'smooth' }); }
+    function op(c) { c.classList.add('open'); $('.jr-b', c).setAttribute('aria-expanded', 'true'); }
+    function go(i) { set(i); var c = cards[cur]; op(c); tr.scrollTo({ left: c.offsetLeft - tr.offsetLeft - (RTL ? tr.clientWidth - c.clientWidth : 0), behavior: reduce ? 'auto' : 'smooth' }); }
     cards.forEach(function (c, k) { $('.jr-b', c).addEventListener('click', function () { var o = c.classList.toggle('open'); this.setAttribute('aria-expanded', o); set(k); }); });
     $('[data-jr-prev]', jr).addEventListener('click', function () { go(cur - 1); });
     $('[data-jr-next]', jr).addEventListener('click', function () { go(cur + 1); });
     tr.addEventListener('scroll', function () { var best = 0, bd = 1e9, mid = tr.getBoundingClientRect().left + (RTL ? tr.clientWidth - 40 : 40); cards.forEach(function (c, k) { var d = Math.abs(c.getBoundingClientRect()[RTL ? 'right' : 'left'] - mid); if (d < bd) { bd = d; best = k; } }); set(best); }, { passive: true });
-    set(0); if (cards[0]) { cards[0].classList.add('open'); $('.jr-b', cards[0]).setAttribute('aria-expanded', 'true'); }
+    set(0); if (matchMedia('(min-width:900px)').matches) cards.forEach(op); else if (cards[0]) op(cards[0]);
   });
 
   // ── قبل / بعد ──
@@ -101,7 +102,7 @@
   $$('[data-sim]').forEach(function (f) {
     var out = f.closest('.simu').querySelector('.sim-o'), shown = [0, 0];
     function val(n) { var x = f.querySelector('[name="' + n + '"]:checked'); return x ? +x.value : 0; }
-    function anim(el, from, to) { if (reduce) { el.textContent = fmt(to); return; } var t0 = null; (function s(t) { if (!t0) t0 = t; var k = Math.min(1, (t - t0) / 600); el.textContent = fmt(from + (to - from) * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(s); })(performance.now()); }
+    function anim(el, from, to) { var id = (el._a = (el._a || 0) + 1); if (reduce) { el.textContent = fmt(to); return; } var t0 = null; (function s(t) { if (el._a !== id) return; if (t0 === null) t0 = t; var k = Math.max(0, Math.min(1, (t - t0) / 600)); el.textContent = fmt(from + (to - from) * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(s); })(performance.now()); }
     function calc() {
       var ty = S.types[val('type')], ch = S.chairs[val('chairs')], lv = S.levels[val('level')], fi = S.fins[val('fin')];
       var mult = 1 + (ch - 1) * S.next_chair, base = [lv.r[0] * mult * ty.m, lv.r[1] * mult * ty.m], tech = [0, 0], tl = [];

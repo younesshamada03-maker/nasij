@@ -311,3 +311,5 @@ table{width:100%;border-collapse:collapse;font-size:.95rem}th,td{padding:14px 18
 .ft-bot{margin-top:40px;padding-top:24px;border-top:1px solid rgba(255,255,255,.08);display:flex;flex-wrap:wrap;gap:10px 30px;justify-content:space-between;font-size:.8rem;opacity:.6}.ft-note{max-width:70ch}
 @media (max-width:820px){.ft-in{grid-template-columns:1fr}}
 @media (max-width:560px){.fab-ai span{display:none}.fab-ai{padding:10px 14px}.fab-wa{bottom:84px}}
+.ba-s .sm-note{margin-top:22px;text-align:center}
+.aip .aip-chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:12px}.aip .aip-chips::-webkit-scrollbar{display:none}.aip .aip-chips .chip{flex:0 0 auto;white-space:nowrap}

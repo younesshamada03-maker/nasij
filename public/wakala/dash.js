@@ -310,4 +310,31 @@
     });
   });
   if ($('[data-camp] .st.mute') && /جارٍ الإنشاء/.test(($('[data-camp] .st.mute') || {}).textContent || '')) setTimeout(() => location.reload(), 8000);
+  // Instagram: مسودات + النشر غير بتأكيد الكليان
+  $$('[data-ig-disconnect]').forEach(b => b.addEventListener('click', async () => {
+    if (!confirm('هل تريد إلغاء ربط حساب Instagram بلوحة التحكم؟')) return;
+    const r = await act(b, () => api('/wakala/dash/api/ig/disconnect', {}), 'تم إلغاء الربط');
+    if (r) setTimeout(() => location.reload(), 500);
+  }));
+  const igf = $('[data-ig-new]');
+  if (igf) igf.addEventListener('submit', async e => {
+    e.preventDefault();
+    const fd = new FormData(igf);
+    if (!fd.get('media')) return toast('اختر صورة أو فيديو أولًا', true);
+    const r = await act($('button:last-of-type', igf), () => api('/wakala/dash/api/ig/new', { media: fd.get('media'), caption: fd.get('caption') || '' }), 'تم حفظ المسودة');
+    if (r) setTimeout(() => location.reload(), 600);
+  });
+  $$('[data-igp]').forEach(card => card.addEventListener('click', async e => {
+    const pub = e.target.closest('[data-ig-pub]'), del = e.target.closest('[data-ig-del]');
+    if (pub) {
+      if (!confirm('هل تريد نشر هذا المنشور الآن على حسابك في Instagram؟ سيظهر لمتابعيك فورًا.')) return;
+      const r = await act(pub, () => api('/wakala/dash/api/ig/' + card.dataset.igp + '/publish', {}), 'جارٍ النشر على Instagram…');
+      if (r) setTimeout(() => location.reload(), 2500);
+    } else if (del) {
+      if (!confirm('هل تريد حذف هذه المسودة؟')) return;
+      const r = await act(del, () => api('/wakala/dash/api/ig/' + card.dataset.igp + '/delete', {}), 'تم الحذف');
+      if (r) setTimeout(() => location.reload(), 500);
+    }
+  }));
+  if (/جارٍ النشر/.test(($('.igp .st.mute') || {}).textContent || '')) setTimeout(() => location.reload(), 8000);
 })();

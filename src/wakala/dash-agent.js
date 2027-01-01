@@ -43,6 +43,10 @@ const TOOLS = [
   { name: 'set_colors', description: 'بدل ألوان الديزاين. vars: {"--name": "#rrggbb"}.', input_schema: { type: 'object', properties: { vars: { type: 'object', additionalProperties: { type: 'string' } } }, required: ['vars'], additionalProperties: false } },
   { name: 'set_custom_css', description: 'CSS إضافي كيتزاد فكاع الصفحات ديال السيت (كيعوض اللي قبل). للتبديلات ديال الديزاين اللي ما كتكفيش فيها الألوان. خليه قصير ومضبوط، وما تخبيش الفورم ديال الطلب.', input_schema: { type: 'object', properties: { css: { type: 'string' } }, required: ['css'], additionalProperties: false } },
   { name: 'list_photos', description: 'التصاور اللي فالسيت (key).', input_schema: { type: 'object', properties: {}, additionalProperties: false } },
+  { name: 'list_site_photos', description: 'أماكن الصور فصفحات السيت (path) مع الصورة الحالية (key). استعملها قبل set_site_photo.', input_schema: { type: 'object', properties: {}, additionalProperties: false } },
+  { name: 'set_site_photo', description: 'بدل صورة فبلاصة من السيت (path من list_site_photos) بصورة أخرى (key من list_photos ولا التصويرة اللي صيفط الكليان).', input_schema: { type: 'object', properties: { path: { type: 'string' }, key: { type: 'string' } }, required: ['path', 'key'], additionalProperties: false } },
+  { name: 'list_instagram_media', description: 'الصور (JPEG) والفيديوهات اللي يقدر الكليان ينشرهم فInstagram: kind و file.', input_schema: { type: 'object', properties: {}, additionalProperties: false } },
+  { name: 'prepare_instagram_post', description: 'كتوجد مسودة منشور Instagram (صورة ولا فيديو + النص). ما كتنشرش: الكليان هو اللي كيضغط «تأكيد النشر» فقسم Instagram.', input_schema: { type: 'object', properties: { kind: { type: 'string', enum: ['image', 'video'] }, file: { type: 'string', description: 'file من list_instagram_media' }, caption: { type: 'string' } }, required: ['kind', 'file', 'caption'], additionalProperties: false } },
 ];
 
 function runTool(c, name, inp, ch, uid) {
@@ -84,8 +88,33 @@ function runTool(c, name, inp, ch, uid) {
     case 'set_colors': { const ok = new Set(C.colorVars(d).map(v => v.name)), vars = { ...((d.design && d.design.vars) || {}) }; let n = 0; for (const [k, v] of Object.entries(inp.vars || {})) if (ok.has(k) && /^#[0-9a-fA-F]{6}$/.test(v)) { vars[k] = v.toLowerCase(); n++; } if (!n) throw new Error('لم يُقبل أي لون، استعمل get_colors'); d.design = { ...(d.design || {}), vars }; changed('تعديل الألوان'); return `تم تعديل ${n} ألوان`; }
     case 'set_custom_css': { d.custom_css = String(inp.css || '').replace(/<\/?style/gi, '').replace(/@import/gi, '').slice(0, 20000); changed('تعديل التصميم (CSS)'); return 'تمت الإضافة'; }
     case 'list_photos': return C.imagesOf(c.st).map(x => x.key).slice(0, 300);
+    case 'list_site_photos': return sitePhotos(d).slice(0, 200).map(x => ({ path: x.path, key: x.v }));
+    case 'set_site_photo': {
+      const f = sitePhotos(d).find(x => x.path === inp.path); if (!f) throw new Error('المكان غير موجود، استعمل list_site_photos');
+      const k = String(inp.key || '').replace(/\.(jpg|webp)$/, ''); if (!C.imagesOf(c.st).some(x => x.key === k)) throw new Error('الصورة غير موجودة، استعمل list_photos');
+      f.par[f.k] = k; changed('تغيير صورة: ' + f.path); return 'تم تغيير الصورة';
+    }
+    case 'list_instagram_media': return require('./dash-social').mediaChoices(c).slice(0, 150).map(x => ({ kind: x.kind, file: x.file }));
+    case 'prepare_instagram_post': { const id = require('./dash-social').createDraft(c, inp, uid, true); return `تم حفظ المسودة رقم ${id} في قسم Instagram. لن تُنشر حتى يضغط العميل «تأكيد النشر».`; }
     default: throw new Error('أداة غير معروفة');
   }
+}
+
+// أماكن الصور فالسيت (صفحات، أقسام، قبل/بعد)
+const IMGK = new Set(['img', 'img2', 'poster', 'before', 'after']);
+const SKIP_IMG_TOP = new Set(['products', 'design', 'pixels', 'sample', 'refs', 'ui', 'private', 'shots']);
+function sitePhotos(d) {
+  const out = [];
+  const walk = (o, p) => {
+    if (Array.isArray(o)) return o.forEach((v, i) => walk(v, p + '.' + i));
+    if (!o || typeof o !== 'object') return;
+    for (const [k, v] of Object.entries(o)) {
+      if (IMGK.has(k) && typeof v === 'string' && /^[\w-]{1,80}$/.test(v)) out.push({ path: p + '.' + k, v, par: o, k });
+      else if (v && typeof v === 'object') walk(v, p + '.' + k);
+    }
+  };
+  for (const [k, v] of Object.entries(d || {})) if (!SKIP_IMG_TOP.has(k) && v && typeof v === 'object') walk(v, k);
+  return out;
 }
 
 function systemFor(c) {
@@ -95,6 +124,8 @@ function systemFor(c) {
 - إلا الطلب ما واضحش (مثلا ما قالش الثمن ديال منتوج جديد)، سول سؤال واحد قبل ما تبدل.
 - الكتبة اللي كتكتب فالسيت: بلغة السيت (العربية الفصحى البسيطة ولا اللغة اللي طلب)، علمية ومقنعة: سمي المكونات وكيفاش كيخدمو، بلا مبالغة وبلا وعود طبية.
 - السيت فيه هاد اللغات: ${(c.d.langs || ['ar']).join(', ')}. إلا بدلتي كتبة وكاينين لغات أخرى، بدلها فكاع اللغات إلا طلب الكليان.
+- باش تبدل صورة فالسيت: list_site_photos ثم set_site_photo. الصور الجديدة ديال الذكاء الاصطناعي كتصاوب فقسم «الصور».
+- إلا طلب الكليان ينشر فInstagram: list_instagram_media ثم prepare_instagram_post بنص مقنع بلغة الحساب. أنت ما كتنشرش أبدًا: قول ليه المسودة واجدة فقسم Instagram وخاصو يضغط «تأكيد النشر».
 - فالأخير قول للكليان شنو تبدل بالضبط فجملة ولا جوج.`;
 }
 

@@ -160,7 +160,7 @@
 
   // ── المستشار الذكي ──
   var A = C.ai, panel = $('.aip'), log = panel && $('.aip-log', panel), form = panel && $('.aip-f', panel), hist = [], busy = false, started = false;
-  function bub(text, who, html) { var d = document.createElement('div'); d.className = 'bub ' + (who === 'u' ? 'me' : 'bot'); if (html) d.appendChild(html); else d.textContent = text; log.appendChild(d); log.scrollTop = log.scrollHeight; return d; }
+  function bub(text, who, html) { var d = document.createElement('div'); d.className = 'bub ' + (who === 'u' ? 'me' : 'bot'); if (html) d.appendChild(html); else d.textContent = String(text).replace(/(\d) (?=\d{3}\b)/g, '$1\u00a0'); log.appendChild(d); log.scrollTop = log.scrollHeight; return d; }
   function chips(list) { var c = $('.aip-chips', panel); c.innerHTML = ''; (list || []).forEach(function (q) { var b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.textContent = q; b.addEventListener('click', function () { ask(q); }); c.appendChild(b); }); }
   function open(q) {
     if (!panel) return; panel.hidden = false; $('.fab-ai').hidden = true;

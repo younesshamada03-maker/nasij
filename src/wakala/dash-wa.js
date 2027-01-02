@@ -132,6 +132,7 @@ function freeSlots(pid, n = 3) {
   return out;
 }
 
+const untitle = n => String(n || '').trim().replace(/^(dr\.?|docteur|pr\.?|د\.?|الدكتور|الدكتورة)\s+/i, '').trim();
 // ═════════ الوكيل الموجَّه (مجاني، بلا Claude) ═════════
 const T = {
   fr: {
@@ -236,7 +237,7 @@ function brain(ctx, conv, text) {
   if (isPrice(text) && conv.step !== 'start') extra.push(t.price);
   if (isFin(text) && conv.step !== 'start') extra.push(t.fin);
   switch (conv.step) {
-    case 'start': out.push(t.hi(conv.name ? conv.name.split(' ')[0] : ''));
+    case 'start': out.push(t.hi(conv.name ? untitle(conv.name).split(' ')[0] : ''));
       if (isPrice(text)) out.push(t.price); if (isFin(text)) out.push(t.fin);
       out.push(t.q_who); set('who'); break;
     case 'who': { const i = pick(text, K_WHO); if (i < 0) { out.push(...extra, extra.length ? t.q_who : t.again + '\n' + t.q_who); break; } data.who = WHO[L][i]; out.push(...extra, t.q_what); set('what'); break; }
@@ -265,7 +266,7 @@ function brain(ctx, conv, text) {
       break; }
     case 'name': data.name = clip(text, 80); q.run('UPDATE wakala_wa_conv SET name = ? WHERE id = ?', data.name, conv.id); conv.name = data.name;
       syncLead(ctx, conv, data, null); q.run('UPDATE wakala_rdv SET name = ? WHERE conv_id = ?', data.name, conv.id);
-      { const nm = data.name.replace(/^(dr\.?|docteur|pr\.?|د\.?|الدكتور|الدكتورة)\s+/i, '').trim() || data.name; out.push(L === 'ar' ? `شكرًا ${nm}، تم تسجيل ملفك.` : `Merci ${nm}, votre fiche est enregistrée.`); } set('done'); break;
+      { const nm = untitle(data.name) || data.name; out.push(L === 'ar' ? `شكرًا ${nm}، تم تسجيل ملفك.` : `Merci ${nm}, votre fiche est enregistrée.`); } set('done'); break;
     default: if (extra.length) out.push(...extra); else { out.push(t.after); conv.mode = 'human'; }
   }
   conv.data = JSON.stringify(data);
@@ -383,7 +384,7 @@ ${connCard(c, cfg)}
 </section>
 <div class="lx-grid2">
 <section class="card reveal"><div class="lx-ch"><h2>المحادثات</h2><div class="lx-chips">${chip('all', 'الكل')}${chip('human', 'تحتاج ردّك')}${chip('booked', 'حجزوا موعدًا')}</div></div>
-<ul class="lx-convs">${convs.map(x => `<li><a href="/wakala/dashboard/whatsapp/${x.id}?p=${c.p.id}"><span class="av">${h((x.name || '؟').trim().charAt(0).toUpperCase())}</span><span class="b"><b>${h(x.name || x.phone)}</b><small dir="auto">${h(clip(x.last || '', 90))}</small></span><span class="e"><small>${ago(x.last_at)}</small>${x.mode === 'human' ? '<i class="st warn">تحتاج ردّك</i>' : x.rdv ? '<i class="st ok">موعد</i>' : `<i class="st mute">${h(STEP_AR[x.step] || '')}</i>`}${x.sim && !demo ? '<i class="st mute">تجربة</i>' : ''}</span></a></li>`).join('') || '<li class="mute">لا توجد محادثات بعد. جرّب الوكيل من الهاتف المجاور.</li>'}</ul></section>
+<ul class="lx-convs">${convs.map(x => `<li><a href="/wakala/dashboard/whatsapp/${x.id}?p=${c.p.id}"><span class="av">${h((untitle(x.name) || '؟').charAt(0).toUpperCase())}</span><span class="b"><b>${h(x.name || x.phone)}</b><small dir="auto">${h(clip(x.last || '', 90))}</small></span><span class="e"><small>${ago(x.last_at)}</small>${x.mode === 'human' ? '<i class="st warn">تحتاج ردّك</i>' : x.rdv ? '<i class="st ok">موعد</i>' : `<i class="st mute">${h(STEP_AR[x.step] || '')}</i>`}${x.sim && !demo ? '<i class="st mute">تجربة</i>' : ''}</span></a></li>`).join('') || '<li class="mute">لا توجد محادثات بعد. جرّب الوكيل من الهاتف المجاور.</li>'}</ul></section>
 <aside class="card reveal lx-simw"><h2>جرّب الوكيل</h2><p class="mute">اكتب كما يكتب لك طبيب على واتساب. التجربة لا تُرسل أي رسالة${demo ? '' : ' ولا تُحسب في الإحصائيات'}.</p>
 ${phone('LYNE MEDICAL', `<div class="wa-msgs" data-wa-sim-msgs><p class="wa-day">اليوم</p></div><form class="wa-in" data-wa-sim><input name="t" autocomplete="off" placeholder="اكتب رسالة…" aria-label="رسالة"><button aria-label="إرسال">➤</button></form>`)}
 <div class="row"><button type="button" class="btn ghost sm" data-wa-reset>محادثة جديدة</button></div></aside>

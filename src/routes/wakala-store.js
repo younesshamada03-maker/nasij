@@ -302,7 +302,7 @@ const clip = (v, n) => String(v == null ? '' : v).trim().slice(0, n);
 const hits = new Map();
 function saveLead(s, x) {
   const token = crypto.randomBytes(12).toString('hex');
-  const parts = [x.who && `الملف: ${clip(x.who, 80)}`, x.what && `المشروع: ${clip(x.what, 80)}`, x.when && `الموعد: ${clip(x.when, 60)}`, x.email && `البريد: ${clip(x.email, 120)}`, x.sim && `الحاسبة: ${clip(x.sim, 300)}`, x.note && clip(x.note, 600)].filter(Boolean);
+  const parts = [x.who && `الملف: ${clip(x.who, 80)}`, x.what && `المشروع: ${clip(x.what, 80)}`, x.when && `الموعد: ${clip(x.when, 60)}`, x.email && `البريد: ${clip(x.email, 120)}`, x.sim && `الحاسبة: ${clip(x.sim, 300)}`, x.note && `الرسالة: ${clip(x.note, 600)}`].filter(Boolean);
   q.run('INSERT INTO wakala_orders(store_id, kind, token, items, subtotal, delivery, total, name, phone, city, address, country, note, lang) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
     s.id, 'lead', token, JSON.stringify([{ pid: 'lead', size: clip(x.when, 60), si: 0, qty: 1, price: 0, name: clip(x.what, 80) || 'طلب دراسة' }]), 0, 0, 0, clip(x.name, 80), clip(x.phone, 20), clip(x.city, 60), '', '', clip(parts.join(' · '), 1200), s.d.langs.includes(x.lang) ? x.lang : 'ar');
   if (!s.d.demo) try { require('../logic').notifyRole('admin', 'طلب دراسة جديد', `${s.slug}: ${clip(x.name, 80)} · ${clip(x.what, 80)}`, '/admin/wakala/store/' + s.id); } catch {}

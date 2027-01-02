@@ -52,16 +52,18 @@ const phaseNames = c => {
   return fb.map((f, i) => (it[i] && it[i].t && it[i].t.ar) || f);
 };
 
+// وقت المغرب (UTC+1)
+const locT = v => { const d = new Date(String(v || '').replace(' ', 'T') + (/[zZ]|[+-]\d\d:?\d\d$/.test(String(v)) ? '' : 'Z')); if (isNaN(d)) return String(v || '').slice(0, 16); d.setUTCHours(d.getUTCHours() + 1); return d.toISOString().slice(0, 16).replace('T', ' '); };
 // قراءة الطلب ديال السيت
 function parseNote(note) {
   const s = String(note || '');
-  const get = k => { const m = new RegExp(k + ': (.*?)(?= · (?:الملف|المشروع|الموعد|البريد|الحاسبة|المصدر):|$)').exec(s); return m ? m[1].trim() : ''; };
+  const get = k => { const m = new RegExp(k + ': (.*?)(?= · (?:الملف|المشروع|الموعد|البريد|الحاسبة|المصدر|الرسالة):|$)').exec(s); return m ? m[1].trim() : ''; };
   const sim = get('الحاسبة');
   const mb = /(\d[\d\s\u202f\u00a0.]*)\s*[–-]\s*(\d[\d\s\u202f\u00a0.]*)\s*(?:DH|MAD|درهم)/.exec(sim);
   const toN = x => Number(String(x).replace(/[^\d]/g, '')) || 0;
   const ch = /(?:fauteuils|chairs|الكراسي|كراسي|Fauteuils)\s*:\s*(\d)/i.exec(sim);
   const src = /المصدر: ([^.·]+)/.exec(s);
-  return { who: get('الملف'), what: get('المشروع'), when: get('الموعد'), email: get('البريد'), sim, lo: mb ? toN(mb[1]) : 0, hi: mb ? toN(mb[2]) : 0, chairs: ch ? Number(ch[1]) : 0, source: src ? src[1].trim() : (sim ? 'الحاسبة + الاستمارة' : 'استمارة الدراسة') };
+  return { msg: get('الرسالة'), who: get('الملف'), what: get('المشروع'), when: get('الموعد'), email: get('البريد'), sim, lo: mb ? toN(mb[1]) : 0, hi: mb ? toN(mb[2]) : 0, chairs: ch ? Number(ch[1]) : 0, source: src ? src[1].trim() : (sim ? 'الحاسبة + الاستمارة' : 'استمارة الدراسة') };
 }
 function leads(c) {
   const rows = q.all(`SELECT o.*, l.stage, l.value, l.next_at, l.next_note, l.updated_at lupd FROM wakala_orders o LEFT JOIN wakala_crm_leads l ON l.order_id = o.id WHERE o.store_id = ? AND o.kind = 'lead' ORDER BY o.id DESC LIMIT 500`, c.st.id);
@@ -187,14 +189,14 @@ function leadDetail(req, c, o) {
   return `
 <p class="lx-back"><a href="/wakala/dashboard/leads?p=${c.p.id}">→ العملاء المحتملون</a></p>
 <section class="lx-lhead card reveal" data-lead-page="${o.id}">
-  <div><p class="kick">${h(x.source)} · ${h(String(o.created_at).slice(0, 16))}</p><h1>${h(o.name)}</h1><p class="mute">${h([x.who, x.what, o.city].filter(Boolean).join(' · '))}</p>
+  <div><p class="kick">${h(x.source)} · <bdi>${h(locT(o.created_at))}</bdi></p><h1>${h(o.name)}</h1><p class="mute">${h([x.who, x.what, o.city].filter(Boolean).join(' · '))}</p>
   <div class="row"><a class="btn" href="tel:${h(telA(o.phone))}">☎ اتصال <bdi dir="ltr">${h(o.phone)}</bdi></a><a class="btn wa" href="https://wa.me/${h(waN(o.phone))}?text=${waText}" target="_blank" rel="noopener">واتساب</a>${x.email ? `<a class="btn line" href="mailto:${h(x.email)}">بريد إلكتروني</a>` : ''}</div></div>
   <div class="lx-stages" role="group" aria-label="المرحلة">${STAGES.map(([k, n, col]) => `<button type="button" class="c-${col}${stage === k ? ' on' : ''}" data-set-stage="${k}" aria-pressed="${stage === k}">${n}</button>`).join('')}</div>
 </section>
 <section class="lx-grid">
   <article class="card reveal"><h2>تفاصيل الطلب</h2>
-    <dl class="lx-dl"><div><dt>الملف</dt><dd>${h(x.who || '—')}</dd></div><div><dt>المشروع</dt><dd>${h(x.what || '—')}</dd></div><div><dt>الموعد المفضّل</dt><dd>${h(x.when || '—')}</dd></div><div><dt>المدينة</dt><dd>${h(o.city || '—')}</dd></div>
-    ${x.sim ? `<div class="w"><dt>نتيجة الحاسبة</dt><dd dir="auto">${h(x.sim)}</dd></div>` : ''}</dl>
+    <dl class="lx-dl"><div><dt>الملف</dt><dd><bdi>${h(x.who || '—')}</bdi></dd></div><div><dt>المشروع</dt><dd><bdi>${h(x.what || '—')}</bdi></dd></div><div><dt>الموعد المفضّل</dt><dd><bdi>${h(x.when || '—')}</bdi></dd></div><div><dt>المدينة</dt><dd><bdi>${h(o.city || '—')}</bdi></dd></div>
+    ${x.sim ? `<div class="w"><dt>نتيجة الحاسبة</dt><dd dir="auto">${h(x.sim)}</dd></div>` : ''}${x.msg ? `<div class="w"><dt>رسالة الطبيب</dt><dd dir="auto">${h(x.msg)}</dd></div>` : ''}</dl>
     ${o.note && !x.who && !x.sim ? `<p class="mute">${h(o.note)}</p>` : ''}
   </article>
   <form class="card reveal" data-lead-form>

@@ -42,7 +42,7 @@ const QST = { draft: ['مسودة', 'mute'], sent: ['أُرسل', 'warn'], accep
 // أصناف جاهزة لعروض الأسعار (من أقسام الموقع)
 const PRESETS = ['Étude de projet & business plan', 'Plans 2D / rendus 3D', 'Travaux d’aménagement (m²)', 'Fauteuil / unité dentaire', 'Radiologie intra-orale', 'Panoramique / CBCT', 'Scanner intra-oral', 'Autoclave & stérilisation', 'Compresseur & aspiration', 'Mobilier de cabinet', 'Dossier de financement bancaire', 'Recrutement & formation', 'Pack lancement marketing'];
 
-const money = n => `${Math.round(Number(n) || 0).toLocaleString('fr-FR').replace(/\u202f/g, '\u00a0')} درهم`;
+const money = n => `<bdi>${Math.round(Number(n) || 0).toLocaleString('fr-FR').replace(/\u202f/g, '\u00a0')}</bdi> درهم`;
 const num = n => Math.round(Number(n) || 0).toLocaleString('fr-FR').replace(/\u202f/g, '\u00a0');
 const today = () => new Date().toISOString().slice(0, 10);
 const daysAgo = at => { const d = Math.floor((Date.now() - new Date(String(at).replace(' ', 'T') + 'Z').getTime()) / 864e5); return d <= 0 ? 'اليوم' : d === 1 ? 'أمس' : `منذ ${d} أيام`; };

@@ -395,7 +395,7 @@ const WA_CSS = `*{box-sizing:border-box}html,body{margin:0;height:100%}body{font
 .quick{display:flex;gap:6px;overflow-x:auto;padding:0 10px 8px}.quick button{flex:none;border:1px solid #0b3b36;background:#fff;color:#0b3b36;border-radius:20px;padding:7px 13px;font:inherit;font-size:13px;cursor:pointer;transition:transform .15s}.quick button:active{transform:scale(.95)}
 form{display:flex;gap:8px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:#f0f2f5}form input{flex:1;border:0;border-radius:22px;padding:12px 16px;font:inherit;font-size:15px;outline:none}
 form button{width:46px;height:46px;border-radius:50%;border:0;background:#0b3b36;color:#fff;font-size:18px;cursor:pointer;transition:transform .15s}form button:active{transform:scale(.92)}
-.back{position:absolute;bottom:84px;inset-inline-end:12px;background:#081427;color:#fff;text-decoration:none;font-size:12.5px;border-radius:20px;padding:8px 14px;box-shadow:0 6px 18px rgba(8,20,39,.3)}
+.quick[hidden]{display:none}.quick{scrollbar-width:none}.quick::-webkit-scrollbar{display:none}.back{position:absolute;bottom:24px;inset-inline-end:12px;background:#081427;color:#fff;text-decoration:none;font-size:12.5px;border-radius:20px;padding:8px 14px;box-shadow:0 6px 18px rgba(8,20,39,.3)}
 .rep{font-variant-numeric:tabular-nums}`;
 const LOGO_W = '<svg viewBox="0 0 64 48" aria-hidden="true"><path d="M6 4h7v34h15v6H6z"/><path d="M22 4h6l12 26L52 4h6v40h-6V16L42 38h-4L28 16v22h-6z"/></svg>';
 function waDemo(s, L) {
@@ -408,7 +408,7 @@ function waDemo(s, L) {
 <div class="log" aria-live="polite"><p class="day">${esc(tx.day)}</p><p class="note">${esc(tx.note)}</p></div>
 <div class="quick">${tx.q.map(x => `<button type="button">${esc(x)}</button>`).join('')}</div>
 <form><input name="t" autocomplete="off" placeholder="${esc(tx.ph)}" aria-label="${esc(tx.ph)}"><button aria-label="send">➤</button></form>
-<a class="back" href="${base}${L === (s.d.lang_default || 'fr') ? '' : '?l=' + L}">${esc(tx.back)}</a></div>
+</div>
 <script>(function(){var log=document.querySelector('.log'),f=document.querySelector('form'),inp=f.t,sid='',busy=false,q=document.querySelector('.quick');
 var u=new URLSearchParams(location.search).get('text');if(u)inp.value=u;
 function tm(){var d=new Date();return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)}

@@ -116,7 +116,7 @@ function home(req, c, W) {
   <a class="lx-kpi reveal" href="/wakala/dashboard/leads?p=${c.p.id}&s=new"><span>طلبات هذا الأسبوع</span><b data-count="${week}">${week}</b><small>${L.filter(o => o.stage === 'new').length} بانتظار أول اتصال</small></a>
   <a class="lx-kpi reveal" href="/wakala/dashboard/leads?p=${c.p.id}"><span>قيمة الفرص المفتوحة</span><b><bdi data-count="${pipe}">${num(pipe)}</bdi> <small>درهم</small></b><small>${open.length} فرص قيد المتابعة</small></a>
   <a class="lx-kpi reveal" href="/wakala/dashboard/projects?p=${c.p.id}"><span>عيادات قيد الإنجاز</span><b data-count="${act.length}">${act.length}</b><small>${P.filter(p => p.status === 'done').length} عيادات افتُتحت</small></a>
-  <a class="lx-kpi reveal" href="/wakala/dashboard/leads?p=${c.p.id}&s=signed"><span>نسبة التحويل</span><b>${conv == null ? '—' : `<bdi data-count="${conv}">${conv}</bdi>%`}</b><small>${signed} موقَّعة من ${signed + lost} محسومة</small></a>
+  <a class="lx-kpi reveal" href="/wakala/dashboard/leads?p=${c.p.id}&s=signed"><span>نسبة التحويل</span><b>${conv == null ? '—' : `<bdi dir="ltr"><span data-count="${conv}">${conv}</span>%</bdi>`}</b><small>${signed} موقَّعة من ${signed + lost} محسومة</small></a>
 </section>
 <section class="lx-grid">
   <article class="card reveal"><div class="lx-h"><h2>متابعات اليوم</h2><a href="/wakala/dashboard/leads?p=${c.p.id}&s=due">الكل</a></div>

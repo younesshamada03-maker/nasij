@@ -135,7 +135,7 @@ function view(req, c) {
 ${!c.st ? '<p class="card mute">لم يُنشأ موقعك بعد.</p>' : `<form class="card" data-mt-new>
   <h2>فيديو جديد</h2>
   <fieldset class="srcpick"><legend>الصور والفيديوهات (حسب ترتيب الاختيار، حتى ${MAX_ITEMS})</legend>
-    <div class="srcs" data-mt-srcs>${media.map(m => `<label class="src">${m.kind === 'video' ? `<video src="${h(m.url)}" muted playsinline preload="metadata"></video><i>فيديو</i>` : `<img src="${h(m.url)}" alt="" loading="lazy">`}<input type="checkbox" data-kind="${m.kind}" value="${h(m.file)}"><b class="ord" aria-hidden="true"></b></label>`).join('') || '<p class="mute">لا توجد صور بعد.</p>'}</div>
+    <div class="srcs" data-mt-srcs>${media.map(m => `<label class="src">${m.kind === 'video' ? `<video src="${h(m.url)}#t=0.8" muted playsinline preload="metadata"></video><i>فيديو</i>` : `<img src="${h(m.url)}" alt="" loading="lazy">`}<input type="checkbox" data-kind="${m.kind}" value="${h(m.file)}"><b class="ord" aria-hidden="true"></b>${/^clip-/.test(m.file) ? `<button type="button" class="srcdel" data-clipdel="${h(m.file)}" aria-label="حذف هذا الفيديو المرفوع">✕</button>` : ''}</label>`).join('') || '<p class="mute">لا توجد صور بعد.</p>'}</div>
     <label class="btn line sm up">＋ رفع فيديو من جهازك<input type="file" data-mt-up accept="video/mp4,video/quicktime" hidden></label>
   </fieldset>
   <div class="grid2">
@@ -154,10 +154,10 @@ ${!c.st ? '<p class="card mute">لم يُنشأ موقعك بعد.</p>' : `<form
   const s = STATUS[x.status] || [x.status, 'mute'], sp = C.json(x.spec, {}) || {};
   const u = x.file ? `/wakala/s/${c.st.slug}/m/${encodeURIComponent(x.file)}` : '';
   return `<article class="card camp mtr" data-mt="${x.id}">
-  ${u ? `<video src="${h(u)}" controls playsinline preload="metadata"></video>` : ''}
+  ${u ? `<video src="${h(u)}#t=0.8" controls playsinline preload="metadata"></video>` : ''}
   <div class="row"><span class="st ${s[1]}">${h(s[0])}</span><small class="mute">${x.by_agent ? 'من المساعد · ' : ''}${h((FORMATS[sp.format] || FORMATS.reel)[2])} · ${(sp.items || []).length} عناصر · ${h(String(x.created_at).slice(0, 16))}</small></div>
   ${x.error ? `<p class="alert">${h(x.error)}</p>` : ''}
-  ${u ? `<div class="row"><a class="btn line sm" href="${h(u)}" download>تنزيل</a><a class="btn ghost sm" href="/wakala/dashboard/instagram?p=${c.p.id}">نشره على Instagram</a></div>` : ''}</article>`;
+  ${u ? `<div class="row"><a class="btn line sm" href="${h(u)}" download>تنزيل</a><a class="btn ghost sm" href="/wakala/dashboard/instagram?p=${c.p.id}">نشره على Instagram</a></div>` : ''}${x.status === 'done' || x.status === 'failed' ? `<button type="button" class="btn ghost sm danger" data-mtdel>حذف</button>` : ''}</article>`;
 }).join('') || '<p class="mute">لا توجد فيديوهات بعد.</p>'}</section>`;
 }
 
@@ -196,6 +196,24 @@ module.exports = function (r) {
     }
     try { res.json({ ok: true, id: start(c, { ...b, overlay }, req.user.id, false) }); }
     catch (e) { res.status(400).json({ ok: false, error: e.message }); }
+  });
+  // حذف فيديو مرفوع (clip-*) من المكتبة
+  r.post('/wakala/dash/api/montage/clip/delete', (req, res) => {
+    const c = need(req, res); if (!c) return;
+    const f = path.basename(String((req.body || {}).file || ''));
+    if (!/^clip-[\w-]+\.mp4$/.test(f)) return res.status(400).json({ ok: false, error: 'ملف غير صالح' });
+    try { fs.unlinkSync(path.join(dirOf(c), f)); } catch {}
+    res.json({ ok: true });
+  });
+  // حذف فيديو مركّب
+  r.post('/wakala/dash/api/montage/:id/delete', (req, res) => {
+    const c = need(req, res); if (!c) return;
+    const row = q.get('SELECT id, status, file FROM wakala_montages WHERE id = ? AND project_id = ?', Number(req.params.id) || 0, c.p.id);
+    if (!row) return res.status(404).json({ ok: false, error: 'غير موجود' });
+    if (row.status === 'queued' || row.status === 'running') return res.status(400).json({ ok: false, error: 'انتظر حتى ينتهي التركيب' });
+    if (row.file && /^montage-[\w-]+\.mp4$/.test(row.file)) { try { fs.unlinkSync(path.join(dirOf(c), row.file)); } catch {} }
+    q.run('DELETE FROM wakala_montages WHERE id = ?', row.id);
+    res.json({ ok: true });
   });
   r.get('/wakala/dash/api/montage/:id', (req, res) => {
     const c = C.ctxFor(req);

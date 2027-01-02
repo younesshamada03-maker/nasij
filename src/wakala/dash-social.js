@@ -94,7 +94,7 @@ async function publish(req, c, post, uid) {
 function view(req, c) {
   const a = acct(c.p.id), on = ADS.metaEnabled();
   const posts = q.all('SELECT * FROM wakala_ig_posts WHERE project_id = ? ORDER BY id DESC LIMIT 40', c.p.id);
-  const media = mediaChoices(c);
+  const media = mediaChoices(c), pv0 = media.find(m => m.kind === 'image') || media[0];
   const card = !on ? `<p class="mute">الربط مع Instagram غير متاح بعد، وستفعّله الوكالة قريبًا. يمكنك من الآن تجهيز المنشورات هنا أو عبر المساعد، وتنشرها بعد الربط.</p><p><span class="st mute">غير مربوط</span></p>`
     : !a ? `<p class="mute">اربط حساب Instagram الاحترافي (المرتبط بصفحة فيسبوك) لتنشر منه مباشرة.</p><a class="btn" href="/wakala/dash/ig/connect?p=${c.p.id}">ربط Instagram</a>`
     : !a.account_id ? `<p>تم الربط، لكن لم نجد حساب Instagram احترافيًا مرتبطًا بصفحاتك.</p><div class="row"><a class="btn line sm" href="/wakala/dashboard/instagram/account?p=${c.p.id}">اختيار الحساب</a><button class="btn ghost sm danger" data-ig-disconnect>إلغاء الربط</button></div>`
@@ -106,11 +106,11 @@ function view(req, c) {
 ${c.d && c.d.theme === 'lyne' ? '<div class="lx-igwrap">' : ''}<form class="card" data-ig-new>
   <h2>منشور جديد</h2>
   <fieldset class="srcpick"><legend>اختر صورة أو فيديو</legend>
-    <div class="srcs">${media.map(m => `<label class="src">${m.kind === 'video' ? `<video src="${h(m.url)}" muted playsinline preload="metadata"></video><i>فيديو</i>` : `<img src="${h(m.url)}" alt="" loading="lazy">`}<input type="radio" name="media" value="${h(m.kind + ':' + m.file)}" required></label>`).join('') || '<p class="mute">لا توجد صور بعد.</p>'}</div>
+    <div class="srcs">${media.map(m => `<label class="src">${m.kind === 'video' ? `<video src="${h(m.url)}#t=0.8" muted playsinline preload="metadata"></video><i>فيديو</i>` : `<img src="${h(m.url)}" alt="" loading="lazy">`}<input type="radio" name="media" value="${h(m.kind + ':' + m.file)}" required></label>`).join('') || '<p class="mute">لا توجد صور بعد.</p>'}</div>
   </fieldset>
   <label class="f">نص المنشور<textarea name="caption" dir="auto" rows="5" maxlength="${CAP_MAX}" placeholder="اكتب النص والوسوم (#)…"></textarea></label>
   <button class="btn">حفظ كمسودة</button>
-</form>${c.d && c.d.theme === 'lyne' ? `<aside><p class="lx-igtitle">هكذا سيظهر المنشور لمتابعيك</p><article class="igprev" aria-label="معاينة المنشور"><div class="ih"><span class="av"><i><svg viewBox="0 0 64 48"><path d="M6 4h7v34h15v6H6z"/><path d="M22 4h6l12 26L52 4h6v40h-6V16L42 38h-4L28 16v22h-6z"/></svg></i></span><span><b>${h((a && a.account_name) || 'lynemedical')}</b><small>Casablanca, Maroc</small></span></div><div class="im">${media[0] ? (media[0].kind === 'video' ? `<video src="${h(media[0].url)}" muted autoplay loop playsinline></video>` : `<img src="${h(media[0].url)}" alt="">`) : '<p>اختر صورة</p>'}</div><div class="ia"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg><svg viewBox="0 0 24 24"><path d="M4 19l1.5-4A8 8 0 1 1 9 18.5z"/></svg><svg viewBox="0 0 24 24"><path d="M21 3L10 14 M21 3l-7 18-4-7-7-4z"/></svg></div><p class="ic2"><b>${h((a && a.account_name) || 'lynemedical')}</b><span class="cap" dir="auto">نص المنشور يظهر هنا…</span></p></article></aside></div>` : ''}
+</form>${c.d && c.d.theme === 'lyne' ? `<aside><p class="lx-igtitle">هكذا سيظهر المنشور لمتابعيك</p><article class="igprev" aria-label="معاينة المنشور"><div class="ih"><span class="av"><i><svg viewBox="0 0 64 48"><path d="M6 4h7v34h15v6H6z"/><path d="M22 4h6l12 26L52 4h6v40h-6V16L42 38h-4L28 16v22h-6z"/></svg></i></span><span><b>${h((a && a.account_name) || 'lynemedical')}</b><small>Casablanca, Maroc</small></span></div><div class="im">${pv0 ? (pv0.kind === 'video' ? `<video src="${h(pv0.url)}" muted autoplay loop playsinline></video>` : `<img src="${h(pv0.url)}" alt="">`) : '<p>اختر صورة</p>'}</div><div class="ia"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg><svg viewBox="0 0 24 24"><path d="M4 19l1.5-4A8 8 0 1 1 9 18.5z"/></svg><svg viewBox="0 0 24 24"><path d="M21 3L10 14 M21 3l-7 18-4-7-7-4z"/></svg></div><p class="ic2"><b>${h((a && a.account_name) || 'lynemedical')}</b> <span class="cap" dir="auto">نص المنشور يظهر هنا…</span></p></article></aside></div>` : ''}
 <h2 class="sech">المنشورات</h2>
 <section class="camps">${posts.map(x => {
   const s = STATUS[x.status] || [x.status, 'mute'], ext = C.json(x.ext, null), u = mediaUrl(c, x.kind, x.file);

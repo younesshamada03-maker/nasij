@@ -395,5 +395,21 @@
       if (r) setTimeout(() => location.reload(), 1200);
     });
   }
+  document.addEventListener('click', async e => {
+    const cd = e.target.closest('[data-clipdel]');
+    if (cd) {
+      e.preventDefault(); e.stopPropagation();
+      if (!confirm('هل تريد حذف هذا الفيديو المرفوع من المكتبة؟')) return;
+      const r = await act(cd, () => api('/wakala/dash/api/montage/clip/delete', { file: cd.dataset.clipdel }), 'تم حذف الفيديو');
+      if (r) cd.closest('.src').remove();
+      return;
+    }
+    const md = e.target.closest('[data-mtdel]');
+    if (md) {
+      if (!confirm('هل تريد حذف هذا الفيديو المركّب نهائيًا؟')) return;
+      const r = await act(md, () => api('/wakala/dash/api/montage/' + md.closest('[data-mt]').dataset.mt + '/delete', {}), 'تم الحذف');
+      if (r) md.closest('[data-mt]').remove();
+    }
+  });
   if ($$('[data-mt] .st.mute').some(x => /في الانتظار|جارٍ التركيب/.test(x.textContent))) setTimeout(() => location.reload(), 6000);
 })();

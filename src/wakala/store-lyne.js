@@ -6,7 +6,7 @@ const V2 = require('./store-v2');
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const DIR = { ar: 'rtl', fr: 'ltr', en: 'ltr' };
 const LN = { ar: 'ع', fr: 'FR', en: 'EN' }, LF = { ar: 'العربية', fr: 'Français', en: 'English' };
-const VER = '7';
+const VER = '8';
 
 function ctx(s) {
   const d = s.d, DEF = d.langs.includes(d.lang_default) ? d.lang_default : 'ar', L = d.langs.includes(s.L) ? s.L : DEF;
@@ -19,7 +19,8 @@ function ctx(s) {
     const im = u ? `<img src="${u}" alt="${esc(alt)}"${o.eager ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async" draggable="false">` : `<span class="noimg" role="img" aria-label="${esc(alt)}"></span>`;
     return `<figure class="pic ${o.ph ? 'is-ph ' : ''}${cls || ''}">${im}${o.ph ? `<span class="badge">${esc(U('ph'))}</span>` : ''}</figure>`;
   }
-  const wa = (txt) => `https://wa.me/${esc(d.brand.whatsapp)}?text=${encodeURIComponent(txt || t(d.lead.wa_text))}`;
+  // العرض: الواتساب كيحل شاشة تجربة داخل السيت (ما كيتصيفط حتى ميساج للرقم الحقيقي)
+  const wa = (txt) => d.demo ? `${base}/wa${lq ? lq + '&' : '?'}text=${encodeURIComponent(txt || t(d.lead.wa_text))}` : `https://wa.me/${esc(d.brand.whatsapp)}?text=${encodeURIComponent(txt || t(d.lead.wa_text))}`;
   return { s, d, L, DEF, t, U, base, lq, href, img, wa, dir: DIR[L] };
 }
 
@@ -34,6 +35,10 @@ const ICON = {
 const btn = (href, label, cls, attrs) => `<a class="bt ${cls || ''}" href="${href}"${attrs || ''}><span>${esc(label)}</span>${/ghost|wa/.test(cls || '') ? '' : `<i class="bt-ar">${ICON.arrow}</i>`}</a>`;
 
 function shell(s, title, body, extra) {
+  const html = shell0(s, title, body, extra);
+  return s.d.demo ? html.replace(/(href="\/wakala\/s\/[\w-]+\/wa[^"]*") target="_blank" rel="noopener"/g, '$1') : html;
+}
+function shell0(s, title, body, extra) {
   const c = ctx(s), { d, L, DEF, U, t, href } = c, b = d.brand;
   const self = (extra && extra.self) || '';
   const langs = d.langs.map(x => `<a href="/wakala/s/${s.slug}${self}${x === DEF ? '' : '?l=' + x}" hreflang="${x}" lang="${x}" title="${LF[x]}"${x === L ? ' aria-current="true"' : ''}>${LN[x]}</a>`).join('');
@@ -81,7 +86,7 @@ function shell(s, title, body, extra) {
 </section>
 <script>window.LYNE=${JSON.stringify(cfg).replace(/</g, '\\u003c')};</script>
 ${extra && extra.js ? `<script>${extra.js}</script>` : ''}
-<script src="/static/wakala/lyne.js?v=${VER}" defer></script></body></html>`;
+<script src="/static/wakala/lyne.js?v=${VER}" defer></script>${d.demo ? '<p class="demo-pill" aria-label="Version de démonstration">démo</p>' : ''}</body></html>`;
 }
 
 // ═════════ الأقسام ═════════
@@ -375,4 +380,53 @@ async function advise(s, body, ip, saveLead) {
   return { ok: true, mode: 'ai', reply: reply || '…', lead };
 }
 
-module.exports = { shell, home, product, merci, title, advise, ctx };
+// ═════════ العرض: شاشة واتساب (الزائر ↔ الوكيل) وشاشة الطبيب (التقرير) ═════════
+const WA_CSS = `*{box-sizing:border-box}html,body{margin:0;height:100%}body{font-family:Alexandria,system-ui,sans-serif;background:#d9dde3;color:#0c1a2b;display:flex;justify-content:center}
+.wa{width:100%;max-width:480px;height:100dvh;display:flex;flex-direction:column;background:#efeae2 radial-gradient(circle at 20% 10%,rgba(255,255,255,.5),transparent 40%);position:relative}
+.wa-h{display:flex;align-items:center;gap:10px;padding:12px 14px;background:#0b3b36;color:#fff}.wa-h a{color:#fff;text-decoration:none;font-size:22px;line-height:1;padding:0 4px}
+.av{width:40px;height:40px;border-radius:50%;background:#081427;display:grid;place-items:center;flex:none}.av svg{width:24px;fill:#fff}.av.me{background:#3a7bd5;font-weight:700}
+.wa-h b{display:block;font-size:15px}.wa-h small{opacity:.8;font-size:12px}.tag{margin-inline-start:auto;font-size:11px;background:rgba(255,255,255,.16);border-radius:20px;padding:3px 9px}
+.log{flex:1;overflow-y:auto;padding:14px 12px 8px;display:flex;flex-direction:column;gap:6px}.day{align-self:center;background:#fff;border-radius:8px;padding:3px 10px;font-size:12px;color:#54656f;box-shadow:0 1px 1px rgba(0,0,0,.08)}
+.note{align-self:center;max-width:88%;background:#fdf4c5;border-radius:8px;padding:6px 10px;font-size:12px;color:#54656f;text-align:center}
+.m{max-width:84%;padding:7px 10px 18px;border-radius:10px;font-size:14.5px;line-height:1.45;position:relative;white-space:pre-wrap;box-shadow:0 1px 1px rgba(0,0,0,.08);animation:pop .28s ease-out}
+.m.in{align-self:flex-start;background:#fff;border-top-left-radius:2px}.m.out{align-self:flex-end;background:#d9fdd3;border-top-right-radius:2px}
+.m small{position:absolute;bottom:3px;inset-inline-end:8px;font-size:10.5px;color:#667781}.typing{align-self:flex-start;background:#fff;border-radius:10px;padding:10px 14px;display:flex;gap:4px}.typing i{width:7px;height:7px;border-radius:50%;background:#9aa7ae;animation:b 1s infinite}.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes b{0%,80%,100%{transform:translateY(0);opacity:.5}40%{transform:translateY(-4px);opacity:1}}@keyframes pop{from{opacity:0;transform:translateY(6px) scale(.98)}to{opacity:1;transform:none}}
+.quick{display:flex;gap:6px;overflow-x:auto;padding:0 10px 8px}.quick button{flex:none;border:1px solid #0b3b36;background:#fff;color:#0b3b36;border-radius:20px;padding:7px 13px;font:inherit;font-size:13px;cursor:pointer;transition:transform .15s}.quick button:active{transform:scale(.95)}
+form{display:flex;gap:8px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:#f0f2f5}form input{flex:1;border:0;border-radius:22px;padding:12px 16px;font:inherit;font-size:15px;outline:none}
+form button{width:46px;height:46px;border-radius:50%;border:0;background:#0b3b36;color:#fff;font-size:18px;cursor:pointer;transition:transform .15s}form button:active{transform:scale(.92)}
+.back{position:absolute;bottom:84px;inset-inline-end:12px;background:#081427;color:#fff;text-decoration:none;font-size:12.5px;border-radius:20px;padding:8px 14px;box-shadow:0 6px 18px rgba(8,20,39,.3)}
+.rep{font-variant-numeric:tabular-nums}`;
+const LOGO_W = '<svg viewBox="0 0 64 48" aria-hidden="true"><path d="M6 4h7v34h15v6H6z"/><path d="M22 4h6l12 26L52 4h6v40h-6V16L42 38h-4L28 16v22h-6z"/></svg>';
+function waDemo(s, L) {
+  const fr = L !== 'ar', base = `/wakala/s/${s.slug}`;
+  const tx = fr ? { sub: 'Compte professionnel · répond en quelques secondes', tag: 'Simulation (démo)', day: 'Aujourd’hui', note: 'Simulation du WhatsApp de LYNE MEDICAL : aucun message n’est réellement envoyé.', ph: 'Écrire un message', back: '← Retour au site', q: ['Bonjour, je veux ouvrir mon cabinet', 'Combien ça coûte ?', 'Vous faites le financement ?'] }
+    : { sub: 'حساب مهني · يجيب في ثوانٍ', tag: 'محاكاة (عرض)', day: 'اليوم', note: 'محاكاة لواتساب LYNE MEDICAL: لا تُرسل أي رسالة فعليًا.', ph: 'اكتب رسالة', back: 'العودة إلى الموقع →', q: ['السلام عليكم، بغيت نحل عيادة', 'بشحال كتكلف؟', 'واش كتمولو؟'] };
+  return `<!doctype html><html lang="${L}" dir="${fr ? 'ltr' : 'rtl'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex, nofollow"><meta name="theme-color" content="#0b3b36">
+<title>WhatsApp · LYNE MEDICAL (démo)</title><link rel="stylesheet" href="/static/wakala/fonts/alexandria.css?v=1"><style>${WA_CSS}</style></head><body>
+<div class="wa"><header class="wa-h"><a href="${base}${fr && L === (s.d.lang_default || 'fr') ? '' : '?l=' + L}" aria-label="retour">‹</a><span class="av">${LOGO_W}</span><div><b>LYNE MEDICAL</b><small>${esc(tx.sub)}</small></div><span class="tag">${esc(tx.tag)}</span></header>
+<div class="log" aria-live="polite"><p class="day">${esc(tx.day)}</p><p class="note">${esc(tx.note)}</p></div>
+<div class="quick">${tx.q.map(x => `<button type="button">${esc(x)}</button>`).join('')}</div>
+<form><input name="t" autocomplete="off" placeholder="${esc(tx.ph)}" aria-label="${esc(tx.ph)}"><button aria-label="send">➤</button></form>
+<a class="back" href="${base}${L === (s.d.lang_default || 'fr') ? '' : '?l=' + L}">${esc(tx.back)}</a></div>
+<script>(function(){var log=document.querySelector('.log'),f=document.querySelector('form'),inp=f.t,sid='',busy=false,q=document.querySelector('.quick');
+var u=new URLSearchParams(location.search).get('text');if(u)inp.value=u;
+function tm(){var d=new Date();return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)}
+function add(t,cls){var m=document.createElement('div');m.className='m '+cls;m.textContent=t;var s=document.createElement('small');s.textContent=tm()+(cls==='out'?' ✓✓':'');m.appendChild(s);log.appendChild(m);log.scrollTop=log.scrollHeight}
+function typing(on){var t=log.querySelector('.typing');if(on&&!t){t=document.createElement('div');t.className='typing';t.innerHTML='<i></i><i></i><i></i>';log.appendChild(t);log.scrollTop=log.scrollHeight}else if(!on&&t)t.remove()}
+async function send(t){if(busy||!t)return;busy=true;add(t,'out');inp.value='';q.hidden=true;
+ try{var r=await fetch('${base}/wa/msg',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({t:t,sid:sid})});var j=await r.json();if(j.sid)sid=j.sid;
+ for(var i=0;i<(j.replies||[]).length;i++){typing(true);await new Promise(function(r){setTimeout(r,900+Math.min(1600,j.replies[i].length*8))});typing(false);add(j.replies[i],'in')}}catch(e){typing(false)}busy=false;inp.focus()}
+f.addEventListener('submit',function(e){e.preventDefault();send(inp.value.trim())});q.addEventListener('click',function(e){var b=e.target.closest('button');if(b)send(b.textContent)})})();</script></body></html>`;
+}
+function waDoctor(s, text) {
+  const d = new Date(Date.now() + 3600e3), tm = ('0' + d.getUTCHours()).slice(-2) + ':' + ('0' + d.getUTCMinutes()).slice(-2);
+  return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex, nofollow"><meta name="theme-color" content="#0b3b36">
+<title>Rapport du jour · LYNE MEDICAL (démo)</title><link rel="stylesheet" href="/static/wakala/fonts/alexandria.css?v=1"><style>${WA_CSS}</style></head><body>
+<div class="wa"><header class="wa-h"><span class="av">${LOGO_W}</span><div><b>LYNE · Rapport du jour</b><small>Reçu sur votre WhatsApp personnel</small></div><span class="tag">Simulation (démo)</span></header>
+<div class="log"><p class="day">Aujourd’hui</p><p class="note">Chaque soir, l’agent envoie ce rapport au numéro personnel du docteur.</p><div class="m in rep" style="display:none">${esc(text)}<small>${tm}</small></div></div>
+<a class="back" href="/wakala/s/${s.slug}/admin/whatsapp">Ouvrir le tableau de bord →</a></div>
+<script>setTimeout(function(){var l=document.querySelector('.log'),t=document.createElement('div');t.className='typing';t.innerHTML='<i></i><i></i><i></i>';l.appendChild(t);setTimeout(function(){t.remove();document.querySelector('.rep').style.display=''},1500)},600)</script></body></html>`;
+}
+
+module.exports = { shell, home, product, merci, title, advise, ctx, waDemo, waDoctor };

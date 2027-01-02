@@ -92,13 +92,13 @@ async function publish(req, c, post, uid) {
 }
 
 function view(req, c) {
-  const a = acct(c.p.id), on = ADS.metaEnabled();
+  const demo = !!(c.d && c.d.demo), a = acct(c.p.id), on = ADS.metaEnabled() || demo;
   const posts = q.all('SELECT * FROM wakala_ig_posts WHERE project_id = ? ORDER BY id DESC LIMIT 40', c.p.id);
   const media = mediaChoices(c), pv0 = media.find(m => m.kind === 'image') || media[0];
   const card = !on ? `<p class="mute">الربط مع Instagram غير متاح بعد، وستفعّله الوكالة قريبًا. يمكنك من الآن تجهيز المنشورات هنا أو عبر المساعد، وتنشرها بعد الربط.</p><p><span class="st mute">غير مربوط</span></p>`
     : !a ? `<p class="mute">اربط حساب Instagram الاحترافي (المرتبط بصفحة فيسبوك) لتنشر منه مباشرة.</p><a class="btn" href="/wakala/dash/ig/connect?p=${c.p.id}">ربط Instagram</a>`
     : !a.account_id ? `<p>تم الربط، لكن لم نجد حساب Instagram احترافيًا مرتبطًا بصفحاتك.</p><div class="row"><a class="btn line sm" href="/wakala/dashboard/instagram/account?p=${c.p.id}">اختيار الحساب</a><button class="btn ghost sm danger" data-ig-disconnect>إلغاء الربط</button></div>`
-    : `<p>الحساب: <b dir="ltr">@${h(a.account_name || a.account_id)}</b>${a.page_name ? `<br>الصفحة: <b>${h(a.page_name)}</b>` : ''}</p><div class="row"><a class="btn line sm" href="/wakala/dashboard/instagram/account?p=${c.p.id}">تغيير الحساب</a><button class="btn ghost sm danger" data-ig-disconnect>إلغاء الربط</button></div>`;
+    : `<p>الحساب: <b dir="ltr">@${h(a.account_name || a.account_id)}</b>${a.page_name ? `<br>الصفحة: <b>${h(a.page_name)}</b>` : ''}</p>${demo ? '' : `<div class="row"><a class="btn line sm" href="/wakala/dashboard/instagram/account?p=${c.p.id}">تغيير الحساب</a><button class="btn ghost sm danger" data-ig-disconnect>إلغاء الربط</button></div>`}`;
   const ready = on && a && a.account_id;
   return `
 <section class="dhead"><div><p class="kick">${h(c.p.business_name)}</p><h1>النشر على Instagram</h1><p class="mute">جهّز المنشور هنا أو اطلبه من المساعد، مثل: «انشر لي هذه الصورة على إنستغرام مع نص عن...». لا يُنشر أي شيء قبل أن تضغط «تأكيد النشر».</p></div></section>
@@ -206,8 +206,14 @@ module.exports = function (r) {
   // النشر: غير بالضغطة ديال الكليان على «تأكيد النشر»
   r.post('/wakala/dash/api/ig/:id/publish', express.json({ limit: '5kb' }), (req, res) => {
     const c = need(req, res); if (!c) return;
-    if (!ADS.metaEnabled()) return res.status(503).json({ ok: false, error: 'الربط مع Instagram غير متاح بعد' });
     const p = postOf(c, req.params.id);
+    // العرض (démo): كنبيّنو النشر بلا ما نصيفطو حتى حاجة لـ Instagram
+    if (c.d && c.d.demo && p && ['draft', 'failed'].includes(p.status)) {
+      q.run("UPDATE wakala_ig_posts SET status = 'publishing', updated_at = datetime('now') WHERE id = ?", p.id);
+      setTimeout(() => { try { q.run("UPDATE wakala_ig_posts SET status = 'published', ext = ?, updated_at = datetime('now') WHERE id = ?", JSON.stringify({ demo: 1 }), p.id); } catch {} }, 4000).unref();
+      return res.json({ ok: true });
+    }
+    if (!ADS.metaEnabled()) return res.status(503).json({ ok: false, error: 'الربط مع Instagram غير متاح بعد' });
     if (!p || !['draft', 'failed'].includes(p.status)) return res.status(404).json({ ok: false, error: 'المنشور غير موجود أو نُشر من قبل' });
     const a = acct(c.p.id);
     if (!a || !a.account_id) return res.status(400).json({ ok: false, error: 'اربط حساب Instagram أولًا' });

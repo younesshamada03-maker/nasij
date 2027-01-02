@@ -104,7 +104,12 @@ function home(req, c, W) {
   const fresh = L.filter(o => o.stage === 'new').slice(0, 5);
   const act = P.filter(p => p.status === 'active');
   const names = phaseNames(c);
-  const bal = W.balance(c.p.id);
+  const bal = c.d && c.d.demo ? 50000 : W.balance(c.p.id);
+  const WA = require('./dash-wa'), demo = !!(c.d && c.d.demo);
+  const vis = c.st ? q.all('SELECT day, uniq FROM wakala_visits WHERE store_id = ? ORDER BY day DESC LIMIT 14', c.st.id).reverse() : [];
+  const vmax = Math.max(1, ...vis.map(v => v.uniq)), vtod = (vis.find(v => v.day === WA.dayL()) || { uniq: 0 }).uniq, v7 = vis.slice(-7).reduce((a, v) => a + v.uniq, 0);
+  const rdvs = q.all(`SELECT * FROM wakala_rdv WHERE project_id = ?${demo ? '' : ' AND sim = 0'} AND status IN ('booked','confirmed') AND at >= ? ORDER BY at LIMIT 4`, c.p.id, WA.dayL() + ' 00:00');
+  const wat = WA.reportFor(c, WA.dayL(), demo).n;
   const hr = new Date().getUTCHours() + 1;
   return `
 <section class="lx-hero reveal">
@@ -130,6 +135,16 @@ function home(req, c, W) {
   </article>
   <article class="card reveal"><div class="lx-h"><h2>العيادات قيد الإنجاز</h2><a href="/wakala/dashboard/projects?p=${c.p.id}">الكل</a></div>
     ${act.length ? `<ul class="lx-plist">${act.slice(0, 4).map(p => `<li><a href="/wakala/dashboard/projects/${p.id}?p=${c.p.id}">${ring(p.pct)}<span><b>${h(p.name)}</b><small>${p.cur >= 0 ? 'المرحلة الحالية: ' + h(names[p.cur]) : 'جاهزة للافتتاح'}</small></span></a></li>`).join('')}</ul>` : `<p class="lx-empty">لا توجد مشاريع بعد. حوّل عميلًا موقِّعًا إلى مشروع، أو <a href="/wakala/dashboard/projects/new?p=${c.p.id}">أنشئ مشروعًا</a>.</p>`}
+  </article>
+</section>
+<section class="lx-grid">
+  <article class="card reveal"><div class="lx-h"><h2>زوار الموقع</h2><span class="mute">آخر 14 يومًا</span></div>
+    <div class="lx-vis"><div><b data-count="${vtod}">${vtod}</b><small>اليوم</small></div><div><b data-count="${v7}">${v7}</b><small>آخر 7 أيام</small></div></div>
+    <div class="lx-bars" role="img" aria-label="الزيارات اليومية">${vis.map(v => `<i style="--h:${Math.max(4, Math.round(v.uniq * 100 / vmax))}%" title="${h(v.day)}: ${v.uniq}"></i>`).join('') || '<p class="lx-empty">تظهر الزيارات هنا بعد أول زائر.</p>'}</div>
+  </article>
+  <article class="card reveal"><div class="lx-h"><h2>المواعيد القادمة</h2><a href="/wakala/dashboard/rdv?p=${c.p.id}">الكل</a></div>
+    <p class="lx-wat"><span>واتساب اليوم:</span> ${wat.convs} محادثات · ${wat.confirmed} تأكيدات · ${wat.rdv} مواعيد</p>
+    ${rdvs.length ? `<ul class="lx-list">${rdvs.map(r => `<li><a href="${r.conv_id ? `/wakala/dashboard/whatsapp/${r.conv_id}` : '/wakala/dashboard/rdv'}?p=${c.p.id}"><b>${h(r.name || r.phone)}</b><small>${h(WA.fmtAt(r.at, 'ar'))} · ${r.mode === 'visio' ? 'عن بعد' : 'في المعرض'}</small></a><span class="mute">${r.source === 'whatsapp' ? 'واتساب' : 'الموقع'}</span></li>`).join('')}</ul>` : '<p class="lx-empty">لا توجد مواعيد قادمة. يحجزها وكيل واتساب تلقائيًا.</p>'}
   </article>
 </section>
 <section class="card lx-wallet reveal"><div><h2>رصيد خدمات الذكاء الاصطناعي</h2><p class="mute">المساعد والصور والفيديوهات تُخصم من هذا الرصيد. المونتاج وعروض الأسعار ومتابعة العملاء مجانية.</p></div><b dir="ltr">${W.dh(bal)}</b></section>`;
@@ -197,7 +212,7 @@ function leadDetail(req, c, o) {
   </article>
   <article class="card reveal"><h2>الخطوة التالية</h2>
     ${proj ? `<p>تحوّل هذا العميل إلى مشروع: <a href="/wakala/dashboard/projects/${proj.id}?p=${c.p.id}"><b>${h(proj.name)}</b></a></p>` : `<p class="mute">عند التوقيع، حوّل العميل إلى مشروع عيادة لتتبّع المراحل التسع حتى الافتتاح.</p><button class="btn" data-to-project>تحويل إلى مشروع عيادة</button>`}
-    <hr><div class="row"><a class="btn line" href="/wakala/dashboard/quotes/new?p=${c.p.id}&lead=${o.id}">عرض سعر لهذا العميل</a></div>
+    <hr><div class="row"><a class="btn line" href="/wakala/dashboard/quotes/new?p=${c.p.id}&lead=${o.id}">عرض سعر لهذا العميل</a><button type="button" class="btn ghost sm danger" data-lead-del="${o.id}">حذف الطلب</button></div>
     ${quotes.length ? `<ul class="lx-list">${quotes.map(qt => { const T = quoteTotals(qt); return `<li><a href="/wakala/dashboard/quotes/${qt.id}?p=${c.p.id}"><b dir="ltr">${h(qt.number)}</b><small>${money(T.ttc)}</small></a><span class="st ${QST[qt.status][1]}">${QST[qt.status][0]}</span></li>`; }).join('')}</ul>` : ''}
   </article>
 </section>`;
@@ -398,6 +413,18 @@ module.exports = function (r) {
     const b = req.body || {};
     q.run("UPDATE wakala_crm_leads SET value = ?, next_at = ?, next_note = ?, updated_at = datetime('now') WHERE order_id = ?", intOr(b.value), dateOk(b.next_at), C.clip(b.next_note, 160) || null, o.id);
     if (dateOk(b.next_at)) event(c, { order_id: o.id }, 'plan', `متابعة يوم ${dateOk(b.next_at).split('-').reverse().join('/')}${b.next_note ? ': ' + C.clip(b.next_note, 160) : ''}`, req.user.id);
+    res.json({ ok: true });
+  });
+  // حذف طلب (مكرر، تجربة، ولا رسالة مزعجة)
+  r.post('/wakala/dash/api/lyne/lead/:id/delete', J, (req, res) => {
+    const c = need(req, res); if (!c) return;
+    const o = q.get("SELECT id FROM wakala_orders WHERE id = ? AND store_id = ? AND kind = 'lead'", Number(req.params.id) || 0, c.st.id);
+    if (!o) return res.status(404).json({ ok: false, error: 'الطلب غير موجود' });
+    q.run('DELETE FROM wakala_crm_events WHERE order_id = ?', o.id); q.run('DELETE FROM wakala_crm_leads WHERE order_id = ?', o.id);
+    q.run('UPDATE wakala_crm_projects SET order_id = NULL WHERE order_id = ?', o.id); q.run('UPDATE wakala_crm_quotes SET order_id = NULL WHERE order_id = ?', o.id);
+    try { q.run('UPDATE wakala_wa_conv SET order_id = NULL WHERE order_id = ?', o.id); q.run('UPDATE wakala_rdv SET order_id = NULL WHERE order_id = ?', o.id); } catch {}
+    q.run('DELETE FROM wakala_orders WHERE id = ?', o.id);
+    audit(req.user.id, 'wakala.lead.delete', 'wakala_order', o.id, '');
     res.json({ ok: true });
   });
   r.post('/wakala/dash/api/lyne/lead/:id/note', J, (req, res) => {

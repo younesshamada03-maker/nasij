@@ -23,6 +23,7 @@ setTimeout(() => {
   try { for (const j of q.all("SELECT * FROM wakala_ai_jobs WHERE status = 'running' AND created_at < datetime('now','-40 minutes')")) failJob(j, 'أُعيد تشغيل الخادم قبل اكتمال الخدمة'); } catch (e) { console.error('wakala ai jobs', e.message); }
 }, 15000).unref();
 
+const DEMO_BAL = 50000; // العرض: رصيد للعرض فقط، ما كيتسجلش فالحسابات
 const EP = { image: 'marketing-studio/image', video: 'kling-video/v2.6/pro/image-to-video' };
 const IMG_AR = ['1:1', '3:4', '4:3', '9:16', '16:9', '2:3', '3:2'];
 const VID_AR = ['9:16', '1:1', '16:9'];
@@ -90,7 +91,7 @@ function view(req, c, kind) {
     : 'مثال: «تقترب الكاميرا ببطء من المنتج، ويد تفتح البرطمان، بإضاءة طبيعية».';
   return `
 <section class="dhead"><div><p class="kick">${h(c.p.business_name)}</p><h1>${word} بالذكاء الاصطناعي</h1><p class="mute">${isImg ? 'اختر صورة من موقعك أو ارفع صورة جديدة، ثم صِف التعديل المطلوب. تبقى الصورة كما هي ولا يتغير إلا ما طلبته.' : 'اختر صورة المنتج ثم صِف الحركة التي تريدها في الفيديو. يُنشأ الفيديو انطلاقًا من هذه الصورة.'}</p></div>
-<div class="card wal mini"><span>الرصيد</span><b dir="ltr">${W.dh(W.balance(c.p.id))}</b></div></section>
+<div class="card wal mini"><span>الرصيد</span><b dir="ltr">${W.dh(c.d && c.d.demo ? DEMO_BAL : W.balance(c.p.id))}</b></div></section>
 ${!c.st ? '<p class="card mute">لم يُنشأ موقعك بعد.</p>' : !ready ? '<p class="card alert">هذه الخدمة غير مفعّلة حاليًا. يُرجى التواصل مع الوكالة.</p>' : ''}
 <form class="card gen" data-gen="${kind}">
   <fieldset class="srcpick"><legend>الصورة (${isImg ? 'اختيارية' : 'مطلوبة'})</legend>
@@ -120,6 +121,18 @@ function jobCard(c, j, prods) {
   </figcaption></figure>`;
 }
 
+// العرض: كنبيّنو الخدمة خدامة بلا Higgsfield وبلا كريدي (كنرجعو صورة/فيديو من اللي ديجا فالموقع)
+function demoJob(req, c) {
+  const b = req.body || {}, kind = b.kind === 'video' ? 'video' : 'image';
+  const fs_ = require('node:fs'), dir = path.join(C.IMG, path.basename(c.st.slug));
+  const pool = fs_.existsSync(dir) ? fs_.readdirSync(dir).filter(f => kind === 'image' ? /^(eq-|design|equip|site|finance|team|b2b)[\w-]*\.jpg$/.test(f) : /^montage-[\w-]+\.mp4$/.test(f)) : [];
+  const src = path.basename(String(b.src || '')) + '.jpg';
+  const file = kind === 'image' ? (pool.includes(src) ? src : pool[Math.floor(Math.random() * pool.length)]) : pool[0];
+  const ins = q.run('INSERT INTO wakala_ai_jobs(project_id, kind, prompt, input, est_usd, price, by_user) VALUES (?,?,?,?,?,?,?)', c.p.id, kind, C.clip(b.prompt, 2000), '{"demo":1}', 0, 0, req.user.id);
+  const id = Number(ins.lastInsertRowid);
+  setTimeout(() => { try { q.run(file ? "UPDATE wakala_ai_jobs SET status = 'done', file = ?, updated_at = datetime('now') WHERE id = ?" : "UPDATE wakala_ai_jobs SET status = 'failed', error = 'عرض', updated_at = datetime('now') WHERE id = ?", ...(file ? [file, id] : [id])); } catch {} }, kind === 'image' ? 7000 : 12000).unref();
+  return id;
+}
 module.exports = function (r, wallet) {
   W = wallet;
   for (const [tab, kind] of [['photos', 'image'], ['videos', 'video']]) {
@@ -143,6 +156,7 @@ module.exports = function (r, wallet) {
     const c = need(req, res); if (!c) return;
     try {
       const { kind, input } = prep(req, c);
+      if (c.d && c.d.demo) { const price = kind === 'image' ? 350 : 2400; return res.json({ ok: true, price, priceTxt: W.dh(price), enough: true, balance: W.dh(DEMO_BAL) }); }
       const usd = await estimate(kind, input);
       const price = W.priceFor(usd);
       res.json({ ok: true, price, priceTxt: W.dh(price), enough: W.canAfford(c.p.id, price), balance: W.dh(W.balance(c.p.id)) });
@@ -151,6 +165,7 @@ module.exports = function (r, wallet) {
   r.post('/wakala/dash/api/media/run', express.json({ limit: '20kb' }), async (req, res) => {
     const c = need(req, res); if (!c) return;
     try {
+      if (c.d && c.d.demo) return res.json({ ok: true, job: demoJob(req, c) });
       if (!HF.ready()) throw new Error('هذه الخدمة غير مفعّلة حاليًا');
       if (q.get("SELECT COUNT(*) n FROM wakala_ai_jobs WHERE project_id = ? AND status = 'running'", c.p.id).n >= 3) throw new Error('لديك 3 أعمال قيد الإنشاء، يُرجى الانتظار حتى تكتمل');
       const { kind, input } = prep(req, c);

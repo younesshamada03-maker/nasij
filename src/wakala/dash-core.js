@@ -176,11 +176,12 @@ function designStyle(d) {
 }
 
 // ═════════ الصفحة ديال الداشبورد بالتابات ═════════
-const VER = '16';
+const VER = '17';
 const LOGO = '<svg viewBox="0 0 16 26" aria-hidden="true"><rect x="0" y="9" width="3" height="8" rx="1.5"/><rect x="4.3" y="4" width="3" height="18" rx="1.5"/><rect x="8.6" y="0" width="3" height="26" rx="1.5"/><rect x="12.9" y="7" width="3" height="12" rx="1.5"/></svg>';
 const TABS = [['home', 'الرئيسية', ''], ['orders', 'الطلبات', '/orders'], ['site', 'الموقع', '/site'], ['agent', 'المساعد', '/agent'], ['photos', 'الصور', '/photos'], ['videos', 'الفيديوهات', '/videos'], ['montage', 'المونتاج', '/montage'], ['instagram', 'Instagram', '/instagram'], ['ads', 'الإعلانات', '/ads']];
 // داشبورد بهوية الكليان (دابا LYNE MEDICAL): شريط جانبي فالبيسي، وشريط تحت فالتيليفون
 const LX_TABS = [['home', 'الرئيسية', '', 'home'], ['leads', 'العملاء المحتملون', '/leads', 'leads'], ['projects', 'مشاريع العيادات', '/projects', 'projects'], ['quotes', 'عروض الأسعار', '/quotes', 'quotes'],
+  ['whatsapp', 'واتساب', '/whatsapp', 'wa'], ['rdv', 'المواعيد', '/rdv', 'rdv'], ['watch', 'رصد المنافسين', '/watch', 'watch'],
   ['site', 'الموقع', '/site', 'site'], ['agent', 'المساعد الذكي', '/agent', 'agent'], ['photos', 'الصور', '/photos', 'photos'], ['videos', 'الفيديوهات', '/videos', 'videos'], ['montage', 'المونتاج', '/montage', 'montage'], ['instagram', 'Instagram', '/instagram', 'ig'], ['ads', 'الإعلانات', '/ads', 'ads']];
 const LX_IC = {
   home: '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
@@ -194,16 +195,19 @@ const LX_IC = {
   montage: '<path d="M4 4h16v16H4z M4 9h16 M4 15h16 M9 4v5 M15 15v5"/>',
   ig: '<path d="M4 8a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v8a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8 M17 7h.01"/>',
   ads: '<path d="M4 10v4h3l6 4V6L7 10z M17 9a4 4 0 0 1 0 6"/>',
+  wa: '<path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3z M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-1 1a4 4 0 0 1-2-2l1-1-1-2z"/>',
+  rdv: '<path d="M4 6h16v14H4z M4 10h16 M8 3v5 M16 3v5 M8 14h3v3H8z"/>',
+  watch: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6"/>',
 };
 const LX_LOGO = '<svg viewBox="0 0 64 48" aria-hidden="true"><path d="M6 4h7v34h15v6H6z"/><path d="M22 4h6l12 26L52 4h6v40h-6V16L42 38h-4L28 16v22h-6z" opacity=".92"/></svg>';
 const lxIc = k => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${LX_IC[k] || ''}</svg>`;
 function pageLyne(req, c, tab, title, inner, opts) {
   const q_ = `?p=${c.p.id}`;
-  const base = req.lxBase || '';
+  const base = req.lxBase || '', demo = !!(c.d && c.d.demo);
   const out = x => `<form method="post" action="/wakala/logout">${csrfInput(req)}${base ? `<input type="hidden" name="next" value="${h(base)}">` : ''}${x}</form>`;
   inner = String(inner).replace(/وستفعّله الوكالة قريبًا/g, 'وسيُفعَّل قريبًا').replace(/ستفعّله الوكالة/g, 'سيُفعَّل').replace(/وكالة AI/g, 'LYNE MEDICAL').replace(/الوكالة/g, 'فريق الدعم');
   const nav = LX_TABS.map(([k, t, u, i]) => `<a href="/wakala/dashboard${u}${q_}"${k === tab ? ' aria-current="page"' : ''}>${lxIc(i)}<span>${t}</span></a>`).join('');
-  const main = ['home', 'leads', 'projects', 'quotes'];
+  const main = ['home', 'leads', 'whatsapp', 'rdv'];
   const bottom = LX_TABS.filter(t => main.includes(t[0])).map(([k, t, u, i]) => `<a href="/wakala/dashboard${u}${q_}"${k === tab ? ' aria-current="page"' : ''}>${lxIc(i)}<span>${t.split(' ')[0]}</span></a>`).join('');
   return `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#081427">
 <title>${h(title)} · LYNE MEDICAL</title><meta name="robots" content="noindex"><meta name="csrf" content="${h(req.csrf || '')}">
@@ -212,11 +216,11 @@ function pageLyne(req, c, tab, title, inner, opts) {
 <link rel="stylesheet" href="/static/wakala/style.css?v=5"><link rel="stylesheet" href="/static/wakala/dash.css?v=${VER}"><link rel="stylesheet" href="/static/wakala/dash-lyne.css?v=${VER}"></head>
 <body class="dashp lx" data-page="${h(tab)}" data-p="${c.p.id}" data-base="${h(base || '/wakala/dashboard')}">
 <aside class="lx-side"><a class="lx-logo" href="/wakala/dashboard${q_}">${LX_LOGO}<span><b>LYNE</b><small>MEDICAL</small></span></a>
-<nav class="lx-nav" aria-label="الأقسام">${nav}</nav>
+${demo ? '<span class="lx-demo" title="نسخة عرض ببيانات تجريبية">démo · بيانات تجريبية</span>' : ''}<nav class="lx-nav" aria-label="الأقسام">${nav}</nav>
 <div class="lx-side-ft">${c.st ? `<a href="/wakala/s/${h(c.st.slug)}" target="_blank" rel="noopener">الموقع ↗</a>` : ''}${out('<button>تسجيل الخروج</button>')}</div></aside>
-<header class="lx-top"><a class="lx-logo" href="/wakala/dashboard${q_}">${LX_LOGO}<span><b>LYNE</b><small>MEDICAL</small></span></a><button class="lx-menu" type="button" aria-expanded="false" aria-controls="lxmore" data-lx-menu><span></span><span></span></button></header>
+<header class="lx-top"><a class="lx-logo" href="/wakala/dashboard${q_}">${LX_LOGO}<span><b>LYNE</b><small>MEDICAL</small></span></a>${demo ? '<span class="lx-demo">démo</span>' : ''}<button class="lx-menu" type="button" aria-expanded="false" aria-controls="lxmore" data-lx-menu><span></span><span></span></button></header>
 <div class="lx-more" id="lxmore" hidden><nav aria-label="كل الأقسام">${nav}</nav>${out('<button class="btn ghost sm">تسجيل الخروج</button>')}</div>
-<main class="lx-main dash">${c.admin ? '<p class="lx-note">أنت تعاين لوحة التحكم كما يراها العميل (حساب الإدارة).</p>' : ''}${req.query.err ? `<p class="alert" role="alert">${h(req.query.err)}</p>` : req.query.ok ? `<p class="okmsg">${h(req.query.ok)}</p>` : ''}${inner}</main>
+<main class="lx-main dash">${c.admin && !demo ? '<p class="lx-note">أنت تعاين لوحة التحكم كما يراها العميل (حساب الإدارة).</p>' : ''}${req.query.err ? `<p class="alert" role="alert">${h(req.query.err)}</p>` : req.query.ok ? `<p class="okmsg">${h(req.query.ok)}</p>` : ''}${inner}</main>
 <nav class="lx-bottom" aria-label="الأقسام الرئيسية">${bottom}<button type="button" data-lx-menu aria-controls="lxmore">${lxIc('site')}<span>المزيد</span></button></nav>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="/static/wakala/dash.js?v=${VER}" defer></script><script src="/static/wakala/dash-lyne.js?v=${VER}" defer></script>${opts.js ? `<script>${opts.js}</script>` : ''}</body></html>`;

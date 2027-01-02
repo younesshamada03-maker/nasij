@@ -213,6 +213,8 @@ require('../wakala/dash-ads')(r);
 require('../wakala/dash-social')(r);
 require('../wakala/dash-montage')(r);
 require('../wakala/dash-lyne')(r);
+require('../wakala/dash-wa')(r);
+require('../wakala/dash-watch')(r);
 
 function logoutBtn(req) {
   return `<form method="post" action="/wakala/logout" style="margin:0">${csrfInput(req)}<button class="btn ghost sm">خروج</button></form>`;

@@ -51,6 +51,7 @@ app.use(require('./src/routes/wakala-salon').router);
 app.use(require('./src/routes/wakala-store').router);
 // Webhook واتساب من Meta (جسم خام للتحقق من التوقيع)
 app.use(require('./src/routes/wa').hook);
+app.use(require('./src/wakala/dash-wa').hook);
 
 // الطلبيات من السطورات وشركة التوصيل و Claude: JSON أو form، بدون جلسة
 const machineBody = [express.json({ limit: '5mb', type: ['application/json', 'application/*+json', 'text/plain'] }), express.urlencoded({ extended: true, limit: '5mb' })];

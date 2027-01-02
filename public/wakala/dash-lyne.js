@@ -149,4 +149,66 @@
     };
     igf.addEventListener('change', upd); igf.addEventListener('input', upd);
   }
+
+  // ── وكيل واتساب: التجربة
+  const sim = $('[data-wa-sim]');
+  if (sim) {
+    const box = $('[data-wa-sim-msgs]'); let sid = sessionStorage.getItem('wa-sid') || '', busy = false;
+    const tm = () => { const d = new Date(); return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); };
+    const add = (t, cls) => { const m = document.createElement('div'); m.className = 'wab ' + cls; const p = document.createElement('p'); p.dir = 'auto'; p.textContent = t; p.style.whiteSpace = 'pre-wrap'; const sm = document.createElement('small'); sm.textContent = tm(); m.append(p, sm); box.appendChild(m); box.scrollTop = box.scrollHeight; };
+    const typing = on => { let t = $('.wa-typing', box); if (on && !t) { t = document.createElement('div'); t.className = 'wa-typing'; t.innerHTML = '<i></i><i></i><i></i>'; box.appendChild(t); box.scrollTop = box.scrollHeight; } else if (!on && t) t.remove(); };
+    sim.addEventListener('submit', async e => {
+      e.preventDefault(); const t = sim.t.value.trim(); if (!t || busy) return; busy = true; add(t, 'out'); sim.t.value = '';
+      try {
+        const r = await api('/wakala/dash/api/wa/sim', { t, sid }); sid = r.sid; sessionStorage.setItem('wa-sid', sid);
+        for (const x of r.replies) { typing(true); await new Promise(z => setTimeout(z, 700 + Math.min(1400, x.length * 6))); typing(false); add(x, 'in'); }
+      } catch (err) { typing(false); toast(err.message, true); }
+      busy = false; sim.t.focus();
+    });
+    const rs = $('[data-wa-reset]'); if (rs) rs.addEventListener('click', () => { sid = ''; sessionStorage.removeItem('wa-sid'); $$('.wab,.wa-typing', box).forEach(x => x.remove()); sim.t.focus(); });
+  }
+  document.addEventListener('click', async e => {
+    const m = e.target.closest('[data-wa-mode]');
+    if (m) { const r = await act(m, () => api('/wakala/dash/api/wa/' + m.dataset.waMode + '/mode', { to: m.dataset.to }), 'تم'); if (r) setTimeout(() => location.reload(), 500); return; }
+    const del = e.target.closest('[data-watch-del]');
+    if (del) { if (!confirm('هل تريد حذف هذا المنافس من المتابعة؟')) return; const r = await act(del, () => api('/wakala/dash/api/watch/' + del.closest('[data-watch]').dataset.watch + '/delete', {}), 'تم الحذف'); if (r) del.closest('[data-watch]').remove(); return; }
+    const run = e.target.closest('[data-watch-run]');
+    if (run) {
+      const est = await act(run, () => api('/wakala/dash/api/watch/run', {}));
+      if (!est) return;
+      if (est.demo) { toast('تم تحديث المنشورات'); return setTimeout(() => location.reload(), 900); }
+      if (!est.enough) return toast('رصيدك غير كافٍ (' + est.priceTxt + ')', true);
+      if (!confirm('ستُخصم ' + est.priceTxt + ' من رصيدك لجلب آخر منشورات المنافسين. هل تريد المتابعة؟')) return;
+      const r = await act(run, () => api('/wakala/dash/api/watch/run', { confirm: 1 }), 'تم جلب المنشورات');
+      if (r) setTimeout(() => location.reload(), 900);
+    }
+  });
+  const rep = $('[data-wa-reply]');
+  if (rep) rep.addEventListener('submit', async e => {
+    e.preventDefault(); const t = rep.t.value.trim(); if (!t) return;
+    if (!confirm('سيُرسل هذا الرد الآن من رقم واتساب LYNE. هل تريد الإرسال؟')) return;
+    const r = await act($('button', rep), () => api('/wakala/dash/api/wa/' + rep.dataset.waReply + '/reply', { t }), 'تم الإرسال');
+    if (r) setTimeout(() => location.reload(), 600);
+  });
+  const cf = $('[data-wa-cfg]');
+  if (cf) cf.addEventListener('submit', async e => {
+    e.preventDefault(); const fd = new FormData(cf), b = Object.fromEntries(fd.entries());
+    b.report_on = !!fd.get('report_on'); b.agent_on = !!fd.get('agent_on');
+    const r = await act(e.submitter, () => api('/wakala/dash/api/wa/cfg', b), 'تم الحفظ');
+    if (r) setTimeout(() => location.reload(), 600);
+  });
+  $$('[data-rdv-st]').forEach(sel => sel.addEventListener('change', async () => {
+    const li = sel.closest('[data-rdv]'); const r = await act(sel, () => api('/wakala/dash/api/rdv/' + li.dataset.rdv, { status: sel.value }), 'تم تحديث الموعد');
+    if (r) setTimeout(() => location.reload(), 500);
+  }));
+  const wa = $('[data-watch-add]');
+  if (wa) wa.addEventListener('submit', async e => {
+    e.preventDefault(); const b = Object.fromEntries(new FormData(wa).entries());
+    const r = await act($('button', wa), () => api('/wakala/dash/api/watch/add', b), 'تمت الإضافة');
+    if (r) setTimeout(() => location.reload(), 500);
+  });
+  const dr = $('[data-demo-reset]');
+  if (dr) dr.addEventListener('click', async () => { if (!confirm('إعادة إنشاء بيانات العرض؟')) return; const r = await act(dr, () => api('/wakala/dash/api/demo/reset', {}), 'تمت الإعادة'); if (r) setTimeout(() => location.reload(), 600); });
+  const ld = $('[data-lead-del]');
+  if (ld) ld.addEventListener('click', async () => { if (!confirm('هل تريد حذف هذا الطلب نهائيًا؟')) return; const r = await act(ld, () => api('/wakala/dash/api/lyne/lead/' + ld.dataset.leadDel + '/delete', {}), 'تم حذف الطلب'); if (r) setTimeout(() => go('/wakala/dashboard/leads'), 600); });
 })();

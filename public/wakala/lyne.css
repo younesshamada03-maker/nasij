@@ -315,3 +315,4 @@ table{width:100%;border-collapse:collapse;font-size:.95rem}th,td{padding:14px 18
 .aip .aip-chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:12px}.aip .aip-chips::-webkit-scrollbar{display:none}.aip .aip-chips .chip{flex:0 0 auto;white-space:nowrap}
 [data-lo],[data-hi],[data-mo],[data-ap],[data-count]{unicode-bidi:isolate;direction:ltr;display:inline-block}
 .drawer{bottom:auto;height:calc(100vh - 68px);height:calc(100dvh - 68px)}
+.demo-pill{position:fixed;left:10px;bottom:10px;z-index:60;margin:0;font:600 11px/1 Alexandria,system-ui,sans-serif;letter-spacing:.04em;color:#fff;background:rgba(8,20,39,.72);border-radius:20px;padding:6px 10px;pointer-events:none}

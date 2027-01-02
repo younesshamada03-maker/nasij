@@ -242,7 +242,7 @@ r.get('/wakala/s/:slug/m/:file', (req, res) => {
 r.get('/wakala/s/:slug', (req, res, next) => {
   const s = getStore(req.params.slug);
   if (!visible(req, s)) return next();
-  if (s.d.theme === 'lyne') { s.L = lang(req, s.d); return res.send(VL.shell(s, '', VL.home(s))); }
+  if (s.d.theme === 'lyne') { s.L = lang(req, s.d); WAK().visit(s, req); return res.send(VL.shell(s, '', VL.home(s))); }
   if (is4(s)) { s.L = lang(req, s.d); const c = s.d.cats.find(x => x.id === req.query.c); return res.send(VX(s).shell(s, `${ttl(s, s.d.brand.name)} · ${ttl(s, s.d.hero.title)}`, VX(s).home(s, c ? c.id : ''))); }
   if (s.d.v === 2 && use3(req, s)) { const c = s.d.cats.find(x => x.id === req.query.c), q = q3(req, s); return res.send(V3.shell(s, `${s.d.brand.name} · ${s.d.hero.title}`, V3.home(s, c ? c.id : '', q), q)); }
   if (s.d.v === 2) { const c = s.d.cats.find(x => x.id === req.query.c); return res.send(V2.shell(s, `${s.d.brand.name} · ${s.d.hero.title}`, V2.home(s, c ? c.id : ''))); }
@@ -254,7 +254,7 @@ r.get('/wakala/s/:slug/p/:pid', (req, res, next) => {
   if (!visible(req, s)) return next();
   if (s.d.theme === 'lyne') {
     const pg = (s.d.pages || []).find(x => x.id === req.params.pid); if (!pg) return next();
-    s.L = lang(req, s.d); const body = VL.product(s, pg);
+    s.L = lang(req, s.d); WAK().visit(s, req); const body = VL.product(s, pg);
     const vc = `window.WKVC=${JSON.stringify({ id: pg.id, name: ttl(s, pg.title), value: 0 })};`;
     return res.send(VL.shell(s, s._title, body, { js: vc.replace(/</g, '\\u003c'), self: '/p/' + pg.id, cls: 'inner' }));
   }
@@ -305,10 +305,37 @@ function saveLead(s, x) {
   const parts = [x.who && `الملف: ${clip(x.who, 80)}`, x.what && `المشروع: ${clip(x.what, 80)}`, x.when && `الموعد: ${clip(x.when, 60)}`, x.email && `البريد: ${clip(x.email, 120)}`, x.sim && `الحاسبة: ${clip(x.sim, 300)}`, x.note && clip(x.note, 600)].filter(Boolean);
   q.run('INSERT INTO wakala_orders(store_id, kind, token, items, subtotal, delivery, total, name, phone, city, address, country, note, lang) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
     s.id, 'lead', token, JSON.stringify([{ pid: 'lead', size: clip(x.when, 60), si: 0, qty: 1, price: 0, name: clip(x.what, 80) || 'طلب دراسة' }]), 0, 0, 0, clip(x.name, 80), clip(x.phone, 20), clip(x.city, 60), '', '', clip(parts.join(' · '), 1200), s.d.langs.includes(x.lang) ? x.lang : 'ar');
-  try { require('../logic').notifyRole('admin', 'طلب دراسة جديد', `${s.slug}: ${clip(x.name, 80)} · ${clip(x.what, 80)}`, '/admin/wakala/store/' + s.id); } catch {}
+  if (!s.d.demo) try { require('../logic').notifyRole('admin', 'طلب دراسة جديد', `${s.slug}: ${clip(x.name, 80)} · ${clip(x.what, 80)}`, '/admin/wakala/store/' + s.id); } catch {}
   console.log('wakala lead', JSON.stringify({ store: s.slug, what: clip(x.what, 40) }));
   return token;
 }
+// العرض: شاشة واتساب مزيفة (ما كتصيفط والو) باش الزائر يجرب الوكيل، وشاشة الطبيب اللي كيوصلو فيها التقرير
+const WAK = () => require('../wakala/dash-wa');
+const demoCtx = s => ({ p: { id: s.project_id }, st: { id: s.id, slug: s.slug }, d: s.d });
+r.get('/wakala/s/:slug/wa', (req, res, next) => {
+  const s = getStore(req.params.slug);
+  if (!s || !s.d.demo || s.d.theme !== 'lyne' || !visible(req, s)) return next();
+  res.setHeader('Cache-Control', 'no-store');
+  res.send(VL.waDemo(s, lang(req, s.d)));
+});
+r.get('/wakala/s/:slug/wa/doctor', (req, res, next) => {
+  const s = getStore(req.params.slug);
+  if (!s || !s.d.demo || s.d.theme !== 'lyne' || !visible(req, s)) return next();
+  res.setHeader('Cache-Control', 'no-store');
+  res.send(VL.waDoctor(s, WAK().reportFor(demoCtx(s), WAK().dayL(), true).text));
+});
+r.post('/wakala/s/:slug/wa/msg', express.json({ limit: '10kb' }), async (req, res) => {
+  const s = getStore(req.params.slug);
+  if (!s || !s.d.demo || s.d.theme !== 'lyne' || !visible(req, s)) return res.status(404).json({ ok: false });
+  const b = req.body || {}, sid = /^[a-f0-9]{8}$/.test(b.sid || '') ? b.sid : crypto.randomBytes(4).toString('hex');
+  const t = clip(b.t, 600); if (!t) return res.status(400).json({ ok: false });
+  const ip = String(req.headers['x-forwarded-for'] || req.ip || '').split(',')[0];
+  const now = Date.now(), hh = (hits.get('wa' + ip) || []).filter(x => now - x < 3600e3);
+  if (hh.length >= 80) return res.status(429).json({ ok: false });
+  hh.push(now); hits.set('wa' + ip, hh);
+  try { const r_ = await WAK().incoming(demoCtx(s), { phone: '+2126' + parseInt(sid, 16).toString().slice(0, 8).padStart(8, '0'), name: clip(b.name, 60), text: t, sim: true }); res.json({ ok: true, sid, replies: r_.replies }); }
+  catch (e) { console.error('demo wa', e.message); res.status(500).json({ ok: false }); }
+});
 r.post('/wakala/s/:slug/ai', express.json({ limit: '30kb' }), async (req, res) => {
   const s = getStore(req.params.slug);
   if (!visible(req, s) || s.d.theme !== 'lyne') return res.status(404).json({ ok: false });
@@ -463,6 +490,11 @@ setTimeout(() => {
       desc: 'تيروار أزيلال، النسخة 2: ديزاين «متحف الجوراسي» مستوحى من متحف أزيلال وجيوبارك مكون (الديناصورات، الآثار، طبقات الزمن، خريطة المواقع، مناظر الإقليم). نفس المنتوجات، الأثمنة مؤقتة.', source: 'claude-chat 2026-12-25 (terroir v9)' });
     seedClient(seedDir, setting, setSetting, { file: 'lyne-medical.json', key: 'wakala_store_lyne_medical', name: 'LYNE MEDICAL', city: 'الدار البيضاء', niche: 'serv',
       desc: 'LYNE MEDICAL: شريك متكامل كيعاون أطباء الأسنان يحلو ويجهزو ويمولو عياداتهم (9 مراحل). السيت كيجمع طلبات الدراسة، فيه حاسبة الميزانية ومستشار ذكي، ب 3 لغات.', source: 'claude-chat 2027-01-01 (lyne theme)' });
+    // نسخة العرض: نفس السيت، بيانات تجريبية، ما كيتصيفط والو وما كيتخلص حتى كريدي
+    seedClient(seedDir, setting, setSetting, { file: 'lyne-medical.json', key: 'wakala_store_lyne_demo', name: 'LYNE MEDICAL (démo)', city: 'الدار البيضاء', niche: 'serv', tv: 'demo-1',
+      transform: d => { d.slug = 'lyne-medical-demo'; d.demo = true; d.pixels = {}; if (d.ai) d.ai.on = false; },
+      desc: 'نسخة العرض (démo) ديال LYNE MEDICAL: بيانات تجريبية باش نوريو الخدمة كاملة. ما كيتصيفط والو وما كيتخلص حتى كريدي.', source: 'claude-chat 2027-01-02 (lyne demo)' });
+    require('../wakala/dash-demo').seed().catch(e => console.error('wakala demo seed', e.message));
   } catch (e) { console.error('wakala store seed', e.message); }
 }, 7000);
 
@@ -500,7 +532,8 @@ function seedClient(seedDir, setting, setSetting, o) {
   const file = path.join(seedDir, o.file);
   if (!fs.existsSync(file)) return;
   const data = JSON.parse(fs.readFileSync(file, 'utf8'));
-  const ver = crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex').slice(0, 12);
+  if (o.transform) o.transform(data);
+  const ver = crypto.createHash('sha256').update(fs.readFileSync(file)).update(o.tv || '').digest('hex').slice(0, 12);
   if (setting(o.key) !== ver) {
     let p = q.get("SELECT id FROM wakala_projects WHERE niche = ? AND business_name = ? ORDER BY id LIMIT 1", o.niche || 'coop', o.name);
     if (!p) {
@@ -512,7 +545,7 @@ function seedClient(seedDir, setting, setSetting, o) {
     const ex = q.get('SELECT * FROM wakala_stores WHERE project_id = ?', p.id);
     if (ex && ex.client_edited) { setSetting(o.key, ver); console.log('wakala store seed skipped (client edited)', ex.slug); }
     else {
-    if (ex) { const old = json(ex.data, {}); data.brand.whatsapp = (old.brand || {}).whatsapp || data.brand.whatsapp; data.brand.phone = (old.brand || {}).phone || data.brand.phone; data.pixels = old.pixels || {}; }
+    if (ex) { const old = json(ex.data, {}); data.brand.whatsapp = (old.brand || {}).whatsapp || data.brand.whatsapp; data.brand.phone = (old.brand || {}).phone || data.brand.phone; data.pixels = data.demo ? {} : (old.pixels || {}); }
     const st = upsertStore(p.id, data, o.source, 'live');
     setSetting(o.key, ver);
     console.log('wakala store seeded', st.slug, 'project', p.id, ver);

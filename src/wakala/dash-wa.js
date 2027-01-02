@@ -406,7 +406,7 @@ function convView(req, c, x) {
 <div class="lx-grid2 conv">
 <section class="card reveal"><div class="lx-ch"><h2>${h(x.name || x.phone)}</h2><span class="st ${x.mode === 'human' ? 'warn' : 'ok'}">${x.mode === 'human' ? 'أنت من يجيب' : 'الوكيل يجيب'}</span></div>
 <div class="wa-thread">${msgs.map(m => bubble(demo && m.status === 'simulated' ? Object.assign({}, m, { status: 'sent' }) : m)).join('')}</div>
-<form class="wa-reply" data-wa-reply="${x.id}"${demo ? ' data-demo' : ''}><textarea name="t" rows="2" placeholder="${can ? 'اكتب ردّك، يُرسل باسمك من رقم LYNE' : 'الرد اليدوي يعمل بعد ربط واتساب'}" ${can ? '' : 'disabled'} aria-label="ردّك"></textarea><button class="btn" ${can ? '' : 'disabled'}>إرسال</button></form>
+<form class="wa-reply" data-wa-reply="${x.id}"${demo ? ' data-demo' : ''}><textarea name="t" rows="2" dir="auto" placeholder="${can ? 'اكتب ردّك، يُرسل باسمك من رقم LYNE' : 'الرد اليدوي يعمل بعد ربط واتساب'}" ${can ? '' : 'disabled'} aria-label="ردّك"></textarea><button class="btn" ${can ? '' : 'disabled'}>إرسال</button></form>
 <div class="row"><button type="button" class="btn ghost sm" data-wa-mode="${x.id}" data-to="${x.mode === 'human' ? 'bot' : 'human'}">${x.mode === 'human' ? 'أعد المحادثة إلى الوكيل' : 'سأجيب بنفسي'}</button></div></section>
 <aside class="card reveal"><h2>الملف</h2><dl class="lx-dl">
 <div><dt>الهاتف</dt><dd dir="ltr">${h(x.phone)}</dd></div>

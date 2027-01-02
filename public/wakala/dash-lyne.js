@@ -183,6 +183,7 @@
       if (r) setTimeout(() => location.reload(), 900);
     }
   });
+  document.querySelectorAll('.wa-thread').forEach(t => { t.scrollTop = t.scrollHeight; });
   const rep = $('[data-wa-reply]');
   if (rep) rep.addEventListener('submit', async e => {
     e.preventDefault(); const t = rep.t.value.trim(); if (!t) return;

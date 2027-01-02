@@ -92,6 +92,7 @@ async function seed(force) {
   }
   // مشاريع العيادات
   const NOTES = ['Local de 95 m² validé, bail signé.', 'Autorisation du Conseil de l’Ordre déposée.', 'SARL AU créée.', 'Plans 3D validés par le docteur.', 'Fauteuils et CBCT commandés.', 'Accord bancaire Intelaka reçu.', 'Installation et formation de l’équipe.', 'Assistante et secrétaire recrutées.', 'Campagne de lancement Instagram.'];
+  const PH_AR = ['اختيار المحل', 'التراخيص الإدارية', 'الشكل القانوني', 'التصميم والتهيئة', 'معدات الأسنان', 'التمويل', 'التركيب والتكوين', 'توظيف الفريق', 'استراتيجية التسويق'];
   const PROJ = [['Cabinet Dr Ghita Skalli · Kénitra', 'Dr Ghita Skalli', '0600110209', 'Kénitra', 2, 480000, 6, 95, 60], ['Centre dentaire Dr Leila Kettani · Rabat Agdal', 'Dr Leila Kettani', '0600110211', 'Rabat', 4, 1250000, 3, 120, 150], ['Cabinet Dr Imane Tazi · Marrakech Guéliz', 'Dr Imane Tazi', '0600110302', 'Marrakech', 3, 720000, 8, 160, 20]];
   for (const [name, doc, phone, city, chairs, budget, done, startAgo, toGo] of PROJ) {
     const ph = NOTES.map((n, i) => i < done ? { done: true, date: iso(Date.now() - (startAgo - i * (startAgo / 9)) * 864e5).slice(0, 10), note: n } : { done: false, date: '', note: '' });
@@ -99,7 +100,7 @@ async function seed(force) {
     const r = q.run("INSERT INTO wakala_crm_projects(project_id, order_id, name, doctor, phone, city, chairs, budget, start_at, target_at, phases, status, created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,'active',?)",
       pid, lead ? lead.id : null, name, doc, phone, city, chairs, budget, iso(Date.now() - startAgo * 864e5).slice(0, 10), iso(Date.now() + toGo * 864e5).slice(0, 10), JSON.stringify(ph), ago(startAgo * 1440));
     const cp = Number(r.lastInsertRowid);
-    for (let i = 0; i < done; i++) q.run('INSERT INTO wakala_crm_events(project_id, cproject_id, kind, text, at) VALUES (?,?,?,?,?)', pid, cp, 'phase', 'أُنجزت مرحلة: ' + NOTES[i].replace(/\.$/, ''), ph[i].date + ' 10:00:00');
+    for (let i = 0; i < done; i++) q.run('INSERT INTO wakala_crm_events(project_id, cproject_id, kind, text, at) VALUES (?,?,?,?,?)', pid, cp, 'phase', 'أُنجزت مرحلة: ' + PH_AR[i] + ' · ' + NOTES[i].replace(/\.$/, ''), ph[i].date + ' 10:00:00');
   }
   // عروض الأسعار
   const QT = [['Dr Ghita Skalli', '0600110209', 'Kénitra', [['Étude de projet & business plan', 1, 15000], ['Fauteuil / unité dentaire', 2, 85000], ['Autoclave & stérilisation', 1, 42000], ['Mobilier de cabinet', 1, 60000]], 5, 'accepted', 60 * 24 * 100],

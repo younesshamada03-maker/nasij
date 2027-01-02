@@ -186,7 +186,7 @@
   const rep = $('[data-wa-reply]');
   if (rep) rep.addEventListener('submit', async e => {
     e.preventDefault(); const t = rep.t.value.trim(); if (!t) return;
-    if (!confirm('سيُرسل هذا الرد الآن من رقم واتساب LYNE. هل تريد الإرسال؟')) return;
+    if (!confirm('demo' in rep.dataset ? 'نسخة العرض: يُضاف الرد إلى المحادثة ولا يُرسل أي شيء فعليًا. متابعة؟' : 'سيُرسل هذا الرد الآن من رقم واتساب LYNE. هل تريد الإرسال؟')) return;
     const r = await act($('button', rep), () => api('/wakala/dash/api/wa/' + rep.dataset.waReply + '/reply', { t }), 'تم الإرسال');
     if (r) setTimeout(() => location.reload(), 600);
   });

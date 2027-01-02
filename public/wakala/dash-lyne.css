@@ -259,3 +259,6 @@ a.lx-kpi:hover{transform:translateY(-4px);box-shadow:var(--sh2);border-color:#c5
 .lx-bars{display:flex;align-items:flex-end;gap:5px;height:90px;direction:ltr}.lx-bars i{flex:1;height:var(--h);min-height:4px;border-radius:6px 6px 3px 3px;background:linear-gradient(180deg,#5ad1ff,#2f6bff);transform-origin:bottom;animation:lxbar .8s cubic-bezier(.2,.8,.2,1) both}.lx-bars i:last-child{background:linear-gradient(180deg,#1fb57a,#137a52)}
 @keyframes lxbar{from{transform:scaleY(0)}to{transform:scaleY(1)}}
 .lx-wat{font-size:14px;margin:0 0 10px;color:var(--ink)}.lx-wat span{color:#1fb57a;font-weight:600}
+
+/* أرقام الهاتف داخل النص العربي */
+.lx [dir="ltr"], [dir="ltr"]:not(html){unicode-bidi:isolate}

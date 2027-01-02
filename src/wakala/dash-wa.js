@@ -401,12 +401,12 @@ function convView(req, c, x) {
   const msgs = q.all('SELECT * FROM wakala_wa_msgs WHERE conv_id = ? ORDER BY id', x.id);
   const data = C.json(x.data, {}) || {}, rdv = q.get('SELECT * FROM wakala_rdv WHERE conv_id = ? ORDER BY id DESC LIMIT 1', x.id);
   q.run('UPDATE wakala_wa_conv SET unread = 0 WHERE id = ?', x.id);
-  const cfg = cfgOf(c.p.id), can = connected(cfg) && !x.sim;
+  const cfg = cfgOf(c.p.id), demo = isDemo(c), can = demo || (connected(cfg) && !x.sim);
   return `<p class="lx-back"><a href="/wakala/dashboard/whatsapp?p=${c.p.id}">→ وكيل واتساب</a></p>
 <div class="lx-grid2 conv">
 <section class="card reveal"><div class="lx-ch"><h2>${h(x.name || x.phone)}</h2><span class="st ${x.mode === 'human' ? 'warn' : 'ok'}">${x.mode === 'human' ? 'أنت من يجيب' : 'الوكيل يجيب'}</span></div>
-<div class="wa-thread">${msgs.map(bubble).join('')}</div>
-<form class="wa-reply" data-wa-reply="${x.id}"><textarea name="t" rows="2" placeholder="${can ? 'اكتب ردّك، يُرسل باسمك من رقم LYNE' : 'الرد اليدوي يعمل بعد ربط واتساب'}" ${can ? '' : 'disabled'} aria-label="ردّك"></textarea><button class="btn" ${can ? '' : 'disabled'}>إرسال</button></form>
+<div class="wa-thread">${msgs.map(m => bubble(demo && m.status === 'simulated' ? Object.assign({}, m, { status: 'sent' }) : m)).join('')}</div>
+<form class="wa-reply" data-wa-reply="${x.id}"${demo ? ' data-demo' : ''}><textarea name="t" rows="2" placeholder="${can ? 'اكتب ردّك، يُرسل باسمك من رقم LYNE' : 'الرد اليدوي يعمل بعد ربط واتساب'}" ${can ? '' : 'disabled'} aria-label="ردّك"></textarea><button class="btn" ${can ? '' : 'disabled'}>إرسال</button></form>
 <div class="row"><button type="button" class="btn ghost sm" data-wa-mode="${x.id}" data-to="${x.mode === 'human' ? 'bot' : 'human'}">${x.mode === 'human' ? 'أعد المحادثة إلى الوكيل' : 'سأجيب بنفسي'}</button></div></section>
 <aside class="card reveal"><h2>الملف</h2><dl class="lx-dl">
 <div><dt>الهاتف</dt><dd dir="ltr">${h(x.phone)}</dd></div>
@@ -492,6 +492,11 @@ module.exports = function (r) {
     const x = q.get('SELECT * FROM wakala_wa_conv WHERE id = ? AND project_id = ?', Number(req.params.id) || 0, c.p.id);
     const text = clip(req.body && req.body.t, 4000);
     if (!x || !text) return res.status(400).json({ ok: false, error: 'اكتب ردّك' });
+    if (isDemo(c)) { // نسخة العرض: كيتسجل الرد بلا ما يتصيفط والو
+      addMsg(x, 'out', text, 'human', 'simulated');
+      q.run("UPDATE wakala_wa_conv SET mode = 'human', unread = 0 WHERE id = ?", x.id);
+      return res.json({ ok: true, demo: true });
+    }
     if (x.sim) return res.status(400).json({ ok: false, error: 'هذه محادثة تجربة' });
     const s = await sendText(cfgOf(c.p.id), x.phone, text);
     if (s.status !== 'sent') return res.status(400).json({ ok: false, error: s.status === 'not_connected' ? 'واتساب غير مربوط بعد' : 'تعذّر الإرسال: ' + (s.error || '') });

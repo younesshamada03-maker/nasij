@@ -388,7 +388,7 @@ const WA_CSS = `*{box-sizing:border-box}html,body{margin:0;height:100%}body{font
 .wa-h b{display:block;font-size:15px}.wa-h small{opacity:.8;font-size:12px}.tag{margin-inline-start:auto;font-size:11px;background:rgba(255,255,255,.16);border-radius:20px;padding:3px 9px}
 .log{flex:1;overflow-y:auto;padding:14px 12px 8px;display:flex;flex-direction:column;gap:6px}.day{align-self:center;background:#fff;border-radius:8px;padding:3px 10px;font-size:12px;color:#54656f;box-shadow:0 1px 1px rgba(0,0,0,.08)}
 .note{align-self:center;max-width:88%;background:#fdf4c5;border-radius:8px;padding:6px 10px;font-size:12px;color:#54656f;text-align:center}
-.m{max-width:84%;padding:7px 10px 18px;border-radius:10px;font-size:14.5px;line-height:1.45;position:relative;white-space:pre-wrap;box-shadow:0 1px 1px rgba(0,0,0,.08);animation:pop .28s ease-out}
+.m{max-width:84%;min-width:86px;padding:7px 10px 18px;border-radius:10px;font-size:14.5px;line-height:1.45;position:relative;white-space:pre-wrap;box-shadow:0 1px 1px rgba(0,0,0,.08);animation:pop .28s ease-out}
 .m.in{align-self:flex-start;background:#fff;border-top-left-radius:2px}.m.out{align-self:flex-end;background:#d9fdd3;border-top-right-radius:2px}
 .m small{position:absolute;bottom:3px;inset-inline-end:8px;font-size:10.5px;color:#667781}.typing{align-self:flex-start;background:#fff;border-radius:10px;padding:10px 14px;display:flex;gap:4px}.typing i{width:7px;height:7px;border-radius:50%;background:#9aa7ae;animation:b 1s infinite}.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
 @keyframes b{0%,80%,100%{transform:translateY(0);opacity:.5}40%{transform:translateY(-4px);opacity:1}}@keyframes pop{from{opacity:0;transform:translateY(6px) scale(.98)}to{opacity:1;transform:none}}

@@ -93,7 +93,8 @@ async function publish(req, c, post, uid) {
 
 function view(req, c) {
   const demo = !!(c.d && c.d.demo), a = acct(c.p.id), on = ADS.metaEnabled() || demo;
-  const posts = q.all('SELECT * FROM wakala_ig_posts WHERE project_id = ? ORDER BY id DESC LIMIT 40', c.p.id);
+  if (c.d && c.d.demo) q.run("UPDATE wakala_ig_posts SET status = 'published', ext = '{\"demo\":1}' WHERE project_id = ? AND status = 'publishing' AND updated_at <= datetime('now', '-4 seconds')", c.p.id);
+  const posts = q.all("SELECT * FROM wakala_ig_posts WHERE project_id = ? ORDER BY status = 'draft' DESC, created_at DESC, id DESC LIMIT 40", c.p.id);
   const media = mediaChoices(c), pv0 = media.find(m => m.kind === 'image') || media[0];
   const card = !on ? `<p class="mute">الربط مع Instagram غير متاح بعد، وستفعّله الوكالة قريبًا. يمكنك من الآن تجهيز المنشورات هنا أو عبر المساعد، وتنشرها بعد الربط.</p><p><span class="st mute">غير مربوط</span></p>`
     : !a ? `<p class="mute">اربط حساب Instagram الاحترافي (المرتبط بصفحة فيسبوك) لتنشر منه مباشرة.</p><a class="btn" href="/wakala/dash/ig/connect?p=${c.p.id}">ربط Instagram</a>`

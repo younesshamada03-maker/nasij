@@ -296,18 +296,18 @@ function reportFor(ctx, day = dayL(), withSim = false) {
   const to = new Date(Date.parse(day + 'T00:00:00Z') + 23 * 3600e3).toISOString().slice(0, 19).replace('T', ' ');
   const leads = ctx.st ? q.all("SELECT o.id, o.name, o.phone, o.note FROM wakala_orders o WHERE o.store_id = ? AND o.kind = 'lead' AND o.created_at >= ? AND o.created_at < ?", ctx.st.id, from, to) : [];
   const convs = q.all(`SELECT * FROM wakala_wa_conv WHERE project_id = ?${S} AND last_at >= ? AND last_at < ?`, pid, from, to);
-  const confirmed = q.all(`SELECT DISTINCT c.name, c.phone FROM wakala_wa_conv c JOIN wakala_crm_events e ON e.order_id = c.order_id WHERE c.project_id = ?${S.replace('sim', 'c.sim')} AND e.kind = 'stage' AND e.at >= ? AND e.at < ?`, pid, from, to);
+  const confirmed = q.all(`SELECT DISTINCT c.name, c.phone FROM wakala_wa_conv c JOIN wakala_crm_events e ON e.order_id = c.order_id WHERE c.project_id = ?${S.replace('sim', 'c.sim')} AND e.kind = 'stage' AND e.at >= ? AND e.at < ? ORDER BY c.last_at DESC`, pid, from, to);
   const rdv = q.all(`SELECT * FROM wakala_rdv WHERE project_id = ?${S} AND created_at >= ? AND created_at < ? ORDER BY at`, pid, from, to);
   const next = q.all(`SELECT * FROM wakala_rdv WHERE project_id = ?${S} AND status IN ('booked','confirmed') AND at >= ? ORDER BY at LIMIT 4`, pid, day + ' 00:00');
   const call = q.all(`SELECT o.name, o.phone, l.next_note FROM wakala_crm_leads l JOIN wakala_orders o ON o.id = l.order_id WHERE l.project_id = ? AND l.stage IN ('new','contacted') AND (l.next_at IS NULL OR l.next_at <= ?) ORDER BY o.id DESC LIMIT 5`, pid, day);
   const human = q.all(`SELECT name, phone FROM wakala_wa_conv WHERE project_id = ?${S} AND mode = 'human' AND unread > 0 ORDER BY last_at DESC LIMIT 3`, pid);
   const d = new Date(day + 'T12:00:00Z'), dd = `${JF[d.getUTCDay()]} ${d.getUTCDate()} ${MF[d.getUTCMonth()]}`;
-  const nm = o => (o.name || 'Sans nom') + (o.phone ? ` (${o.phone})` : '');
+  const nm = o => (!o.name || /^whatsapp$/i.test(o.name)) ? (o.phone || 'Sans nom') : o.name + (o.phone ? ` (${o.phone})` : '');
   const lines = [`Rapport LYNE MEDICAL · ${dd}`, '',
     `Site : ${v.uniq} visiteurs, ${v.views} pages vues`,
     `Nouvelles demandes : ${leads.length}`,
     `Conversations WhatsApp : ${convs.length}`,
-    `Confirmés sur WhatsApp : ${confirmed.length}${confirmed.length ? ' · ' + confirmed.slice(0, 4).map(nm).join(', ') : ''}`,
+    `Confirmés sur WhatsApp : ${confirmed.length}${confirmed.length ? ' · ' + confirmed.slice(0, 4).map(nm).join(', ') + (confirmed.length > 4 ? `, +${confirmed.length - 4} autre${confirmed.length > 5 ? 's' : ''}` : '') : ''}`,
     `Rendez-vous réservés aujourd'hui : ${rdv.length}`];
   if (next.length) lines.push('', 'Prochains rendez-vous :', ...next.map(r => `· ${fmtAt(r.at, 'fr')} · ${r.name || r.phone} · ${r.mode === 'visio' ? 'visio' : 'showroom'}`));
   if (call.length || human.length) lines.push('', 'À appeler :', ...human.map(x => `· ${nm(x)} · a demandé un conseiller`), ...call.filter(x => !human.some(y => y.phone === x.phone)).slice(0, 5 - human.length).map(x => `· ${nm(x)}${x.next_note ? ' · ' + x.next_note : ''}`));

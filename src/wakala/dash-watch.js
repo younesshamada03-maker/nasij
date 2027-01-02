@@ -45,7 +45,7 @@ function view(req, c) {
   const top = items.slice().sort((a, b) => ((b.likes || 0) + (b.comments || 0) * 3 + (b.views || 0) / 20) - ((a.likes || 0) + (a.comments || 0) * 3 + (a.views || 0) / 20)).slice(0, 3);
   const name = id => (W.find(x => x.id === id) || {}).name || '';
   const card = x => `<article class="lx-wi">${x.img ? `<img src="${h(x.img)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}<div><p dir="auto">${h(C.clip(x.text || '', 220))}</p>
-  <small>${x.kind === 'video' ? 'فيديو · ' : ''}${x.likes != null ? `♥ ${num(x.likes)}` : ''}${x.comments != null ? ` · ${num(x.comments)} تعليق` : ''}${x.views ? ` · ▶ ${num(x.views)}` : ''}${x.posted_at ? ' · ' + ago(x.posted_at) : ''}</small>
+  <small>${[x.kind === 'video' ? 'فيديو' : '', x.views ? `▶ <bdi>${num(x.views)}</bdi>` : '', x.likes != null ? `♥ <bdi>${num(x.likes)}</bdi>` : '', x.comments != null ? `<bdi>${num(x.comments)}</bdi> تعليق` : '', x.posted_at ? ago(x.posted_at) : ''].filter(Boolean).join(' · ')}</small>
   ${x.url && /^https:\/\/(www\.)?instagram\.com\//.test(x.url) ? `<a href="${h(x.url)}" target="_blank" rel="noopener noreferrer">فتح المنشور ↗</a>` : ''}</div></article>`;
   return `
 <section class="dhead reveal"><div><p class="kick">LYNE MEDICAL</p><h1>رصد المنافسين</h1><p class="mute">أضف المنافسين الذين تريد متابعتهم. نجلب آخر منشوراتهم على Instagram ونرتّبها حسب التفاعل، لتعرف ما الذي يجذب الأطباء عندهم.</p></div></section>

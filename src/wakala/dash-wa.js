@@ -142,7 +142,7 @@ const T = {
     q_when: 'Pour quand souhaitez-vous démarrer ?\n1. Moins de 3 mois\n2. 3 à 6 mois\n3. Plus de 6 mois',
     offer: s => `Merci. Un expert LYNE peut vous présenter une étude gratuite de votre projet (budget, plan, financement).\nProchains créneaux disponibles :\n${s.map((x, i) => `${i + 1}. ${fmtAt(x, 'fr')}`).join('\n')}\nRépondez par 1, 2 ou 3.`,
     q_mode: 'Vous préférez :\n1. Au showroom à Casablanca\n2. En visio',
-    done: (at, m) => `C'est confirmé : rendez-vous ${fmtAt(at, 'fr')}, ${m === 'visio' ? 'en visio (le lien vous sera envoyé la veille)' : 'au showroom LYNE MEDICAL à Casablanca'}. Vous recevrez un rappel la veille. À bientôt !`,
+    done: (at, m) => `C'est confirmé : rendez-vous ${fmtAt(at, 'fr')}, ${m === 'visio' ? 'en visio (notre équipe vous envoie le lien ici)' : 'au showroom LYNE MEDICAL à Casablanca'}. À bientôt !`,
     q_name: 'Pour votre fiche, quel est votre nom complet ?',
     price: 'À titre indicatif, un cabinet généraliste avec 1 fauteuil en gamme standard revient entre 198 000 et 253 000 DH. L\'étude gratuite vous donne le budget exact de votre projet.',
     fin: 'Oui, nous montons votre dossier de financement bancaire (par exemple programme Intelaka) et nous vous accompagnons jusqu\'à l\'accord. L\'expert vous explique les options pendant le rendez-vous.',
@@ -160,7 +160,7 @@ const T = {
     q_when: 'متى تريد البدء؟\n1. أقل من 3 أشهر\n2. من 3 إلى 6 أشهر\n3. أكثر من 6 أشهر',
     offer: s => `شكرًا. يمكن لخبير من LYNE أن يقدم لك دراسة مجانية لمشروعك (الميزانية، التصميم، التمويل).\nالمواعيد المتاحة:\n${s.map((x, i) => `${i + 1}. ${fmtAt(x, 'ar')}`).join('\n')}\nأجب بـ 1 أو 2 أو 3.`,
     q_mode: 'تفضّل:\n1. في المعرض بالدار البيضاء\n2. عن بعد (فيديو)',
-    done: (at, m) => `تم التأكيد: موعدك ${fmtAt(at, 'ar')}، ${m === 'visio' ? 'عن بعد (نرسل لك الرابط قبل يوم)' : 'في معرض LYNE MEDICAL بالدار البيضاء'}. ستصلك رسالة تذكير قبل يوم. إلى اللقاء!`,
+    done: (at, m) => `تم التأكيد: موعدك ${fmtAt(at, 'ar')}، ${m === 'visio' ? 'عن بعد (يرسل لك فريقنا الرابط هنا)' : 'في معرض LYNE MEDICAL بالدار البيضاء'}. إلى اللقاء!`,
     q_name: 'ما اسمك الكامل لنسجّله في ملفك؟',
     price: 'كتقدير أولي، عيادة عامة بكرسي واحد من الفئة العادية تكلف بين 198 000 و253 000 درهم. الدراسة المجانية تعطيك الميزانية الدقيقة لمشروعك.',
     fin: 'نعم، نحضّر ملف التمويل البنكي (مثل برنامج انطلاقة) ونرافقك حتى الموافقة. يشرح لك الخبير الخيارات خلال الموعد.',
@@ -265,7 +265,7 @@ function brain(ctx, conv, text) {
       break; }
     case 'name': data.name = clip(text, 80); q.run('UPDATE wakala_wa_conv SET name = ? WHERE id = ?', data.name, conv.id); conv.name = data.name;
       syncLead(ctx, conv, data, null); q.run('UPDATE wakala_rdv SET name = ? WHERE conv_id = ?', data.name, conv.id);
-      out.push(L === 'ar' ? `شكرًا ${data.name.split(' ')[0]}، تم تسجيل ملفك.` : `Merci ${data.name.split(' ')[0]}, votre fiche est enregistrée.`); set('done'); break;
+      { const nm = data.name.replace(/^(dr\.?|docteur|pr\.?|د\.?|الدكتور|الدكتورة)\s+/i, '').trim() || data.name; out.push(L === 'ar' ? `شكرًا ${nm}، تم تسجيل ملفك.` : `Merci ${nm}, votre fiche est enregistrée.`); } set('done'); break;
     default: if (extra.length) out.push(...extra); else { out.push(t.after); conv.mode = 'human'; }
   }
   conv.data = JSON.stringify(data);

@@ -143,7 +143,8 @@
     }
     next.addEventListener('click', function () { if (ok()) { show(i + 1); var st = steps[i]; var inp = st.querySelector('input:not([type=radio])'); if (inp && matchMedia('(pointer:fine)').matches) inp.focus(); } });
     prev.addEventListener('click', function () { show(i - 1); });
-    f.addEventListener('change', function (e) { if (e.target.name === 'who' && i === 0) setTimeout(function () { show(1); }, 240); });
+    f.addEventListener('change', function (e) { err.hidden = true; if (e.target.name === 'who' && i === 0) setTimeout(function () { if (i === 0) show(1); }, 240); });
+    f.addEventListener('input', function () { err.hidden = true; });
     f.addEventListener('submit', function (e) {
       e.preventDefault(); if (i !== steps.length - 1) { next.click(); return; } if (!ok()) return;
       send.disabled = true;

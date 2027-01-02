@@ -6,7 +6,7 @@ const V2 = require('./store-v2');
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const DIR = { ar: 'rtl', fr: 'ltr', en: 'ltr' };
 const LN = { ar: 'ع', fr: 'FR', en: 'EN' }, LF = { ar: 'العربية', fr: 'Français', en: 'English' };
-const VER = '8';
+const VER = '9';
 
 function ctx(s) {
   const d = s.d, DEF = d.langs.includes(d.lang_default) ? d.lang_default : 'ar', L = d.langs.includes(s.L) ? s.L : DEF;
